@@ -1,6 +1,8 @@
 'use client'
 
-import { useEffect } from 'react'
+import { useEffect, useState } from 'react'
+import { DEFAULT_LOCALE, hasLocale, LOCALE_COOKIE, type Locale } from '../i18n/config'
+import { messagesFor } from '../i18n/messages'
 
 /* Last line of defence: replaces the root layout when the layout itself fails,
    so it cannot use the layout's styles or fonts. Keep it self-contained. */
@@ -11,12 +13,21 @@ export default function GlobalError({
   error: Error & { digest?: string }
   reset: () => void
 }) {
+  const [locale, setLocale] = useState<Locale>(DEFAULT_LOCALE)
+  const m = messagesFor(locale).common
+
   useEffect(() => {
     console.error(error)
   }, [error])
 
+  // This page replaces the root layout, so it reads the language cookie itself.
+  useEffect(() => {
+    const saved = document.cookie.match(new RegExp(`(?:^|; )${LOCALE_COOKIE}=([^;]*)`))?.[1] ?? ''
+    if (hasLocale(saved)) setLocale(saved)
+  }, [])
+
   return (
-    <html lang="vi">
+    <html lang={locale}>
       <body
         style={{
           margin: 0,
@@ -33,8 +44,8 @@ export default function GlobalError({
           color: '#18181b',
         }}
       >
-        <h1 style={{ fontSize: 28, margin: 0 }}>Có lỗi xảy ra</h1>
-        <p style={{ margin: 0, color: '#52525b' }}>Trang chưa tải được. Bạn thử lại sau ít phút.</p>
+        <h1 style={{ fontSize: 28, margin: 0 }}>{m.errorTitle}</h1>
+        <p style={{ margin: 0, color: '#52525b' }}>{m.globalErrorBody}</p>
         <button
           type="button"
           onClick={reset}
@@ -49,7 +60,7 @@ export default function GlobalError({
             cursor: 'pointer',
           }}
         >
-          Thử lại
+          {m.retry}
         </button>
       </body>
     </html>

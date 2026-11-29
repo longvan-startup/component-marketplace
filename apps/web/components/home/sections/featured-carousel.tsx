@@ -9,14 +9,14 @@ import {
   useRef,
   useState,
 } from 'react'
+import { useMessages } from '../../../i18n/client'
 import {
   createFrameLoop,
   type GsapScopeApi,
   prefersReducedMotion,
   useGsapScope,
 } from '../../../lib/gsap'
-import { IconButton } from '../../ui/icon-button'
-import { IconChevronLeft, IconChevronRight } from '../../ui/icons'
+import { CarouselArrows } from './carousel-arrows'
 
 type Gsap = GsapScopeApi['gsap']
 
@@ -60,6 +60,7 @@ export function FeaturedCarousel({
   children: ReactNode
 }) {
   const cards = Children.toArray(children)
+  const label = useMessages().home.featuredTitle
   const canLoop = cards.length >= LOOP_MIN_CARDS
   const [looping, setLooping] = useState(false)
   const [atEdge, setAtEdge] = useState({ start: true, end: false })
@@ -299,7 +300,7 @@ export function FeaturedCarousel({
   return (
     <section
       aria-roledescription="carousel"
-      aria-label="Component nổi bật"
+      aria-label={label}
       className="flex flex-col gap-8"
       onPointerEnter={(event) => {
         if (event.pointerType === 'touch') return
@@ -324,24 +325,11 @@ export function FeaturedCarousel({
     >
       <div className="flex items-end justify-between gap-4">
         {heading}
-        <div className="flex shrink-0 gap-2">
-          <IconButton
-            label="Xem component trước"
-            disabled={!looping && atEdge.start}
-            onClick={() => step(-1)}
-            className="border border-border"
-          >
-            <IconChevronLeft />
-          </IconButton>
-          <IconButton
-            label="Xem component tiếp theo"
-            disabled={!looping && atEdge.end}
-            onClick={() => step(1)}
-            className="border border-border"
-          >
-            <IconChevronRight />
-          </IconButton>
-        </div>
+        <CarouselArrows
+          atStart={!looping && atEdge.start}
+          atEnd={!looping && atEdge.end}
+          onStep={step}
+        />
       </div>
       <div
         ref={viewRef}

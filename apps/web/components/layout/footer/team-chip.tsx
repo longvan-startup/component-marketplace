@@ -1,13 +1,14 @@
 'use client'
 
 /**
- * "By Văn và Long" chip: the two GitHub avatars, then a link to the source.
+ * Byline chip: the two GitHub avatars, then a link to the source.
  * The avatars are read from GitHub on every page load. After mount each URL gets
  * a timestamp, so the browser fetches it again instead of reusing its cache.
  * Before mount the plain URLs are used, so the server and client HTML match.
  */
 import Image from 'next/image'
 import { useEffect, useState } from 'react'
+import { useMessages } from '../../../i18n/client'
 
 const TEAM = [
   // The first photo is shrunk inside its circle so the face is not too big.
@@ -17,6 +18,7 @@ const TEAM = [
 
 export function TeamChip({ href }: { href: string }) {
   const [stamp, setStamp] = useState<string | null>(null)
+  const m = useMessages().layout.footer
 
   useEffect(() => {
     setStamp(String(Date.now()))
@@ -27,7 +29,7 @@ export function TeamChip({ href }: { href: string }) {
       href={href}
       target="_blank"
       rel="noreferrer"
-      aria-label="By Văn và Long, mở mã nguồn trên GitHub"
+      aria-label={m.sourceLabel}
       className="inline-flex items-center gap-3 rounded-full border border-border bg-card py-1 pl-1 pr-3 text-[13px] text-muted-foreground transition-colors hover:bg-muted hover:text-foreground focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring"
     >
       <span className="flex items-center">
@@ -48,7 +50,7 @@ export function TeamChip({ href }: { href: string }) {
         ))}
       </span>
       <span>
-        By <span className="font-medium text-foreground">Văn và Long</span>
+        {m.by} <span className="font-medium text-foreground">{m.byline}</span>
       </span>
       <svg
         width="14"

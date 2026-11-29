@@ -8,6 +8,7 @@
 import Link from 'next/link'
 import { useRouter } from 'next/navigation'
 import { useEffect, useState } from 'react'
+import { useMessages } from '../../i18n/client'
 import { Button } from '../ui/button'
 import { Card } from '../ui/card'
 import { AuthStatusBanner } from './auth-status-banner'
@@ -16,6 +17,7 @@ const REDIRECT_SECONDS = 5
 
 export function VerifyEmailResult({ failed }: { failed: boolean }) {
   const router = useRouter()
+  const m = useMessages().auth.verify
   const [seconds, setSeconds] = useState(REDIRECT_SECONDS)
 
   useEffect(() => {
@@ -37,30 +39,24 @@ export function VerifyEmailResult({ failed }: { failed: boolean }) {
   return (
     <section className="mx-auto flex w-full max-w-sm flex-col gap-6">
       <header>
-        <h1 className="text-2xl font-semibold tracking-tight">Xác minh email</h1>
+        <h1 className="text-2xl font-semibold tracking-tight">{m.title}</h1>
       </header>
       <Card className="flex flex-col gap-4 p-6">
         {failed ? (
           <>
-            <AuthStatusBanner variant="error">
-              Link đã hết hạn hoặc không hợp lệ. Hãy đăng nhập để nhận link xác minh mới.
-            </AuthStatusBanner>
+            <AuthStatusBanner variant="error">{m.expired}</AuthStatusBanner>
             <Link
               href="/login"
               className="inline-flex h-10 items-center justify-center rounded-badge bg-primary px-5 text-sm font-medium text-primary-foreground hover:bg-primary-hover"
             >
-              Đến trang đăng nhập
+              {m.toLogin}
             </Link>
           </>
         ) : (
           <>
-            <AuthStatusBanner variant="success">
-              Tài khoản đã được xác minh. Bạn đã đăng nhập.
-            </AuthStatusBanner>
-            <p className="text-center text-sm text-muted-foreground">
-              Chuyển về trang chủ sau {seconds} giây.
-            </p>
-            <Button onClick={goHome}>Về trang chủ ngay</Button>
+            <AuthStatusBanner variant="success">{m.done}</AuthStatusBanner>
+            <p className="text-center text-sm text-muted-foreground">{m.redirect(seconds)}</p>
+            <Button onClick={goHome}>{m.goHome}</Button>
           </>
         )}
       </Card>

@@ -114,6 +114,30 @@ html[data-theme-switch]::view-transition-new(root) {
   clip-path: var(--theme-clip, none);
 }
 
+/* Language switch (i18n/switch.ts): the old text blurs out as the new one sharpens
+   in. The theme switch has its own rules above. */
+html:not([data-theme-switch])::view-transition-old(root) {
+  animation: language-out 160ms ease-in both;
+}
+
+html:not([data-theme-switch])::view-transition-new(root) {
+  animation: language-in 280ms ease-out both;
+}
+
+@keyframes language-out {
+  to {
+    opacity: 0;
+    filter: blur(4px);
+  }
+}
+
+@keyframes language-in {
+  from {
+    opacity: 0;
+    filter: blur(4px);
+  }
+}
+
 @keyframes theme-hold {
   from {
     opacity: 1;

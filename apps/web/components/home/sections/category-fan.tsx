@@ -33,7 +33,7 @@ type Target = { x: number; y: number; rotation: number; scale: number }
 /* The fan only exists on desktop widths and with motion on. Without script, on
    phones, or under prefers-reduced-motion it stays the plain grid of cards. Each
    child is one card. */
-export function CategoryFan({ children }: { children: ReactNode }) {
+export function CategoryFan({ children, label }: { children: ReactNode; label: string }) {
   const cards = Children.toArray(children)
   const listRef = useRef<HTMLUListElement>(null)
   const gsapRef = useRef<Gsap | null>(null)
@@ -205,7 +205,7 @@ export function CategoryFan({ children }: { children: ReactNode }) {
 
   return (
     <section
-      aria-label="Danh mục component"
+      aria-label={label}
       onPointerOver={(event) => {
         if (event.pointerType === 'touch') return
         const index = indexOf(event.target)

@@ -20,7 +20,8 @@ const tidy = (value: number) => Math.round(value * 100) / 100
 export type OrbitCard = {
   id: string
   name: string
-  author: string
+  /** The author line, already worded in the page's language. */
+  byline: string
   categoryLabel: string
   tierLabel?: string
   tierVariant?: 'accent' | 'success'
@@ -91,7 +92,7 @@ export function ShowcaseOrbit({ cards }: { cards: OrbitCard[] }) {
               <p className="truncate text-base font-semibold leading-[22px] text-foreground">
                 {card.name}
               </p>
-              <p className="truncate text-sm leading-5 text-muted-foreground">by {card.author}</p>
+              <p className="truncate text-sm leading-5 text-muted-foreground">{card.byline}</p>
               <div className="flex items-center gap-2 pt-2">
                 <Badge>{card.categoryLabel}</Badge>
                 {card.tierLabel ? <Badge variant={card.tierVariant}>{card.tierLabel}</Badge> : null}

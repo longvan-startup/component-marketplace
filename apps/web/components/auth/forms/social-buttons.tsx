@@ -11,15 +11,18 @@ import Image from 'next/image'
 import { useState } from 'react'
 import { AuthRequestError, getAuthSource } from '@/features/auth/auth-source'
 import { socialCallbackUrl, socialErrorCallbackUrl } from '@/features/auth/safe-callback-url'
+import { useMessages } from '@/i18n/client'
 import { IconSocialGitHub } from '../../ui/icons'
 import { AuthStatusBanner } from '../auth-status-banner'
 import { SocialButton } from './social-button'
 
-function socialErrorMessage(error: unknown): string {
+type Words = ReturnType<typeof useMessages>['authForms']['social']
+
+function socialErrorMessage(error: unknown, m: Words): string {
   if (error instanceof AuthRequestError && error.code === 'PROVIDER_NOT_FOUND') {
-    return 'Đăng nhập này chưa được cấu hình trên máy chủ.'
+    return m.notConfiguredOnServer
   }
-  return 'Không mở được đăng nhập. Thử lại sau.'
+  return m.cannotOpen
 }
 
 export function SocialButtons({
@@ -29,11 +32,10 @@ export function SocialButtons({
   providers: SocialProvider[]
   failed?: boolean
 }) {
+  const m = useMessages().authForms.social
   const enabled = new Set(providers)
   const [pending, setPending] = useState<SocialProvider | null>(null)
-  const [error, setError] = useState<string | null>(
-    failed ? 'Đăng nhập Google hoặc GitHub không thành công. Thử lại.' : null,
-  )
+  const [error, setError] = useState<string | null>(failed ? m.failed : null)
 
   async function start(provider: SocialProvider) {
     setPending(provider)
@@ -47,21 +49,21 @@ export function SocialButtons({
       window.location.assign(url)
     } catch (caught) {
       setPending(null)
-      setError(socialErrorMessage(caught))
+      setError(socialErrorMessage(caught, m))
     }
   }
 
   const labelFor = (provider: SocialProvider, name: string) =>
-    pending === provider ? `Đang chuyển tới ${name}…` : `Tiếp tục với ${name}`
+    pending === provider ? m.redirecting(name) : m.continueWith(name)
   const titleFor = (provider: SocialProvider, name: string) =>
-    enabled.has(provider) ? name : 'Chưa được cấu hình'
+    enabled.has(provider) ? name : m.notConfigured
 
   return (
     <>
       {error && <AuthStatusBanner variant="error">{error}</AuthStatusBanner>}
       <div className="flex h-2.5 items-center gap-3">
         <span className="h-px flex-1 bg-border" />
-        <span className="text-xs text-muted-foreground">hoặc</span>
+        <span className="text-xs text-muted-foreground">{m.or}</span>
         <span className="h-px flex-1 bg-border" />
       </div>
       <div className="flex justify-center gap-3">

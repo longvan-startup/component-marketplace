@@ -8,6 +8,7 @@
 import Link from 'next/link'
 import { usePathname } from 'next/navigation'
 import { useEffect, useId, useState } from 'react'
+import { useMessages } from '../../../i18n/client'
 import { Button, buttonClasses } from '../../ui/button'
 import { IconButton } from '../../ui/icon-button'
 import { IconClose, IconMenu } from '../../ui/icons'
@@ -20,6 +21,7 @@ export function MobileMenu() {
   const pathname = usePathname()
   const [open, setOpen] = useState(false)
   const { user, signOut, pendingAction } = useNavSession()
+  const m = useMessages().layout
 
   // biome-ignore lint/correctness/useExhaustiveDependencies: pathname is the trigger — navigating closes the panel.
   useEffect(() => {
@@ -36,11 +38,11 @@ export function MobileMenu() {
   }, [open])
 
   return (
-    <div className="md:hidden">
+    <div className="lg:hidden">
       <IconButton
         aria-expanded={open}
         aria-controls={panelId}
-        label={open ? 'Đóng menu' : 'Mở menu'}
+        label={open ? m.closeMenu : m.openMenu}
         onClick={() => setOpen((value) => !value)}
       >
         {open ? <IconClose /> : <IconMenu />}
@@ -52,24 +54,24 @@ export function MobileMenu() {
         className="absolute inset-x-0 top-full border-b border-border bg-card px-4 pb-4 pt-3"
       >
         <SearchForm />
-        <nav aria-label="Điều hướng chính" className="mt-3 flex flex-col">
+        <nav aria-label={m.mainNav} className="mt-3 flex flex-col">
           {NAV_LINKS.map((link) => (
             <Link
               key={link.href}
               href={link.href}
               className="inline-flex min-h-11 items-center rounded-sm text-sm font-medium text-muted-foreground hover:text-primary focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring"
             >
-              {link.label}
+              {m.nav[link.key]}
             </Link>
           ))}
           {NAV_SOON.map((item) => (
             <span
-              key={item.label}
+              key={item.key}
               aria-disabled="true"
-              title="Sắp ra mắt"
+              title={m.comingSoon}
               className="inline-flex min-h-11 cursor-not-allowed items-center rounded-sm text-sm font-medium text-muted-foreground"
             >
-              {item.label}
+              {m.nav[item.key]}
             </span>
           ))}
         </nav>
@@ -87,7 +89,7 @@ export function MobileMenu() {
                   className: 'min-h-11',
                 })}
               >
-                Bảo mật
+                {m.security}
               </Link>
               <Button
                 variant="ghost"
@@ -96,17 +98,17 @@ export function MobileMenu() {
                 onClick={() => void signOut()}
                 disabled={pendingAction !== null}
               >
-                {pendingAction === 'signOut' ? 'Đang đăng xuất…' : 'Đăng xuất'}
+                {pendingAction === 'signOut' ? m.signingOut : m.signOut}
               </Button>
             </div>
           </div>
         ) : (
           <div className="mt-3 grid grid-cols-2 gap-3">
             <Link href={NAV_ACTIONS.login.href} className={buttonClasses({ variant: 'secondary' })}>
-              {NAV_ACTIONS.login.label}
+              {m.nav[NAV_ACTIONS.login.key]}
             </Link>
             <Link href={NAV_ACTIONS.register.href} className={buttonClasses()}>
-              {NAV_ACTIONS.register.label}
+              {m.nav[NAV_ACTIONS.register.key]}
             </Link>
           </div>
         )}

@@ -9,6 +9,7 @@ import {
   hasErrors,
   validateNewPassword,
 } from '../../../features/auth/form-validation'
+import { useMessages } from '../../../i18n/client'
 import { useNavSession } from '../../layout/nav/nav-session'
 import { Button, buttonClasses } from '../../ui/button'
 import { Card } from '../../ui/card'
@@ -19,16 +20,19 @@ import { focusFirstInvalid } from './focus-first-invalid'
 
 type PasswordField = 'current' | 'new' | 'confirm'
 
-function passwordChangeError(error: unknown): string {
+type Words = ReturnType<typeof useMessages>['account']
+
+function passwordChangeError(error: unknown, m: Words): string {
   if (error instanceof AuthRequestError) {
-    if (error.code === 'INVALID_PASSWORD') return 'Mật khẩu hiện tại không đúng.'
-    if (error.code === 'PASSWORD_TOO_SHORT') return 'Mật khẩu mới cần có ít nhất 8 ký tự.'
-    if (error.code === 'PASSWORD_TOO_LONG') return 'Mật khẩu mới không được dài quá 128 ký tự.'
+    if (error.code === 'INVALID_PASSWORD') return m.wrongCurrent
+    if (error.code === 'PASSWORD_TOO_SHORT') return m.newTooShort
+    if (error.code === 'PASSWORD_TOO_LONG') return m.newTooLong
   }
-  return 'Không thể đổi mật khẩu. Vui lòng thử lại.'
+  return m.changeFailed
 }
 
 export function SecuritySettings({ apiMode }: { apiMode: ApiMode }) {
+  const { account: m, authForms } = useMessages()
   const currentPasswordId = useId()
   const newPasswordId = useId()
   const confirmPasswordId = useId()
@@ -56,12 +60,12 @@ export function SecuritySettings({ apiMode }: { apiMode: ApiMode }) {
     setPasswordChanged(false)
 
     const found: FieldErrors<PasswordField> = {
-      current: currentPassword ? undefined : 'Vui lòng nhập mật khẩu hiện tại.',
-      new: validateNewPassword(newPassword),
+      current: currentPassword ? undefined : m.enterCurrent,
+      new: validateNewPassword(newPassword, authForms.validation),
       confirm: !confirmPassword
-        ? 'Vui lòng nhập lại mật khẩu mới.'
+        ? m.enterConfirm
         : newPassword !== confirmPassword
-          ? 'Mật khẩu xác nhận chưa khớp.'
+          ? m.mismatch
           : undefined,
     }
     setErrors(found)
@@ -77,7 +81,7 @@ export function SecuritySettings({ apiMode }: { apiMode: ApiMode }) {
       revokeOtherSessions: true,
     })
     if (!request.success) {
-      setPasswordError('Mật khẩu mới cần dài từ 8 đến 128 ký tự.')
+      setPasswordError(m.lengthRule)
       return
     }
 
@@ -89,7 +93,7 @@ export function SecuritySettings({ apiMode }: { apiMode: ApiMode }) {
       setConfirmPassword('')
       setPasswordChanged(true)
     } catch (error) {
-      setPasswordError(passwordChangeError(error))
+      setPasswordError(passwordChangeError(error, m))
     } finally {
       setPasswordSubmitting(false)
     }
@@ -107,17 +111,15 @@ export function SecuritySettings({ apiMode }: { apiMode: ApiMode }) {
   }
 
   if (status === 'loading') {
-    return <AuthStatusBanner variant="info">Đang kiểm tra phiên đăng nhập…</AuthStatusBanner>
+    return <AuthStatusBanner variant="info">{m.checking}</AuthStatusBanner>
   }
 
   if (status === 'unavailable') {
     return (
       <div className="flex flex-col items-start gap-4">
-        <AuthStatusBanner variant="error">
-          Chưa thể kiểm tra trạng thái đăng nhập. Thử tải lại trước khi tiếp tục.
-        </AuthStatusBanner>
+        <AuthStatusBanner variant="error">{m.unavailable}</AuthStatusBanner>
         <Button variant="secondary" className="min-h-11" onClick={() => void refreshSession()}>
-          Thử lại
+          {m.retry}
         </Button>
       </div>
     )
@@ -127,16 +129,14 @@ export function SecuritySettings({ apiMode }: { apiMode: ApiMode }) {
     return (
       <Card className="flex flex-col items-start gap-4 p-5 sm:p-6">
         {signedOutEverywhere ? (
-          <AuthStatusBanner variant="success">Đã đăng xuất khỏi mọi thiết bị.</AuthStatusBanner>
+          <AuthStatusBanner variant="success">{m.signedOutAll}</AuthStatusBanner>
         ) : null}
-        <p className="text-sm text-muted-foreground">
-          Đăng nhập để đổi mật khẩu hoặc kết thúc các phiên đang hoạt động.
-        </p>
+        <p className="text-sm text-muted-foreground">{m.signInPrompt}</p>
         <Link
           href="/login"
           className={buttonClasses({ variant: 'primary', size: 'md', className: 'min-h-11' })}
         >
-          Đăng nhập
+          {m.signIn}
         </Link>
       </Card>
     )
@@ -148,16 +148,13 @@ export function SecuritySettings({ apiMode }: { apiMode: ApiMode }) {
         <section aria-labelledby="change-password-heading">
           <header className="mb-5">
             <h2 id="change-password-heading" className="text-lg font-semibold tracking-tight">
-              Đổi mật khẩu
+              {m.changeTitle}
             </h2>
-            <p className="mt-1 text-sm text-muted-foreground">
-              Đổi mật khẩu sẽ giữ phiên trên thiết bị này và yêu cầu đăng nhập lại trên các thiết bị
-              khác.
-            </p>
+            <p className="mt-1 text-sm text-muted-foreground">{m.changeNote}</p>
           </header>
 
           <form onSubmit={submitPasswordChange} noValidate className="flex flex-col gap-5">
-            <Field label="Mật khẩu hiện tại" htmlFor={currentPasswordId} error={errors.current}>
+            <Field label={m.current} htmlFor={currentPasswordId} error={errors.current}>
               <Input
                 id={currentPasswordId}
                 type="password"
@@ -172,12 +169,7 @@ export function SecuritySettings({ apiMode }: { apiMode: ApiMode }) {
                 }}
               />
             </Field>
-            <Field
-              label="Mật khẩu mới"
-              htmlFor={newPasswordId}
-              hint="Từ 8 đến 128 ký tự."
-              error={errors.new}
-            >
+            <Field label={m.newPassword} htmlFor={newPasswordId} hint={m.hint} error={errors.new}>
               <Input
                 id={newPasswordId}
                 type="password"
@@ -192,7 +184,7 @@ export function SecuritySettings({ apiMode }: { apiMode: ApiMode }) {
                 }}
               />
             </Field>
-            <Field label="Xác nhận mật khẩu mới" htmlFor={confirmPasswordId} error={errors.confirm}>
+            <Field label={m.confirm} htmlFor={confirmPasswordId} error={errors.confirm}>
               <Input
                 id={confirmPasswordId}
                 type="password"
@@ -211,9 +203,7 @@ export function SecuritySettings({ apiMode }: { apiMode: ApiMode }) {
               <AuthStatusBanner variant="error">{passwordError}</AuthStatusBanner>
             ) : null}
             {passwordChanged ? (
-              <AuthStatusBanner variant="success">
-                Đã đổi mật khẩu. Các thiết bị khác cần đăng nhập lại.
-              </AuthStatusBanner>
+              <AuthStatusBanner variant="success">{m.changed}</AuthStatusBanner>
             ) : null}
             <Button
               type="submit"
@@ -222,7 +212,7 @@ export function SecuritySettings({ apiMode }: { apiMode: ApiMode }) {
               disabled={pendingAction !== null}
               loading={passwordSubmitting}
             >
-              Đổi mật khẩu
+              {m.changeTitle}
             </Button>
           </form>
         </section>
@@ -232,15 +222,13 @@ export function SecuritySettings({ apiMode }: { apiMode: ApiMode }) {
         <section aria-labelledby="sign-out-everywhere-heading">
           <header className="mb-4">
             <h2 id="sign-out-everywhere-heading" className="text-lg font-semibold tracking-tight">
-              Phiên đăng nhập
+              {m.sessions}
             </h2>
-            <p className="mt-1 text-sm text-muted-foreground">
-              Thao tác này kết thúc phiên trên mọi thiết bị, kể cả thiết bị hiện tại.
-            </p>
+            <p className="mt-1 text-sm text-muted-foreground">{m.sessionsNote}</p>
           </header>
           {confirmingSignOutEverywhere ? (
             <div className="flex flex-col items-start gap-3">
-              <p className="text-sm font-medium">Bạn muốn đăng xuất khỏi mọi thiết bị?</p>
+              <p className="text-sm font-medium">{m.askAll}</p>
               <div className="flex flex-wrap gap-3">
                 <Button
                   variant="danger"
@@ -249,7 +237,7 @@ export function SecuritySettings({ apiMode }: { apiMode: ApiMode }) {
                   loading={pendingAction === 'signOutEverywhere'}
                   onClick={() => void confirmSignOutEverywhere()}
                 >
-                  Xác nhận đăng xuất
+                  {m.confirmAll}
                 </Button>
                 <Button
                   variant="secondary"
@@ -257,7 +245,7 @@ export function SecuritySettings({ apiMode }: { apiMode: ApiMode }) {
                   disabled={passwordSubmitting || pendingAction !== null}
                   onClick={() => setConfirmingSignOutEverywhere(false)}
                 >
-                  Hủy
+                  {m.cancel}
                 </Button>
               </div>
             </div>
@@ -268,7 +256,7 @@ export function SecuritySettings({ apiMode }: { apiMode: ApiMode }) {
               disabled={passwordSubmitting || pendingAction !== null}
               onClick={() => setConfirmingSignOutEverywhere(true)}
             >
-              Đăng xuất mọi thiết bị
+              {m.signOutAll}
             </Button>
           )}
         </section>

@@ -2,9 +2,11 @@
 
 import { useState } from 'react'
 import type { DemoGuide } from '../../../features/demo/demo-manifest'
+import { useMessages } from '../../../i18n/client'
 
 export function DemoCopyButton({ label, value }: { label: string; value: string }) {
   const [status, setStatus] = useCopyStatus()
+  const m = useMessages().demo.guide
 
   async function copy() {
     try {
@@ -48,7 +50,7 @@ export function DemoCopyButton({ label, value }: { label: string; value: string 
       className="inline-flex min-h-11 items-center justify-center rounded-badge border border-border bg-card px-3 text-sm font-medium hover:bg-muted focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring"
     >
       <span aria-live="polite">
-        {status === 'copied' ? 'Đã sao chép' : status === 'failed' ? 'Không thể sao chép' : label}
+        {status === 'copied' ? m.copied : status === 'failed' ? m.copyFailed : label}
       </span>
     </button>
   )
@@ -60,11 +62,12 @@ function useCopyStatus() {
 }
 
 export function DemoGuideContent({ guide }: { guide: DemoGuide }) {
+  const m = useMessages().demo.guide
   return (
     <div className="flex flex-col gap-7">
       <section aria-labelledby="demo-requirements-title">
         <h3 id="demo-requirements-title" className="text-base font-semibold">
-          Yêu cầu
+          {m.requirements}
         </h3>
         <ul className="mt-3 list-inside list-disc space-y-2 text-sm leading-6 text-muted-foreground">
           {guide.requirements.map((requirement) => (
@@ -75,7 +78,7 @@ export function DemoGuideContent({ guide }: { guide: DemoGuide }) {
 
       <section aria-labelledby="demo-install-title">
         <h3 id="demo-install-title" className="text-base font-semibold">
-          Cài đặt
+          {m.install}
         </h3>
         <p className="mt-3 text-sm leading-6 text-muted-foreground">{guide.install}</p>
       </section>
@@ -83,9 +86,9 @@ export function DemoGuideContent({ guide }: { guide: DemoGuide }) {
       <section aria-labelledby="demo-usage-title">
         <div className="flex flex-wrap items-center justify-between gap-3">
           <h3 id="demo-usage-title" className="text-base font-semibold">
-            Cách dùng
+            {m.usage}
           </h3>
-          <DemoCopyButton label="Sao chép ví dụ" value={guide.usage} />
+          <DemoCopyButton label={m.copyExample} value={guide.usage} />
         </div>
         <pre className="mt-3 max-h-80 overflow-auto rounded-card border border-border bg-muted p-4 font-mono text-xs leading-5">
           <code>{guide.usage}</code>
@@ -102,9 +105,9 @@ export function DemoGuideContent({ guide }: { guide: DemoGuide }) {
               <thead className="bg-muted text-muted-foreground">
                 <tr>
                   <th className="w-[18%] p-2 font-medium sm:p-3">Prop</th>
-                  <th className="w-[24%] p-2 font-medium sm:p-3">Kiểu</th>
-                  <th className="w-[18%] p-2 font-medium sm:p-3">Mặc định</th>
-                  <th className="p-2 font-medium sm:p-3">Mô tả</th>
+                  <th className="w-[24%] p-2 font-medium sm:p-3">{m.type}</th>
+                  <th className="w-[18%] p-2 font-medium sm:p-3">{m.defaultValue}</th>
+                  <th className="p-2 font-medium sm:p-3">{m.description}</th>
                 </tr>
               </thead>
               <tbody className="divide-y divide-border">
@@ -117,7 +120,7 @@ export function DemoGuideContent({ guide }: { guide: DemoGuide }) {
                       {prop.type}
                     </td>
                     <td className="break-words p-2 text-muted-foreground sm:p-3">
-                      {prop.defaultValue ?? 'Không có'}
+                      {prop.defaultValue ?? m.noDefault}
                     </td>
                     <td className="break-words p-2 leading-5 text-muted-foreground sm:p-3">
                       {prop.description}
@@ -133,7 +136,7 @@ export function DemoGuideContent({ guide }: { guide: DemoGuide }) {
       {guide.behavior.length > 0 ? (
         <section aria-labelledby="demo-behavior-title">
           <h3 id="demo-behavior-title" className="text-base font-semibold">
-            Tương tác
+            {m.behavior}
           </h3>
           <ul className="mt-3 list-inside list-disc space-y-2 text-sm leading-6 text-muted-foreground">
             {guide.behavior.map((behavior) => (
@@ -145,7 +148,7 @@ export function DemoGuideContent({ guide }: { guide: DemoGuide }) {
 
       <section aria-labelledby="demo-license-title">
         <h3 id="demo-license-title" className="text-base font-semibold">
-          License
+          {m.license}
         </h3>
         <p className="mt-2 text-sm text-muted-foreground">{guide.license}</p>
       </section>

@@ -13,6 +13,7 @@ import {
   useRef,
   useSyncExternalStore,
 } from 'react'
+import { useMessages } from '../../../i18n/client'
 import { tweenTo } from '../../../lib/gsap'
 import { currentTheme, restoreTheme, subscribeTheme, type Theme } from '../../../lib/theme'
 import { IconButton } from '../../ui/icon-button'
@@ -24,6 +25,7 @@ const serverTheme = (): Theme => 'light'
 
 export function ThemeToggle({ className = '' }: { className?: string }) {
   const theme = useSyncExternalStore(subscribeTheme, currentTheme, serverTheme)
+  const m = useMessages().layout
   const iconRef = useRef<SVGSVGElement>(null)
   const settled = useRef(false)
   const maskId = `theme-moon-${useId().replace(/[^a-zA-Z0-9]/g, '')}`
@@ -62,7 +64,7 @@ export function ThemeToggle({ className = '' }: { className?: string }) {
 
   return (
     <IconButton
-      label={theme === 'dark' ? 'Chuyển sang nền sáng' : 'Chuyển sang nền tối'}
+      label={theme === 'dark' ? m.toLight : m.toDark}
       onClick={toggle}
       className={className}
     >

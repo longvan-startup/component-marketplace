@@ -4,12 +4,14 @@ import type { RegistryResponse } from '@marketplace/shared'
 import { useCallback, useEffect, useRef, useState } from 'react'
 import { getCatalogRegistryRelease } from '../../../features/catalog/catalog-registry-release'
 import type { ApiMode, CatalogItem } from '../../../features/catalog/catalog-source'
+import { useMessages } from '../../../i18n/client'
 import { DemoCopyButton } from './demo-guide-content'
 
 type RegistryRelease = RegistryResponse['item']
 type SourceStatus = 'loading' | 'ready' | 'unavailable' | 'mock' | 'restricted'
 
 export function DemoSourceFiles({ item, sourceMode }: { item: CatalogItem; sourceMode: ApiMode }) {
+  const m = useMessages().demo.source
   const [release, setRelease] = useState<RegistryRelease | null>(null)
   const [status, setStatus] = useState<SourceStatus>(
     sourceMode === 'mock' ? 'mock' : item.accessTier === 'free' ? 'loading' : 'restricted',
@@ -56,47 +58,42 @@ export function DemoSourceFiles({ item, sourceMode }: { item: CatalogItem; sourc
       <div className="flex flex-wrap items-start justify-between gap-3">
         <div>
           <h3 id="demo-source-title" className="text-base font-semibold">
-            Source release
+            {m.title}
           </h3>
           {release ? (
-            <p className="mt-1 text-xs text-muted-foreground">Phiên bản {release.version}</p>
+            <p className="mt-1 text-xs text-muted-foreground">{m.version(release.version)}</p>
           ) : null}
         </div>
         {selectedFile ? (
-          <DemoCopyButton label={`Sao chép ${selectedFile.path}`} value={selectedFile.content} />
+          <DemoCopyButton label={m.copy(selectedFile.path)} value={selectedFile.content} />
         ) : null}
       </div>
 
       {status === 'loading' ? (
         <p role="status" className="mt-3 text-sm text-muted-foreground">
-          Đang tải source release…
+          {m.loading}
         </p>
       ) : status === 'mock' ? (
-        <p className="mt-3 text-sm leading-6 text-muted-foreground">
-          Source release được tải khi catalog chạy ở chế độ live. Ví dụ sử dụng và props vẫn có sẵn
-          ở phía trên.
-        </p>
+        <p className="mt-3 text-sm leading-6 text-muted-foreground">{m.mockMode}</p>
       ) : status === 'restricted' ? (
-        <p className="mt-3 text-sm leading-6 text-muted-foreground">
-          Source release hiện chỉ được cung cấp cho component Free.
-        </p>
+        <p className="mt-3 text-sm leading-6 text-muted-foreground">{m.restricted}</p>
       ) : status === 'unavailable' ? (
         <div className="mt-3 flex flex-wrap items-center justify-between gap-3">
           <p role="status" className="max-w-2xl text-sm leading-6 text-muted-foreground">
-            Không tải được source khớp với phiên bản catalog. Kiểm tra kết nối rồi thử lại.
+            {m.failed}
           </p>
           <button
             type="button"
             onClick={() => void loadRelease()}
             className="min-h-11 rounded-badge px-3 text-sm font-medium text-primary hover:bg-muted focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring"
           >
-            Thử tải lại
+            {m.reload}
           </button>
         </div>
       ) : selectedFile ? (
         <>
           <fieldset className="mt-4 flex flex-wrap gap-2">
-            <legend className="sr-only">Chọn file source</legend>
+            <legend className="sr-only">{m.chooseFile}</legend>
             {release?.files.map((file) => (
               <button
                 key={file.path}

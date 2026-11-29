@@ -27,18 +27,20 @@ export function NavLink({
 }
 
 /* A planned nav item whose route does not exist yet. It looks like a link and
-   shows "Sắp ra mắt" on hover, but it cannot be followed. */
+   shows `title` ("coming soon") on hover, but it cannot be followed. */
 export function ComingSoonLink({
   children,
+  title,
   className = '',
 }: {
   children: ReactNode
+  title: string
   className?: string
 }) {
   return (
     <span
       aria-disabled="true"
-      title="Sắp ra mắt"
+      title={title}
       className={`${NAV_LINK_BASE} cursor-not-allowed ${className}`}
     >
       {children}

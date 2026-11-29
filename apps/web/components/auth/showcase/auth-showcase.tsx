@@ -5,12 +5,13 @@
  * centre, and a headline. Purely decorative, so it is hidden from assistive tech,
  * ignores the pointer (apart from the dots) and is dropped below `lg`.
  */
-import { CATEGORY_LABEL, TIER_LABEL, tierVariant } from '../../../features/catalog/catalog-labels'
+import { TIER_LABEL, tierVariant } from '../../../features/catalog/catalog-labels'
 import {
   type CatalogItem,
   createMockCatalogSource,
   getCatalogSource,
 } from '../../../features/catalog/catalog-source'
+import { getMessages } from '../../../i18n/server'
 import { HeroBubbles } from '../../effects/hero-bubbles'
 import { HeroDotField } from '../../effects/hero-dot-field'
 import { ShowcaseCopy } from './showcase-copy'
@@ -34,13 +35,14 @@ async function loadOrbitCards(): Promise<OrbitCard[]> {
     items = (await createMockCatalogSource().list({ pageSize: ORBIT_CARD_COUNT })).items
   }
   if (items.length === 0) return []
+  const { catalog } = await getMessages()
   return Array.from({ length: ORBIT_CARD_COUNT }, (_, index) => {
     const item = items[index % items.length] as CatalogItem
     return {
       id: `${item.id}-${index}`,
       name: item.name,
-      author: item.author,
-      categoryLabel: CATEGORY_LABEL[item.category],
+      byline: catalog.byAuthor(item.author),
+      categoryLabel: catalog.categories[item.category],
       tierLabel: item.accessTier ? TIER_LABEL[item.accessTier] : undefined,
       tierVariant: item.accessTier ? tierVariant(item.accessTier) : undefined,
       image: ARTWORK[index % ARTWORK.length] as string,

@@ -3,6 +3,7 @@
 import { useEffect, useState } from 'react'
 import type { ImageAccordionItem } from '../../components/catalog/image-accordion'
 import { ImageAccordion } from '../../components/catalog/image-accordion'
+import { useMessages } from '../../i18n/client'
 import { DEMO_CHANNEL, DEMO_PROTOCOL_VERSION, parseDemoMessage } from './demo-bridge'
 
 const SANDBOX_RUNTIME_STYLES = `
@@ -48,6 +49,7 @@ const SANDBOX_RUNTIME_STYLES = `
 /** Runs the gallery inside the catalog demo iframe. */
 export function ImageAccordionRuntime({ items }: { items: readonly ImageAccordionItem[] }) {
   const [values, setValues] = useState({ open: 50, reach: 35, bounce: 10, gap: 8 })
+  const m = useMessages().demo.runtime
 
   useEffect(() => {
     const onMessage = (event: MessageEvent) => {
@@ -79,8 +81,8 @@ export function ImageAccordionRuntime({ items }: { items: readonly ImageAccordio
         <div className="h-[min(560px,calc(100svh-32px))] w-full max-w-5xl luva-image-accordion-runtime__frame">
           <ImageAccordion
             items={items}
-            prompt="Di chuột hoặc chọn một ảnh"
-            countLabel="ảnh"
+            prompt={m.accordionPrompt}
+            countLabel={m.accordionCount}
             {...values}
           />
         </div>

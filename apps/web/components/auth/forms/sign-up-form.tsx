@@ -6,19 +6,16 @@
  * in: we show a "check your inbox" banner instead of redirecting.
  */
 import { useEffect, useId, useState } from 'react'
-
-const RESEND_COOLDOWN_SECONDS = 30
-
 import { type ApiMode, AuthRequestError, getAuthSource } from '../../../features/auth/auth-source'
 import {
   type FieldErrors,
   hasErrors,
-  TERMS_REQUIRED_MESSAGE,
   validateEmail,
   validateName,
   validateNewPassword,
 } from '../../../features/auth/form-validation'
 import { verifyEmailCallbackUrl } from '../../../features/auth/safe-callback-url'
+import { useMessages } from '../../../i18n/client'
 import { Button } from '../../ui/button'
 import { Checkbox } from '../../ui/checkbox'
 import { Field } from '../../ui/field'
@@ -27,16 +24,20 @@ import { AuthStatusBanner } from '../auth-status-banner'
 import { PasswordInput } from '../password-input'
 import { focusFirstInvalid } from './focus-first-invalid'
 
-function signUpErrorMessage(error: unknown): string {
+const RESEND_COOLDOWN_SECONDS = 30
+
+type Words = ReturnType<typeof useMessages>['authForms']
+
+function signUpErrorMessage(error: unknown, m: Words): string {
   if (error instanceof AuthRequestError) {
     if (error.code?.startsWith('USER_ALREADY_EXISTS')) {
-      return 'Email này đã có tài khoản. Hãy đăng nhập hoặc dùng email khác.'
+      return m.alreadyExists
     }
-    if (error.code === 'INVALID_EMAIL') return 'Email không hợp lệ.'
-    if (error.code === 'PASSWORD_TOO_SHORT') return 'Mật khẩu cần tối thiểu 8 ký tự.'
-    if (error.code === 'PASSWORD_TOO_LONG') return 'Mật khẩu tối đa 128 ký tự.'
+    if (error.code === 'INVALID_EMAIL') return m.validation.emailInvalid
+    if (error.code === 'PASSWORD_TOO_SHORT') return m.validation.passwordShort(8)
+    if (error.code === 'PASSWORD_TOO_LONG') return m.passwordTooLong
   }
-  return 'Có lỗi xảy ra, thử lại sau.'
+  return m.genericError
 }
 
 type SignUpField = 'name' | 'email' | 'password' | 'terms'
@@ -44,6 +45,7 @@ type SignUpField = 'name' | 'email' | 'password' | 'terms'
 type FormState = { kind: 'idle' | 'submitting' | 'done' | 'error'; message?: string }
 
 export function SignUpForm({ apiMode }: { apiMode: ApiMode }) {
+  const m = useMessages().authForms
   const nameId = useId()
   const emailId = useId()
   const passwordId = useId()
@@ -78,10 +80,10 @@ export function SignUpForm({ apiMode }: { apiMode: ApiMode }) {
   async function submit(event: React.FormEvent<HTMLFormElement>) {
     event.preventDefault()
     const found: FieldErrors<SignUpField> = {
-      name: validateName(name),
-      email: validateEmail(email),
-      password: validateNewPassword(password),
-      terms: agreed ? undefined : TERMS_REQUIRED_MESSAGE,
+      name: validateName(name, m.validation),
+      email: validateEmail(email, m.validation),
+      password: validateNewPassword(password, m.validation),
+      terms: agreed ? undefined : m.validation.terms,
     }
     setErrors(found)
     if (hasErrors(found)) {
@@ -97,7 +99,7 @@ export function SignUpForm({ apiMode }: { apiMode: ApiMode }) {
       )
       setState({ kind: 'done' })
     } catch (caught) {
-      setState({ kind: 'error', message: signUpErrorMessage(caught) })
+      setState({ kind: 'error', message: signUpErrorMessage(caught, m) })
     }
   }
 
@@ -105,9 +107,7 @@ export function SignUpForm({ apiMode }: { apiMode: ApiMode }) {
     return (
       <div className="flex flex-col gap-4">
         <AuthStatusBanner variant="success">
-          {apiMode === 'live'
-            ? `Tài khoản đã được tạo. Kiểm tra hộp thư ${email.trim()} và bấm link xác minh trước khi đăng nhập.`
-            : 'Chế độ demo: chưa có tài khoản thật và không có email nào được gửi đi.'}
+          {apiMode === 'live' ? m.created(email.trim()) : m.demoMode}
         </AuthStatusBanner>
         {apiMode === 'live' && (
           <>
@@ -117,15 +117,13 @@ export function SignUpForm({ apiMode }: { apiMode: ApiMode }) {
               disabled={cooldown > 0}
               onClick={resendLink}
             >
-              {cooldown > 0 ? `Gửi lại sau ${cooldown} giây` : 'Gửi lại email xác minh'}
+              {cooldown > 0 ? m.resendIn(cooldown) : m.resend}
             </Button>
             {resend === 'sent' && (
-              <p className="text-center text-xs text-muted-foreground">
-                Đã gửi lại (nếu email chưa xác minh).
-              </p>
+              <p className="text-center text-xs text-muted-foreground">{m.resent}</p>
             )}
             {resend === 'error' && (
-              <AuthStatusBanner variant="error">Có lỗi xảy ra, thử lại sau.</AuthStatusBanner>
+              <AuthStatusBanner variant="error">{m.genericError}</AuthStatusBanner>
             )}
           </>
         )}
@@ -135,7 +133,7 @@ export function SignUpForm({ apiMode }: { apiMode: ApiMode }) {
 
   return (
     <form onSubmit={submit} noValidate className="flex flex-col gap-5">
-      <Field label="Họ và tên" htmlFor={nameId} error={errors.name}>
+      <Field label={m.name} htmlFor={nameId} error={errors.name}>
         <Input
           id={nameId}
           type="text"
@@ -146,10 +144,10 @@ export function SignUpForm({ apiMode }: { apiMode: ApiMode }) {
             setName(event.target.value)
             setErrors((prev) => ({ ...prev, name: undefined }))
           }}
-          placeholder="Nguyễn Văn A"
+          placeholder={m.namePlaceholder}
         />
       </Field>
-      <Field label="Email" htmlFor={emailId} error={errors.email}>
+      <Field label={m.email} htmlFor={emailId} error={errors.email}>
         <Input
           id={emailId}
           type="email"
@@ -160,10 +158,10 @@ export function SignUpForm({ apiMode }: { apiMode: ApiMode }) {
             setEmail(event.target.value)
             setErrors((prev) => ({ ...prev, email: undefined }))
           }}
-          placeholder="ban@email.com"
+          placeholder={m.emailPlaceholder}
         />
       </Field>
-      <Field label="Mật khẩu" htmlFor={passwordId} error={errors.password}>
+      <Field label={m.password} htmlFor={passwordId} error={errors.password}>
         <PasswordInput
           id={passwordId}
           autoComplete="new-password"
@@ -174,7 +172,7 @@ export function SignUpForm({ apiMode }: { apiMode: ApiMode }) {
             setPassword(event.target.value)
             setErrors((prev) => ({ ...prev, password: undefined }))
           }}
-          placeholder="Tối thiểu 8 ký tự"
+          placeholder={m.minLength(8)}
         />
       </Field>
       {state.kind === 'error' && (
@@ -188,10 +186,10 @@ export function SignUpForm({ apiMode }: { apiMode: ApiMode }) {
           setAgreed(event.target.checked)
           setErrors((prev) => ({ ...prev, terms: undefined }))
         }}
-        label="Đồng ý Điều khoản và Chính sách bảo mật"
+        label={m.agree}
       />
       <Button type="submit" size="lg" className="w-full" loading={state.kind === 'submitting'}>
-        Tạo tài khoản
+        {m.createAccount}
       </Button>
     </form>
   )

@@ -4,14 +4,15 @@
  * #135 scope note), are listed; "Cộng đồng" from Figma waits for its route.
  */
 export const NAV_LINKS = [
-  { href: '/components', label: 'Danh mục' },
-  { href: '/pricing', label: 'Gói thành viên' },
+  { href: '/components', key: 'catalog' },
+  { href: '/pricing', key: 'pricing' },
 ] as const
 
 export const NAV_ACTIONS = {
-  login: { href: '/login', label: 'Đăng nhập' },
-  register: { href: '/register', label: 'Đăng ký' },
+  login: { href: '/login', key: 'login' },
+  register: { href: '/register', key: 'register' },
 } as const
 
-/* Planned sections: shown in the navbar, not followable until their route exists. */
-export const NAV_SOON = [{ label: 'Cộng đồng' }] as const
+/* Planned sections: shown in the navbar, not followable until their route exists.
+   Wording for every `key` is in i18n/messages/layout.ts. */
+export const NAV_SOON = [{ key: 'community' }] as const
