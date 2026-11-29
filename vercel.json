@@ -3,6 +3,9 @@
   "git": {
     "deploymentEnabled": false
   },
+  "env": {
+    "API_MODE": "mock"
+  },
   "services": {
     "api": {
       "root": "apps/api",

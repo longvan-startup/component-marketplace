@@ -64,7 +64,7 @@ trong `features/catalog/catalog-source.ts`.
 
 | Env | Ai đọc | Dùng khi nào |
 |---|---|---|
-| `API_MODE` | `catalog-source.ts` | `mock` (mặc định — dev/preview) \| `live` |
+| `API_MODE` | `catalog-source.ts` | `mock` (mặc định; Vercel đang pin `mock` cho demo) \| `live` |
 | `API_URL_INTERNAL` | `lib/api-client.ts` (SSR) | Binding tự inject từ `vercel.json` trên Vercel — **không set thủ công** |
 | `NEXT_PUBLIC_API_URL` | `lib/api-client.ts` (browser) | Khi API có domain công khai riêng; không set → same-origin `/api` |
 
