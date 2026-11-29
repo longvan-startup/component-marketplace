@@ -57,8 +57,8 @@ describeIntegration('registerStackedBars (PostgreSQL integration)', () => {
         expect(files.map((file) => file.path).sort()).toEqual([
           'LICENSE.txt',
           'README.md',
-          'stacked-bars.css',
           'stacked-bars-data.ts',
+          'stacked-bars.css',
           'stacked-bars.tsx',
         ])
         throw ROLLBACK
