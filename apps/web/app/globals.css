@@ -1,7 +1,8 @@
-/* Marketplace design tokens — minimal, single light theme (dark mode is a
-   future feature; do not add inversions ad hoc). Every token declared in the
-   @theme block below is emitted as a real CSS variable AND a utility
-   (bg-background, text-foreground, border-border, ring-ring, rounded-card, …). */
+/* Marketplace design tokens, light and dark. Every token declared in the @theme
+   block below is emitted as a real CSS variable AND a utility (bg-background,
+   text-foreground, border-border, ring-ring, rounded-card, …). The @theme values
+   are the light theme; the dark theme overrides the same names further down.
+   Style with tokens only, so components follow the theme without extra rules. */
 
 @import "tailwindcss";
 
@@ -56,6 +57,70 @@
   --color-muted-pressed: #dedee3;
   --color-danger-hover: #991414;
   --color-danger-pressed: #780f0f;
+  /* Surfaces that stay dark in both themes (auth showcase, dialog backdrop). */
+  --color-stage: #18181b;
+}
+
+:root {
+  /* How strong the hero bubbles are; lower on dark so the text stays readable. */
+  --hero-bubble-opacity: 1;
+}
+
+/* Dark theme: neutral near-black surfaces, lighter violet so text and buttons
+   keep their contrast. Selected by lib/theme.ts through <html data-theme>. */
+:root[data-theme="dark"] {
+  color-scheme: dark;
+  --hero-bubble-opacity: 0.55;
+  --color-background: #0b0b0d;
+  --color-foreground: #f4f4f5;
+  --color-card: #131316;
+  --color-card-foreground: #f4f4f5;
+  --color-muted: #1c1c21;
+  --color-muted-foreground: #a1a1aa;
+  --color-border: #2a2a31;
+  --color-primary: #a78bfa;
+  --color-primary-foreground: #14082e;
+  --color-accent: #34d399;
+  --color-accent-foreground: #052e1c;
+  --color-accent-2: #a78bfa;
+  --color-accent-2-foreground: #14082e;
+  --color-ring: #a78bfa;
+  --color-danger: #f87171;
+  --color-danger-foreground: #2b0a0a;
+  --color-primary-hover: #bba4fc;
+  --color-primary-pressed: #9370f5;
+  --color-primary-light: #c4b5fd;
+  --color-primary-dark: #7c3aed;
+  --color-muted-hover: #25252b;
+  --color-muted-pressed: #303038;
+  --color-danger-hover: #fa9393;
+  --color-danger-pressed: #ef5350;
+}
+
+/* Theme switch (components/layout/theme/theme-transition.ts): the old page stays
+   underneath while the new one is clipped to the growing tiles. The hold
+   animation keeps the transition open until the script ends it. */
+html[data-theme-switch]::view-transition-old(root),
+html[data-theme-switch]::view-transition-new(root) {
+  animation: none;
+  mix-blend-mode: normal;
+}
+
+html[data-theme-switch]::view-transition-old(root) {
+  animation: theme-hold 20s linear both;
+}
+
+html[data-theme-switch]::view-transition-new(root) {
+  clip-path: var(--theme-clip, none);
+}
+
+@keyframes theme-hold {
+  from {
+    opacity: 1;
+  }
+  to {
+    opacity: 1;
+  }
 }
 
 body {

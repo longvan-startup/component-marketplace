@@ -55,7 +55,7 @@ const DOT_PRESS_GRID = { spacing: 13, offset: 6.5, radius: 1.3 }
 export async function AuthShowcase() {
   const cards = await loadOrbitCards()
   return (
-    <aside aria-hidden="true" className="relative hidden overflow-hidden bg-foreground lg:block">
+    <aside aria-hidden="true" className="relative hidden overflow-hidden bg-stage lg:block">
       <div className="absolute inset-y-0 left-0 w-[220px] bg-gradient-to-r from-white/[0.18] to-transparent" />
       {/* The same moving bubbles and pressable dots as the home hero: the dots stay
           hidden until the mouse presses them. */}
