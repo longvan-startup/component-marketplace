@@ -1,11 +1,15 @@
+'use client'
+
 import { LoadingStatus, Skeleton } from '@/components/ui/skeleton'
+import { useMessages } from '@/i18n/client'
 
 /* Shown while any page under (site) streams. Generic on purpose: a page that
    needs its own shape adds a loading.tsx next to it. */
 export default function SiteLoading() {
+  const { loadingPage } = useMessages().common
   return (
     <section aria-busy="true" className="flex flex-col gap-8">
-      <LoadingStatus label="Đang tải trang…" />
+      <LoadingStatus label={loadingPage} />
       <div className="flex flex-col gap-3">
         <Skeleton className="h-8 w-64" />
         <Skeleton className="h-4 w-96 max-w-full" />

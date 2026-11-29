@@ -8,12 +8,14 @@
  * session resolves, so there is no layout jump for anonymous visitors.
  */
 import Link from 'next/link'
+import { useMessages } from '../../../i18n/client'
 import { Button, buttonClasses } from '../../ui/button'
 import { NAV_ACTIONS } from './nav-items'
 import { useNavSession } from './nav-session'
 
 export function NavAuth() {
   const { user, signOut, pendingAction } = useNavSession()
+  const m = useMessages().layout
 
   if (user) {
     return (
@@ -25,7 +27,7 @@ export function NavAuth() {
           href="/account/security"
           className={buttonClasses({ variant: 'ghost', size: 'sm', className: 'min-h-11' })}
         >
-          Bảo mật
+          {m.security}
         </Link>
         <Button
           variant="ghost"
@@ -34,7 +36,7 @@ export function NavAuth() {
           loading={pendingAction !== null}
           onClick={() => void signOut()}
         >
-          Đăng xuất
+          {m.signOut}
         </Button>
       </div>
     )
@@ -46,10 +48,10 @@ export function NavAuth() {
         href={NAV_ACTIONS.login.href}
         className={buttonClasses({ variant: 'ghost', size: 'sm' })}
       >
-        {NAV_ACTIONS.login.label}
+        {m.nav[NAV_ACTIONS.login.key]}
       </Link>
       <Link href={NAV_ACTIONS.register.href} className={buttonClasses({ size: 'sm' })}>
-        {NAV_ACTIONS.register.label}
+        {m.nav[NAV_ACTIONS.register.key]}
       </Link>
     </div>
   )

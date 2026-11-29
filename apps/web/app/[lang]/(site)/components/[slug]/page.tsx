@@ -2,14 +2,9 @@ import type { Metadata } from 'next'
 import { notFound } from 'next/navigation'
 import { Badge } from '@/components/ui/badge'
 import { Card } from '@/components/ui/card'
-import {
-  CATEGORY_LABEL,
-  CATEGORY_VARIANT,
-  STATUS_LABEL,
-  TIER_LABEL,
-  tierVariant,
-} from '@/features/catalog/catalog-labels'
+import { CATEGORY_VARIANT, TIER_LABEL, tierVariant } from '@/features/catalog/catalog-labels'
 import { getCatalogSource } from '@/features/catalog/catalog-source'
+import { getMessages } from '@/i18n/server'
 
 interface ComponentDetailProps {
   params: Promise<{ slug: string }>
@@ -22,9 +17,10 @@ async function loadComponent(slug: string) {
 export async function generateMetadata({ params }: ComponentDetailProps): Promise<Metadata> {
   const { slug } = await params
   const item = await loadComponent(slug)
-  if (!item) return { title: 'Component not found' }
+  const m = await getMessages()
+  if (!item) return { title: m.catalog.notFoundTitle }
   return {
-    title: `${item.name} — component`,
+    title: m.catalog.detailTitle(item.name),
     description: item.summary,
   }
 }
@@ -40,6 +36,7 @@ export default async function ComponentDetailPage({ params }: ComponentDetailPro
   const { slug } = await params
   const item = await loadComponent(slug)
   if (!item) notFound()
+  const m = await getMessages()
 
   return (
     <section className="flex flex-col gap-6">
@@ -50,11 +47,11 @@ export default async function ComponentDetailPage({ params }: ComponentDetailPro
           <p className="mt-3 max-w-2xl text-base leading-6">{item.summary}</p>
         </div>
         <div className="flex flex-wrap items-center gap-2">
-          <Badge variant={CATEGORY_VARIANT}>{CATEGORY_LABEL[item.category]}</Badge>
+          <Badge variant={CATEGORY_VARIANT}>{m.catalog.categories[item.category]}</Badge>
           {item.accessTier ? (
             <Badge variant={tierVariant(item.accessTier)}>{TIER_LABEL[item.accessTier]}</Badge>
           ) : null}
-          {item.isPublished ? <Badge variant="success">{STATUS_LABEL.published}</Badge> : null}
+          {item.isPublished ? <Badge variant="success">{m.catalog.status.published}</Badge> : null}
           <span className="font-mono text-xs text-muted-foreground">v{item.latestVersion}</span>
         </div>
       </header>
@@ -73,16 +70,16 @@ export default async function ComponentDetailPage({ params }: ComponentDetailPro
         </div>
         <dl className="grid grid-cols-2 gap-4 text-sm sm:grid-cols-3">
           <div>
-            <dt className="text-xs text-muted-foreground">Author</dt>
+            <dt className="text-xs text-muted-foreground">{m.catalog.author}</dt>
             <dd className="mt-1">@{item.author}</dd>
           </div>
           <div>
-            <dt className="text-xs text-muted-foreground">Latest version</dt>
+            <dt className="text-xs text-muted-foreground">{m.catalog.latestVersion}</dt>
             <dd className="mt-1 font-mono">{item.latestVersion}</dd>
           </div>
           <div>
-            <dt className="text-xs text-muted-foreground">Category</dt>
-            <dd className="mt-1">{item.category}</dd>
+            <dt className="text-xs text-muted-foreground">{m.catalog.category}</dt>
+            <dd className="mt-1">{m.catalog.categories[item.category]}</dd>
           </div>
         </dl>
       </Card>

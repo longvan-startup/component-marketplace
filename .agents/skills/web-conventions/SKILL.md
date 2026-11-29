@@ -47,7 +47,9 @@ animation, motion, or GSAP. Load `reactbits` only when the task names React
 Bits. A static control does not load a motion skill. The task-to-skill table
 in the root `AGENTS.md` is the source for this.
 
-User-facing copy in the UI is Vietnamese.
+The UI is bilingual, Vietnamese and English. Every user-facing string goes in
+`apps/web/i18n/messages/` with both languages, in the same change. Follow the
+"Ngôn ngữ" section of `apps/web/AGENTS.md`; its tracking issue stays open.
 
 ## 5. Quality gates (Definition of Done)
 

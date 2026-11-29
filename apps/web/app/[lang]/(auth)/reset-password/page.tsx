@@ -4,9 +4,10 @@ import { AuthHeading } from '@/components/auth/auth-shell'
 import { AuthStatusBanner } from '@/components/auth/auth-status-banner'
 import { ResetPasswordForm } from '@/components/auth/forms/reset-password-form'
 import { resolveApiMode } from '@/features/auth/auth-source'
+import { getMessages } from '@/i18n/server'
 
-export const metadata: Metadata = {
-  title: 'Đặt lại mật khẩu',
+export async function generateMetadata(): Promise<Metadata> {
+  return { title: (await getMessages()).auth.reset.title }
 }
 
 interface ResetPasswordPageProps {
@@ -23,22 +24,21 @@ export default async function ResetPasswordPage({ searchParams }: ResetPasswordP
   const params = await searchParams
   const token = typeof params.token === 'string' ? params.token : undefined
   const hasError = params.error !== undefined
+  const m = (await getMessages()).auth.reset
 
   return (
     <>
-      <AuthHeading title="Đặt lại mật khẩu" subtitle="Chọn mật khẩu mới cho tài khoản của bạn." />
+      <AuthHeading title={m.title} subtitle={m.subtitle} />
       {token && !hasError ? (
         <ResetPasswordForm token={token} apiMode={resolveApiMode()} />
       ) : (
         <div className="flex flex-col gap-4">
-          <AuthStatusBanner variant="error">
-            Link đã hết hạn hoặc không hợp lệ — yêu cầu link mới.
-          </AuthStatusBanner>
+          <AuthStatusBanner variant="error">{m.expired}</AuthStatusBanner>
           <Link
             href="/forgot-password"
             className="inline-flex min-h-11 w-fit items-center text-sm font-medium text-primary hover:text-primary/90 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring"
           >
-            Yêu cầu link mới →
+            {m.requestNew}
           </Link>
         </div>
       )}

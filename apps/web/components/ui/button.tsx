@@ -8,6 +8,7 @@
  * control for empty/invalid state.
  */
 import type { ButtonHTMLAttributes } from 'react'
+import { LoadingLabel } from './loading-label'
 
 const BUTTON_VARIANTS = {
   primary: 'bg-primary text-primary-foreground hover:bg-primary-hover active:bg-primary-pressed',
@@ -50,7 +51,7 @@ export function Button({
   variant,
   size,
   loading = false,
-  loadingLabel = 'Đang xử lý…',
+  loadingLabel,
   disabled,
   className,
   ...rest
@@ -61,7 +62,7 @@ export function Button({
       disabled={disabled || loading}
       className={buttonClasses({ variant, size, className })}
     >
-      {loading ? loadingLabel : children}
+      {loading ? (loadingLabel ?? <LoadingLabel />) : children}
     </button>
   )
 }

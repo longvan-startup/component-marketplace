@@ -8,6 +8,8 @@
 import { lazy, Suspense, useEffect, useRef, useState } from 'react'
 import type { ApiMode, CatalogItem } from '../../../features/catalog/catalog-source'
 import type { DemoManifest } from '../../../features/demo/demo-manifest'
+import { useLocale, useMessages } from '../../../i18n/client'
+import { localizedDemoSrc } from '../../../i18n/config'
 import {
   ImageAccordionCardPoster,
   StackedBarsCardPoster,
@@ -35,6 +37,8 @@ export function DemoPreview({
   item: CatalogItem
   sourceMode: ApiMode
 }) {
+  const m = useMessages().demo
+  const locale = useLocale()
   const containerRef = useRef<HTMLDivElement>(null)
   const [slot] = useState(() => Symbol('demo-slot'))
   const [inView, setInView] = useState(false)
@@ -86,7 +90,7 @@ export function DemoPreview({
   if (!demo) {
     return (
       <div className="flex h-48 items-center justify-center bg-muted text-sm text-muted-foreground">
-        Chưa có demo
+        {m.none}
       </div>
     )
   }
@@ -101,22 +105,22 @@ export function DemoPreview({
         <StackedBarsCardPoster />
       ) : live ? (
         <iframe
-          src={demo.src}
-          title={`Demo ${item.name}`}
+          src={localizedDemoSrc(demo.src, locale)}
+          title={m.frameTitle(item.name)}
           sandbox="allow-scripts"
           tabIndex={-1}
           className="h-full w-full border-0"
         />
       ) : (
         <span className="flex h-full items-center justify-center text-xs text-muted-foreground">
-          {reducedMotion ? 'Demo tạm dừng theo cài đặt giảm chuyển động' : 'Chạm để xem demo'}
+          {reducedMotion ? m.pausedForMotion : m.tapToView}
         </span>
       )}
       <button
         ref={openerRef}
         type="button"
         onClick={() => setOpen(true)}
-        aria-label={`Mở demo ${item.name}`}
+        aria-label={m.open(item.name)}
         className="absolute inset-0 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-inset focus-visible:ring-ring"
       />
       {open ? (

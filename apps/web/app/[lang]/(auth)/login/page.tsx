@@ -5,9 +5,10 @@ import { SignInForm } from '@/components/auth/forms/sign-in-form'
 import { SocialButtons } from '@/components/auth/forms/social-buttons'
 import { loadSocialProviders, resolveApiMode } from '@/features/auth/auth-source'
 import { isSocialSignInError } from '@/features/auth/safe-callback-url'
+import { getMessages } from '@/i18n/server'
 
-export const metadata: Metadata = {
-  title: 'Đăng nhập',
+export async function generateMetadata(): Promise<Metadata> {
+  return { title: (await getMessages()).auth.login.title }
 }
 
 interface LoginPageProps {
@@ -20,18 +21,19 @@ export default async function LoginPage({ searchParams }: LoginPageProps) {
   const params = await searchParams
   const apiMode = resolveApiMode()
   const providers = await loadSocialProviders(apiMode)
+  const m = (await getMessages()).auth.login
   return (
     <>
-      <AuthHeading title="Đăng nhập" subtitle="Chào mừng quay lại Luva UI." />
+      <AuthHeading title={m.title} subtitle={m.subtitle} />
       <SignInForm apiMode={apiMode} />
       <SocialButtons providers={providers} failed={isSocialSignInError(params.oauth)} />
       <p className="text-center text-[13px] text-muted-foreground">
-        Chưa có tài khoản?{' '}
+        {m.noAccount}{' '}
         <Link
           href="/register"
           className="rounded-sm font-medium text-primary hover:underline focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring"
         >
-          Đăng ký
+          {m.register}
         </Link>
       </p>
     </>

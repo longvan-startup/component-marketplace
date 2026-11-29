@@ -4,6 +4,8 @@ import type { RefObject } from 'react'
 import { useState } from 'react'
 import type { ApiMode, CatalogItem } from '../../../features/catalog/catalog-source'
 import type { DemoManifest, DemoValues } from '../../../features/demo/demo-manifest'
+import { useLocale, useMessages } from '../../../i18n/client'
+import { localizedDemoSrc } from '../../../i18n/config'
 import { IconButton } from '../../ui/icon-button'
 import { DemoCodePanel } from './demo-code-panel'
 import { KnobControls } from './knob-controls'
@@ -38,6 +40,8 @@ export function DemoBenchContent({
   onBackdropClick: (event: { clientX: number; clientY: number }) => void
 }) {
   const [view, setView] = useState<BenchView>('preview')
+  const { frameTitle, popup: m } = useMessages().demo
+  const locale = useLocale()
 
   return (
     // biome-ignore lint/a11y/useKeyWithClickEvents: Escape closes the native dialog; this click only handles the backdrop
@@ -59,7 +63,7 @@ export function DemoBenchContent({
           </div>
           {demo.guide ? (
             <fieldset className="col-start-1 row-start-2 flex min-w-0 w-full gap-1 rounded-badge bg-muted p-1 sm:col-span-1 sm:col-start-2 sm:row-start-1 sm:w-auto">
-              <legend className="sr-only">Chọn nội dung popup</legend>
+              <legend className="sr-only">{m.chooseView}</legend>
               <button
                 type="button"
                 aria-pressed={view === 'preview'}
@@ -68,7 +72,7 @@ export function DemoBenchContent({
                   view === 'preview' ? 'bg-card text-foreground' : 'text-muted-foreground'
                 }`}
               >
-                Xem trước
+                {m.preview}
               </button>
               <button
                 type="button"
@@ -78,13 +82,13 @@ export function DemoBenchContent({
                   view === 'code' ? 'bg-card text-foreground' : 'text-muted-foreground'
                 }`}
               >
-                Mã nguồn
+                {m.code}
               </button>
             </fieldset>
           ) : null}
           <IconButton
             ref={closeRef}
-            label="Đóng"
+            label={m.close}
             onClick={onClose}
             className={`col-start-2 row-start-1 sm:col-start-3 ${
               demo.guide ? 'row-start-2 sm:row-start-1' : ''
@@ -111,12 +115,12 @@ export function DemoBenchContent({
           ) : (
             // Stack the preview and controls on phones, and scroll on short viewports instead of clipping either pane.
             <div className="grid h-full min-h-0 overflow-y-auto grid-rows-[minmax(180px,1fr)_minmax(140px,0.8fr)] md:overflow-y-hidden md:grid-cols-[minmax(0,1fr)_320px] md:grid-rows-1">
-              <section aria-label="Bản xem trước" className="flex min-h-0 flex-col bg-zinc-950">
+              <section aria-label={m.previewLabel} className="flex min-h-0 flex-col bg-zinc-950">
                 {showFrame ? (
                   <iframe
                     ref={frameRef}
-                    src={demo.src}
-                    title={`Demo ${item.name}`}
+                    src={localizedDemoSrc(demo.src, locale)}
+                    title={frameTitle(item.name)}
                     sandbox="allow-scripts"
                     className="h-full min-h-0 w-full flex-1 border-0"
                   />
@@ -125,13 +129,13 @@ export function DemoBenchContent({
                     role="status"
                     className="flex h-full items-center justify-center text-sm text-white/80"
                   >
-                    Đang tải bản xem trước…
+                    {m.loadingPreview}
                   </p>
                 )}
               </section>
 
               <aside className="min-h-0 overflow-y-auto border-t border-border bg-card p-4 sm:p-5 md:border-l md:border-t-0">
-                <h3 className="text-sm font-semibold">Thử điều chỉnh</h3>
+                <h3 className="text-sm font-semibold">{m.tune}</h3>
                 <p className="mt-2 text-sm leading-6 text-muted-foreground">{item.summary}</p>
                 {demo.knobs.length > 0 ? (
                   <div className="mt-5 border-t border-border pt-5">
@@ -139,7 +143,7 @@ export function DemoBenchContent({
                   </div>
                 ) : (
                   <p className="mt-5 border-t border-border pt-5 text-sm text-muted-foreground">
-                    Component này không có tuỳ chỉnh trong bản demo.
+                    {m.noKnobs}
                   </p>
                 )}
               </aside>

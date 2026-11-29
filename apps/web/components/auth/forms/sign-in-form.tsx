@@ -15,6 +15,7 @@ import {
   validateCurrentPassword,
   validateEmail,
 } from '../../../features/auth/form-validation'
+import { useMessages } from '../../../i18n/client'
 import { Button } from '../../ui/button'
 import { Field } from '../../ui/field'
 import { Input } from '../../ui/input'
@@ -22,20 +23,23 @@ import { AuthStatusBanner } from '../auth-status-banner'
 import { PasswordInput } from '../password-input'
 import { focusFirstInvalid } from './focus-first-invalid'
 
-function signInErrorMessage(error: unknown): string {
+type Words = ReturnType<typeof useMessages>['authForms']
+
+function signInErrorMessage(error: unknown, m: Words): string {
   if (error instanceof AuthRequestError) {
     if (error.code === 'INVALID_EMAIL_OR_PASSWORD' || error.code === 'INVALID_EMAIL') {
-      return 'Email hoặc mật khẩu không đúng.'
+      return m.wrongCredentials
     }
     if (error.code === 'EMAIL_NOT_VERIFIED') {
-      return 'Email chưa được xác minh. Kiểm tra hộp thư để lấy link xác minh.'
+      return m.notVerified
     }
   }
-  return 'Có lỗi xảy ra, thử lại sau.'
+  return m.genericError
 }
 
 export function SignInForm({ apiMode }: { apiMode: ApiMode }) {
   const router = useRouter()
+  const m = useMessages().authForms
   const emailId = useId()
   const passwordId = useId()
   const [email, setEmail] = useState('')
@@ -47,8 +51,8 @@ export function SignInForm({ apiMode }: { apiMode: ApiMode }) {
   async function submit(event: React.FormEvent<HTMLFormElement>) {
     event.preventDefault()
     const found: FieldErrors<'email' | 'password'> = {
-      email: validateEmail(email),
-      password: validateCurrentPassword(password),
+      email: validateEmail(email, m.validation),
+      password: validateCurrentPassword(password, m.validation),
     }
     setErrors(found)
     if (hasErrors(found)) {
@@ -62,14 +66,14 @@ export function SignInForm({ apiMode }: { apiMode: ApiMode }) {
       router.push('/')
       router.refresh()
     } catch (caught) {
-      setError(signInErrorMessage(caught))
+      setError(signInErrorMessage(caught, m))
       setSubmitting(false)
     }
   }
 
   return (
     <form onSubmit={submit} noValidate className="flex flex-col gap-5">
-      <Field label="Email" htmlFor={emailId} error={errors.email}>
+      <Field label={m.email} htmlFor={emailId} error={errors.email}>
         <Input
           id={emailId}
           type="email"
@@ -80,10 +84,10 @@ export function SignInForm({ apiMode }: { apiMode: ApiMode }) {
             setEmail(event.target.value)
             setErrors((prev) => ({ ...prev, email: undefined }))
           }}
-          placeholder="ban@email.com"
+          placeholder={m.emailPlaceholder}
         />
       </Field>
-      <Field label="Mật khẩu" htmlFor={passwordId} error={errors.password}>
+      <Field label={m.password} htmlFor={passwordId} error={errors.password}>
         <PasswordInput
           id={passwordId}
           autoComplete="current-password"
@@ -93,18 +97,18 @@ export function SignInForm({ apiMode }: { apiMode: ApiMode }) {
             setPassword(event.target.value)
             setErrors((prev) => ({ ...prev, password: undefined }))
           }}
-          placeholder="Nhập mật khẩu"
+          placeholder={m.enterPassword}
         />
       </Field>
       <Link
         href="/forgot-password"
         className="-mt-2 w-fit self-end rounded-sm text-[13px] font-medium text-primary hover:underline focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring"
       >
-        Quên mật khẩu?
+        {m.forgot}
       </Link>
       {error && <AuthStatusBanner variant="error">{error}</AuthStatusBanner>}
       <Button type="submit" size="lg" className="w-full" loading={submitting}>
-        Đăng nhập
+        {m.signIn}
       </Button>
     </form>
   )

@@ -17,7 +17,8 @@ export const initialNavSessionState: NavSessionState = {
   actionError: null,
 }
 
-export const SESSION_ACTION_ERROR = 'Không thể đăng xuất. Vui lòng thử lại.'
+/** A code, not a sentence: the view shows it in the page's language. */
+export const SESSION_ACTION_ERROR = 'sign-out-failed'
 
 export type NavSessionEvent =
   | { type: 'session-loading' }

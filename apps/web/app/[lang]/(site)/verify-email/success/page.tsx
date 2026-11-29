@@ -1,8 +1,9 @@
 import type { Metadata } from 'next'
 import { VerifyEmailResult } from '@/components/auth/verify-email-result'
+import { getMessages } from '@/i18n/server'
 
-export const metadata: Metadata = {
-  title: 'Xác minh email',
+export async function generateMetadata(): Promise<Metadata> {
+  return { title: (await getMessages()).auth.verify.title }
 }
 
 interface VerifyEmailSuccessPageProps {

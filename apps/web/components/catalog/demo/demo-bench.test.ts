@@ -1,10 +1,15 @@
 import { expect, test } from 'bun:test'
-import { createElement } from 'react'
+import { type ComponentProps, createElement, type ReactNode } from 'react'
 import { renderToStaticMarkup } from 'react-dom/server'
+import { LocaleProvider } from '../../../i18n/client'
 import { MOCK_COMPONENTS } from '../../../mocks/components'
 import { MOCK_DEMOS } from '../../../mocks/demos'
 import { DemoBench } from './demo-bench'
 import { DemoCodePanel } from './demo-code-panel'
+
+/** Components read their wording from the provider, as under app/[lang]. */
+const inVietnamese = (node: ReactNode) =>
+  createElement(LocaleProvider, { locale: 'vi' } as ComponentProps<typeof LocaleProvider>, node)
 
 test('Bench keeps the preview and controls in a responsive dialog', () => {
   const demo = MOCK_DEMOS.find((entry) => entry.slug === 'shimmer-skeleton-block')
@@ -12,13 +17,15 @@ test('Bench keeps the preview and controls in a responsive dialog', () => {
   if (!demo || !item) throw new Error('Expected the Shimmer Skeleton demo fixture')
 
   const html = renderToStaticMarkup(
-    createElement(DemoBench, {
-      demo,
-      item,
-      sourceMode: 'mock',
-      originRef: { current: null },
-      onClose: () => {},
-    }),
+    inVietnamese(
+      createElement(DemoBench, {
+        demo,
+        item,
+        sourceMode: 'mock',
+        originRef: { current: null },
+        onClose: () => {},
+      }),
+    ),
   )
 
   expect(html).toContain('aria-label="Bản xem trước"')
@@ -33,13 +40,15 @@ test('Image Accordion dialog exposes a code and usage view', () => {
   if (!demo || !item) throw new Error('Expected the Image Accordion demo fixture')
 
   const html = renderToStaticMarkup(
-    createElement(DemoBench, {
-      demo,
-      item,
-      sourceMode: 'mock',
-      originRef: { current: null },
-      onClose: () => {},
-    }),
+    inVietnamese(
+      createElement(DemoBench, {
+        demo,
+        item,
+        sourceMode: 'mock',
+        originRef: { current: null },
+        onClose: () => {},
+      }),
+    ),
   )
 
   expect(html).toContain('Mã nguồn')
@@ -47,7 +56,7 @@ test('Image Accordion dialog exposes a code and usage view', () => {
   if (!demo.guide) throw new Error('Expected Image Accordion guide data')
 
   const codeMarkup = renderToStaticMarkup(
-    createElement(DemoCodePanel, { item, guide: demo.guide, sourceMode: 'mock' }),
+    inVietnamese(createElement(DemoCodePanel, { item, guide: demo.guide, sourceMode: 'mock' })),
   )
   expect(codeMarkup).toContain('Cách dùng')
   expect(codeMarkup).toContain('Props')
@@ -59,13 +68,15 @@ test('Stacked Bars is available in the shared bench with its guide and controls'
   if (!demo || !item) throw new Error('Expected the Stacked Bars demo fixture')
 
   const html = renderToStaticMarkup(
-    createElement(DemoBench, {
-      demo,
-      item,
-      sourceMode: 'mock',
-      originRef: { current: null },
-      onClose: () => {},
-    }),
+    inVietnamese(
+      createElement(DemoBench, {
+        demo,
+        item,
+        sourceMode: 'mock',
+        originRef: { current: null },
+        onClose: () => {},
+      }),
+    ),
   )
 
   expect(html).toContain('Mã nguồn')

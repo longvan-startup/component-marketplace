@@ -7,6 +7,7 @@
  * catalog. Reduced motion skips the tween and switches at once.
  */
 import { type FormEvent, useLayoutEffect, useRef, useState } from 'react'
+import { useMessages } from '../../../i18n/client'
 import { type GsapScopeApi, prefersReducedMotion, useGsapScope } from '../../../lib/gsap'
 import { IconButton } from '../../ui/icon-button'
 import { IconSearch } from '../../ui/icons'
@@ -18,6 +19,7 @@ const CLOSE_S = 0.5
 
 export function NavSearch({ className = '' }: { className?: string }) {
   const [open, setOpen] = useState(false)
+  const m = useMessages().layout
   const boxRef = useRef<HTMLDivElement>(null)
   const inputRef = useRef<HTMLInputElement>(null)
   const formRef = useRef<HTMLFormElement>(null)
@@ -93,7 +95,7 @@ export function NavSearch({ className = '' }: { className?: string }) {
       className={`flex h-11 shrink-0 items-center overflow-hidden rounded-badge ${open ? 'border border-border bg-card focus-within:border-ring focus-within:ring-1 focus-within:ring-ring' : ''} ${className}`}
     >
       <IconButton
-        label={open ? 'Đóng tìm kiếm' : 'Mở tìm kiếm'}
+        label={open ? m.closeSearch : m.openSearch}
         onClick={open ? collapse : expand}
         className="shrink-0"
       >
@@ -111,7 +113,7 @@ export function NavSearch({ className = '' }: { className?: string }) {
           ref={inputRef}
           type="search"
           name="q"
-          aria-label="Tìm kiếm component"
+          aria-label={m.searchComponents}
           onKeyDown={onKeyDown}
           onBlur={onBlur}
           className="h-full min-w-0 flex-1 bg-transparent text-base text-foreground outline-none"

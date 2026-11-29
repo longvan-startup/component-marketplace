@@ -4,6 +4,7 @@ import type { AuthUser } from '@marketplace/shared'
 import { useRouter } from 'next/navigation'
 import { createContext, useCallback, useContext, useEffect, useMemo, useReducer } from 'react'
 import { type ApiMode, getAuthSource } from '../../../features/auth/auth-source'
+import { useMessages } from '../../../i18n/client'
 import { AuthStatusBanner } from '../../auth/auth-status-banner'
 import {
   finishLogoutAction,
@@ -110,11 +111,12 @@ export function useNavSession(): NavSessionValue {
 
 export function NavSessionFeedback() {
   const { actionError } = useNavSession()
+  const { signOutFailed } = useMessages().layout
   if (!actionError) return null
 
   return (
     <div className="mx-auto w-full max-w-5xl px-4 pt-4">
-      <AuthStatusBanner variant="error">{actionError}</AuthStatusBanner>
+      <AuthStatusBanner variant="error">{signOutFailed}</AuthStatusBanner>
     </div>
   )
 }

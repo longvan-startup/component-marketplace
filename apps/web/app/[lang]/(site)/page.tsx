@@ -9,9 +9,10 @@ import { FeaturedCarousel } from '@/components/home/sections/featured-carousel'
 import { WhyGrid } from '@/components/home/sections/why-grid'
 import { buttonClasses } from '@/components/ui/button'
 import { Card } from '@/components/ui/card'
-import { CATEGORY_OPTIONS } from '@/features/catalog/catalog-labels'
+import { CATEGORIES_IN_ORDER } from '@/features/catalog/catalog-labels'
 import { getCatalogSource } from '@/features/catalog/catalog-source'
 import { getDemoManifest } from '@/features/demo/demo-source'
+import { getMessages } from '@/i18n/server'
 
 /* Home — Server Component. Layout follows the Figma Home frame (13:18): hero,
    featured components, category links and "Why Luva UI". Every list reads the
@@ -22,27 +23,13 @@ import { getDemoManifest } from '@/features/demo/demo-source'
    regeneration after the API recovers (at most about a minute). */
 export const revalidate = 60
 
-const CATEGORIES = CATEGORY_OPTIONS
+const CATEGORIES = CATEGORIES_IN_ORDER
 
 /* The featured row slides, so it carries more than the four a grid would fit. */
 const FEATURED_COUNT = 8
 
-const WHY_ITEMS = [
-  {
-    title: 'Khám phá component',
-    body: 'Xem mô tả và thông tin phiên bản của từng component trong thư viện.',
-  },
-  {
-    title: 'Lọc và tìm nhanh',
-    body: 'Lọc theo danh mục, tìm theo từ khóa, có ngay component phù hợp.',
-  },
-  {
-    title: 'Cộng đồng hỗ trợ',
-    body: 'Tham gia forum, đặt câu hỏi, nhận phản hồi trực tiếp từ cộng đồng dev.',
-  },
-] as const
-
 export default async function HomePage() {
+  const m = await getMessages()
   const source = getCatalogSource()
   /* Any failure (not just 503 or a network error) becomes an unavailable
      result, so a bad API response never fails the build or the render. */
@@ -56,13 +43,13 @@ export default async function HomePage() {
     }))
   const [featured, ...counts] = await Promise.all([
     list({ pageSize: FEATURED_COUNT }),
-    ...CATEGORIES.map((category) => list({ category: category.value, pageSize: 1 })),
+    ...CATEGORIES.map((category) => list({ category, pageSize: 1 })),
   ])
   const highlights = featured.items.slice(0, FEATURED_COUNT)
   const featuredHeading = (
     <div className="flex flex-col gap-2">
-      <h2 className="text-2xl font-semibold tracking-tight">Component nổi bật</h2>
-      <p className="text-sm text-muted-foreground">Một số component đã publish trên thư viện.</p>
+      <h2 className="text-2xl font-semibold tracking-tight">{m.home.featuredTitle}</h2>
+      <p className="text-sm text-muted-foreground">{m.home.featuredSubtitle}</p>
     </div>
   )
 
@@ -74,17 +61,21 @@ export default async function HomePage() {
       <section className="relative left-1/2 isolate -mt-26 flex w-screen -translate-x-1/2 flex-col items-center gap-6 overflow-hidden pb-24 pt-50 text-center">
         <HeroBackdrop />
         <HeroText>
-          <h1 className="max-w-[800px] text-4xl font-bold leading-[1.125] md:text-[64px] md:leading-[72px]">
-            <Words>Thư viện</Words>{' '}
-            <span className="text-primary">
-              <Words>component</Words>
+          <h1 className="max-w-[800px] text-[clamp(1.5rem,7.2vw,2.25rem)] font-bold leading-[1.125] md:text-[56px] lg:text-[64px] lg:leading-[72px]">
+            {/* Two lines in every language (see i18n/line-parity.ts). */}
+            <span className="block whitespace-nowrap">
+              <Words>{m.home.heroStart}</Words>{' '}
+              <span className="text-primary">
+                <Words>{m.home.heroHighlight}</Words>
+              </span>{' '}
+              <Words>{m.home.heroEnd}</Words>
             </span>{' '}
-            <Words>sẵn dùng cho dự án của bạn</Words>
+            <span className="block whitespace-nowrap">
+              <Words>{m.home.heroSecond}</Words>
+            </span>
           </h1>
           <p className="max-w-[640px] text-base leading-6 text-muted-foreground">
-            <Words>
-              Khám phá các component UI đã publish và tìm thông tin phù hợp cho dự án của bạn.
-            </Words>
+            <Words>{m.home.heroSubtitle}</Words>
           </p>
         </HeroText>
         <div className="flex flex-wrap justify-center gap-3 pt-2">
@@ -92,7 +83,7 @@ export default async function HomePage() {
             href="/components"
             className={buttonClasses({ size: 'lg', className: 'h-12 px-6 text-base' })}
           >
-            Khám phá component
+            {m.home.explore}
           </Link>
           <span
             aria-disabled="true"
@@ -102,7 +93,7 @@ export default async function HomePage() {
               className: 'h-12 cursor-default px-6 text-base',
             })}
           >
-            Tham gia cộng đồng
+            {m.home.joinCommunity}
           </span>
         </div>
       </section>
@@ -112,7 +103,7 @@ export default async function HomePage() {
           <>
             {featuredHeading}
             <p className="rounded-card border border-dashed border-border bg-card p-8 text-center text-sm text-muted-foreground">
-              Catalog tạm thời chưa tải được. Vui lòng thử lại sau.
+              {m.catalog.unavailable}
             </p>
           </>
         ) : (
@@ -125,12 +116,12 @@ export default async function HomePage() {
       </section>
 
       <section className="flex flex-col gap-8">
-        <h2 className="text-2xl font-semibold tracking-tight">Duyệt theo danh mục</h2>
-        <CategoryFan>
+        <h2 className="text-2xl font-semibold tracking-tight">{m.home.categoriesTitle}</h2>
+        <CategoryFan label={m.home.categoriesLabel}>
           {CATEGORIES.map((category, index) => (
             <Link
-              key={category.value}
-              href={`/components?category=${category.value}`}
+              key={category}
+              href={`/components?category=${category}`}
               className="block h-full rounded-card focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring"
             >
               {/* the text sits on the right: in the fan, the card before covers the left edge */}
@@ -139,11 +130,13 @@ export default async function HomePage() {
                   {String(index + 1).padStart(2, '0')}
                 </span>
                 <div className="flex flex-col gap-2">
-                  <span className="text-xl font-semibold tracking-tight">{category.label}</span>
+                  <span className="text-xl font-semibold tracking-tight">
+                    {m.catalog.categories[category]}
+                  </span>
                   <span className="text-sm text-muted-foreground">
                     {counts[index]?.unavailable
-                      ? 'Đang cập nhật'
-                      : `${counts[index]?.total ?? 0} component`}
+                      ? m.home.updating
+                      : m.home.componentCount(counts[index]?.total ?? 0)}
                   </span>
                 </div>
               </Card>
@@ -154,12 +147,10 @@ export default async function HomePage() {
 
       <section className="flex flex-col gap-10">
         <div className="flex flex-col gap-2">
-          <h2 className="text-2xl font-semibold tracking-tight">Vì sao chọn Luva UI</h2>
-          <p className="text-sm text-muted-foreground">
-            Mọi thứ bạn cần để tìm và dùng component nhanh hơn.
-          </p>
+          <h2 className="text-2xl font-semibold tracking-tight">{m.home.whyTitle}</h2>
+          <p className="text-sm text-muted-foreground">{m.home.whySubtitle}</p>
         </div>
-        <WhyGrid items={WHY_ITEMS} />
+        <WhyGrid items={m.home.why} />
       </section>
     </div>
   )

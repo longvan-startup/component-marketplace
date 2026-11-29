@@ -3,6 +3,7 @@ import {
   STACKED_BARS_SAMPLE_DATA,
   STACKED_BARS_SAMPLE_SERIES,
 } from '../../../features/demo/stacked-bars-data'
+import { useMessages } from '../../../i18n/client'
 import { STONE_SCENE } from '../stone-skip-physics'
 import { StoneSkipScene } from '../stone-skip-scene'
 import '../stone-skip.css'
@@ -11,6 +12,7 @@ import '../demo-posters.css'
 const IMAGE_ACCORDION_POSTER_ITEMS = getImageAccordionSamples()
 
 export function ImageAccordionCardPoster() {
+  const m = useMessages().demo.posters
   return (
     <div aria-hidden="true" className="absolute inset-0 bg-zinc-950 p-2">
       <div className="flex h-full gap-1.5">
@@ -31,13 +33,14 @@ export function ImageAccordionCardPoster() {
         ))}
       </div>
       <span className="absolute bottom-2 left-2 rounded-full bg-zinc-950/80 px-2 py-1 text-[10px] font-medium text-white">
-        5 ảnh · mở demo để tương tác
+        {m.imageAccordion}
       </span>
     </div>
   )
 }
 
 export function StoneSkipCardPoster() {
+  const m = useMessages().demo.posters
   return (
     <div aria-hidden="true" className="absolute inset-0 overflow-hidden bg-zinc-950">
       <div className="luva-stone-skip-poster absolute inset-x-2 bottom-8 top-2 flex items-center justify-center">
@@ -53,13 +56,14 @@ export function StoneSkipCardPoster() {
         />
       </div>
       <span className="absolute bottom-2 left-2 rounded-full bg-zinc-950/80 px-2 py-1 text-[10px] font-medium text-white">
-        Kéo đá rồi thả để ném
+        {m.stoneSkip}
       </span>
     </div>
   )
 }
 
 export function StackedBarsCardPoster() {
+  const m = useMessages().demo.posters
   const bars = STACKED_BARS_SAMPLE_DATA.slice(0, 8)
   const maxTotal = Math.max(...bars.map((bar) => bar.values.reduce((sum, value) => sum + value, 0)))
 
@@ -67,7 +71,7 @@ export function StackedBarsCardPoster() {
     <div aria-hidden="true" className="absolute inset-0 bg-zinc-950 p-2">
       <div className="relative h-full overflow-hidden rounded-lg bg-zinc-900 px-5 pb-3 pt-4">
         <div className="absolute left-5 top-3 text-[9px] font-medium text-zinc-300">
-          Phân bổ · minh hoạ
+          {m.stackedBarsTitle}
         </div>
         <div className="flex h-full items-end justify-between gap-1 border-b border-zinc-700 pt-6">
           {bars.map((bar) => {
@@ -96,7 +100,7 @@ export function StackedBarsCardPoster() {
         </div>
       </div>
       <span className="absolute bottom-2 left-2 rounded-full bg-zinc-950/80 px-2 py-1 text-[10px] font-medium text-white">
-        Dữ liệu minh hoạ · mở demo để thử
+        {m.stackedBarsHint}
       </span>
     </div>
   )

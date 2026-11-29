@@ -110,7 +110,7 @@ export function WhyGrid({ items }: { items: readonly WhyItem[] }) {
   }, [])
 
   return (
-    <ol ref={listRef} className="grid grid-cols-1 gap-6 md:grid-cols-3">
+    <ol ref={listRef} className="grid grid-cols-1 gap-6 lg:grid-cols-3">
       {items.map((item, index) => (
         <li key={item.title} className="min-w-0">
           <Card className="relative flex h-full flex-col gap-3 overflow-hidden p-6">

@@ -1,12 +1,15 @@
+'use client'
+
 /**
  * Header search — Figma `Input/Search` (8:62). A plain GET form to the
- * catalog (`/components?q=…`), so it works without client JavaScript and
- * stays a Server Component.
+ * catalog (`/components?q=…`), so it works without client JavaScript.
  */
+import { useMessages } from '../../../i18n/client'
 import { IconSearch } from '../../ui/icons'
 import { Input } from '../../ui/input'
 
 export function SearchForm({ className = '' }: { className?: string }) {
+  const { searchComponents } = useMessages().layout
   return (
     <form
       action="/components"
@@ -18,7 +21,7 @@ export function SearchForm({ className = '' }: { className?: string }) {
         variant="bare"
         type="search"
         name="q"
-        aria-label="Tìm kiếm component"
+        aria-label={searchComponents}
         className="h-full"
       />
     </form>

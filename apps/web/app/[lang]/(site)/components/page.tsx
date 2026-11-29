@@ -1,13 +1,14 @@
 import type { Metadata } from 'next'
 import Link from 'next/link'
 import { ComponentCard } from '@/components/catalog/component-card'
-import { CATEGORY_OPTIONS } from '@/features/catalog/catalog-labels'
+import { CATEGORIES_IN_ORDER } from '@/features/catalog/catalog-labels'
 import {
   type CatalogListQuery,
   getCatalogSource,
   parseCatalogQuery,
 } from '@/features/catalog/catalog-source'
 import { getDemoManifest } from '@/features/demo/demo-source'
+import { getMessages } from '@/i18n/server'
 
 interface CatalogPageProps {
   searchParams: Promise<{
@@ -17,7 +18,7 @@ interface CatalogPageProps {
   }>
 }
 
-const CATEGORY_FILTERS = [{ value: undefined, label: 'Tất cả' }, ...CATEGORY_OPTIONS] as const
+const CATEGORY_FILTERS = [undefined, ...CATEGORIES_IN_ORDER]
 
 function catalogHref(query: Pick<CatalogListQuery, 'q' | 'category'>) {
   const params = new URLSearchParams()
@@ -27,9 +28,9 @@ function catalogHref(query: Pick<CatalogListQuery, 'q' | 'category'>) {
   return search ? `/components?${search}` : '/components'
 }
 
-export const metadata: Metadata = {
-  title: 'Components — catalog',
-  description: 'Browse reusable UI components & animations published to the marketplace.',
+export async function generateMetadata(): Promise<Metadata> {
+  const m = await getMessages()
+  return { title: m.catalog.metaTitle, description: m.catalog.metaDescription }
 }
 
 /* Catalog listing — Server Component. Data is read ONLY through the catalog
@@ -42,26 +43,26 @@ export default async function CatalogPage({ searchParams }: CatalogPageProps) {
   const query = parseCatalogQuery(params)
   const source = getCatalogSource()
   const result = await source.list(query)
+  const m = await getMessages()
 
   return (
     <section className="flex flex-col gap-6">
       <header className="flex flex-col gap-4 sm:flex-row sm:items-end sm:justify-between">
         <div>
-          <h1 className="text-2xl font-semibold tracking-tight">Components</h1>
+          <h1 className="text-2xl font-semibold tracking-tight">{m.catalog.title}</h1>
           <p className="mt-1 text-sm text-muted-foreground">
-            {result.total} result{result.total === 1 ? '' : 's'}
-            {query.q ? ` matching “${query.q}”` : ''} · page {result.page}
+            {m.catalog.summary(result.total, query.q, result.page)}
           </p>
         </div>
       </header>
 
-      <nav aria-label="Lọc danh mục" className="flex flex-wrap gap-2">
-        {CATEGORY_FILTERS.map((filter) => {
-          const active = (filter.value ?? undefined) === query.category
+      <nav aria-label={m.catalog.filterLabel} className="flex flex-wrap gap-2">
+        {CATEGORY_FILTERS.map((category) => {
+          const active = category === query.category
           return (
             <Link
-              key={filter.label}
-              href={catalogHref({ q: query.q, category: filter.value })}
+              key={category ?? 'all'}
+              href={catalogHref({ q: query.q, category })}
               aria-current={active ? 'page' : undefined}
               className={`inline-flex min-h-11 items-center rounded-card px-3 text-sm focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring ${
                 active
@@ -69,7 +70,7 @@ export default async function CatalogPage({ searchParams }: CatalogPageProps) {
                   : 'bg-muted text-muted-foreground hover:text-foreground'
               }`}
             >
-              {filter.label}
+              {category ? m.catalog.categories[category] : m.catalog.all}
             </Link>
           )
         })}
@@ -77,11 +78,11 @@ export default async function CatalogPage({ searchParams }: CatalogPageProps) {
 
       {result.unavailable ? (
         <p className="rounded-card border border-dashed border-border bg-card p-8 text-center text-sm text-muted-foreground">
-          Catalog tạm thời chưa tải được. Vui lòng thử lại sau.
+          {m.catalog.unavailable}
         </p>
       ) : result.items.length === 0 ? (
         <p className="rounded-card border border-dashed border-border bg-card p-8 text-center text-sm text-muted-foreground">
-          No components match this query yet — try a different keyword.
+          {m.catalog.empty}
         </p>
       ) : (
         <ul className="grid min-w-0 grid-cols-1 gap-4 sm:grid-cols-2 lg:grid-cols-3">

@@ -46,7 +46,8 @@ source file, 10 source files per folder; `components/ui/` stays flat):
 
 | Path | Holds |
 |---|---|
-| `app/` | routes, layouts, pages (Server Components by default) |
+| `app/[lang]/` | routes, layouts, pages (Server Components by default); `proxy.ts` picks the language |
+| `i18n/` | languages: `messages/` (all UI text, vi and en), `server.ts`, `client.tsx`, `config.ts` |
 | `app/globals.css` | design tokens in the Tailwind v4 `@theme` block; the dark theme overrides the same names under `:root[data-theme="dark"]` (`lib/theme.ts` selects it) |
 | `components/ui/` | tiny presentational primitives (badge, card) |
 | `components/layout/` | site shell and logo; `nav/` header, search and session; `footer/` footer; `theme/` light and dark switch |
@@ -74,6 +75,39 @@ animation stack** (owner decision — installed `^3.15.0`): use it ONLY through
 `apps/web/README.md` § Animation. Do not add other animation stacks
 (framer-motion/Motion), state stores, UX/UI kits (shadcn/ui), or Storybook
 without a task that proves the use case.
+
+## Ngôn ngữ: tiếng Việt và tiếng Anh (bắt buộc, added 2026-11-30)
+
+Web hỗ trợ hai ngôn ngữ. Áp dụng cho **mọi** thay đổi UI, kể cả sửa nhỏ.
+Issue theo dõi: #286, **luôn mở**.
+
+- Mọi chữ hiển thị nằm trong `i18n/messages/`: nội dung, `aria-label`,
+  `placeholder`, `title`, metadata, thông báo lỗi. Không viết cứng trong
+  component, page hay feature, kể cả chữ tiếng Anh.
+- Thêm key vào object `vi` và `en` trong cùng thay đổi. `en: typeof vi`
+  nên thiếu hoặc thừa key sẽ lỗi typecheck.
+- Server Component: `await getMessages()` từ `@/i18n/server`. Client
+  Component: `useMessages()` từ `@/i18n/client`. Trong `loading.tsx` dùng
+  Client Component.
+- Hàm thuần (validation…) nhận messages qua tham số, không tự chọn ngôn ngữ.
+- So sánh đường dẫn từ `usePathname()` qua `stripLocale()`. Link nội bộ giữ
+  nguyên (`/pricing`), không thêm tiền tố ngôn ngữ.
+- `i18n/copy-guard.test.ts` chặn chữ tiếng Việt viết cứng. Không thêm file vào
+  danh sách bỏ qua để qua test. Test không bắt được chữ tiếng Anh viết cứng.
+- **Cùng số dòng:** mỗi khối chữ phải chiếm số dòng bằng nhau ở tiếng Việt và
+  tiếng Anh, để đổi ngôn ngữ không làm vỡ bố cục. Sửa bằng cách chỉnh độ dài
+  câu, hoặc khóa bố cục (bề rộng cố định, `whitespace-nowrap`). Tiêu đề hero
+  luôn 2 dòng.
+- Đổi ngôn ngữ đi qua `switchLanguage()` (`i18n/switch.ts`): cập nhật tại chỗ,
+  không `location.reload()`.
+- Trước khi báo xong: xem cả hai ngôn ngữ, và chạy
+  `bun run --cwd apps/web check:lines` khi web đang chạy (cần Chrome; phải ra
+  0 khác biệt). Thêm trang mới thì thêm vào `PAGES` trong `i18n/line-parity.ts`.
+- PR và commit liên quan chỉ ghi `Refs #286`. Không đặt từ khóa đóng issue
+  (bot `auto-close-issues.yml`) trước số này.
+- Chưa dịch (cần việc riêng): dữ liệu catalog và hướng dẫn demo trong
+  `mocks/` (cần contract song ngữ ở `packages/shared`), chữ viết cứng trong
+  source release của component demo.
 
 ## Shared client state (added 2026-11-15)
 

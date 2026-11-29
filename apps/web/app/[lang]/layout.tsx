@@ -1,6 +1,9 @@
 import type { Metadata } from 'next'
 import { Inter } from 'next/font/google'
 import '../globals.css'
+import { LocaleProvider } from '@/i18n/client'
+import { LOCALES } from '@/i18n/config'
+import { getLocale, getMessages } from '@/i18n/server'
 import { THEME_INIT_SCRIPT } from '@/lib/theme'
 
 /* Server Component by default — the root layout NEVER becomes a client
@@ -14,25 +17,30 @@ const inter = Inter({
   display: 'swap',
 })
 
-export const metadata: Metadata = {
-  title: {
-    default: 'Luva UI',
-    template: '%s | Luva UI',
-  },
-  description:
-    'Marketplace for reusable UI components & animations, built by developers for developers.',
+export async function generateMetadata(): Promise<Metadata> {
+  const m = await getMessages()
+  return {
+    title: { default: 'Luva UI', template: '%s | Luva UI' },
+    description: m.common.siteDescription,
+  }
 }
 
-export default function RootLayout({ children }: { children: React.ReactNode }) {
+/* Every page is rendered once per language; proxy.ts picks one per request. */
+export function generateStaticParams() {
+  return LOCALES.map((lang) => ({ lang }))
+}
+
+export default async function RootLayout({ children }: { children: React.ReactNode }) {
+  const locale = await getLocale()
   return (
     // The head script sets data-theme before React hydrates, hence the suppression.
-    <html lang="vi" className={inter.variable} suppressHydrationWarning>
+    <html lang={locale} className={inter.variable} suppressHydrationWarning>
       <head>
         {/* biome-ignore lint/security/noDangerouslySetInnerHtml: constant script from lib/theme, no user input. */}
         <script dangerouslySetInnerHTML={{ __html: THEME_INIT_SCRIPT }} />
       </head>
       <body className="min-h-screen" data-smoke="web">
-        {children}
+        <LocaleProvider locale={locale}>{children}</LocaleProvider>
       </body>
     </html>
   )

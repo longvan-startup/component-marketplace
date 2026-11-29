@@ -6,11 +6,13 @@
  * Pass the usual input props (id, value, aria-invalid…) straight through.
  */
 import { type InputHTMLAttributes, useState } from 'react'
+import { useMessages } from '../../i18n/client'
 import { Input } from '../ui/input'
 
 export function PasswordInput(props: InputHTMLAttributes<HTMLInputElement>) {
   const [visible, setVisible] = useState(false)
-  const label = visible ? 'Ẩn mật khẩu' : 'Hiện mật khẩu'
+  const m = useMessages().authForms
+  const label = visible ? m.hidePassword : m.showPassword
 
   return (
     <div className="relative">
