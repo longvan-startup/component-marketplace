@@ -1,6 +1,6 @@
 import type { Metadata } from 'next'
 import { Inter } from 'next/font/google'
-import './globals.css'
+import '../globals.css'
 import { THEME_INIT_SCRIPT } from '@/lib/theme'
 
 /* Server Component by default — the root layout NEVER becomes a client
