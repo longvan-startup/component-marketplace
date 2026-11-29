@@ -7,7 +7,9 @@ import { HeroDotField } from '../../effects/hero-dot-field'
 export function HeroBackdrop() {
   return (
     <div aria-hidden="true" className="pointer-events-none absolute inset-0 -z-10 overflow-hidden">
-      <HeroBubbles />
+      <div className="absolute inset-0 opacity-(--hero-bubble-opacity)">
+        <HeroBubbles />
+      </div>
       <HeroDotField />
     </div>
   )

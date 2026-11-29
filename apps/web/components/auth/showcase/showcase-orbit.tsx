@@ -84,7 +84,7 @@ export function ShowcaseOrbit({ cards }: { cards: OrbitCard[] }) {
             </div>
             <span
               data-orbit-shade
-              className="absolute inset-0 bg-foreground"
+              className="absolute inset-0 bg-stage"
               style={{ opacity: tidy(pose.shade) }}
             />
             <div className="flex flex-col gap-1.5 px-4 pb-4 pt-3.5">

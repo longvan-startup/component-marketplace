@@ -11,13 +11,15 @@
  */
 import type { ReactNode } from 'react'
 import { Logo } from '../layout/logo'
+import { ThemeToggle } from '../layout/theme/theme-toggle'
 import { RouteFade } from './route-fade'
 import { AuthShowcase } from './showcase/auth-showcase'
 
 export function AuthShell({ children }: { children: ReactNode }) {
   return (
     <div className="grid min-h-screen bg-card text-foreground lg:grid-cols-[560px_minmax(0,1fr)]">
-      <main className="mx-auto flex w-full max-w-[560px] flex-col gap-5 px-6 pb-12 pt-16 sm:px-[72px] sm:pt-24">
+      <main className="relative mx-auto flex w-full max-w-[560px] flex-col gap-5 px-6 pb-12 pt-16 sm:px-[72px] sm:pt-24">
+        <ThemeToggle className="absolute right-4 top-4" />
         <Logo className="w-fit" />
         <RouteFade className="flex flex-col gap-5">{children}</RouteFade>
       </main>

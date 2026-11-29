@@ -3,13 +3,16 @@
  * onto the word and roll across it. Each landing presses its letter like a piano
  * key and tints it with the block's colour. The blocks then flip back home and a
  * colour wave runs through the word. Positions are read from the layout, so any
- * logo size works.
+ * logo size works. A tint is the `--tint` share of `--tint-color` mixed into the
+ * letter's theme colour (see LogoLockup), so a theme switch never leaves a letter
+ * in the old theme's colour.
  */
 import type { GsapScopeApi } from '../../lib/gsap'
 
 type Gsap = GsapScopeApi['gsap']
 type Timeline = ReturnType<Gsap['timeline']>
 type Point = () => { x: number; y: number }
+type Color = () => string
 
 /** Seconds from one cycle to the next. */
 const CYCLE_S = 6
@@ -80,13 +83,15 @@ function press(
   letters: HTMLElement[],
   index: number,
   at: number,
-  color: string,
+  color: Color,
   fontPx: number,
 ) {
   const letter = letters[index]
   if (!letter) return
+  const sunk = { y: fontPx * 0.18, scaleX: 1.16, scaleY: 0.74, '--tint': '100%' }
   timeline
-    .to(letter, { y: fontPx * 0.18, scaleX: 1.16, scaleY: 0.74, color, duration: 0.07 }, at)
+    .set(letter, { '--tint-color': color }, at)
+    .to(letter, { ...sunk, duration: 0.07 }, at)
     .to(
       letter,
       { y: 0, scaleX: 1, scaleY: 1, duration: 0.6, ease: 'elastic.out(1.1, 0.4)' },
@@ -102,12 +107,18 @@ function press(
 
 export function playLogo(gsap: Gsap, { blocks, faces, letters, word }: LogoParts): void {
   const fontPx = Number.parseFloat(getComputedStyle(word).fontSize)
-  const rest = getComputedStyle(word).color
-  const colors = faces.map((face) => getComputedStyle(face).backgroundColor)
+  // Read when a tween starts, so the tint follows the current theme.
+  const colorOf =
+    (index: number): Color =>
+    () => {
+      const face = faces[index]
+      return face ? getComputedStyle(face).backgroundColor : 'currentColor'
+    }
   const arc = fontPx * 0.4
   const stops = STOPS.filter((index) => index < letters.length)
 
   gsap.set([...blocks, ...letters], { transformOrigin: '50% 100%' })
+  gsap.set(letters, { '--tint': '0%' })
   const timeline = gsap.timeline({ repeat: -1, delay: START_S, repeatRefresh: true })
 
   let landed = 0
@@ -128,7 +139,7 @@ export function playLogo(gsap: Gsap, { blocks, faces, letters, word }: LogoParts
       if (!letter) return
       const to: Point = () => onLetter(block, letter, fontPx)
       hop(timeline, block, face, { at, duration: HOP_S, from, to, arc, roll: (step + 1) * 90 })
-      press(timeline, letters, letterIndex, at + HOP_S, colors[index] ?? rest, fontPx)
+      press(timeline, letters, letterIndex, at + HOP_S, colorOf(index), fontPx)
       lastPress.set(letterIndex, at + HOP_S)
       from = to
       at += HOP_S + CONTACT_S
@@ -147,19 +158,17 @@ export function playLogo(gsap: Gsap, { blocks, faces, letters, word }: LogoParts
   // A pressed letter keeps the tint until the last block has left it.
   for (const [index, at] of lastPress) {
     const letter = letters[index]
-    if (letter) timeline.to(letter, { color: rest, duration: 0.45 }, at + 0.15)
+    if (letter) timeline.to(letter, { '--tint': '0%', duration: 0.45 }, at + 0.15)
   }
 
   // Closing wave: each letter lifts and flashes the brand colour in turn.
   letters.forEach((letter, index) => {
     const at = landed + 0.1 + index * 0.05
+    const lifted = { y: -fontPx * 0.16, '--tint': '100%' }
     timeline
-      .to(
-        letter,
-        { y: -fontPx * 0.16, color: colors[1] ?? rest, duration: 0.16, ease: 'sine.out' },
-        at,
-      )
-      .to(letter, { y: 0, color: rest, duration: 0.4, ease: 'sine.inOut' }, at + 0.16)
+      .set(letter, { '--tint-color': colorOf(1) }, at)
+      .to(letter, { ...lifted, duration: 0.16, ease: 'sine.out' }, at)
+      .to(letter, { y: 0, '--tint': '0%', duration: 0.4, ease: 'sine.inOut' }, at + 0.16)
   })
 
   timeline.to({}, { duration: Math.max(0, CYCLE_S - timeline.duration()) })

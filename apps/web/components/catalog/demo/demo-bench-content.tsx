@@ -45,7 +45,7 @@ export function DemoBenchContent({
       ref={dialogRef}
       aria-labelledby="demo-bench-title"
       onClick={onBackdropClick}
-      className="m-auto h-[min(820px,calc(100dvh-16px))] w-[min(1240px,calc(100vw-16px))] overflow-hidden rounded-card bg-background p-0 text-foreground shadow-xl backdrop:bg-foreground/40"
+      className="m-auto h-[min(820px,calc(100dvh-16px))] w-[min(1240px,calc(100vw-16px))] overflow-hidden rounded-card bg-background p-0 text-foreground shadow-xl backdrop:bg-stage/60"
     >
       <div ref={contentRef} className="flex h-full min-h-0 flex-col overflow-hidden">
         <header className="grid shrink-0 grid-cols-[minmax(0,1fr)_auto] items-center gap-x-3 gap-y-2 border-b border-border px-3 py-2 sm:grid-cols-[minmax(0,1fr)_auto_auto] sm:px-5">

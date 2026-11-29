@@ -162,3 +162,29 @@ export function tweenSlide(element: Element, yPercent: number, duration: number)
   }
   gsap.to(element, { yPercent, duration, ease: 'power2.out', overwrite: 'auto' })
 }
+
+/**
+ * Tweens an element to `vars` in response to a state change. Under
+ * prefers-reduced-motion the end state is applied at once.
+ */
+export function tweenTo(element: Element, vars: Parameters<typeof gsap.to>[1]): void {
+  const duration = prefersReducedMotion() ? 0 : vars.duration
+  gsap.to(element, { overwrite: 'auto', ...vars, duration })
+}
+
+/** Reports linear progress, 0 to 1, over `duration` seconds. Resolves when done. */
+export function tweenProgress(
+  duration: number,
+  onUpdate: (progress: number) => void,
+): Promise<void> {
+  return new Promise((resolve) => {
+    const state = { progress: 0 }
+    gsap.to(state, {
+      progress: 1,
+      duration,
+      ease: 'none',
+      onUpdate: () => onUpdate(state.progress),
+      onComplete: resolve,
+    })
+  })
+}

@@ -47,7 +47,11 @@ export function LogoLockup({ name }: { name: string }) {
       <span className="sr-only">{name}</span>
       <span aria-hidden="true" data-logo-word className="inline-block whitespace-nowrap">
         {letters.map((letter) => (
-          <span key={letter.id} data-logo-letter className="inline-block whitespace-pre">
+          <span
+            key={letter.id}
+            data-logo-letter
+            className="inline-block whitespace-pre text-[color:color-mix(in_srgb,var(--tint-color,transparent)_var(--tint,0%),var(--color-foreground))]"
+          >
             {letter.char}
           </span>
         ))}
