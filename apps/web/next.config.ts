@@ -6,6 +6,15 @@ const nextConfig = (phase: string): NextConfig => ({
   ...(process.env.NEXT_OUTPUT_STANDALONE === '1' ? { output: 'standalone' } : {}),
   reactStrictMode: true,
   experimental: { agentUpgrade: 'security' },
+  async headers() {
+    return [
+      {
+        // Sandboxed demos have opaque origins; Next media is public and safe to share.
+        source: '/_next/static/media/:asset*',
+        headers: [{ key: 'Access-Control-Allow-Origin', value: '*' }],
+      },
+    ]
+  },
   ...(phase === PHASE_PRODUCTION_BUILD && {
     typescript: { tsconfigPath: 'tsconfig.typecheck.json' },
   }),

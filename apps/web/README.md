@@ -121,9 +121,11 @@ GSAP chạy trực tiếp trong RSC. Bundle cost giảm dần theo thứ tự tr
 
 ## Image Accordion
 
-Open `/components/image-accordion` to adjust the gallery and replace each card image with a local JPEG, PNG, or WebP up to 5 MB. Edits stay in browser memory and clear when the page reloads. The Catalog card uses a lightweight poster; the Bench modal runs the interactive demo with five distinct local SVG scenes from `public/demo/image-accordion/`. Demo artwork is separate from the versioned component release.
+The Catalog card uses a lightweight poster; the Bench modal runs the interactive demo and its tuning controls with five distinct local SVG scenes from `public/demo/image-accordion/`. Demo artwork is separate from the versioned component release.
 
-The Free 1.0.0 source lives at `apps/api/registry/image-accordion/1.0.0/`. The component detail preview imports the same TSX and CSS as that release. The Bench sandbox adds inline runtime styles and a measured 420 ms preview transition; the versioned release files stay unchanged. In `API_MODE=live`, the Code tab reads files through `GET /registry/image-accordion`; the API validates the release ledger's SHA-256 values before returning them. The normalized `components`, `component_releases`, and `component_release_files` tables store metadata, versions, and file paths/checksums. See [the registry README](../api/registry/README.md) for the local database registration command.
+The Free 1.0.0 releases for Image Accordion, Stone Skip, and Stacked Bars live at `apps/api/registry/<slug>/1.0.0/`. In `API_MODE=live`, the source panel requests `/registry/<slug>` and displays only files whose version matches the catalog metadata; the API validates each file against the SHA-256 ledger. The normalized `components`, `component_releases`, and `component_release_files` tables store metadata, versions, and file paths/checksums. See [the registry README](../api/registry/README.md) for local-only registration commands.
+
+The Bench sandbox keeps each preview interactive without changing immutable release files. Source files can be copied individually from the live source panel. A CLI installer, Pro entitlement check, and payment flow are not implemented; the three demo releases are Free and use the product-wide MIT license.
 
 
 ## Responsive

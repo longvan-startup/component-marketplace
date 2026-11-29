@@ -5,7 +5,7 @@
  */
 import Link from 'next/link'
 import { TIER_LABEL, tierVariant } from '../../features/catalog/catalog-labels'
-import type { CatalogItem } from '../../features/catalog/catalog-source'
+import { type CatalogItem, resolveApiMode } from '../../features/catalog/catalog-source'
 import type { DemoManifest } from '../../features/demo/demo-manifest'
 import { Badge } from '../ui/badge'
 import { Card } from '../ui/card'
@@ -20,7 +20,7 @@ export function ComponentCard({
 }) {
   return (
     <Card className="flex h-full flex-col overflow-hidden">
-      <DemoPreview demo={demo} name={item.name} summary={item.summary} />
+      <DemoPreview demo={demo} item={item} sourceMode={resolveApiMode()} />
       <div className="flex flex-1 flex-col gap-3 p-5">
         <Link
           href={`/components/${item.slug}`}

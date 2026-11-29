@@ -6,8 +6,8 @@
  * Built on the native <dialog>, which brings the focus trap, Esc to close and
  * focus return to the opener.
  */
-import Link from 'next/link'
 import { type RefObject, useCallback, useEffect, useRef, useState } from 'react'
+import type { ApiMode, CatalogItem } from '../../../features/catalog/catalog-source'
 import { createKnobsMessage, parseDemoMessage } from '../../../features/demo/demo-bridge'
 import {
   type DemoManifest,
@@ -15,38 +15,19 @@ import {
   defaultValues,
 } from '../../../features/demo/demo-manifest'
 import { type GsapScopeApi, prefersReducedMotion, useGsapScope } from '../../../lib/gsap'
-import { buttonClasses } from '../../ui/button'
-import { IconButton } from '../../ui/icon-button'
-import { KnobControls } from './knob-controls'
-
-/* Ease-in-out on both ways. An ease-out front-loads the motion, so the bench
-   reads as a pop. Motion runs through GSAP, the approved animation entry. */
-const OPEN_S = 0.56
-const CLOSE_S = 0.4
-const EASE = 'power2.inOut'
-/* Fallback if a hidden tab pauses GSAP: the demo must still appear. */
-const OPEN_FALLBACK_MS = 710
-
-/* The offset and scale that place `target` on top of `origin`. Tweening from
-   them makes the bench grow out of the card and shrink back into it. */
-function originOffset(origin: DOMRect, target: DOMRect) {
-  return {
-    x: origin.left + origin.width / 2 - (target.left + target.width / 2),
-    y: origin.top + origin.height / 2 - (target.top + target.height / 2),
-    scale: origin.width / target.width,
-  }
-}
+import { DemoBenchContent } from './demo-bench-content'
+import { CLOSE_S, EASE, OPEN_FALLBACK_MS, OPEN_S, originOffset } from './demo-motion'
 
 export function DemoBench({
   demo,
-  name,
-  summary,
+  item,
+  sourceMode,
   originRef,
   onClose,
 }: {
   demo: DemoManifest
-  name: string
-  summary?: string
+  item: CatalogItem
+  sourceMode: ApiMode
   /* The card's demo area that opened the bench; the bench animates from it. */
   originRef: RefObject<HTMLElement | null>
   onClose: () => void
@@ -185,65 +166,20 @@ export function DemoBench({
     if (!inside) requestClose()
   }
 
-  /* Two separate panels, like bencho: the sandbox on the left, the info and
-     controls on the right. The dialog frame is the gap between them. */
   return (
-    // biome-ignore lint/a11y/useKeyWithClickEvents: Esc already closes the native dialog; this click only handles the backdrop
-    <dialog
-      ref={dialogRef}
-      aria-labelledby="demo-bench-title"
-      onClick={handleBackdropClick}
-      className="m-auto w-[min(1040px,calc(100vw-48px))] bg-transparent p-0 text-foreground shadow-none backdrop:bg-foreground/40"
-    >
-      <div
-        ref={contentRef}
-        className="flex flex-col gap-3 md:h-[min(600px,calc(100vh-48px))] md:flex-row md:gap-4"
-      >
-        <div className="relative h-[320px] overflow-hidden rounded-card bg-muted md:h-full md:min-h-0 md:flex-1">
-          {showFrame ? (
-            <iframe
-              ref={frameRef}
-              src={demo.src}
-              title={`Demo ${name}`}
-              sandbox="allow-scripts"
-              className="h-full w-full border-0"
-            />
-          ) : (
-            <span className="flex h-full items-center justify-center text-xs text-muted-foreground">
-              Đang tải demo…
-            </span>
-          )}
-        </div>
-        <div className="flex w-full flex-col gap-6 rounded-card bg-muted p-5 md:w-80">
-          <div className="flex items-start justify-between gap-3">
-            <h2 id="demo-bench-title" className="text-lg font-semibold tracking-tight">
-              {name}
-            </h2>
-            <IconButton ref={closeRef} label="Đóng" onClick={requestClose}>
-              <svg
-                aria-hidden="true"
-                width="16"
-                height="16"
-                viewBox="0 0 24 24"
-                fill="none"
-                stroke="currentColor"
-                strokeWidth="2"
-                strokeLinecap="round"
-              >
-                <path d="M18 6 6 18M6 6l12 12" />
-              </svg>
-            </IconButton>
-          </div>
-          {summary ? <p className="text-sm leading-5 text-muted-foreground">{summary}</p> : null}
-          <KnobControls knobs={demo.knobs} values={values} onChange={handleChange} />
-          <Link
-            href={`/components/${demo.slug}`}
-            className={buttonClasses({ className: 'mt-auto w-full' })}
-          >
-            Xem thêm
-          </Link>
-        </div>
-      </div>
-    </dialog>
+    <DemoBenchContent
+      demo={demo}
+      item={item}
+      sourceMode={sourceMode}
+      values={values}
+      showFrame={showFrame}
+      dialogRef={dialogRef}
+      contentRef={contentRef}
+      closeRef={closeRef}
+      frameRef={frameRef}
+      onChange={handleChange}
+      onClose={requestClose}
+      onBackdropClick={handleBackdropClick}
+    />
   )
 }

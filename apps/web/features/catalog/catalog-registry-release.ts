@@ -1,17 +1,21 @@
 import type { RegistryResponse } from '@marketplace/shared'
 import { registryResponseSchema } from '@marketplace/shared'
 import { apiFetchJson } from '../../lib/api-client'
-import type { CatalogItem } from './catalog-source'
-import { resolveApiMode } from './catalog-source'
+import type { ApiMode, CatalogItem } from './catalog-source'
 
-/** Loads a published Free source release that matches catalog metadata. */
+/** Loads the verified Free release for one catalog item. */
 export async function getCatalogRegistryRelease(
   item: CatalogItem,
+  sourceMode: ApiMode,
+  deps: { fetchImpl?: typeof fetch; publicApiUrl?: string } = {},
 ): Promise<RegistryResponse['item'] | null> {
-  if (resolveApiMode() !== 'live' || item.accessTier !== 'free') return null
+  if (sourceMode !== 'live' || item.accessTier !== 'free') return null
+
   try {
     const payload = await apiFetchJson<unknown>(`/registry/${encodeURIComponent(item.slug)}`, {
-      revalidate: 60,
+      runtime: 'browser',
+      fetchImpl: deps.fetchImpl,
+      publicApiUrl: deps.publicApiUrl,
     })
     const release = registryResponseSchema.parse(payload).item
     if (release.slug !== item.slug || release.version !== item.latestVersion) return null

@@ -1,8 +1,10 @@
 import { expect, test } from 'bun:test'
 import { shouldLoadCardDemoIframe } from './demo-preview'
 
-test('Image Accordion catalog preview does not mount a live iframe', () => {
+test('catalog posters do not mount live iframes', () => {
   expect(shouldLoadCardDemoIframe('image-accordion', true, false)).toBe(false)
+  expect(shouldLoadCardDemoIframe('stone-skip', true, false)).toBe(false)
+  expect(shouldLoadCardDemoIframe('stacked-bars', true, false)).toBe(false)
 })
 
 test('other card demos still obey visibility and reduced-motion gates', () => {

@@ -1,0 +1,161 @@
+.luva-stacked-bars {
+  display: grid;
+  width: 100%;
+  gap: 0.875rem;
+  border-radius: 1rem;
+  padding: 1rem;
+  background: #f4f1e9;
+  color: #18181b;
+  font-family: system-ui, sans-serif;
+}
+
+.luva-stacked-bars__header {
+  display: flex;
+  align-items: flex-start;
+  justify-content: space-between;
+  gap: 0.75rem;
+}
+
+.luva-stacked-bars__title {
+  margin: 0;
+  font-size: 1rem;
+  font-weight: 650;
+  line-height: 1.4;
+}
+
+.luva-stacked-bars__note,
+.luva-stacked-bars__hint {
+  margin: 0.2rem 0 0;
+  color: #52525b;
+  font-size: 0.75rem;
+  line-height: 1.4;
+}
+
+.luva-stacked-bars__legend {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.5rem 0.875rem;
+  margin: 0;
+  padding: 0;
+  color: #3f3f46;
+  font-size: 0.75rem;
+  list-style: none;
+}
+
+.luva-stacked-bars__legend li {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.4rem;
+}
+
+.luva-stacked-bars__legend li span {
+  width: 0.625rem;
+  height: 0.625rem;
+  flex: 0 0 auto;
+  border-radius: 2px;
+}
+
+.luva-stacked-bars__chart {
+  position: relative;
+  padding-top: 3.25rem;
+}
+
+.luva-stacked-bars__tooltip {
+  position: absolute;
+  top: 0;
+  left: 0;
+  display: flex;
+  max-width: 100%;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 0.25rem 0.65rem;
+  border-radius: 0.5rem;
+  padding: 0.5rem 0.65rem;
+  background: #27272a;
+  color: #fff;
+  font-size: 0.6875rem;
+  line-height: 1.4;
+}
+
+.luva-stacked-bars__tooltip strong {
+  color: #fff;
+  font-weight: 650;
+}
+
+.luva-stacked-bars__hint {
+  position: absolute;
+  top: 0.5rem;
+  left: 0;
+}
+
+.luva-stacked-bars__plot {
+  display: flex;
+  height: 10.5rem;
+  align-items: flex-end;
+  border-bottom: 1px solid #a1a1aa;
+  outline: none;
+}
+
+.luva-stacked-bars__plot:focus-visible {
+  border-radius: 0.25rem;
+  outline: 2px solid #6d28d9;
+  outline-offset: 3px;
+}
+
+.luva-stacked-bars__option {
+  display: flex;
+  height: 100%;
+  min-width: 0;
+  flex: 1 1 0%;
+  align-items: flex-end;
+  justify-content: center;
+  cursor: crosshair;
+}
+
+.luva-stacked-bars__column {
+  display: flex;
+  width: min(100%, 2.25rem);
+  flex-direction: column-reverse;
+  overflow: hidden;
+  border-radius: 0.375rem 0.375rem 0 0;
+}
+
+.luva-stacked-bars__segment {
+  display: block;
+  min-height: 2px;
+  flex: 0 0 auto;
+  border-top: 1px solid #f4f1e9;
+}
+
+.luva-stacked-bars__option[data-active="true"] .luva-stacked-bars__column {
+  filter: brightness(1.12);
+}
+
+.luva-stacked-bars__axis {
+  display: flex;
+  justify-content: space-between;
+  gap: 0.75rem;
+  color: #52525b;
+  font-size: 0.6875rem;
+  line-height: 1.4;
+}
+
+.luva-stacked-bars__empty {
+  margin: 0;
+  border-radius: 0.625rem;
+  padding: 1rem;
+  background: #fff;
+  color: #3f3f46;
+  font-size: 0.875rem;
+}
+
+@media (max-width: 360px) {
+  .luva-stacked-bars {
+    gap: 0.65rem;
+    padding: 0.75rem;
+  }
+
+  .luva-stacked-bars__plot {
+    height: 8.5rem;
+  }
+}

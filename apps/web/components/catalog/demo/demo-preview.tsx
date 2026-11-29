@@ -6,56 +6,34 @@
  * Clicking the area opens the bench, which is loaded on first use.
  */
 import { lazy, Suspense, useEffect, useRef, useState } from 'react'
+import type { ApiMode, CatalogItem } from '../../../features/catalog/catalog-source'
 import type { DemoManifest } from '../../../features/demo/demo-manifest'
-import { getImageAccordionSamples } from '../../../features/demo/image-accordion-data'
+import {
+  ImageAccordionCardPoster,
+  StackedBarsCardPoster,
+  StoneSkipCardPoster,
+} from './demo-card-posters'
 import { acquireDemoSlot, releaseDemoSlot, subscribeDemoSlots } from './demo-pool'
 
 const DemoBench = lazy(() => import('./demo-bench').then((m) => ({ default: m.DemoBench })))
-const IMAGE_ACCORDION_POSTER_ITEMS = getImageAccordionSamples()
+const CARD_POSTER_SLUGS = new Set(['image-accordion', 'stone-skip', 'stacked-bars'])
 
 export function shouldLoadCardDemoIframe(
   slug: string | null,
   inView: boolean,
   reducedMotion: boolean,
 ): boolean {
-  return Boolean(slug) && slug !== 'image-accordion' && inView && !reducedMotion
-}
-
-function ImageAccordionCardPoster() {
-  return (
-    <div aria-hidden="true" className="absolute inset-0 bg-zinc-950 p-2">
-      <div className="flex h-full gap-1.5">
-        {IMAGE_ACCORDION_POSTER_ITEMS.map((item, index) => (
-          <div
-            key={item.name}
-            className={`relative min-w-0 overflow-hidden rounded-md border border-white/15 ${index === 0 ? 'flex-[4]' : 'flex-1'}`}
-            style={{
-              backgroundImage: `linear-gradient(to top, rgb(9 9 11 / 0.55), transparent 55%), url(${item.src})`,
-              backgroundPosition: 'center',
-              backgroundSize: 'cover',
-            }}
-          >
-            <span className="absolute left-1.5 top-1.5 font-mono text-[9px] text-white/85">
-              {String(index + 1).padStart(2, '0')}
-            </span>
-          </div>
-        ))}
-      </div>
-      <span className="absolute bottom-2 left-2 rounded-full bg-zinc-950/80 px-2 py-1 text-[10px] font-medium text-white">
-        5 ảnh · mở demo để tương tác
-      </span>
-    </div>
-  )
+  return slug !== null && !CARD_POSTER_SLUGS.has(slug) && inView && !reducedMotion
 }
 
 export function DemoPreview({
   demo,
-  name,
-  summary,
+  item,
+  sourceMode,
 }: {
   demo: DemoManifest | null
-  name: string
-  summary?: string
+  item: CatalogItem
+  sourceMode: ApiMode
 }) {
   const containerRef = useRef<HTMLDivElement>(null)
   const [slot] = useState(() => Symbol('demo-slot'))
@@ -117,10 +95,14 @@ export function DemoPreview({
     <div ref={containerRef} className="relative h-48 overflow-hidden bg-muted">
       {demo.slug === 'image-accordion' ? (
         <ImageAccordionCardPoster />
+      ) : demo.slug === 'stone-skip' ? (
+        <StoneSkipCardPoster />
+      ) : demo.slug === 'stacked-bars' ? (
+        <StackedBarsCardPoster />
       ) : live ? (
         <iframe
           src={demo.src}
-          title={`Demo ${name}`}
+          title={`Demo ${item.name}`}
           sandbox="allow-scripts"
           tabIndex={-1}
           className="h-full w-full border-0"
@@ -134,15 +116,15 @@ export function DemoPreview({
         ref={openerRef}
         type="button"
         onClick={() => setOpen(true)}
-        aria-label={`Mở demo ${name}`}
+        aria-label={`Mở demo ${item.name}`}
         className="absolute inset-0 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-inset focus-visible:ring-ring"
       />
       {open ? (
         <Suspense fallback={null}>
           <DemoBench
             demo={demo}
-            name={name}
-            summary={summary}
+            item={item}
+            sourceMode={sourceMode}
             originRef={openerRef}
             onClose={closeBench}
           />

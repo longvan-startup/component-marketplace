@@ -1,6 +1,5 @@
 import type { Metadata } from 'next'
 import { notFound } from 'next/navigation'
-import { ImageAccordionPlayground } from '@/components/catalog/image-accordion-playground'
 import { Badge } from '@/components/ui/badge'
 import { Card } from '@/components/ui/card'
 import {
@@ -10,9 +9,7 @@ import {
   TIER_LABEL,
   tierVariant,
 } from '@/features/catalog/catalog-labels'
-import { getCatalogRegistryRelease } from '@/features/catalog/catalog-registry-release'
-import { getCatalogSource, resolveApiMode } from '@/features/catalog/catalog-source'
-import { getImageAccordionSamples } from '@/features/demo/image-accordion-data'
+import { getCatalogSource } from '@/features/catalog/catalog-source'
 
 interface ComponentDetailProps {
   params: Promise<{ slug: string }>
@@ -44,10 +41,6 @@ export default async function ComponentDetailPage({ params }: ComponentDetailPro
   const item = await loadComponent(slug)
   if (!item) notFound()
 
-  const isImageAccordion = item.slug === 'image-accordion'
-  const sourceMode = resolveApiMode()
-  const release = isImageAccordion ? await getCatalogRegistryRelease(item) : null
-
   return (
     <section className="flex flex-col gap-6">
       <header className="flex flex-wrap items-start justify-between gap-4">
@@ -65,15 +58,6 @@ export default async function ComponentDetailPage({ params }: ComponentDetailPro
           <span className="font-mono text-xs text-muted-foreground">v{item.latestVersion}</span>
         </div>
       </header>
-
-      {isImageAccordion ? (
-        <ImageAccordionPlayground
-          samples={getImageAccordionSamples()}
-          release={release}
-          version={item.latestVersion}
-          sourceMode={sourceMode}
-        />
-      ) : null}
 
       <Card className="flex flex-col gap-4 p-6">
         <p className="text-sm leading-6">{item.description}</p>
