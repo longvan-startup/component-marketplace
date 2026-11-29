@@ -23,11 +23,26 @@ export type DemoKnob =
       default: string
     }
 
+export interface DemoGuide {
+  requirements: readonly string[]
+  install: string
+  usage: string
+  props: readonly {
+    name: string
+    type: string
+    defaultValue?: string
+    description: string
+  }[]
+  behavior: readonly string[]
+  license: string
+}
+
 export interface DemoManifest {
   slug: string
   /** Iframe source. Same origin for now; a separate demo origin later. */
   src: string
   knobs: readonly DemoKnob[]
+  guide?: DemoGuide
 }
 
 export type DemoValues = Record<string, number | string>

@@ -1,0 +1,28 @@
+flowchart LR
+    classDef owner fill:#f0f9ff,stroke:#0284c7,stroke-width:2px,color:#0f172a;
+    classDef web fill:#eef2ff,stroke:#6366f1,stroke-width:2px,color:#0f172a;
+    classDef api fill:#ecfdf5,stroke:#10b981,stroke-width:2px,color:#0f172a;
+    classDef db fill:#fffbeb,stroke:#f59e0b,stroke-width:2px,color:#0f172a;
+    classDef ext fill:#faf5ff,stroke:#a855f7,stroke-width:2px,color:#0f172a;
+
+    subgraph Release ["Release preparation"]
+        G["Git release files<br/>slug/version"]:::owner --> R["Local registration<br/>validates files + hashes"]:::api
+    end
+    subgraph Marketplace ["Catalog and popup"]
+        C["Catalog card"]:::web --> P["Shared popup<br/>preview + props"]:::web
+        P --> S["Live source panel"]:::web
+    end
+    subgraph Delivery ["API and verification"]
+        A["GET /registry/:slug<br/>Free + latest version"]:::api
+        F["Verify ledger paths<br/>and SHA-256"]:::api
+        X["Copy release files"]:::web
+        U["Clean React consumer<br/>compile fixture"]:::ext
+    end
+    R --> D[("Catalog metadata<br/>release + file ledger")]:::db
+    S --> A
+    A --> D
+    A --> F
+    G --> F
+    F --> S
+    S --> X
+    X --> U

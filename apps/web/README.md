@@ -119,6 +119,15 @@ Chọn công cụ nào?
 Không dùng: animation điều khiển bằng state store, plugin đăng ký global,
 GSAP chạy trực tiếp trong RSC. Bundle cost giảm dần theo thứ tự trên.
 
+## Image Accordion
+
+The Catalog card uses a lightweight poster; the Bench modal runs the interactive demo and its tuning controls with five distinct local SVG scenes from `public/demo/image-accordion/`. Demo artwork is separate from the versioned component release.
+
+The Free 1.0.0 releases for Image Accordion, Stone Skip, and Stacked Bars live at `apps/api/registry/<slug>/1.0.0/`. In `API_MODE=live`, the source panel requests `/registry/<slug>` and displays only files whose version matches the catalog metadata; the API validates each file against the SHA-256 ledger. The normalized `components`, `component_releases`, and `component_release_files` tables store metadata, versions, and file paths/checksums. See [the registry README](../api/registry/README.md) for local-only registration commands.
+
+The Bench sandbox keeps each preview interactive without changing immutable release files. Source files can be copied individually from the live source panel. A CLI installer, Pro entitlement check, and payment flow are not implemented; the three demo releases are Free and use the product-wide MIT license.
+
+
 ## Responsive
 
 Quy tắc dùng chung cho mọi màn hình (issue #85), áp dụng khi tạo UI mới:

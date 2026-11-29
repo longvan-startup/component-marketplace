@@ -6,19 +6,34 @@
  * Clicking the area opens the bench, which is loaded on first use.
  */
 import { lazy, Suspense, useEffect, useRef, useState } from 'react'
+import type { ApiMode, CatalogItem } from '../../../features/catalog/catalog-source'
 import type { DemoManifest } from '../../../features/demo/demo-manifest'
+import {
+  ImageAccordionCardPoster,
+  StackedBarsCardPoster,
+  StoneSkipCardPoster,
+} from './demo-card-posters'
 import { acquireDemoSlot, releaseDemoSlot, subscribeDemoSlots } from './demo-pool'
 
 const DemoBench = lazy(() => import('./demo-bench').then((m) => ({ default: m.DemoBench })))
+const CARD_POSTER_SLUGS = new Set(['image-accordion', 'stone-skip', 'stacked-bars'])
+
+export function shouldLoadCardDemoIframe(
+  slug: string | null,
+  inView: boolean,
+  reducedMotion: boolean,
+): boolean {
+  return slug !== null && !CARD_POSTER_SLUGS.has(slug) && inView && !reducedMotion
+}
 
 export function DemoPreview({
   demo,
-  name,
-  summary,
+  item,
+  sourceMode,
 }: {
   demo: DemoManifest | null
-  name: string
-  summary?: string
+  item: CatalogItem
+  sourceMode: ApiMode
 }) {
   const containerRef = useRef<HTMLDivElement>(null)
   const [slot] = useState(() => Symbol('demo-slot'))
@@ -48,7 +63,7 @@ export function DemoPreview({
   }, [])
 
   useEffect(() => {
-    if (!demo || !inView || reducedMotion) {
+    if (!shouldLoadCardDemoIframe(demo?.slug ?? null, inView, reducedMotion)) {
       setLive(false)
       return
     }
@@ -78,10 +93,16 @@ export function DemoPreview({
 
   return (
     <div ref={containerRef} className="relative h-48 overflow-hidden bg-muted">
-      {live ? (
+      {demo.slug === 'image-accordion' ? (
+        <ImageAccordionCardPoster />
+      ) : demo.slug === 'stone-skip' ? (
+        <StoneSkipCardPoster />
+      ) : demo.slug === 'stacked-bars' ? (
+        <StackedBarsCardPoster />
+      ) : live ? (
         <iframe
           src={demo.src}
-          title={`Demo ${name}`}
+          title={`Demo ${item.name}`}
           sandbox="allow-scripts"
           tabIndex={-1}
           className="h-full w-full border-0"
@@ -95,15 +116,15 @@ export function DemoPreview({
         ref={openerRef}
         type="button"
         onClick={() => setOpen(true)}
-        aria-label={`Mở demo ${name}`}
+        aria-label={`Mở demo ${item.name}`}
         className="absolute inset-0 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-inset focus-visible:ring-ring"
       />
       {open ? (
         <Suspense fallback={null}>
           <DemoBench
             demo={demo}
-            name={name}
-            summary={summary}
+            item={item}
+            sourceMode={sourceMode}
             originRef={openerRef}
             onClose={closeBench}
           />
