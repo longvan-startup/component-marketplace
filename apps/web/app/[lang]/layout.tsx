@@ -1,6 +1,7 @@
 import type { Metadata } from 'next'
 import { Inter } from 'next/font/google'
 import '../globals.css'
+import { InlineScript } from '@/components/layout/theme/inline-script'
 import { LocaleProvider } from '@/i18n/client'
 import { LOCALES } from '@/i18n/config'
 import { getLocale, getMessages } from '@/i18n/server'
@@ -36,8 +37,7 @@ export default async function RootLayout({ children }: { children: React.ReactNo
     // The head script sets data-theme before React hydrates, hence the suppression.
     <html lang={locale} className={inter.variable} suppressHydrationWarning>
       <head>
-        {/* biome-ignore lint/security/noDangerouslySetInnerHtml: constant script from lib/theme, no user input. */}
-        <script dangerouslySetInnerHTML={{ __html: THEME_INIT_SCRIPT }} />
+        <InlineScript html={THEME_INIT_SCRIPT} />
       </head>
       <body className="min-h-screen" data-smoke="web">
         <LocaleProvider locale={locale}>{children}</LocaleProvider>
