@@ -89,3 +89,57 @@ test('a clean React consumer can compile every published Free source release', a
     await rm(projectDir, { recursive: true, force: true })
   }
 })
+
+test('a clean React consumer can compile the Pro Glass Bubble release', async () => {
+  const projectDir = await mkdtemp(join(tmpdir(), 'luva-glass-bubble-consumer-'))
+
+  try {
+    const sourceDir = join(projectDir, 'src', 'glass-bubble')
+    await mkdir(sourceDir, { recursive: true })
+    for (const path of ['glass-bubble.tsx', 'use-glass-bubble-position.ts', 'glass-bubble.css']) {
+      const source = Bun.file(
+        new URL(`../../../registry/glass-bubble/1.0.0/${path}`, import.meta.url),
+      )
+      expect(await source.exists()).toBe(true)
+      await Bun.write(join(sourceDir, path), source)
+    }
+
+    await writeFile(
+      join(projectDir, 'package.json'),
+      JSON.stringify({
+        name: 'luva-glass-bubble-consumer-fixture',
+        private: true,
+        peerDependencies: { react: '^19.0.0', 'react-dom': '^19.0.0' },
+      }),
+    )
+    const entrypoint = join(projectDir, 'src', 'consumer.tsx')
+    await writeFile(
+      entrypoint,
+      [
+        "import { createElement } from 'react'",
+        "import { GlassBubble } from './glass-bubble/glass-bubble'",
+        "import './glass-bubble/glass-bubble.css'",
+        'export const installedComponent = createElement(GlassBubble, {',
+        "  image: '/project.jpg',",
+        "  label: 'Project image',",
+        "  instructions: 'Use arrow keys to move the sphere.',",
+        "  resetLabel: 'Reset position',",
+        "  formatPosition: (x: number, y: number) => String(x) + '%, ' + String(y) + '%',",
+        '})',
+      ].join('\n'),
+    )
+
+    const result = await Bun.build({
+      entrypoints: [entrypoint],
+      outdir: join(projectDir, 'dist'),
+      target: 'browser',
+      external: ['react', 'react-dom', 'react/jsx-runtime'],
+    })
+
+    expect(result.success).toBe(true)
+    expect(result.outputs.some((output) => output.path.endsWith('consumer.js'))).toBe(true)
+    expect(result.outputs.some((output) => output.path.endsWith('.css'))).toBe(true)
+  } finally {
+    await rm(projectDir, { recursive: true, force: true })
+  }
+})

@@ -1,22 +1,58 @@
 type ProbeResult = { path: string; passed: boolean }
 
+const SEEDED_SLUGS = ['glass-bubble', 'image-accordion', 'stacked-bars', 'stone-skip']
+
 function isRecord(value: unknown): value is Record<string, unknown> {
   return value !== null && typeof value === 'object'
 }
 
-/** Check the empty catalog and missing slugs after the isolated database migrates. */
+function hasSeededCatalog(body: unknown): boolean {
+  if (!isRecord(body) || !Array.isArray(body.items)) return false
+  const items = body.items
+  if (!items.every(isRecord)) return false
+
+  const slugs = new Set(items.map((item) => item.slug))
+  const glassBubble = items.find((item) => item.slug === 'glass-bubble')
+  const price = glassBubble && isRecord(glassBubble.price) ? glassBubble.price : null
+
+  return (
+    body.page === 1 &&
+    body.pageSize === 12 &&
+    body.total === SEEDED_SLUGS.length &&
+    items.length === SEEDED_SLUGS.length &&
+    SEEDED_SLUGS.every((slug) => slugs.has(slug)) &&
+    glassBubble?.accessTier === 'pro' &&
+    glassBubble.requiresPaymentForUpdate === false &&
+    price?.amountMinor === 0 &&
+    price.currency === 'VND'
+  )
+}
+
+function isGlassBubbleDetail(body: unknown): boolean {
+  if (!isRecord(body) || !isRecord(body.item)) return false
+  const item = body.item
+  if (!isRecord(item.price)) return false
+  return (
+    item.slug === 'glass-bubble' &&
+    item.accessTier === 'pro' &&
+    item.requiresPaymentForUpdate === false &&
+    item.price.amountMinor === 0 &&
+    item.price.currency === 'VND'
+  )
+}
+
+/** Check the migrated catalog seed and missing slugs in the isolated database. */
 export async function probeCatalog(baseUrl: string): Promise<ProbeResult[]> {
   const checks = [
     {
       path: '/components',
       status: 200,
-      valid: (body: unknown) =>
-        isRecord(body) &&
-        Array.isArray(body.items) &&
-        body.items.length === 0 &&
-        body.page === 1 &&
-        body.pageSize === 12 &&
-        body.total === 0,
+      valid: hasSeededCatalog,
+    },
+    {
+      path: '/components/glass-bubble',
+      status: 200,
+      valid: isGlassBubbleDetail,
     },
     {
       path: '/components/__smoke__',

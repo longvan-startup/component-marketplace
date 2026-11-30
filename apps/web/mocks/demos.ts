@@ -1,9 +1,11 @@
 /** Mock demo manifests. Only components listed here get a live demo. */
 
 import type { DemoManifest } from '../features/demo/demo-manifest'
+import { GLASS_BUBBLE_DEMO } from './glass-bubble-demo'
 import { STACKED_BARS_GUIDE } from './stacked-bars-guide'
 
 export const MOCK_DEMOS: DemoManifest[] = [
+  GLASS_BUBBLE_DEMO,
   {
     slug: 'shimmer-skeleton-block',
     src: '/runtime/shimmer-skeleton-block/index.html',

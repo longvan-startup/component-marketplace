@@ -6,7 +6,7 @@ export const IMAGE_ACCORDION_RELEASE = {
   slug: 'image-accordion',
   name: 'Image Accordion',
   description:
-    'Gallery ảnh mở rộng theo hover, click hoặc bàn phím. Thử thay ảnh từng thẻ và sao chép source React để dùng trong dự án của bạn.',
+    'Đặt nhiều ảnh vào một vùng xem gọn. Ảnh đang chọn mở rộng để khách xem chi tiết, các ảnh còn lại thu lại; truyền URL và alt riêng cho từng mục để dùng nội dung của dự án.',
   category: 'animation',
   tags: ['gallery', 'image', 'interaction', 'responsive'],
   latestVersion: '1.0.0',

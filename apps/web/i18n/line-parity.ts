@@ -19,6 +19,8 @@ const BASE = process.argv[2] ?? 'http://localhost:3000'
 const PAGES = [
   '/',
   '/components',
+  '/components/glass-bubble',
+  '/runtime/glass-bubble',
   '/pricing',
   '/login',
   '/register',

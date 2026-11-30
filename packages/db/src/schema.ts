@@ -144,7 +144,7 @@ export const components = pgTable(
     ),
     check(
       'components_price_amount_check',
-      sql`${table.priceAmountMinor} IS NULL OR ${table.priceAmountMinor} > 0`,
+      sql`${table.priceAmountMinor} IS NULL OR ${table.priceAmountMinor} >= 0`,
     ),
     check(
       'components_price_currency_check',
@@ -156,7 +156,7 @@ export const components = pgTable(
     ),
     check(
       'components_paid_update_price_check',
-      sql`NOT ${table.requiresPaymentForUpdate} OR ${table.priceAmountMinor} IS NOT NULL`,
+      sql`NOT ${table.requiresPaymentForUpdate} OR ${table.priceAmountMinor} > 0`,
     ),
   ],
 )

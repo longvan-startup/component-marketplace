@@ -11,6 +11,7 @@ import type { DemoManifest } from '../../../features/demo/demo-manifest'
 import { useLocale, useMessages } from '../../../i18n/client'
 import { localizedDemoSrc } from '../../../i18n/config'
 import {
+  GlassBubbleCardPoster,
   ImageAccordionCardPoster,
   StackedBarsCardPoster,
   StoneSkipCardPoster,
@@ -18,7 +19,7 @@ import {
 import { acquireDemoSlot, releaseDemoSlot, subscribeDemoSlots } from './demo-pool'
 
 const DemoBench = lazy(() => import('./demo-bench').then((m) => ({ default: m.DemoBench })))
-const CARD_POSTER_SLUGS = new Set(['image-accordion', 'stone-skip', 'stacked-bars'])
+const CARD_POSTER_SLUGS = new Set(['glass-bubble', 'image-accordion', 'stone-skip', 'stacked-bars'])
 
 export function shouldLoadCardDemoIframe(
   slug: string | null,
@@ -97,7 +98,9 @@ export function DemoPreview({
 
   return (
     <div ref={containerRef} className="relative h-48 overflow-hidden bg-muted">
-      {demo.slug === 'image-accordion' ? (
+      {demo.slug === 'glass-bubble' ? (
+        <GlassBubbleCardPoster />
+      ) : demo.slug === 'image-accordion' ? (
         <ImageAccordionCardPoster />
       ) : demo.slug === 'stone-skip' ? (
         <StoneSkipCardPoster />

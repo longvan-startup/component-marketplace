@@ -3,7 +3,7 @@ import Link from 'next/link'
 import { AuthHeading } from '@/components/auth/auth-shell'
 import { SignInForm } from '@/components/auth/forms/sign-in-form'
 import { SocialButtons } from '@/components/auth/forms/social-buttons'
-import { loadSocialProviders, resolveApiMode } from '@/features/auth/auth-source'
+import { resolveApiMode } from '@/features/auth/auth-source'
 import { isSocialSignInError } from '@/features/auth/safe-callback-url'
 import { getMessages } from '@/i18n/server'
 
@@ -20,13 +20,12 @@ interface LoginPageProps {
 export default async function LoginPage({ searchParams }: LoginPageProps) {
   const params = await searchParams
   const apiMode = resolveApiMode()
-  const providers = await loadSocialProviders(apiMode)
   const m = (await getMessages()).auth.login
   return (
     <>
       <AuthHeading title={m.title} subtitle={m.subtitle} />
       <SignInForm apiMode={apiMode} />
-      <SocialButtons providers={providers} failed={isSocialSignInError(params.oauth)} />
+      <SocialButtons failed={isSocialSignInError(params.oauth)} />
       <p className="text-center text-[13px] text-muted-foreground">
         {m.noAccount}{' '}
         <Link

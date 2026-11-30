@@ -57,6 +57,20 @@
       "when": 1795354558923,
       "tag": "0007_blushing_pride",
       "breakpoints": true
+    },
+    {
+      "idx": 8,
+      "version": "7",
+      "when": 1796005608412,
+      "tag": "0008_far_doctor_strange",
+      "breakpoints": true
+    },
+    {
+      "idx": 9,
+      "version": "7",
+      "when": 1796005765929,
+      "tag": "0009_production_catalog_seed",
+      "breakpoints": true
     }
   ]
 }

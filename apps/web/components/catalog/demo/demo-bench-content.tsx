@@ -1,7 +1,6 @@
 'use client'
 
-import type { RefObject } from 'react'
-import { useState } from 'react'
+import { type MouseEvent, type RefObject, useState } from 'react'
 import type { ApiMode, CatalogItem } from '../../../features/catalog/catalog-source'
 import type { DemoManifest, DemoValues } from '../../../features/demo/demo-manifest'
 import { useLocale, useMessages } from '../../../i18n/client'
@@ -37,11 +36,32 @@ export function DemoBenchContent({
   frameRef: RefObject<HTMLIFrameElement | null>
   onChange: (key: string, value: number | string) => void
   onClose: () => void
-  onBackdropClick: (event: { clientX: number; clientY: number }) => void
+  onBackdropClick: (
+    event: Pick<MouseEvent<HTMLDialogElement>, 'target' | 'currentTarget' | 'clientX' | 'clientY'>,
+  ) => void
 }) {
   const [view, setView] = useState<BenchView>('preview')
-  const { frameTitle, popup: m } = useMessages().demo
+  const { frameTitle, popup: m, runtime } = useMessages().demo
   const locale = useLocale()
+  const frameSrc =
+    demo.slug === 'glass-bubble'
+      ? `${demo.src}?${new URLSearchParams({
+          lang: locale,
+          title: frameTitle(item.name),
+          label: runtime.glassBubbleLabel,
+          instructions: runtime.glassBubbleInstructions,
+          reset: runtime.glassBubbleReset,
+          position: runtime.glassBubblePositionTemplate,
+        })}`
+      : localizedDemoSrc(demo.src, locale)
+  const knobs =
+    demo.slug === 'glass-bubble'
+      ? demo.knobs.map((knob) => ({
+          ...knob,
+          label:
+            m.glassBubbleKnobLabels[knob.key as keyof typeof m.glassBubbleKnobLabels] ?? knob.label,
+        }))
+      : demo.knobs
 
   return (
     // biome-ignore lint/a11y/useKeyWithClickEvents: Escape closes the native dialog; this click only handles the backdrop
@@ -119,7 +139,7 @@ export function DemoBenchContent({
                 {showFrame ? (
                   <iframe
                     ref={frameRef}
-                    src={localizedDemoSrc(demo.src, locale)}
+                    src={frameSrc}
                     title={frameTitle(item.name)}
                     sandbox="allow-scripts"
                     className="h-full min-h-0 w-full flex-1 border-0"
@@ -139,7 +159,7 @@ export function DemoBenchContent({
                 <p className="mt-2 text-sm leading-6 text-muted-foreground">{item.summary}</p>
                 {demo.knobs.length > 0 ? (
                   <div className="mt-5 border-t border-border pt-5">
-                    <KnobControls knobs={demo.knobs} values={values} onChange={onChange} />
+                    <KnobControls knobs={knobs} values={values} onChange={onChange} />
                   </div>
                 ) : (
                   <p className="mt-5 border-t border-border pt-5 text-sm text-muted-foreground">

@@ -81,6 +81,30 @@ describe('componentSchema — public DTO', () => {
     const parsed = componentSchema.parse(withoutTags)
     expect(parsed.tags).toEqual([])
   })
+
+  test('accepts a zero-valued price as catalog metadata', () => {
+    const parsed = componentSchema.parse({
+      ...VALID_COMPONENT,
+      price: { amountMinor: 0, currency: 'VND' },
+      requiresPaymentForUpdate: false,
+      accessTier: 'pro',
+    })
+    expect(parsed.price).toEqual({ amountMinor: 0, currency: 'VND' })
+    expect(parsed.accessTier).toBe('pro')
+    expect(
+      componentSchema.safeParse({
+        ...VALID_COMPONENT,
+        price: { amountMinor: -1, currency: 'VND' },
+      }).success,
+    ).toBe(false)
+    expect(
+      componentSchema.safeParse({
+        ...VALID_COMPONENT,
+        price: { amountMinor: 0, currency: 'VND' },
+        requiresPaymentForUpdate: true,
+      }).success,
+    ).toBe(false)
+  })
 })
 
 describe('listRequestSchema — bounded pagination + sort', () => {
@@ -257,6 +281,25 @@ describe('accessTier — additive contract', () => {
     expect(parsed.accessTier).toBe('pro')
     expect(parsed.price).toBeNull()
     expect(parsed.requiresPaymentForUpdate).toBe(false)
+  })
+
+  test('zero price is allowed without treating it as a paid update', () => {
+    const parsed = createComponentRequestSchema.parse({
+      ...createBody,
+      accessTier: 'pro',
+      price: { amountMinor: 0, currency: 'VND' },
+      requiresPaymentForUpdate: false,
+    })
+    expect(parsed.price).toEqual({ amountMinor: 0, currency: 'VND' })
+    expect(parsed.requiresPaymentForUpdate).toBe(false)
+
+    expect(
+      createComponentRequestSchema.safeParse({
+        ...createBody,
+        price: { amountMinor: 0, currency: 'VND' },
+        requiresPaymentForUpdate: true,
+      }).success,
+    ).toBe(false)
   })
 
   test('patch without accessTier leaves it undefined', () => {

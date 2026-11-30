@@ -41,4 +41,25 @@ STACKED_BARS_DEV_DATABASE_URL=postgres://user:password@127.0.0.1:5432/component_
 
 The command accepts only a local PostgreSQL URL and refuses production mode. It writes the published Free catalog row and source checksum ledger in one transaction. The release uses React 19 as its only runtime peer dependency; its sample values are explicitly labeled and consumers should pass their own data. With `API_MODE=live`, the Bench source panel reads `/registry/stacked-bars`. No payment, membership, or production seeding is part of this release.
 
+## Glass Bubble 1.0.0 development registration
+
+Register the Pro catalog row and its checked-in source ledger in a local
+PostgreSQL database:
+
+```sh
+GLASS_BUBBLE_DEV_DATABASE_URL=postgres://user:password@127.0.0.1:5432/component_marketplace bun apps/api/scripts/register-glass-bubble.ts
+```
+
+The command only accepts a local PostgreSQL URL. Glass Bubble is Pro with a
+zero-valued VND amount; the amount does not create a purchase or grant install
+access. The public Free registry therefore does not serve this source.
+
+## Production catalog preparation
+
+The forward catalog migration seeds the three Free demos and Glass Bubble with
+their release rows and file checksums. Its count-only preflight rejects
+conflicting component metadata or release ledgers before writing; it never
+updates an existing component or replaces source. Production applies the
+migration only through the protected, owner-approved release workflow.
+
 Do not store component source in the `components` table. This directory is copied into the API build output for Docker; the API Vercel service explicitly includes it in the function bundle.

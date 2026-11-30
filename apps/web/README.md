@@ -64,7 +64,7 @@ trong `features/catalog/catalog-source.ts`.
 
 | Env | Ai đọc | Dùng khi nào |
 |---|---|---|
-| `API_MODE` | `catalog-source.ts` | `mock` (mặc định; Vercel đang pin `mock` cho demo) \| `live` |
+| `API_MODE` | `catalog-source.ts` | `mock` (mặc định trong local) \| `live` (Vercel pin live) |
 | `API_URL_INTERNAL` | `lib/api-client.ts` (SSR) | Binding tự inject từ `vercel.json` trên Vercel — **không set thủ công** |
 | `NEXT_PUBLIC_API_URL` | `lib/api-client.ts` (browser) | Khi API có domain công khai riêng; không set → same-origin `/api` |
 
@@ -119,13 +119,15 @@ Chọn công cụ nào?
 Không dùng: animation điều khiển bằng state store, plugin đăng ký global,
 GSAP chạy trực tiếp trong RSC. Bundle cost giảm dần theo thứ tự trên.
 
-## Image Accordion
+## Catalog demos and release source
 
-The Catalog card uses a lightweight poster; the Bench modal runs the interactive demo and its tuning controls with five distinct local SVG scenes from `public/demo/image-accordion/`. Demo artwork is separate from the versioned component release.
+The catalog cards use lightweight posters. Image Accordion's Bench runs the interactive demo with five local SVG scenes from `public/demo/image-accordion/`; that artwork is separate from its versioned component release.
 
-The Free 1.0.0 releases for Image Accordion, Stone Skip, and Stacked Bars live at `apps/api/registry/<slug>/1.0.0/`. In `API_MODE=live`, the source panel requests `/registry/<slug>` and displays only files whose version matches the catalog metadata; the API validates each file against the SHA-256 ledger. The normalized `components`, `component_releases`, and `component_release_files` tables store metadata, versions, and file paths/checksums. See [the registry README](../api/registry/README.md) for local-only registration commands.
+The 1.0.0 releases for Image Accordion, Stone Skip, Stacked Bars, and Glass Bubble live at `apps/api/registry/<slug>/1.0.0/`. The first three are Free; Glass Bubble is Pro. In `API_MODE=live`, the source panel requests `/registry/<slug>` and displays files whose version matches catalog metadata; the API validates each file against the SHA-256 ledger and does not expose Pro source. The normalized `components`, `component_releases`, and `component_release_files` tables store metadata, versions, and file paths/checksums. See [the registry README](../api/registry/README.md) for local-only registration commands and the production migration plan.
 
-The Bench sandbox keeps each preview interactive without changing immutable release files. Source files can be copied individually from the live source panel. A CLI installer, Pro entitlement check, and payment flow are not implemented; the three demo releases are Free and use the product-wide MIT license.
+The Bench sandbox keeps each preview interactive without changing immutable release files. Free source files can be copied individually from the live source panel. A CLI installer, Pro entitlement check, and payment flow are not implemented. All four releases use the product-wide MIT license.
+
+Glass Bubble reuses Luva's existing violet-dunes artwork on a neutral scene so refraction stays the focal point. Violet marks the reset action, while the restrained rim colors signal image distortion. The system font keeps the drop-in source dependency-free; placing instructions and reset below the scene keeps the image primary and the control reachable.
 
 
 ## Responsive

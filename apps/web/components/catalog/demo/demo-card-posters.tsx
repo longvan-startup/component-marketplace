@@ -105,3 +105,28 @@ export function StackedBarsCardPoster() {
     </div>
   )
 }
+
+export function GlassBubbleCardPoster() {
+  const m = useMessages().demo.posters
+  const image = '/demo/image-accordion/violet-dunes.svg'
+  return (
+    <div aria-hidden="true" className="absolute inset-0 bg-[#efede7] p-2">
+      <div className="relative h-full overflow-hidden rounded-xl">
+        <div
+          className="h-full w-full bg-cover bg-center"
+          style={{ backgroundImage: `url("${image}")` }}
+        />
+        <div className="absolute left-1/2 top-1/2 size-24 -translate-x-1/2 -translate-y-1/2 overflow-hidden rounded-full border border-white/80 bg-white/15 shadow-lg">
+          <div
+            className="absolute left-[-55%] top-[-25%] h-[150%] w-[210%] scale-110 bg-cover bg-center"
+            style={{ backgroundImage: `url("${image}")` }}
+          />
+          <span className="absolute inset-0 rounded-full border border-white/45 bg-[radial-gradient(ellipse_at_34%_24%,rgb(255_255_255_/_0.48),transparent_42%)] shadow-[inset_0_0_0_1px_rgb(255_255_255_/_0.48)]" />
+        </div>
+      </div>
+      <span className="absolute bottom-2 left-2 rounded-full bg-zinc-950/80 px-2 py-1 text-[10px] font-medium text-white">
+        {m.glassBubble}
+      </span>
+    </div>
+  )
+}
