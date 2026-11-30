@@ -60,10 +60,11 @@ tiếp**, hỗ trợ **mobile responsive**.
   License là MIT cho mọi component, không phải cột. `latest_version` trỏ tới
   bản đang chào; source version hóa nằm trong Git, `component_releases` lưu
   version, và `component_release_files` lưu đường dẫn tương đối cùng SHA-256.
-   Image Accordion, Stone Skip và Stacked Bars 1.0.0 là các release dev Free
-   của lát cắt #261; các lệnh đăng ký chỉ ghi vào database local, không seed
-   production. Không có bảng ai đã cài bản nào: code đã copy thuộc project của
-   người dùng. Bốn cột giá cũ không quyết định quyền cài.
+    Image Accordion, Stone Skip và Stacked Bars 1.0.0 là các release Free.
+    Glass Bubble 1.0.0 mang nhãn Pro và có amount metadata bằng 0 VND; số tiền
+    này không tạo giao dịch hay quyền cài riêng. Không có bảng ai đã cài bản
+    nào: code đã copy thuộc project của người dùng. Các cột giá không quyết
+    định `access_tier`.
 - **Tài khoản Free.** Đăng ký bằng email, Google hoặc GitHub đều tạo
   `users.role = user`. Đó là gói Free. Google và GitHub không bán quyền Pro.
 

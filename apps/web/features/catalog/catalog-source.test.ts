@@ -42,11 +42,20 @@ describe('mock catalog source', () => {
   test('paginates deterministically', async () => {
     const page1 = await mockSource.list({ pageSize: 4, page: 1 })
     const page2 = await mockSource.list({ pageSize: 4, page: 2 })
+    const page3 = await mockSource.list({ pageSize: 4, page: 3 })
     expect(page1.items.length).toBe(4)
     expect(page1.total).toBe(MOCK_COMPONENTS.length)
-    expect(page2.items.length).toBe(MOCK_COMPONENTS.length - 4)
+    expect(page2.items.length).toBe(Math.min(4, MOCK_COMPONENTS.length - 4))
+    expect(page3.items.length).toBe(Math.max(0, MOCK_COMPONENTS.length - 8))
     const page1Slugs = new Set(page1.items.map((item) => item.slug))
     expect(page2.items.every((item) => !page1Slugs.has(item.slug))).toBe(true)
+    expect(
+      page3.items.every(
+        (item) =>
+          !page1Slugs.has(item.slug) &&
+          !page2.items.some((previous) => previous.slug === item.slug),
+      ),
+    ).toBe(true)
   })
 
   test('detail returns published item by slug and null for unknown', async () => {

@@ -4,7 +4,7 @@
     "deploymentEnabled": false
   },
   "env": {
-    "API_MODE": "mock"
+    "API_MODE": "live"
   },
   "services": {
     "api": {

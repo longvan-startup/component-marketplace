@@ -10,6 +10,7 @@ const vi = {
     stoneSkip: 'Kéo đá rồi thả để ném',
     stackedBarsTitle: 'Phân bổ · minh hoạ',
     stackedBarsHint: 'Dữ liệu minh hoạ · mở demo để thử',
+    glassBubble: 'Kéo để khúc xạ ảnh',
   },
   popup: {
     chooseView: 'Chọn nội dung popup',
@@ -20,6 +21,11 @@ const vi = {
     previewLabel: 'Bản xem trước',
     loadingPreview: 'Đang tải bản xem trước…',
     tune: 'Thử điều chỉnh',
+    glassBubbleKnobLabels: {
+      size: 'Kích thước',
+      bend: 'Độ khúc xạ',
+      corner: 'Độ bo góc cảnh',
+    },
     use: (name: string) => `Dùng ${name}`,
   },
   guide: {
@@ -54,6 +60,12 @@ const vi = {
     stoneReset: 'Ném lại',
     accordionPrompt: 'Di chuột hoặc chọn một ảnh',
     accordionCount: 'ảnh',
+    glassBubbleLabel: 'Đặt lại quả cầu khúc xạ',
+    glassBubbleInstructions:
+      'Kéo quả cầu hoặc dùng phím mũi tên. Enter, Space hoặc Home để đặt lại.',
+    glassBubbleReset: 'Đặt lại vị trí',
+    glassBubblePositionTemplate: 'Vị trí {x}%, {y}%',
+    glassBubblePosition: (x: number, y: number) => `Vị trí ${x}%, ${y}%`,
   },
 }
 
@@ -68,6 +80,7 @@ const en: typeof vi = {
     stoneSkip: 'Pull the stone back and release',
     stackedBarsTitle: 'Breakdown · sample',
     stackedBarsHint: 'Sample data · open the demo to try',
+    glassBubble: 'Drag to refract the image',
   },
   popup: {
     chooseView: 'Choose what the popup shows',
@@ -78,6 +91,11 @@ const en: typeof vi = {
     previewLabel: 'Preview',
     loadingPreview: 'Loading preview…',
     tune: 'Adjust it',
+    glassBubbleKnobLabels: {
+      size: 'Size',
+      bend: 'Refraction',
+      corner: 'Scene corner radius',
+    },
     use: (name: string) => `Using ${name}`,
   },
   guide: {
@@ -113,6 +131,11 @@ const en: typeof vi = {
     stoneReset: 'Throw again',
     accordionPrompt: 'Hover or pick an image',
     accordionCount: 'images',
+    glassBubbleLabel: 'Reset refraction sphere',
+    glassBubbleInstructions: 'Drag the sphere or use arrow keys. Enter, Space, or Home resets it.',
+    glassBubbleReset: 'Reset position',
+    glassBubblePositionTemplate: 'Position {x}%, {y}%',
+    glassBubblePosition: (x: number, y: number) => `Position ${x}%, ${y}%`,
   },
 }
 

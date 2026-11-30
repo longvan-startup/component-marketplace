@@ -47,9 +47,10 @@ API/domain contract). Backend owner: @NguyenTuMinhLong.
   and the count/empty-value checks in PostgreSQL. A normalized tag table needs
   a separate product use case such as curated tag metadata or aliases.
 - Component update price is stored in minor currency units with its 3-letter
-  currency code. `NULL` price means no configured charge; a component marked
-  as requiring paid updates must have a price. This metadata does not represent
-  a purchase, payment, or entitlement.
+  currency code. `NULL` means no configured amount; zero is allowed as an
+  explicit zero-valued catalog amount. Only a positive amount may be paired
+  with `requires_payment_for_update = true`. These fields do not represent a
+  purchase, payment, or entitlement, and do not determine `access_tier`.
 - `components.access_tier` is `free` or `pro`, `NOT NULL`, default `free`.
   Migration `0006` counts rows that have `price_amount_minor` set
   while `requires_payment_for_update` is false, and it does that before any

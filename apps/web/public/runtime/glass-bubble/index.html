@@ -1,0 +1,49 @@
+<!doctype html>
+<html lang="vi">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title></title>
+    <link rel="stylesheet" href="/runtime/glass-bubble/preview.css" />
+    <script src="/runtime/glass-bubble/preview.js" defer></script>
+  </head>
+  <body>
+    <section class="luva-glass-bubble">
+      <div class="luva-glass-bubble__scene" id="scene">
+        <div class="luva-glass-bubble__image" id="image" aria-hidden="true"></div>
+        <button
+          class="luva-glass-bubble__lens"
+          id="lens"
+          type="button"
+          aria-describedby="instructions"
+        >
+          <div class="luva-glass-bubble__lens-image" id="lens-image" aria-hidden="true"></div>
+        </button>
+      </div>
+      <div class="luva-glass-bubble__controls">
+        <p id="instructions"></p>
+        <button id="reset" type="button"></button>
+      </div>
+      <p class="luva-glass-bubble__status" id="status" role="status" aria-live="polite"></p>
+      <svg aria-hidden="true" class="luva-glass-bubble__filters" width="1" height="1">
+        <filter id="refraction" x="-15%" y="-15%" width="130%" height="130%">
+          <feTurbulence
+            type="fractalNoise"
+            baseFrequency="0.018 0.024"
+            numOctaves="1"
+            seed="4"
+            result="refraction-map"
+          />
+          <feDisplacementMap
+            id="displacement"
+            in="SourceGraphic"
+            in2="refraction-map"
+            scale="21"
+            xChannelSelector="R"
+            yChannelSelector="G"
+          />
+        </filter>
+      </svg>
+    </section>
+  </body>
+</html>

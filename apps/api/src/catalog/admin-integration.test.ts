@@ -369,6 +369,24 @@ describeIntegration('admin catalog CRUD (integration, requires TEST_DATABASE_URL
       requiresPaymentForUpdate: true,
     })
     expect(goodPatch.status).toBe(200)
+
+    const zeroPricePro = await createDraft({
+      name: 'Zero Price Pro Component',
+      accessTier: 'pro',
+      price: { amountMinor: 0, currency: 'VND' },
+    })
+    expect(zeroPricePro.accessTier).toBe('pro')
+    expect(zeroPricePro.price).toEqual({ amountMinor: 0, currency: 'VND' })
+    expect(zeroPricePro.requiresPaymentForUpdate).toBe(false)
+
+    const zeroPaidUpdate = await post('/admin/components', adminCookie, {
+      name: 'Zero Paid Update',
+      description: 'x',
+      category: 'tool',
+      price: { amountMinor: 0, currency: 'VND' },
+      requiresPaymentForUpdate: true,
+    })
+    expect(zeroPaidUpdate.status).toBe(422)
   })
 
   test('accessTier defaults to free and patches without a price', async () => {

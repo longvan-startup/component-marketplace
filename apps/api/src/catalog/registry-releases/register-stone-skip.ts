@@ -5,7 +5,8 @@ import { registerRegistryRelease } from './register-registry-release'
 export const STONE_SKIP_RELEASE = {
   slug: 'stone-skip',
   name: 'Stone Skip',
-  description: 'Kéo lấy đà rồi ném viên đá lướt trên mặt suối.',
+  description:
+    'Biến thao tác kéo-thả thành một mô phỏng ném đá trên mặt nước. Người dùng chọn hướng và lực bằng cách kéo, còn component tính quỹ đạo, số lần nảy và gợn sóng.',
   category: 'animation',
   tags: ['gesture', 'physics', 'water', 'interaction'],
   latestVersion: '1.0.0',

@@ -6,7 +6,7 @@ export const STACKED_BARS_RELEASE = {
   slug: 'stacked-bars',
   name: 'Stacked Bars',
   description:
-    'Biểu đồ cột chồng hỗ trợ xem tỷ lệ từng nhóm bằng chuột hoặc bàn phím, với số cột và khoảng cách có thể điều chỉnh trong popup.',
+    'So sánh tỷ lệ các nhóm dữ liệu qua từng mốc trong một biểu đồ cột. Người xem dùng chuột hoặc bàn phím để đọc từng nhóm; dự án truyền dữ liệu thực và chỉnh số cột cùng khoảng cách.',
   category: 'react-component',
   tags: ['chart', 'data', 'interaction'],
   latestVersion: '1.0.0',

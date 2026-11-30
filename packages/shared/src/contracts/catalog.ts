@@ -46,7 +46,7 @@ export const componentAccessTierSchema = z.enum(['free', 'pro'])
 
 /** Monetary values use the currency's minor unit and an uppercase 3-letter code. */
 export const catalogPriceSchema = z.object({
-  amountMinor: z.number().int().positive(),
+  amountMinor: z.number().int().nonnegative(),
   currency: z.string().regex(/^[A-Z]{3}$/, 'currency must be an uppercase 3-letter code'),
 })
 
@@ -73,11 +73,14 @@ export const componentSchema = z
     accessTier: componentAccessTierSchema.optional(),
   })
   .superRefine((component, context) => {
-    if (component.requiresPaymentForUpdate === true && component.price == null) {
+    if (
+      component.requiresPaymentForUpdate === true &&
+      (component.price == null || component.price.amountMinor === 0)
+    ) {
       context.addIssue({
         code: 'custom',
         path: ['price'],
-        message: 'A paid-update component must define a price',
+        message: 'A paid-update component must define a positive price',
       })
     }
   })
@@ -215,9 +218,10 @@ const normalizeTags = (tags: string[]) => Array.from(new Set(tags.map((tag) => t
 export const adminTagsSchema = adminTagsInputSchema.default([]).transform(normalizeTags)
 
 /**
- * Exactly two valid states going forward (issue #111 decision):
+ * Valid states going forward (issue #111 decision):
  *   free = price null AND requiresPaymentForUpdate false
- *   paid = price set  AND requiresPaymentForUpdate true
+ *   zero = price amount 0 AND requiresPaymentForUpdate false
+ *   paid = positive price AND requiresPaymentForUpdate true
  * Any other combination is rejected at the write boundary. This is stricter
  * than `componentSchema`'s own refine, which only guards legacy/already-
  * written rows (flag true requires a price; it does not forbid a price on a
@@ -228,6 +232,7 @@ export function isValidPriceFlagCombo(
   requiresPaymentForUpdate: boolean,
 ): boolean {
   if (price === null) return requiresPaymentForUpdate === false
+  if (price.amountMinor === 0) return requiresPaymentForUpdate === false
   return requiresPaymentForUpdate === true
 }
 
@@ -251,8 +256,7 @@ export const createComponentRequestSchema = z
       context.addIssue({
         code: 'custom',
         path: ['requiresPaymentForUpdate'],
-        message:
-          'A free component needs price=null and requiresPaymentForUpdate=false; a paid component needs both set',
+        message: 'A zero price cannot require payment; a positive price must require payment',
       })
     }
   })

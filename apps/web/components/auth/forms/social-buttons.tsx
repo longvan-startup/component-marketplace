@@ -3,9 +3,9 @@
 import type { SocialProvider } from '@marketplace/shared'
 /**
  * Social sign-in row — two icon-only buttons (GitHub first, then Google) and
- * `Divider/Or`. Live mode starts Google or GitHub OAuth. Mock mode stays
- * disabled because there is no provider to redirect to. A successful new
- * account is a Free user (`role: user`); OAuth does not grant Pro.
+ * `Divider/Or`. Both buttons stay available so the API can report provider
+ * configuration failures instead of silently locking the sign-in choices.
+ * OAuth creates a Free user and does not grant Pro.
  */
 import Image from 'next/image'
 import { useState } from 'react'
@@ -25,15 +25,8 @@ function socialErrorMessage(error: unknown, m: Words): string {
   return m.cannotOpen
 }
 
-export function SocialButtons({
-  providers,
-  failed = false,
-}: {
-  providers: SocialProvider[]
-  failed?: boolean
-}) {
+export function SocialButtons({ failed = false }: { failed?: boolean }) {
   const m = useMessages().authForms.social
-  const enabled = new Set(providers)
   const [pending, setPending] = useState<SocialProvider | null>(null)
   const [error, setError] = useState<string | null>(failed ? m.failed : null)
 
@@ -55,9 +48,6 @@ export function SocialButtons({
 
   const labelFor = (provider: SocialProvider, name: string) =>
     pending === provider ? m.redirecting(name) : m.continueWith(name)
-  const titleFor = (provider: SocialProvider, name: string) =>
-    enabled.has(provider) ? name : m.notConfigured
-
   return (
     <>
       {error && <AuthStatusBanner variant="error">{error}</AuthStatusBanner>}
@@ -68,16 +58,14 @@ export function SocialButtons({
       </div>
       <div className="flex justify-center gap-3">
         <SocialButton
-          disabled={!enabled.has('google') || pending !== null}
-          label={labelFor('google', 'Google')}
-          title={titleFor('google', 'Google')}
+          disabled={pending !== null}
+          label={labelFor('google', m.google)}
           onClick={() => start('google')}
           icon={<Image src="/auth/google.svg" alt="" width={20} height={20} className="size-5" />}
         />
         <SocialButton
-          disabled={!enabled.has('github') || pending !== null}
-          label={labelFor('github', 'GitHub')}
-          title={titleFor('github', 'GitHub')}
+          disabled={pending !== null}
+          label={labelFor('github', m.github)}
           onClick={() => start('github')}
           icon={<IconSocialGitHub className="size-5" />}
         />

@@ -163,7 +163,7 @@ export async function updateComponent(
     throw new ApiHttpError(
       422,
       'VALIDATION_BODY',
-      'A free component needs price=null and requiresPaymentForUpdate=false; a paid component needs both set',
+      'A zero price cannot require payment; a positive price must require payment',
     )
   }
 

@@ -41,9 +41,10 @@ describeIntegration('access_tier migration preflight (requires TEST_DATABASE_URL
   const migrationFiles = readdirSync(drizzleDir)
     .filter((name) => /^\d{4}_.+\.sql$/.test(name))
     .sort()
-  const priorFiles = migrationFiles.filter((name) => !name.startsWith('0006_'))
-  const accessTierFile = migrationFiles.find((name) => name.startsWith('0006_'))
+  const accessTierIndex = migrationFiles.findIndex((name) => name.startsWith('0006_'))
+  const accessTierFile = migrationFiles[accessTierIndex]
   if (!accessTierFile) throw new Error('migration 0006 is missing')
+  const priorFiles = migrationFiles.slice(0, accessTierIndex)
 
   let admin: Sql | undefined
   let sql: Sql | undefined

@@ -37,7 +37,8 @@ const vi = {
     failed: 'Đăng nhập Google hoặc GitHub không thành công. Thử lại.',
     redirecting: (provider: string) => `Đang chuyển tới ${provider}…`,
     continueWith: (provider: string) => `Tiếp tục với ${provider}`,
-    notConfigured: 'Chưa được cấu hình',
+    google: 'Google',
+    github: 'GitHub',
     or: 'hoặc',
   },
   validation: {
@@ -89,7 +90,8 @@ const en: typeof vi = {
     failed: 'Signing in with Google or GitHub failed. Try again.',
     redirecting: (provider: string) => `Redirecting to ${provider}…`,
     continueWith: (provider: string) => `Continue with ${provider}`,
-    notConfigured: 'Not configured',
+    google: 'Google',
+    github: 'GitHub',
     or: 'or',
   },
   validation: {

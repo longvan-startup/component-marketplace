@@ -41,6 +41,7 @@ const SEED_SLUGS = [
   'anonymous-row',
   'checksum-mismatch',
 ]
+const PRODUCTION_CATALOG_SLUGS = ['image-accordion', 'stone-skip', 'stacked-bars', 'glass-bubble']
 const AUTH_TEST_SECRET = 'auth-integration-test-secret-long-enough-32'
 const AUTH_TEST_EMAILS: string[] = []
 const HERO_SOURCE =
@@ -262,19 +263,25 @@ describeIntegration('catalog endpoints (integration, requires TEST_DATABASE_URL)
     const { status, body } = await get('/components')
     expect(status).toBe(200)
     const parsed = listResponseSchema.parse(body)
-    expect(parsed).toEqual({ items: parsed.items, page: 1, pageSize: 12, total: 4 })
-    expect(parsed.items.map((item) => item.slug).sort()).toEqual([
-      'anonymous-row',
-      'checksum-mismatch',
-      'giant-tooltip',
-      'hero-section',
-    ])
-    // Hidden draft KHÔNG bao giờ lọt.
-    expect(parsed.items.some((item) => item.slug === 'hidden-draft')).toBe(false)
+    expect(parsed.page).toBe(1)
+    expect(parsed.pageSize).toBe(12)
+    expect(parsed.items.map((item) => item.slug)).toEqual(
+      expect.arrayContaining([
+        ...PRODUCTION_CATALOG_SLUGS,
+        'anonymous-row',
+        'checksum-mismatch',
+        'giant-tooltip',
+        'hero-section',
+      ]),
+    )
+    expect(parsed.items.map((item) => item.slug)).not.toContain('hidden-draft')
+    expect(parsed.total).toBeGreaterThanOrEqual(8)
     for (const item of parsed.items) {
       // Contrast: parse từ response THẬT (không phải fixture) — contract sống.
       void componentSchema.parse(item)
-      expect(item.accessTier).toBe(item.slug === 'giant-tooltip' ? 'pro' : 'free')
+      expect(item.accessTier).toBe(
+        item.slug === 'giant-tooltip' || item.slug === 'glass-bubble' ? 'pro' : 'free',
+      )
       expect(Object.keys(item as Record<string, unknown>).some((k) => k === 'createdAt')).toBe(
         false,
       )
@@ -306,8 +313,10 @@ describeIntegration('catalog endpoints (integration, requires TEST_DATABASE_URL)
 
   test('GET /components?category=animation — exact enum filter', async () => {
     const parsed = listResponseSchema.parse((await get('/components?category=animation')).body)
-    expect(parsed.total).toBe(1)
-    expect(parsed.items[0]?.slug).toBe('giant-tooltip')
+    expect(parsed.items.every((item) => item.category === 'animation')).toBe(true)
+    expect(parsed.items.map((item) => item.slug)).toEqual(
+      expect.arrayContaining(['giant-tooltip', 'image-accordion', 'stone-skip', 'glass-bubble']),
+    )
   })
 
   test('GET /components?sort=name — trang ASC theo name', async () => {
@@ -317,11 +326,14 @@ describeIntegration('catalog endpoints (integration, requires TEST_DATABASE_URL)
   })
 
   test('GET /components?page=2&pageSize=2 — pagination SQL thật', async () => {
-    const parsed = listResponseSchema.parse((await get('/components?page=2&pageSize=2')).body)
+    const parsed = listResponseSchema.parse(
+      (await get('/components?sort=name&page=2&pageSize=2')).body,
+    )
+    const all = listResponseSchema.parse((await get('/components?sort=name&pageSize=48')).body)
     expect(parsed.page).toBe(2)
     expect(parsed.pageSize).toBe(2)
-    expect(parsed.total).toBe(4) // total là tổng, không phải page size
-    expect(parsed.items).toHaveLength(2)
+    expect(parsed.total).toBe(all.total) // total là tổng, không phải page size
+    expect(parsed.items).toEqual(all.items.slice(2, 4))
   })
 
   test('GET /components?category=general — 422 VALIDATION_QUERY envelope', async () => {

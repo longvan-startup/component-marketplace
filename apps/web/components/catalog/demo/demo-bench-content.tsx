@@ -5,7 +5,7 @@
  * tabs), the controls beside it and the details below. The dialog scrolls as a
  * whole. A component without a live demo gets the heading and details only.
  */
-import type { RefObject } from 'react'
+import type { MouseEvent, RefObject } from 'react'
 import type { ApiMode, CatalogItem } from '../../../features/catalog/catalog-source'
 import type { DemoManifest, DemoValues } from '../../../features/demo/demo-manifest'
 import { useLocale, useMessages } from '../../../i18n/client'
@@ -47,10 +47,33 @@ export function DemoBenchContent({
   frameRef: RefObject<HTMLIFrameElement | null>
   onChange: (key: string, value: number | string) => void
   onClose: () => void
-  onBackdropClick: (event: { target: EventTarget | null }) => void
+  onBackdropClick: (
+    event: Pick<MouseEvent<HTMLDialogElement>, 'target' | 'currentTarget' | 'clientX' | 'clientY'>,
+  ) => void
 }) {
-  const { frameTitle, none, popup: m } = useMessages().demo
+  const { frameTitle, none, popup: m, runtime } = useMessages().demo
   const locale = useLocale()
+  const frameSrc =
+    demo?.slug === 'glass-bubble'
+      ? `${demo.src}?${new URLSearchParams({
+          lang: locale,
+          title: frameTitle(item.name),
+          label: runtime.glassBubbleLabel,
+          instructions: runtime.glassBubbleInstructions,
+          reset: runtime.glassBubbleReset,
+          position: runtime.glassBubblePositionTemplate,
+        })}`
+      : demo
+        ? localizedDemoSrc(demo.src, locale)
+        : undefined
+  const knobs =
+    demo?.slug === 'glass-bubble'
+      ? demo.knobs.map((knob) => ({
+          ...knob,
+          label:
+            m.glassBubbleKnobLabels[knob.key as keyof typeof m.glassBubbleKnobLabels] ?? knob.label,
+        }))
+      : (demo?.knobs ?? [])
   const close = (
     <IconButton ref={closeRef} label={m.close} onClick={onClose}>
       <IconClose />
@@ -92,7 +115,7 @@ export function DemoBenchContent({
                   {showFrame ? (
                     <iframe
                       ref={frameRef}
-                      src={localizedDemoSrc(demo.src, locale)}
+                      src={frameSrc}
                       title={frameTitle(item.name)}
                       sandbox="allow-scripts"
                       className="h-full min-h-0 w-full flex-1 border-0"
@@ -114,7 +137,7 @@ export function DemoBenchContent({
               {demo.knobs.length > 0 ? (
                 <div className="flex flex-col gap-3 border-t border-border pt-5">
                   <h3 className="text-sm font-semibold">{m.tune}</h3>
-                  <KnobControls knobs={demo.knobs} values={values} onChange={onChange} />
+                  <KnobControls knobs={knobs} values={values} onChange={onChange} />
                 </div>
               ) : null}
             </aside>

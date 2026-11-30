@@ -6,7 +6,7 @@
  * Built on the native <dialog>, which brings the focus trap, Esc to close and
  * focus return to the opener.
  */
-import { type RefObject, useCallback, useEffect, useRef, useState } from 'react'
+import { type MouseEvent, type RefObject, useCallback, useEffect, useRef, useState } from 'react'
 import type { ApiMode, CatalogItem } from '../../../features/catalog/catalog-source'
 import {
   type DemoManifest,
@@ -18,6 +18,24 @@ import type { BenchView } from '../popup/bench-tabs'
 import { useBenchFrame } from '../popup/use-bench-frame'
 import { DemoBenchContent } from './demo-bench-content'
 import { CLOSE_S, EASE, OPEN_FALLBACK_MS, OPEN_S, originOffset } from './demo-motion'
+
+export function ensureDemoDialogOpen(dialog: HTMLDialogElement | null): void {
+  if (!dialog || dialog.open) return
+  dialog.showModal()
+}
+
+export function shouldCloseForBackdropClick(
+  event: Pick<MouseEvent<HTMLDialogElement>, 'target' | 'currentTarget' | 'clientX' | 'clientY'>,
+  box: Pick<DOMRect, 'left' | 'right' | 'top' | 'bottom'> | null,
+): boolean {
+  if (!box || event.target !== event.currentTarget) return false
+  return (
+    event.clientX < box.left ||
+    event.clientX > box.right ||
+    event.clientY < box.top ||
+    event.clientY > box.bottom
+  )
+}
 
 export function DemoBench({
   demo,
@@ -44,12 +62,11 @@ export function DemoBench({
 
   /* Declared before the GSAP hook, so the dialog is open when the hook runs. */
   useEffect(() => {
-    /* showModal throws when the dialog is already open, so it runs once. It
-       focuses the demo iframe first, so move focus to the close button: Esc
-       is only handled by the dialog when focus is inside it, not in the iframe. */
+    /* Strict Mode can replay effects, so opening must be idempotent. Move focus
+       from the iframe so Escape remains available. */
     const dialog = dialogRef.current
     if (!dialog) return
-    dialog.showModal()
+    ensureDemoDialogOpen(dialog)
     closeRef.current?.focus()
     /* With reduced motion the GSAP setup never runs, so show the demo now. */
     if (prefersReducedMotion()) setShowFrame(true)
@@ -131,11 +148,12 @@ export function DemoBench({
     setValues((prev) => ({ ...prev, [key]: value }))
   }
 
-  /* A click on the backdrop lands on the dialog itself; the boxes and the gaps
-     between them are inside its content. Coordinates are not used, because a
-     button pressed from the keyboard clicks at 0,0. */
-  const handleBackdropClick = (event: { target: EventTarget | null }) => {
-    if (event.target === dialogRef.current) requestClose()
+  /* Keep clicks on panels, gaps and keyboard-activated controls inside the popup. */
+  const handleBackdropClick = (
+    event: Pick<MouseEvent<HTMLDialogElement>, 'target' | 'currentTarget' | 'clientX' | 'clientY'>,
+  ) => {
+    const box = dialogRef.current?.getBoundingClientRect()
+    if (shouldCloseForBackdropClick(event, box ?? null)) requestClose()
   }
 
   return (
