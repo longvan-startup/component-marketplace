@@ -24,7 +24,7 @@ export default async function LoginPage({ searchParams }: LoginPageProps) {
   const m = (await getMessages()).auth.login
   return (
     <>
-      <AuthHeading title={m.title} subtitle={m.subtitle} />
+      <AuthHeading title={m.title} />
       <SignInForm apiMode={apiMode} />
       <SocialButtons providers={providers} failed={isSocialSignInError(params.oauth)} />
       <p className="text-center text-[13px] text-muted-foreground">

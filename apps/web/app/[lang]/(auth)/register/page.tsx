@@ -17,7 +17,7 @@ export default async function RegisterPage() {
   const m = (await getMessages()).auth.register
   return (
     <>
-      <AuthHeading title={m.title} subtitle={m.subtitle} />
+      <AuthHeading title={m.title} />
       <SignUpForm apiMode={apiMode} />
       <SocialButtons providers={providers} />
       <p className="text-center text-[13px] text-muted-foreground">

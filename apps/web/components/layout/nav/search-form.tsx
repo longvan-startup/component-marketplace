@@ -8,7 +8,13 @@ import { useMessages } from '../../../i18n/client'
 import { IconSearch } from '../../ui/icons'
 import { Input } from '../../ui/input'
 
-export function SearchForm({ className = '' }: { className?: string }) {
+export function SearchForm({
+  className = '',
+  placeholder,
+}: {
+  className?: string
+  placeholder?: string
+}) {
   const { searchComponents } = useMessages().layout
   return (
     <form
@@ -22,6 +28,7 @@ export function SearchForm({ className = '' }: { className?: string }) {
         type="search"
         name="q"
         aria-label={searchComponents}
+        placeholder={placeholder}
         className="h-full"
       />
     </form>

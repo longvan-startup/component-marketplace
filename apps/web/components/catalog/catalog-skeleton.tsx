@@ -48,30 +48,3 @@ export function CatalogListSkeleton() {
     </section>
   )
 }
-
-export function ComponentDetailSkeleton() {
-  const { loadingDetail } = useMessages().catalog
-  return (
-    <section aria-busy="true" className="flex flex-col gap-6">
-      <span className="sr-only" role="status">
-        {loadingDetail}
-      </span>
-      <Bar className="h-4 w-32" />
-      <header className="flex flex-wrap items-start justify-between gap-4">
-        <div className="flex flex-col gap-2">
-          <Bar className="h-7 w-56" />
-          <Bar className="h-4 w-40" />
-        </div>
-        <div className="flex gap-2">
-          <Bar className="h-6 w-16" />
-          <Bar className="h-6 w-14" />
-        </div>
-      </header>
-      <Bar className="h-64 w-full" />
-      <div className="flex flex-col gap-2">
-        <Bar className="h-4 w-full" />
-        <Bar className="h-4 w-5/6" />
-      </div>
-    </section>
-  )
-}

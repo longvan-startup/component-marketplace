@@ -3,7 +3,7 @@ const vi = {
   none: 'Chưa có demo',
   pausedForMotion: 'Demo tạm dừng theo cài đặt giảm chuyển động',
   tapToView: 'Chạm để xem demo',
-  open: (name: string) => `Mở demo ${name}`,
+  open: (name: string) => `Xem chi tiết ${name}`,
   frameTitle: (name: string) => `Demo ${name}`,
   posters: {
     imageAccordion: '5 ảnh · mở demo để tương tác',
@@ -19,7 +19,6 @@ const vi = {
     previewLabel: 'Bản xem trước',
     loadingPreview: 'Đang tải bản xem trước…',
     tune: 'Thử điều chỉnh',
-    noKnobs: 'Component này không có tuỳ chỉnh trong bản demo.',
     use: (name: string) => `Dùng ${name}`,
   },
   guide: {
@@ -61,7 +60,7 @@ const en: typeof vi = {
   none: 'No demo yet',
   pausedForMotion: 'Demo paused by your reduced motion setting',
   tapToView: 'Tap to view the demo',
-  open: (name: string) => `Open the ${name} demo`,
+  open: (name: string) => `View ${name} details`,
   frameTitle: (name: string) => `${name} demo`,
   posters: {
     imageAccordion: '5 images · open the demo to interact',
@@ -77,7 +76,6 @@ const en: typeof vi = {
     previewLabel: 'Preview',
     loadingPreview: 'Loading preview…',
     tune: 'Adjust it',
-    noKnobs: 'This component has no controls in the demo.',
     use: (name: string) => `Using ${name}`,
   },
   guide: {

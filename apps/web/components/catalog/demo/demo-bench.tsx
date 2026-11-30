@@ -25,10 +25,11 @@ export function DemoBench({
   originRef,
   onClose,
 }: {
-  demo: DemoManifest
+  /* null for a component without a live demo: the bench shows its details only */
+  demo: DemoManifest | null
   item: CatalogItem
   sourceMode: ApiMode
-  /* The card's demo area that opened the bench; the bench animates from it. */
+  /* The card button that opened the bench; the bench animates from it. */
   originRef: RefObject<HTMLElement | null>
   onClose: () => void
 }) {
@@ -36,7 +37,7 @@ export function DemoBench({
   const closeRef = useRef<HTMLButtonElement>(null)
   const contentRef = useRef<HTMLDivElement>(null)
   const frameRef = useRef<HTMLIFrameElement>(null)
-  const [values, setValues] = useState<DemoValues>(() => defaultValues(demo.knobs))
+  const [values, setValues] = useState<DemoValues>(() => defaultValues(demo?.knobs ?? []))
   const [showFrame, setShowFrame] = useState(false)
   const valuesRef = useRef(values)
 

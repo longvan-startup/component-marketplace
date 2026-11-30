@@ -50,7 +50,8 @@ source file, 10 source files per folder; `components/ui/` stays flat):
 | `i18n/` | languages: `messages/` (all UI text, vi and en), `server.ts`, `client.tsx`, `config.ts` |
 | `app/globals.css` | design tokens in the Tailwind v4 `@theme` block; the dark theme overrides the same names under `:root[data-theme="dark"]` (`lib/theme.ts` selects it) |
 | `components/ui/` | tiny presentational primitives (badge, card) |
-| `components/layout/` | site shell and logo; `nav/` header, search and session; `footer/` footer; `theme/` light and dark switch |
+| `components/pricing/` | pricing page only: plan cards and the expiry note |
+| `components/layout/` | site shell, logo and the 404 blocks; `nav/` header, search and session; `footer/` footer; `theme/` light and dark switch |
 | `components/home/` | home page only; `hero/` hero text and backdrop, `sections/` the sections below it |
 | `components/auth/` | auth layout pieces; `forms/` auth forms and social buttons, `showcase/` the dark panel |
 | `components/catalog/` | catalog card and skeleton; `demo/` live demo, popup bench and knobs |

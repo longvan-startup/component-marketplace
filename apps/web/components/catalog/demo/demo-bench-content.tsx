@@ -2,11 +2,14 @@
 
 import type { RefObject } from 'react'
 import { useState } from 'react'
+import { TIER_LABEL, tierVariant } from '../../../features/catalog/catalog-labels'
 import type { ApiMode, CatalogItem } from '../../../features/catalog/catalog-source'
 import type { DemoManifest, DemoValues } from '../../../features/demo/demo-manifest'
 import { useLocale, useMessages } from '../../../i18n/client'
 import { localizedDemoSrc } from '../../../i18n/config'
+import { Badge } from '../../ui/badge'
 import { IconButton } from '../../ui/icon-button'
+import { ComponentDetails } from '../component-details'
 import { DemoCodePanel } from './demo-code-panel'
 import { KnobControls } from './knob-controls'
 
@@ -26,7 +29,7 @@ export function DemoBenchContent({
   onClose,
   onBackdropClick,
 }: {
-  demo: DemoManifest
+  demo: DemoManifest | null
   item: CatalogItem
   sourceMode: ApiMode
   values: DemoValues
@@ -40,7 +43,7 @@ export function DemoBenchContent({
   onBackdropClick: (event: { clientX: number; clientY: number }) => void
 }) {
   const [view, setView] = useState<BenchView>('preview')
-  const { frameTitle, popup: m } = useMessages().demo
+  const { frameTitle, none, popup: m } = useMessages().demo
   const locale = useLocale()
 
   return (
@@ -49,7 +52,12 @@ export function DemoBenchContent({
       ref={dialogRef}
       aria-labelledby="demo-bench-title"
       onClick={onBackdropClick}
-      className="m-auto h-[min(820px,calc(100dvh-16px))] w-[min(1240px,calc(100vw-16px))] overflow-hidden rounded-card bg-background p-0 text-foreground shadow-xl backdrop:bg-stage/60"
+      /* without a demo the dialog is only as big as the details */
+      className={`m-auto overflow-hidden rounded-card bg-background p-0 text-foreground shadow-xl backdrop:bg-stage/60 ${
+        demo
+          ? 'h-[min(820px,calc(100dvh-16px))] w-[min(1240px,calc(100vw-16px))]'
+          : 'w-[min(520px,calc(100vw-16px))]'
+      }`}
     >
       <div ref={contentRef} className="flex h-full min-h-0 flex-col overflow-hidden">
         <header className="grid shrink-0 grid-cols-[minmax(0,1fr)_auto] items-center gap-x-3 gap-y-2 border-b border-border px-3 py-2 sm:grid-cols-[minmax(0,1fr)_auto_auto] sm:px-5">
@@ -60,8 +68,11 @@ export function DemoBenchContent({
             <span className="shrink-0 font-mono text-xs text-muted-foreground">
               v{item.latestVersion}
             </span>
+            {item.accessTier ? (
+              <Badge variant={tierVariant(item.accessTier)}>{TIER_LABEL[item.accessTier]}</Badge>
+            ) : null}
           </div>
-          {demo.guide ? (
+          {demo?.guide ? (
             <fieldset className="col-start-1 row-start-2 flex min-w-0 w-full gap-1 rounded-badge bg-muted p-1 sm:col-span-1 sm:col-start-2 sm:row-start-1 sm:w-auto">
               <legend className="sr-only">{m.chooseView}</legend>
               <button
@@ -91,7 +102,7 @@ export function DemoBenchContent({
             label={m.close}
             onClick={onClose}
             className={`col-start-2 row-start-1 sm:col-start-3 ${
-              demo.guide ? 'row-start-2 sm:row-start-1' : ''
+              demo?.guide ? 'row-start-2 sm:row-start-1' : ''
             }`}
           >
             <svg
@@ -110,11 +121,19 @@ export function DemoBenchContent({
         </header>
 
         <div className="min-h-0 flex-1">
-          {view === 'code' && demo.guide ? (
+          {!demo ? (
+            <div className="flex max-h-[calc(100dvh-90px)] flex-col gap-5 overflow-y-auto bg-card p-4 sm:p-5">
+              <p className="text-sm text-muted-foreground">{none}</p>
+              <p className="text-sm font-medium leading-6">{item.summary}</p>
+              <div className="border-t border-border pt-5">
+                <ComponentDetails item={item} />
+              </div>
+            </div>
+          ) : view === 'code' && demo.guide ? (
             <DemoCodePanel item={item} guide={demo.guide} sourceMode={sourceMode} />
           ) : (
             // Stack the preview and controls on phones, and scroll on short viewports instead of clipping either pane.
-            <div className="grid h-full min-h-0 overflow-y-auto grid-rows-[minmax(180px,1fr)_minmax(140px,0.8fr)] md:overflow-y-hidden md:grid-cols-[minmax(0,1fr)_320px] md:grid-rows-1">
+            <div className="grid h-full min-h-0 overflow-y-auto grid-rows-[minmax(180px,1fr)_minmax(140px,0.8fr)] md:overflow-y-hidden md:grid-cols-[minmax(0,1fr)_340px] md:grid-rows-1">
               <section aria-label={m.previewLabel} className="flex min-h-0 flex-col bg-zinc-950">
                 {showFrame ? (
                   <iframe
@@ -134,18 +153,17 @@ export function DemoBenchContent({
                 )}
               </section>
 
-              <aside className="min-h-0 overflow-y-auto border-t border-border bg-card p-4 sm:p-5 md:border-l md:border-t-0">
-                <h3 className="text-sm font-semibold">{m.tune}</h3>
-                <p className="mt-2 text-sm leading-6 text-muted-foreground">{item.summary}</p>
+              <aside className="flex min-h-0 flex-col gap-5 overflow-y-auto border-t border-border bg-card p-4 sm:p-5 md:border-l md:border-t-0">
+                <p className="text-sm font-medium leading-6">{item.summary}</p>
                 {demo.knobs.length > 0 ? (
-                  <div className="mt-5 border-t border-border pt-5">
+                  <div className="flex flex-col gap-3 border-t border-border pt-5">
+                    <h3 className="text-sm font-semibold">{m.tune}</h3>
                     <KnobControls knobs={demo.knobs} values={values} onChange={onChange} />
                   </div>
-                ) : (
-                  <p className="mt-5 border-t border-border pt-5 text-sm text-muted-foreground">
-                    {m.noKnobs}
-                  </p>
-                )}
+                ) : null}
+                <div className="border-t border-border pt-5">
+                  <ComponentDetails item={item} />
+                </div>
               </aside>
             </div>
           )}

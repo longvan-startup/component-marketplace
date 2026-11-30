@@ -1,7 +1,8 @@
 import type { Metadata } from 'next'
 import Link from 'next/link'
+import { ExpiryNote } from '@/components/pricing/expiry-note'
+import { PlanCard } from '@/components/pricing/plan-card'
 import { buttonClasses } from '@/components/ui/button'
-import { Card } from '@/components/ui/card'
 import { getMessages } from '@/i18n/server'
 
 export async function generateMetadata(): Promise<Metadata> {
@@ -9,47 +10,61 @@ export async function generateMetadata(): Promise<Metadata> {
   return { title: m.pricing.metaTitle, description: m.pricing.metaDescription }
 }
 
+/* Which rights each plan includes (docs/PRODUCT.md, Free and Pro). */
+const RIGHTS = [
+  { key: 'preview', free: true },
+  { key: 'installFree', free: true },
+  { key: 'installPro', free: false },
+  { key: 'updatePro', free: false },
+] as const
+
 export default async function PricingPage() {
   const { pricing: m } = await getMessages()
-  return (
-    <section className="flex flex-col gap-8">
-      <header className="flex max-w-2xl flex-col gap-2">
-        <h1 className="text-2xl font-semibold tracking-tight">{m.title}</h1>
-        <p className="text-sm leading-6 text-muted-foreground">{m.intro}</p>
-      </header>
+  const rows = (plan: 'free' | 'pro') =>
+    RIGHTS.map((right) => ({
+      label: m.features[right.key],
+      included: plan === 'pro' || right.free,
+    }))
+  const labels = { includedLabel: m.included, excludedLabel: m.excluded }
 
-      <ul className="grid grid-cols-1 gap-4 md:grid-cols-2">
-        <li>
-          <Card className="flex h-full flex-col gap-4 p-6">
-            <div className="flex flex-col gap-1">
-              <h2 className="text-lg font-semibold tracking-tight">Free</h2>
-              <p className="text-sm text-muted-foreground">{m.freeNote}</p>
-            </div>
-            <ul className="flex flex-col gap-2 text-sm leading-6">
-              {m.freePoints.map((point) => (
-                <li key={point}>{point}</li>
-              ))}
-            </ul>
-            <Link href="/register" className={buttonClasses({ className: 'mt-auto w-fit' })}>
+  return (
+    <section className="mx-auto flex w-full max-w-3xl flex-col gap-8 py-4">
+      <h1 className="text-center text-3xl font-bold tracking-tight sm:text-4xl">{m.title}</h1>
+
+      <div className="grid grid-cols-1 gap-4 md:grid-cols-2">
+        <PlanCard
+          {...labels}
+          name="Free"
+          price={m.freePrice}
+          rows={rows('free')}
+          action={
+            <Link href="/register" className={buttonClasses({ size: 'lg', className: 'w-full' })}>
               {m.createFree}
             </Link>
-          </Card>
-        </li>
-        <li>
-          <Card className="flex h-full flex-col gap-4 p-6">
-            <div className="flex flex-col gap-1">
-              <h2 className="text-lg font-semibold tracking-tight">Pro</h2>
-              <p className="text-sm text-muted-foreground">{m.proNote}</p>
-            </div>
-            <ul className="flex flex-col gap-2 text-sm leading-6">
-              {m.proPoints.map((point) => (
-                <li key={point}>{point}</li>
-              ))}
-            </ul>
-            <p className="mt-auto text-sm font-medium">{m.noPrice}</p>
-          </Card>
-        </li>
-      </ul>
+          }
+        />
+        {/* Pro has no price and no checkout yet, so it states that and offers no button. */}
+        <PlanCard
+          {...labels}
+          featured
+          name="Pro"
+          price={m.proPrice}
+          rows={rows('pro')}
+          action={
+            <p className="flex h-12 items-center justify-center rounded-badge border border-dashed border-primary-foreground/60 text-sm font-medium">
+              {m.proStatus}
+            </p>
+          }
+        />
+      </div>
+
+      <ExpiryNote
+        title={m.expiryTitle}
+        items={[
+          { id: 'keeps', label: m.keeps, body: m.keepsBody },
+          { id: 'stops', label: m.stops, body: m.stopsBody },
+        ]}
+      />
     </section>
   )
 }
