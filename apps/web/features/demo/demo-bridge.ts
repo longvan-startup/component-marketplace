@@ -16,9 +16,20 @@ export type DemoMessage =
       type: 'knobs'
       values: DemoValues
     }
+  | {
+      source: typeof DEMO_CHANNEL
+      version: typeof DEMO_PROTOCOL_VERSION
+      type: 'autoplay'
+      on: boolean
+    }
 
 export function createKnobsMessage(values: DemoValues): DemoMessage {
   return { source: DEMO_CHANNEL, version: DEMO_PROTOCOL_VERSION, type: 'knobs', values }
+}
+
+/** Asks the demo to play by itself (`on`) or to hand control back. */
+export function createAutoplayMessage(on: boolean): DemoMessage {
+  return { source: DEMO_CHANNEL, version: DEMO_PROTOCOL_VERSION, type: 'autoplay', on }
 }
 
 function isDemoValues(value: unknown): value is DemoValues {
@@ -41,6 +52,9 @@ export function parseDemoMessage(data: unknown): DemoMessage | null {
       type: 'knobs',
       values: record.values,
     }
+  }
+  if (record.type === 'autoplay' && typeof record.on === 'boolean') {
+    return createAutoplayMessage(record.on)
   }
   return null
 }

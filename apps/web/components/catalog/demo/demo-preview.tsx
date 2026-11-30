@@ -87,41 +87,41 @@ export function DemoPreview({
     }
   }, [demo, inView, reducedMotion, slot])
 
-  if (!demo) {
-    return (
-      <div className="flex h-48 items-center justify-center bg-muted text-sm text-muted-foreground">
-        {m.none}
-      </div>
-    )
-  }
-
   return (
-    <div ref={containerRef} className="relative h-48 overflow-hidden bg-muted">
-      {demo.slug === 'image-accordion' ? (
-        <ImageAccordionCardPoster />
-      ) : demo.slug === 'stone-skip' ? (
-        <StoneSkipCardPoster />
-      ) : demo.slug === 'stacked-bars' ? (
-        <StackedBarsCardPoster />
-      ) : live ? (
-        <iframe
-          src={localizedDemoSrc(demo.src, locale)}
-          title={m.frameTitle(item.name)}
-          sandbox="allow-scripts"
-          tabIndex={-1}
-          className="h-full w-full border-0"
-        />
-      ) : (
-        <span className="flex h-full items-center justify-center text-xs text-muted-foreground">
-          {reducedMotion ? m.pausedForMotion : m.tapToView}
-        </span>
-      )}
+    <>
+      <div ref={containerRef} className="relative h-48 overflow-hidden bg-muted">
+        {!demo ? (
+          <span className="flex h-full items-center justify-center text-sm text-muted-foreground">
+            {m.none}
+          </span>
+        ) : demo.slug === 'image-accordion' ? (
+          <ImageAccordionCardPoster />
+        ) : demo.slug === 'stone-skip' ? (
+          <StoneSkipCardPoster />
+        ) : demo.slug === 'stacked-bars' ? (
+          <StackedBarsCardPoster />
+        ) : live ? (
+          <iframe
+            src={localizedDemoSrc(demo.src, locale)}
+            title={m.frameTitle(item.name)}
+            sandbox="allow-scripts"
+            tabIndex={-1}
+            className="h-full w-full border-0"
+          />
+        ) : (
+          <span className="flex h-full items-center justify-center text-xs text-muted-foreground">
+            {reducedMotion ? m.pausedForMotion : m.tapToView}
+          </span>
+        )}
+      </div>
+      {/* Covers the whole card (the card is its positioned parent), so a click
+          anywhere on it opens the popup. */}
       <button
         ref={openerRef}
         type="button"
         onClick={() => setOpen(true)}
         aria-label={m.open(item.name)}
-        className="absolute inset-0 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-inset focus-visible:ring-ring"
+        className="absolute inset-0 z-10 rounded-card focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-inset focus-visible:ring-ring"
       />
       {open ? (
         <Suspense fallback={null}>
@@ -134,6 +134,6 @@ export function DemoPreview({
           />
         </Suspense>
       ) : null}
-    </div>
+    </>
   )
 }

@@ -1,47 +1,61 @@
 'use client'
 
+/**
+ * The popup's boxes, as separate panels over the backdrop: the demo (with its
+ * tabs), the controls beside it and the details below. The dialog scrolls as a
+ * whole. A component without a live demo gets the heading and details only.
+ */
 import type { RefObject } from 'react'
-import { useState } from 'react'
 import type { ApiMode, CatalogItem } from '../../../features/catalog/catalog-source'
 import type { DemoManifest, DemoValues } from '../../../features/demo/demo-manifest'
 import { useLocale, useMessages } from '../../../i18n/client'
 import { localizedDemoSrc } from '../../../i18n/config'
 import { IconButton } from '../../ui/icon-button'
+import { IconClose } from '../../ui/icons'
+import { BenchHeading } from '../popup/bench-heading'
+import { BenchTabs, type BenchView } from '../popup/bench-tabs'
+import { ComponentDetails } from '../popup/component-details'
 import { DemoCodePanel } from './demo-code-panel'
 import { KnobControls } from './knob-controls'
 
-type BenchView = 'preview' | 'code'
+const BOX = 'rounded-3xl border border-border bg-card'
 
 export function DemoBenchContent({
   demo,
   item,
   sourceMode,
   values,
+  view,
+  onViewChange,
   showFrame,
   dialogRef,
-  contentRef,
   closeRef,
   frameRef,
   onChange,
   onClose,
   onBackdropClick,
 }: {
-  demo: DemoManifest
+  demo: DemoManifest | null
   item: CatalogItem
   sourceMode: ApiMode
   values: DemoValues
+  view: BenchView
+  onViewChange: (view: BenchView) => void
   showFrame: boolean
   dialogRef: RefObject<HTMLDialogElement | null>
-  contentRef: RefObject<HTMLDivElement | null>
   closeRef: RefObject<HTMLButtonElement | null>
   frameRef: RefObject<HTMLIFrameElement | null>
   onChange: (key: string, value: number | string) => void
   onClose: () => void
-  onBackdropClick: (event: { clientX: number; clientY: number }) => void
+  onBackdropClick: (event: { target: EventTarget | null }) => void
 }) {
-  const [view, setView] = useState<BenchView>('preview')
-  const { frameTitle, popup: m } = useMessages().demo
+  const { frameTitle, none, popup: m } = useMessages().demo
   const locale = useLocale()
+  const close = (
+    <IconButton ref={closeRef} label={m.close} onClick={onClose}>
+      <IconClose />
+    </IconButton>
+  )
 
   return (
     // biome-ignore lint/a11y/useKeyWithClickEvents: Escape closes the native dialog; this click only handles the backdrop
@@ -49,106 +63,74 @@ export function DemoBenchContent({
       ref={dialogRef}
       aria-labelledby="demo-bench-title"
       onClick={onBackdropClick}
-      className="m-auto h-[min(820px,calc(100dvh-16px))] w-[min(1240px,calc(100vw-16px))] overflow-hidden rounded-card bg-background p-0 text-foreground shadow-xl backdrop:bg-stage/60"
+      /* no scrollbar: a click on it would count as a click outside the boxes */
+      className={`m-auto max-h-[calc(100dvh-16px)] overflow-y-auto rounded-3xl bg-transparent p-0 text-foreground [scrollbar-width:none] backdrop:bg-stage/70 ${
+        demo ? 'w-[min(1240px,calc(100vw-16px))]' : 'w-[min(520px,calc(100vw-16px))]'
+      }`}
     >
-      <div ref={contentRef} className="flex h-full min-h-0 flex-col overflow-hidden">
-        <header className="grid shrink-0 grid-cols-[minmax(0,1fr)_auto] items-center gap-x-3 gap-y-2 border-b border-border px-3 py-2 sm:grid-cols-[minmax(0,1fr)_auto_auto] sm:px-5">
-          <div className="flex min-w-0 items-baseline gap-2">
-            <h2 id="demo-bench-title" className="truncate text-base font-semibold tracking-tight">
-              {item.name}
-            </h2>
-            <span className="shrink-0 font-mono text-xs text-muted-foreground">
-              v{item.latestVersion}
-            </span>
-          </div>
-          {demo.guide ? (
-            <fieldset className="col-start-1 row-start-2 flex min-w-0 w-full gap-1 rounded-badge bg-muted p-1 sm:col-span-1 sm:col-start-2 sm:row-start-1 sm:w-auto">
-              <legend className="sr-only">{m.chooseView}</legend>
-              <button
-                type="button"
-                aria-pressed={view === 'preview'}
-                onClick={() => setView('preview')}
-                className={`min-h-11 flex-1 rounded-badge px-4 text-sm font-medium focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring sm:flex-none ${
-                  view === 'preview' ? 'bg-card text-foreground' : 'text-muted-foreground'
-                }`}
-              >
-                {m.preview}
-              </button>
-              <button
-                type="button"
-                aria-pressed={view === 'code'}
-                onClick={() => setView('code')}
-                className={`min-h-11 flex-1 rounded-badge px-4 text-sm font-medium focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring sm:flex-none ${
-                  view === 'code' ? 'bg-card text-foreground' : 'text-muted-foreground'
-                }`}
-              >
-                {m.code}
-              </button>
-            </fieldset>
-          ) : null}
-          <IconButton
-            ref={closeRef}
-            label={m.close}
-            onClick={onClose}
-            className={`col-start-2 row-start-1 sm:col-start-3 ${
-              demo.guide ? 'row-start-2 sm:row-start-1' : ''
-            }`}
-          >
-            <svg
-              aria-hidden="true"
-              width="16"
-              height="16"
-              viewBox="0 0 24 24"
-              fill="none"
-              stroke="currentColor"
-              strokeWidth="2"
-              strokeLinecap="round"
+      <div className="flex flex-col gap-3">
+        {demo ? (
+          <div className="grid gap-3 md:h-[min(640px,calc(100dvh-120px))] md:grid-cols-[minmax(0,1fr)_340px]">
+            <div
+              className={`${BOX} flex h-[min(520px,65dvh)] min-h-0 flex-col overflow-hidden md:h-auto`}
             >
-              <path d="M18 6 6 18M6 6l12 12" />
-            </svg>
-          </IconButton>
-        </header>
-
-        <div className="min-h-0 flex-1">
-          {view === 'code' && demo.guide ? (
-            <DemoCodePanel item={item} guide={demo.guide} sourceMode={sourceMode} />
-          ) : (
-            // Stack the preview and controls on phones, and scroll on short viewports instead of clipping either pane.
-            <div className="grid h-full min-h-0 overflow-y-auto grid-rows-[minmax(180px,1fr)_minmax(140px,0.8fr)] md:overflow-y-hidden md:grid-cols-[minmax(0,1fr)_320px] md:grid-rows-1">
-              <section aria-label={m.previewLabel} className="flex min-h-0 flex-col bg-zinc-950">
-                {showFrame ? (
-                  <iframe
-                    ref={frameRef}
-                    src={localizedDemoSrc(demo.src, locale)}
-                    title={frameTitle(item.name)}
-                    sandbox="allow-scripts"
-                    className="h-full min-h-0 w-full flex-1 border-0"
-                  />
-                ) : (
-                  <p
-                    role="status"
-                    className="flex h-full items-center justify-center text-sm text-white/80"
-                  >
-                    {m.loadingPreview}
-                  </p>
-                )}
-              </section>
-
-              <aside className="min-h-0 overflow-y-auto border-t border-border bg-card p-4 sm:p-5 md:border-l md:border-t-0">
-                <h3 className="text-sm font-semibold">{m.tune}</h3>
-                <p className="mt-2 text-sm leading-6 text-muted-foreground">{item.summary}</p>
-                {demo.knobs.length > 0 ? (
-                  <div className="mt-5 border-t border-border pt-5">
-                    <KnobControls knobs={demo.knobs} values={values} onChange={onChange} />
-                  </div>
-                ) : (
-                  <p className="mt-5 border-t border-border pt-5 text-sm text-muted-foreground">
-                    {m.noKnobs}
-                  </p>
-                )}
-              </aside>
+              <div className="grid shrink-0 grid-cols-[2.75rem_1fr_2.75rem] items-center p-2">
+                {close}
+                <div className="justify-self-center">
+                  <BenchTabs view={view} hasCode={Boolean(demo.guide)} onChange={onViewChange} />
+                </div>
+              </div>
+              {view === 'code' && demo.guide ? (
+                <div className="min-h-0 flex-1">
+                  <DemoCodePanel item={item} guide={demo.guide} sourceMode={sourceMode} />
+                </div>
+              ) : (
+                <section
+                  aria-label={m.previewLabel}
+                  className="mx-2 mb-2 flex min-h-0 flex-1 flex-col overflow-hidden rounded-2xl bg-zinc-950"
+                >
+                  {showFrame ? (
+                    <iframe
+                      ref={frameRef}
+                      src={localizedDemoSrc(demo.src, locale)}
+                      title={frameTitle(item.name)}
+                      sandbox="allow-scripts"
+                      className="h-full min-h-0 w-full flex-1 border-0"
+                    />
+                  ) : (
+                    <p
+                      role="status"
+                      className="flex h-full items-center justify-center text-sm text-white/80"
+                    >
+                      {m.loadingPreview}
+                    </p>
+                  )}
+                </section>
+              )}
             </div>
-          )}
+
+            <aside className={`${BOX} flex min-h-0 flex-col gap-5 overflow-y-auto p-5`}>
+              <BenchHeading item={item} />
+              {demo.knobs.length > 0 ? (
+                <div className="flex flex-col gap-3 border-t border-border pt-5">
+                  <h3 className="text-sm font-semibold">{m.tune}</h3>
+                  <KnobControls knobs={demo.knobs} values={values} onChange={onChange} />
+                </div>
+              ) : null}
+            </aside>
+          </div>
+        ) : (
+          <div className={`${BOX} flex items-start justify-between gap-3 p-5`}>
+            <div className="flex flex-col gap-3">
+              <BenchHeading item={item} />
+              <p className="text-sm text-muted-foreground">{none}</p>
+            </div>
+            {close}
+          </div>
+        )}
+
+        <div className={`${BOX} p-5 sm:p-6`}>
+          <ComponentDetails item={item} />
         </div>
       </div>
     </dialog>

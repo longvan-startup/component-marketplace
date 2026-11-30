@@ -1,4 +1,4 @@
-/** Catalog list, component cards and the detail page. */
+/** Catalog list, component cards and the details shown in the card popup. */
 const vi = {
   title: 'Component',
   metaTitle: 'Danh mục component',
@@ -12,13 +12,10 @@ const vi = {
   unavailable: 'Catalog tạm thời chưa tải được. Vui lòng thử lại sau.',
   empty: 'Chưa có component nào khớp. Thử từ khóa khác.',
   byAuthor: (author: string) => `bởi ${author}`,
-  notFoundTitle: 'Không tìm thấy component',
-  detailTitle: (name: string) => `${name} — component`,
+  details: 'Chi tiết',
   author: 'Tác giả',
-  latestVersion: 'Phiên bản mới nhất',
   category: 'Danh mục',
   loadingList: 'Đang tải danh sách component…',
-  loadingDetail: 'Đang tải component…',
 }
 
 const en: typeof vi = {
@@ -34,13 +31,10 @@ const en: typeof vi = {
   unavailable: 'The catalog could not load. Please try again later.',
   empty: 'No components match yet. Try a different keyword.',
   byAuthor: (author: string) => `by ${author}`,
-  notFoundTitle: 'Component not found',
-  detailTitle: (name: string) => `${name} — component`,
+  details: 'Details',
   author: 'Author',
-  latestVersion: 'Latest version',
   category: 'Category',
   loadingList: 'Loading components…',
-  loadingDetail: 'Loading component…',
 }
 
 export const catalog = { vi, en }

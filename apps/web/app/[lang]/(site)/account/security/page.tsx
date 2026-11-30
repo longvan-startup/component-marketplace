@@ -14,7 +14,6 @@ export default async function AccountSecurityPage() {
       <header>
         <p className="text-sm font-medium text-primary">{m.eyebrow}</p>
         <h1 className="mt-1 text-2xl font-semibold tracking-tight">{m.title}</h1>
-        <p className="mt-2 max-w-72 text-sm text-muted-foreground">{m.subtitle}</p>
       </header>
       <SecuritySettings apiMode={resolveApiMode()} />
     </section>

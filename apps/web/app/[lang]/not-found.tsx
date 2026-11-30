@@ -1,5 +1,8 @@
 import type { Metadata } from 'next'
 import Link from 'next/link'
+import { SearchForm } from '@/components/layout/nav/search-form'
+import { MissingTiles } from '@/components/layout/status/missing-tiles'
+import { StatusScreen } from '@/components/layout/status/status-screen'
 import { buttonClasses } from '@/components/ui/button'
 import { getMessages } from '@/i18n/server'
 
@@ -8,14 +11,16 @@ export async function generateMetadata(): Promise<Metadata> {
   return { title: m.common.notFoundTitle }
 }
 
-/* Shown for any unknown URL, and by notFound() on the detail page. */
+/* Shown for any unknown URL. */
 export default async function NotFound() {
   const { common: m } = await getMessages()
   return (
-    <main className="mx-auto flex min-h-[70vh] max-w-xl flex-col items-center justify-center gap-6 px-4 py-16 text-center">
-      <p className="font-mono text-sm text-muted-foreground">404</p>
-      <h1 className="text-3xl font-semibold tracking-tight">{m.notFoundTitle}</h1>
+    <StatusScreen>
+      <p className="sr-only">404</p>
+      <MissingTiles />
+      <h1 className="text-3xl font-bold tracking-tight sm:text-4xl">{m.notFoundTitle}</h1>
       <p className="text-base leading-6 text-muted-foreground">{m.notFoundBody}</p>
+      <SearchForm className="h-12 w-full" placeholder={m.searchHint} />
       <div className="flex flex-wrap justify-center gap-3">
         <Link href="/" className={buttonClasses({ size: 'lg' })}>
           {m.backHome}
@@ -24,6 +29,6 @@ export default async function NotFound() {
           {m.viewComponents}
         </Link>
       </div>
-    </main>
+    </StatusScreen>
   )
 }

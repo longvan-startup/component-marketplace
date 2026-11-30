@@ -8,12 +8,14 @@ const vi = {
   retry: 'Thử lại',
   backHome: 'Về trang chủ',
   errorTitle: 'Có lỗi xảy ra',
-  errorBody: 'Trang chưa tải được. Bạn thử lại sau ít phút, hoặc quay về trang chủ.',
+  errorBody: 'Chồng khối bị đổ rồi. Bạn thử tải lại trang nhé.',
   globalErrorBody: 'Trang chưa tải được. Bạn thử lại sau ít phút.',
   notFoundTitle: 'Không tìm thấy trang',
-  notFoundBody:
-    'Trang bạn tìm không tồn tại hoặc đã được chuyển đi. Bạn có thể quay về trang chủ hoặc xem danh sách component.',
+  notFoundBody: 'Mảnh ghép này đã rơi mất. Thử tìm component khác nhé.',
   viewComponents: 'Xem component',
+  searchHint: 'Tìm component…',
+  putTileBack: 'Gắn lại số 0',
+  takeTileOut: 'Tháo số 0 ra',
 }
 
 const en: typeof vi = {
@@ -24,12 +26,14 @@ const en: typeof vi = {
   retry: 'Try again',
   backHome: 'Back to home',
   errorTitle: 'Something went wrong',
-  errorBody: 'The page could not load. Try again in a few minutes, or go back to the home page.',
+  errorBody: 'The stack fell over. Try loading the page again.',
   globalErrorBody: 'The page could not load. Try again in a few minutes.',
   notFoundTitle: 'Page not found',
-  notFoundBody:
-    'The page you are looking for does not exist or has moved. Go back to the home page or browse the components.',
+  notFoundBody: 'This piece fell out. Try searching for another component.',
   viewComponents: 'Browse components',
+  searchHint: 'Search components…',
+  putTileBack: 'Put the zero back',
+  takeTileOut: 'Take the zero out',
 }
 
 export const common = { vi, en }
