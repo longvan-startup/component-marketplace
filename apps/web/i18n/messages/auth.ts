@@ -2,14 +2,12 @@
 const vi = {
   login: {
     title: 'Đăng nhập',
-    subtitle: 'Chào mừng quay lại Luva UI.',
     noAccount: 'Chưa có tài khoản?',
     register: 'Đăng ký',
   },
   register: {
     metaTitle: 'Đăng ký',
     title: 'Tạo tài khoản miễn phí',
-    subtitle: 'Khám phá và tải hàng trăm component UI, miễn phí.',
     haveAccount: 'Đã có tài khoản?',
     login: 'Đăng nhập',
   },
@@ -20,7 +18,6 @@ const vi = {
   },
   reset: {
     title: 'Đặt lại mật khẩu',
-    subtitle: 'Chọn mật khẩu mới cho tài khoản của bạn.',
     expired: 'Link đã hết hạn hoặc không hợp lệ — yêu cầu link mới.',
     requestNew: 'Yêu cầu link mới →',
   },
@@ -55,14 +52,12 @@ const vi = {
 const en: typeof vi = {
   login: {
     title: 'Sign in',
-    subtitle: 'Welcome back to Luva UI.',
     noAccount: 'No account yet?',
     register: 'Sign up',
   },
   register: {
     metaTitle: 'Sign up',
     title: 'Create a free account',
-    subtitle: 'Explore and download hundreds of free components.',
     haveAccount: 'Already have an account?',
     login: 'Sign in',
   },
@@ -73,7 +68,6 @@ const en: typeof vi = {
   },
   reset: {
     title: 'Reset password',
-    subtitle: 'Choose a new password for your account.',
     expired: 'This link has expired or is invalid. Request a new one.',
     requestNew: 'Request a new link →',
   },

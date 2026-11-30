@@ -8,13 +8,14 @@
  */
 import { type MouseEvent, type RefObject, useCallback, useEffect, useRef, useState } from 'react'
 import type { ApiMode, CatalogItem } from '../../../features/catalog/catalog-source'
-import { createKnobsMessage, parseDemoMessage } from '../../../features/demo/demo-bridge'
 import {
   type DemoManifest,
   type DemoValues,
   defaultValues,
 } from '../../../features/demo/demo-manifest'
 import { type GsapScopeApi, prefersReducedMotion, useGsapScope } from '../../../lib/gsap'
+import type { BenchView } from '../popup/bench-tabs'
+import { useBenchFrame } from '../popup/use-bench-frame'
 import { DemoBenchContent } from './demo-bench-content'
 import { CLOSE_S, EASE, OPEN_FALLBACK_MS, OPEN_S, originOffset } from './demo-motion'
 
@@ -43,29 +44,21 @@ export function DemoBench({
   originRef,
   onClose,
 }: {
-  demo: DemoManifest
+  /* null for a component without a live demo: the bench shows its details only */
+  demo: DemoManifest | null
   item: CatalogItem
   sourceMode: ApiMode
-  /* The card's demo area that opened the bench; the bench animates from it. */
+  /* The card button that opened the bench; the bench animates from it. */
   originRef: RefObject<HTMLElement | null>
   onClose: () => void
 }) {
   const dialogRef = useRef<HTMLDialogElement>(null)
   const closeRef = useRef<HTMLButtonElement>(null)
-  const contentRef = useRef<HTMLDivElement>(null)
   const frameRef = useRef<HTMLIFrameElement>(null)
-  const [values, setValues] = useState<DemoValues>(() => defaultValues(demo.knobs))
+  const [values, setValues] = useState<DemoValues>(() => defaultValues(demo?.knobs ?? []))
   const [showFrame, setShowFrame] = useState(false)
-  const valuesRef = useRef(values)
-
-  useEffect(() => {
-    valuesRef.current = values
-    /* Send at most one update per frame, however fast the slider moves. */
-    const frame = requestAnimationFrame(() => {
-      frameRef.current?.contentWindow?.postMessage(createKnobsMessage(values), '*')
-    })
-    return () => cancelAnimationFrame(frame)
-  }, [values])
+  const [view, setView] = useState<BenchView>('preview')
+  useBenchFrame(frameRef, values, view === 'animate')
 
   /* Declared before the GSAP hook, so the dialog is open when the hook runs. */
   useEffect(() => {
@@ -151,31 +144,15 @@ export function DemoBench({
     return () => dialog.removeEventListener('close', onClose)
   }, [onClose])
 
-  useEffect(() => {
-    /* The demo says "ready" once its script runs; answer with the current
-       values so a reopened bench shows the same settings. Only the iframe's
-       own window counts as a sender. */
-    const onMessage = (event: MessageEvent) => {
-      if (event.source !== frameRef.current?.contentWindow) return
-      const message = parseDemoMessage(event.data)
-      if (message?.type === 'ready') {
-        frameRef.current?.contentWindow?.postMessage(createKnobsMessage(valuesRef.current), '*')
-      }
-    }
-    window.addEventListener('message', onMessage)
-    return () => window.removeEventListener('message', onMessage)
-  }, [])
-
   const handleChange = (key: string, value: number | string) => {
     setValues((prev) => ({ ...prev, [key]: value }))
   }
 
-  /* The dialog covers the whole screen, so a click outside the panels lands on
-     the dialog itself. Close only when the click falls outside the panels' box. */
+  /* Keep clicks on panels, gaps and keyboard-activated controls inside the popup. */
   const handleBackdropClick = (
     event: Pick<MouseEvent<HTMLDialogElement>, 'target' | 'currentTarget' | 'clientX' | 'clientY'>,
   ) => {
-    const box = contentRef.current?.getBoundingClientRect()
+    const box = dialogRef.current?.getBoundingClientRect()
     if (shouldCloseForBackdropClick(event, box ?? null)) requestClose()
   }
 
@@ -185,9 +162,10 @@ export function DemoBench({
       item={item}
       sourceMode={sourceMode}
       values={values}
+      view={view}
+      onViewChange={setView}
       showFrame={showFrame}
       dialogRef={dialogRef}
-      contentRef={contentRef}
       closeRef={closeRef}
       frameRef={frameRef}
       onChange={handleChange}

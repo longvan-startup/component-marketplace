@@ -11,7 +11,6 @@ const vi = {
   explore: 'Khám phá component',
   joinCommunity: 'Tham gia cộng đồng',
   featuredTitle: 'Component nổi bật',
-  featuredSubtitle: 'Một số component đã publish trên thư viện.',
   previous: 'Xem component trước',
   next: 'Xem component tiếp theo',
   categoriesTitle: 'Duyệt theo danh mục',
@@ -19,7 +18,6 @@ const vi = {
   updating: 'Đang cập nhật',
   componentCount: (count: number) => `${count} component`,
   whyTitle: 'Vì sao chọn Luva UI',
-  whySubtitle: 'Mọi thứ bạn cần để tìm và dùng component nhanh hơn.',
   why: [
     {
       title: 'Khám phá component',
@@ -45,7 +43,6 @@ const en: typeof vi = {
   explore: 'Explore components',
   joinCommunity: 'Join the community',
   featuredTitle: 'Top components',
-  featuredSubtitle: 'Some of the components published in the library.',
   previous: 'Previous component',
   next: 'Next component',
   categoriesTitle: 'Browse by category',
@@ -53,7 +50,6 @@ const en: typeof vi = {
   updating: 'Updating',
   componentCount: (count: number) => `${count} ${count === 1 ? 'component' : 'components'}`,
   whyTitle: 'Why Luva UI',
-  whySubtitle: 'Everything you need to find and use components faster.',
   why: [
     {
       title: 'Discover components',

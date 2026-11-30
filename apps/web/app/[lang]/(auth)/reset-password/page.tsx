@@ -28,7 +28,7 @@ export default async function ResetPasswordPage({ searchParams }: ResetPasswordP
 
   return (
     <>
-      <AuthHeading title={m.title} subtitle={m.subtitle} />
+      <AuthHeading title={m.title} />
       {token && !hasError ? (
         <ResetPasswordForm token={token} apiMode={resolveApiMode()} />
       ) : (

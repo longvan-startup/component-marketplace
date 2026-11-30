@@ -38,7 +38,7 @@ bun run verify --docker # thêm Docker runtime smoke cách ly
 apps/web/
 ├── app/                    # R routes — RSC mặc định
 │   ├── layout.tsx | page.tsx | globals.css   (tokens Tailwind @theme ở đây)
-│   └── components/[slug]/  # trang detail theo slug (khớp contract :slug)
+│   └── [lang]/             # route theo ngôn ngữ; chi tiết component nằm trong popup của thẻ
 ├── components/
 │   ├── ui/                 # badge, card — primitives thuần
 │   ├── layout/             # shell, logo · nav/ · footer/

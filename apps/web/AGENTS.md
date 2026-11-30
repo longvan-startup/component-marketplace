@@ -50,10 +50,11 @@ source file, 10 source files per folder; `components/ui/` stays flat):
 | `i18n/` | languages: `messages/` (all UI text, vi and en), `server.ts`, `client.tsx`, `config.ts` |
 | `app/globals.css` | design tokens in the Tailwind v4 `@theme` block; the dark theme overrides the same names under `:root[data-theme="dark"]` (`lib/theme.ts` selects it) |
 | `components/ui/` | tiny presentational primitives (badge, card) |
-| `components/layout/` | site shell and logo; `nav/` header, search and session; `footer/` footer; `theme/` light and dark switch |
+| `components/pricing/` | pricing page only: plan cards, their Free and Pro effects and the expiry note |
+| `components/layout/` | site shell and logo; `nav/` header, search and session; `footer/` footer; `theme/` light and dark switch; `status/` the 404 and error pages |
 | `components/home/` | home page only; `hero/` hero text and backdrop, `sections/` the sections below it |
 | `components/auth/` | auth layout pieces; `forms/` auth forms and social buttons, `showcase/` the dark panel |
-| `components/catalog/` | catalog card and skeleton; `demo/` live demo, popup bench and knobs |
+| `components/catalog/` | catalog card and skeleton; `demo/` live demo, popup bench and knobs; `popup/` the popup's tabs, heading, details and iframe sync |
 | `components/effects/` | decorative effects shared by more than one area (bubbles, pressable dots) |
 | `features/<name>/` | feature data layer — `<name>-source.ts` = the ONLY data access point of a feature |
 | `lib/api-client.ts` | typed HTTP client + per-runtime base URL (`API_URL_INTERNAL` binding on the server, `NEXT_PUBLIC_API_URL` in the browser, same-origin `/api` default per root `vercel.json` rewrites) |

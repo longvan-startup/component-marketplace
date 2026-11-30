@@ -5,6 +5,7 @@ import { type StoneFlightAnimator, StoneSkip } from '../../components/catalog/st
 import { useMessages } from '../../i18n/client'
 import { type GsapScopeApi, prefersReducedMotion, useGsapScope } from '../../lib/gsap'
 import { DEMO_CHANNEL, DEMO_PROTOCOL_VERSION, parseDemoMessage } from './demo-bridge'
+import { useDemoAutoplay } from './use-demo-autoplay'
 
 export function StoneSkipRuntime() {
   const m = useMessages().demo.runtime
@@ -14,6 +15,13 @@ export function StoneSkipRuntime() {
 
   useGsapScope(sceneRef, ({ gsap }) => {
     gsapRef.current = gsap
+  })
+
+  /* the throw button is disabled while the stone flies, so a click then is ignored */
+  useDemoAutoplay({
+    everyMs: 2800,
+    step: () =>
+      sceneRef.current?.querySelector<HTMLButtonElement>('.luva-stone-skip__throw')?.click(),
   })
 
   useEffect(() => {
@@ -56,7 +64,8 @@ export function StoneSkipRuntime() {
 
   return (
     <main ref={sceneRef} className="grid min-h-screen place-items-center bg-zinc-950 p-4 sm:p-8">
-      <div className="w-full max-w-4xl">
+      {/* as wide as the frame's height allows, so the throw button stays in view */}
+      <div className="w-full max-w-[min(56rem,calc((100svh-11rem)*1.5))]">
         <StoneSkip
           power={values.power}
           skips={values.skips}

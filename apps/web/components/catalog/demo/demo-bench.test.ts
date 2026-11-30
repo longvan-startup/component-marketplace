@@ -5,6 +5,7 @@ import { LocaleProvider } from '../../../i18n/client'
 import { MOCK_COMPONENTS } from '../../../mocks/components'
 import { MOCK_DEMOS } from '../../../mocks/demos'
 import { DemoBench, ensureDemoDialogOpen, shouldCloseForBackdropClick } from './demo-bench'
+import { DemoBenchContent } from './demo-bench-content'
 import { DemoCodePanel } from './demo-code-panel'
 
 /** Components read their wording from the provider, as under app/[lang]. */
@@ -78,7 +79,9 @@ test('Bench keeps the preview and controls in a responsive dialog', () => {
 
   expect(html).toContain('aria-label="Bản xem trước"')
   expect(html).toContain('>Thử điều chỉnh</h3>')
-  expect(html).toContain('grid-rows-[minmax(180px,1fr)_minmax(140px,0.8fr)]')
+  expect(html).toContain('md:grid-cols-[minmax(0,1fr)_340px]')
+  expect(html).toContain('>Tự chạy</button>')
+  expect(html).toContain('>Chi tiết</h3>')
   expect(html).not.toContain('Mã nguồn')
 })
 
@@ -159,4 +162,60 @@ test('Glass Bubble tuning labels follow the selected language', () => {
   expect(en).toContain('Size')
   expect(en).toContain('Refraction')
   expect(en).toContain('Scene corner radius')
+})
+
+test('the three-panel popup keeps Glass Bubble runtime copy localized', () => {
+  const demo = MOCK_DEMOS.find((entry) => entry.slug === 'glass-bubble')
+  const item = MOCK_COMPONENTS.find((entry) => entry.slug === 'glass-bubble')
+  if (!demo || !item) throw new Error('Expected the Glass Bubble demo fixture')
+
+  for (const [locale, provider] of [
+    ['vi', inVietnamese],
+    ['en', inEnglish],
+  ] as const) {
+    const html = renderToStaticMarkup(
+      provider(
+        createElement(DemoBenchContent, {
+          demo,
+          item,
+          sourceMode: 'live',
+          values: {},
+          view: 'preview',
+          onViewChange: () => {},
+          showFrame: true,
+          dialogRef: { current: null },
+          closeRef: { current: null },
+          frameRef: { current: null },
+          onChange: () => {},
+          onClose: () => {},
+          onBackdropClick: () => {},
+        }),
+      ),
+    )
+    expect(html).toContain('md:grid-cols-[minmax(0,1fr)_340px]')
+    expect(html).toContain(`/runtime/glass-bubble/index.html?lang=${locale}`)
+    expect(html).toContain('instructions=')
+    expect(html).toContain('reset=')
+    expect(html).toContain('position=')
+    expect(html).toContain('sandbox="allow-scripts"')
+  }
+})
+
+test('the popup still shows details for a component without a demo', () => {
+  const item = MOCK_COMPONENTS[0]
+  if (!item) throw new Error('Expected a catalog fixture')
+  const html = renderToStaticMarkup(
+    inVietnamese(
+      createElement(DemoBench, {
+        demo: null,
+        item,
+        sourceMode: 'mock',
+        originRef: { current: null },
+        onClose: () => {},
+      }),
+    ),
+  )
+  expect(html).toContain('Chưa có demo')
+  expect(html).toContain('>Chi tiết</h3>')
+  expect(html).not.toContain('<iframe')
 })

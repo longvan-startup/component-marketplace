@@ -4,11 +4,11 @@ import { ComponentCard } from '@/components/catalog/component-card'
 import { HeroBackdrop } from '@/components/home/hero/hero-backdrop'
 import { HeroText } from '@/components/home/hero/hero-text'
 import { Words } from '@/components/home/hero/hero-words'
+import { CategoryCard } from '@/components/home/sections/category-card'
 import { CategoryFan } from '@/components/home/sections/category-fan'
 import { FeaturedCarousel } from '@/components/home/sections/featured-carousel'
 import { WhyGrid } from '@/components/home/sections/why-grid'
 import { buttonClasses } from '@/components/ui/button'
-import { Card } from '@/components/ui/card'
 import { CATEGORIES_IN_ORDER } from '@/features/catalog/catalog-labels'
 import { getCatalogSource } from '@/features/catalog/catalog-source'
 import { getDemoManifest } from '@/features/demo/demo-source'
@@ -47,10 +47,7 @@ export default async function HomePage() {
   ])
   const highlights = featured.items.slice(0, FEATURED_COUNT)
   const featuredHeading = (
-    <div className="flex flex-col gap-2">
-      <h2 className="text-2xl font-semibold tracking-tight">{m.home.featuredTitle}</h2>
-      <p className="text-sm text-muted-foreground">{m.home.featuredSubtitle}</p>
-    </div>
+    <h2 className="text-2xl font-semibold tracking-tight">{m.home.featuredTitle}</h2>
   )
 
   return (
@@ -119,37 +116,23 @@ export default async function HomePage() {
         <h2 className="text-2xl font-semibold tracking-tight">{m.home.categoriesTitle}</h2>
         <CategoryFan label={m.home.categoriesLabel}>
           {CATEGORIES.map((category, index) => (
-            <Link
+            <CategoryCard
               key={category}
-              href={`/components?category=${category}`}
-              className="block h-full rounded-card focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring"
-            >
-              {/* the text sits on the right: in the fan, the card before covers the left edge */}
-              <Card className="flex h-full min-h-48 flex-col items-end justify-between p-6 text-right shadow-lg transition-colors hover:border-primary/40">
-                <span className="font-mono text-xs text-muted-foreground">
-                  {String(index + 1).padStart(2, '0')}
-                </span>
-                <div className="flex flex-col gap-2">
-                  <span className="text-xl font-semibold tracking-tight">
-                    {m.catalog.categories[category]}
-                  </span>
-                  <span className="text-sm text-muted-foreground">
-                    {counts[index]?.unavailable
-                      ? m.home.updating
-                      : m.home.componentCount(counts[index]?.total ?? 0)}
-                  </span>
-                </div>
-              </Card>
-            </Link>
+              category={category}
+              index={index}
+              name={m.catalog.categories[category]}
+              count={
+                counts[index]?.unavailable
+                  ? m.home.updating
+                  : m.home.componentCount(counts[index]?.total ?? 0)
+              }
+            />
           ))}
         </CategoryFan>
       </section>
 
       <section className="flex flex-col gap-10">
-        <div className="flex flex-col gap-2">
-          <h2 className="text-2xl font-semibold tracking-tight">{m.home.whyTitle}</h2>
-          <p className="text-sm text-muted-foreground">{m.home.whySubtitle}</p>
-        </div>
+        <h2 className="text-2xl font-semibold tracking-tight">{m.home.whyTitle}</h2>
         <WhyGrid items={m.home.why} />
       </section>
     </div>
