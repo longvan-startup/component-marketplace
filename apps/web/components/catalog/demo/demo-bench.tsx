@@ -8,13 +8,14 @@
  */
 import { type RefObject, useCallback, useEffect, useRef, useState } from 'react'
 import type { ApiMode, CatalogItem } from '../../../features/catalog/catalog-source'
-import { createKnobsMessage, parseDemoMessage } from '../../../features/demo/demo-bridge'
 import {
   type DemoManifest,
   type DemoValues,
   defaultValues,
 } from '../../../features/demo/demo-manifest'
 import { type GsapScopeApi, prefersReducedMotion, useGsapScope } from '../../../lib/gsap'
+import type { BenchView } from '../popup/bench-tabs'
+import { useBenchFrame } from '../popup/use-bench-frame'
 import { DemoBenchContent } from './demo-bench-content'
 import { CLOSE_S, EASE, OPEN_FALLBACK_MS, OPEN_S, originOffset } from './demo-motion'
 
@@ -35,20 +36,11 @@ export function DemoBench({
 }) {
   const dialogRef = useRef<HTMLDialogElement>(null)
   const closeRef = useRef<HTMLButtonElement>(null)
-  const contentRef = useRef<HTMLDivElement>(null)
   const frameRef = useRef<HTMLIFrameElement>(null)
   const [values, setValues] = useState<DemoValues>(() => defaultValues(demo?.knobs ?? []))
   const [showFrame, setShowFrame] = useState(false)
-  const valuesRef = useRef(values)
-
-  useEffect(() => {
-    valuesRef.current = values
-    /* Send at most one update per frame, however fast the slider moves. */
-    const frame = requestAnimationFrame(() => {
-      frameRef.current?.contentWindow?.postMessage(createKnobsMessage(values), '*')
-    })
-    return () => cancelAnimationFrame(frame)
-  }, [values])
+  const [view, setView] = useState<BenchView>('preview')
+  useBenchFrame(frameRef, values, view === 'animate')
 
   /* Declared before the GSAP hook, so the dialog is open when the hook runs. */
   useEffect(() => {
@@ -135,36 +127,15 @@ export function DemoBench({
     return () => dialog.removeEventListener('close', onClose)
   }, [onClose])
 
-  useEffect(() => {
-    /* The demo says "ready" once its script runs; answer with the current
-       values so a reopened bench shows the same settings. Only the iframe's
-       own window counts as a sender. */
-    const onMessage = (event: MessageEvent) => {
-      if (event.source !== frameRef.current?.contentWindow) return
-      const message = parseDemoMessage(event.data)
-      if (message?.type === 'ready') {
-        frameRef.current?.contentWindow?.postMessage(createKnobsMessage(valuesRef.current), '*')
-      }
-    }
-    window.addEventListener('message', onMessage)
-    return () => window.removeEventListener('message', onMessage)
-  }, [])
-
   const handleChange = (key: string, value: number | string) => {
     setValues((prev) => ({ ...prev, [key]: value }))
   }
 
-  /* The dialog covers the whole screen, so a click outside the panels lands on
-     the dialog itself. Close only when the click falls outside the panels' box. */
-  const handleBackdropClick = (event: { clientX: number; clientY: number }) => {
-    const box = contentRef.current?.getBoundingClientRect()
-    if (!box) return
-    const inside =
-      event.clientX >= box.left &&
-      event.clientX <= box.right &&
-      event.clientY >= box.top &&
-      event.clientY <= box.bottom
-    if (!inside) requestClose()
+  /* A click on the backdrop lands on the dialog itself; the boxes and the gaps
+     between them are inside its content. Coordinates are not used, because a
+     button pressed from the keyboard clicks at 0,0. */
+  const handleBackdropClick = (event: { target: EventTarget | null }) => {
+    if (event.target === dialogRef.current) requestClose()
   }
 
   return (
@@ -173,9 +144,10 @@ export function DemoBench({
       item={item}
       sourceMode={sourceMode}
       values={values}
+      view={view}
+      onViewChange={setView}
       showFrame={showFrame}
       dialogRef={dialogRef}
-      contentRef={contentRef}
       closeRef={closeRef}
       frameRef={frameRef}
       onChange={handleChange}

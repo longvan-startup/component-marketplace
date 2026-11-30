@@ -13,6 +13,7 @@ const vi = {
   },
   popup: {
     chooseView: 'Chọn nội dung popup',
+    animate: 'Tự chạy',
     preview: 'Xem trước',
     code: 'Mã nguồn',
     close: 'Đóng',
@@ -70,6 +71,7 @@ const en: typeof vi = {
   },
   popup: {
     chooseView: 'Choose what the popup shows',
+    animate: 'Animate',
     preview: 'Preview',
     code: 'Source',
     close: 'Close',

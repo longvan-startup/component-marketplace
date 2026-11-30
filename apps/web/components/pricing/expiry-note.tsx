@@ -7,7 +7,7 @@ export function ExpiryNote({
   items: readonly { id: 'keeps' | 'stops'; label: string; body: string }[]
 }) {
   return (
-    <section className="grid grid-cols-1 gap-4 rounded-card border border-dashed border-border p-6 sm:grid-cols-2 sm:p-8">
+    <section className="grid grid-cols-1 gap-4 rounded-[2rem] border border-border p-7 sm:grid-cols-2 sm:p-9">
       <h2 className="text-lg font-semibold tracking-tight sm:col-span-2">{title}</h2>
       {items.map((item) => (
         <div key={item.id} className="flex h-full flex-col gap-1 rounded-xl bg-muted p-4">

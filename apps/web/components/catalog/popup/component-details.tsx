@@ -1,8 +1,8 @@
 'use client'
 
-/* The facts about a component, shown in the card popup under its controls. */
-import type { CatalogItem } from '../../features/catalog/catalog-source'
-import { useMessages } from '../../i18n/client'
+/* The facts about a component, shown in the box below the popup's demo. */
+import type { CatalogItem } from '../../../features/catalog/catalog-source'
+import { useMessages } from '../../../i18n/client'
 
 export function ComponentDetails({ item }: { item: CatalogItem }) {
   const m = useMessages().catalog

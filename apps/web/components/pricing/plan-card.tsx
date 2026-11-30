@@ -1,76 +1,63 @@
 /**
- * One plan of the pricing board. Both cards list the same rows, so a missing
- * right reads as a dash on the same line as the other plan's tick. `featured`
- * paints the card in the brand colour.
+ * One plan of the pricing page: name, price, what it includes and, at the
+ * bottom, the action. `featured` is the dark violet card with a fading dot
+ * pattern; the other is a plain bordered card.
  */
 import type { ReactNode } from 'react'
-
-const TONES = {
-  plain: {
-    card: 'border border-border bg-card',
-    rule: 'border-border',
-    tick: 'bg-primary/12 text-primary',
-  },
-  featured: {
-    card: 'bg-primary text-primary-foreground shadow-xl',
-    rule: 'border-primary-foreground/25',
-    tick: 'bg-primary-foreground text-primary',
-  },
-} as const
 
 export function PlanCard({
   name,
   price,
+  points,
   action,
-  rows,
-  includedLabel,
-  excludedLabel,
   featured = false,
 }: {
   name: string
   price: string
+  points: readonly string[]
   action: ReactNode
-  rows: readonly { label: string; included: boolean }[]
-  includedLabel: string
-  excludedLabel: string
   featured?: boolean
 }) {
-  const tone = TONES[featured ? 'featured' : 'plain']
   return (
-    <article className={`flex h-full flex-col gap-6 rounded-card p-6 sm:p-8 ${tone.card}`}>
-      <header className="flex flex-col gap-3">
-        <h2 className="font-mono text-sm font-semibold uppercase tracking-widest">{name}</h2>
-        <p className="whitespace-nowrap text-3xl font-bold tracking-tight sm:text-4xl">{price}</p>
-      </header>
-      {action}
-      <ul className={`flex flex-col border-t ${tone.rule}`}>
-        {rows.map((row) => (
-          <li
-            key={row.label}
-            className={`flex items-center gap-3 border-b py-4 text-sm last:border-b-0 last:pb-0 ${tone.rule} ${row.included ? '' : 'text-muted-foreground'}`}
-          >
-            <span
-              className={`flex size-6 shrink-0 items-center justify-center rounded-badge ${row.included ? tone.tick : 'bg-muted'}`}
+    <article
+      className={`relative isolate flex h-full flex-col gap-7 overflow-hidden rounded-[2rem] border p-7 sm:p-9 ${
+        featured
+          ? 'border-transparent bg-stage bg-origin-border bg-[radial-gradient(130%_75%_at_50%_0%,var(--color-violet-600),var(--color-violet-800)_38%,transparent_78%)] text-white'
+          : 'border-border bg-card'
+      }`}
+    >
+      {featured ? (
+        <div
+          aria-hidden="true"
+          className="absolute inset-0 -z-10 bg-[radial-gradient(color-mix(in_srgb,white_35%,transparent)_1px,transparent_1.5px)] bg-size-[18px_18px] [mask-image:linear-gradient(to_bottom,black,transparent_55%)]"
+        />
+      ) : null}
+      <h2 className="text-2xl font-semibold tracking-tight">{name}</h2>
+      <p className="flex min-h-15 items-end whitespace-nowrap text-4xl font-bold leading-none tracking-tight sm:text-5xl">
+        {price}
+      </p>
+      <ul className="flex flex-col gap-4">
+        {points.map((point) => (
+          <li key={point} className="flex items-center gap-4 text-base">
+            <svg
+              aria-hidden="true"
+              width="18"
+              height="18"
+              viewBox="0 0 24 24"
+              fill="none"
+              stroke="currentColor"
+              strokeWidth="2.5"
+              strokeLinecap="round"
+              strokeLinejoin="round"
+              className="shrink-0"
             >
-              <svg
-                aria-hidden="true"
-                width="14"
-                height="14"
-                viewBox="0 0 24 24"
-                fill="none"
-                stroke="currentColor"
-                strokeWidth="3"
-                strokeLinecap="round"
-                strokeLinejoin="round"
-              >
-                <path d={row.included ? 'M20 6 9 17l-5-5' : 'M6 12h12'} />
-              </svg>
-            </span>
-            <span className="sr-only">{row.included ? includedLabel : excludedLabel}: </span>
-            {row.label}
+              <path d="M20 6 9 17l-5-5" />
+            </svg>
+            {point}
           </li>
         ))}
       </ul>
+      <div className="mt-auto pt-2">{action}</div>
     </article>
   )
 }

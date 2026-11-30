@@ -1,10 +1,11 @@
 'use client'
 
-import { useEffect, useState } from 'react'
+import { useEffect, useRef, useState } from 'react'
 import type { ImageAccordionItem } from '../../components/catalog/image-accordion'
 import { ImageAccordion } from '../../components/catalog/image-accordion'
 import { useMessages } from '../../i18n/client'
 import { DEMO_CHANNEL, DEMO_PROTOCOL_VERSION, parseDemoMessage } from './demo-bridge'
+import { useDemoAutoplay } from './use-demo-autoplay'
 
 const SANDBOX_RUNTIME_STYLES = `
   *, *::before, *::after { box-sizing: border-box; }
@@ -50,6 +51,24 @@ const SANDBOX_RUNTIME_STYLES = `
 export function ImageAccordionRuntime({ items }: { items: readonly ImageAccordionItem[] }) {
   const [values, setValues] = useState({ open: 50, reach: 35, bounce: 10, gap: 8 })
   const m = useMessages().demo.runtime
+  const sceneRef = useRef<HTMLElement>(null)
+  const panels = () =>
+    Array.from(
+      sceneRef.current?.querySelectorAll<HTMLButtonElement>('.luva-image-accordion__panel') ?? [],
+    )
+
+  /* a click pins a panel open; clicking the open one again closes it */
+  useDemoAutoplay({
+    everyMs: 1300,
+    step: (count) => {
+      const all = panels()
+      all[count % all.length]?.click()
+    },
+    stop: () =>
+      panels()
+        .find((panel) => panel.getAttribute('aria-expanded') === 'true')
+        ?.click(),
+  })
 
   useEffect(() => {
     const onMessage = (event: MessageEvent) => {
@@ -77,7 +96,10 @@ export function ImageAccordionRuntime({ items }: { items: readonly ImageAccordio
   return (
     <>
       <style>{SANDBOX_RUNTIME_STYLES}</style>
-      <main className="flex min-h-screen items-center justify-center bg-zinc-950 p-4 md:p-8 luva-image-accordion-runtime">
+      <main
+        ref={sceneRef}
+        className="flex min-h-screen items-center justify-center bg-zinc-950 p-4 md:p-8 luva-image-accordion-runtime"
+      >
         <div className="h-[min(560px,calc(100svh-32px))] w-full max-w-5xl luva-image-accordion-runtime__frame">
           <ImageAccordion
             items={items}

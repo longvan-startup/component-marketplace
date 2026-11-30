@@ -1,5 +1,10 @@
 import { describe, expect, test } from 'bun:test'
-import { createKnobsMessage, DEMO_CHANNEL, parseDemoMessage } from './demo-bridge'
+import {
+  createAutoplayMessage,
+  createKnobsMessage,
+  DEMO_CHANNEL,
+  parseDemoMessage,
+} from './demo-bridge'
 import { defaultValues } from './demo-manifest'
 
 describe('demo bridge', () => {
@@ -14,6 +19,14 @@ describe('demo bridge', () => {
   test('round-trips knob values', () => {
     const message = createKnobsMessage({ duration: 1.5, tone: 'soft' })
     expect(parseDemoMessage(message)).toEqual(message)
+  })
+
+  test('round-trips the autoplay switch and refuses a non-boolean one', () => {
+    const message = createAutoplayMessage(true)
+    expect(parseDemoMessage(message)).toEqual(message)
+    expect(
+      parseDemoMessage({ source: DEMO_CHANNEL, version: 1, type: 'autoplay', on: 'yes' }),
+    ).toBeNull()
   })
 
   test('rejects messages from other channels, versions or shapes', () => {

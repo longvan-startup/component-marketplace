@@ -6,8 +6,8 @@
  * drop in on arrival (GSAP); under reduced motion they are simply there.
  */
 import { useRef, useState } from 'react'
-import { useMessages } from '../../i18n/client'
-import { useGsapScope } from '../../lib/gsap'
+import { useMessages } from '../../../i18n/client'
+import { useGsapScope } from '../../../lib/gsap'
 
 const TILE =
   'flex h-32 w-24 items-center justify-center rounded-3xl text-7xl font-bold shadow-xl sm:h-48 sm:w-36 sm:text-9xl'
