@@ -26,7 +26,7 @@
 import { existsSync } from 'node:fs'
 import { dirname, resolve } from 'node:path'
 import { fileURLToPath } from 'node:url'
-import { createDbHandle, type DatabaseHandle } from '@marketplace/db'
+import { createDbHandle, type DatabaseHandle, EXPECTED_MIGRATION_WHENS } from '@marketplace/db'
 import { getAppInfo, registryResponseSchema } from '@marketplace/shared'
 import { toNodeHandler } from 'better-auth/node'
 import { sql } from 'drizzle-orm'
@@ -188,11 +188,33 @@ export function createServer(options: ServerOptions = {}) {
     }
     try {
       await dbHandle.db.execute(sql`select 1`)
-      res.status(200).json({ status: 'ok', database: 'connected' })
     } catch {
       console.error('[api] /health/db ping failed (details suppressed)')
       res.status(503).json({ status: 'degraded', database: 'unreachable' })
+      return
     }
+
+    // Issue #210: báo lệch journal Drizzle — không lộ host/URL.
+    let migrationsPending = false
+    try {
+      const applied = await dbHandle.db.execute(
+        sql`SELECT created_at FROM drizzle.__drizzle_migrations`,
+      )
+      const rows = Array.isArray(applied) ? applied : ((applied as { rows?: unknown[] }).rows ?? [])
+      const appliedWhens = new Set(
+        rows.map((row) => Number((row as { created_at: unknown }).created_at)),
+      )
+      migrationsPending = !EXPECTED_MIGRATION_WHENS.every((when) => appliedWhens.has(when))
+    } catch {
+      // Bảng migration chưa tồn tại hoặc không đọc được ⇒ coi như pending.
+      migrationsPending = true
+    }
+
+    if (migrationsPending) {
+      res.status(503).json({ status: 'degraded', database: 'migrations_pending' })
+      return
+    }
+    res.status(200).json({ status: 'ok', database: 'connected' })
   })
 
   // Root — xác nhận skeleton đã boot (giữ nguyên contract cũ, trả message cũ).
