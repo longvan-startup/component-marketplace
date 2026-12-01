@@ -28,7 +28,7 @@ import { dirname, resolve } from 'node:path'
 import { fileURLToPath } from 'node:url'
 import { createDbHandle, type DatabaseHandle, EXPECTED_MIGRATION_WHENS } from '@marketplace/db'
 import { checkoutRequestSchema, getAppInfo, registryResponseSchema } from '@marketplace/shared'
-import { toNodeHandler } from 'better-auth/node'
+import { fromNodeHeaders, toNodeHandler } from 'better-auth/node'
 import { sql } from 'drizzle-orm'
 import express from 'express'
 import { configuredSocialProviderIds, createAuth } from './auth/config'
@@ -50,7 +50,13 @@ import { RegistryReleaseIntegrityError, readRegistryReleaseFiles } from './catal
 import { parseListRequest, parseSlugParam } from './catalog/requests'
 import { type ApiEnv, applyDotEnvFile, parseApiEnv, resolveRootDotEnvPath } from './env'
 import { ApiHttpError, errorHandler, notFoundHandler, sendError } from './errors'
-import { cancelMembership, checkoutMock, getMembership, listPlans } from './membership/service'
+import {
+  cancelMembership,
+  checkoutMock,
+  getMembership,
+  hasActiveProSubscription,
+  listPlans,
+} from './membership/service'
 
 /** Mount paths computed per call so tests can vary the VERCEL env. */
 export function resolveMountPaths(env = process.env.VERCEL): string[] {
@@ -267,11 +273,19 @@ export function createServer(options: ServerOptions = {}) {
       throw new ApiHttpError(404, 'NOT_FOUND', 'Component not found')
     }
     if (row.accessTier === 'pro') {
-      throw new ApiHttpError(
-        403,
-        'PRO_COMPONENT_UNAVAILABLE',
-        'Pro components are not available in the Free registry',
-      )
+      const session = auth
+        ? await auth.api.getSession({ headers: fromNodeHeaders(req.headers) }).catch(() => null)
+        : null
+      if (!session) {
+        throw new ApiHttpError(401, 'UNAUTHENTICATED', 'Authentication is required')
+      }
+      const now = new Date()
+      const allowed =
+        session.user.role === 'admin' ||
+        (await hasActiveProSubscription(requireDb(), session.user.id, now))
+      if (!allowed) {
+        throw new ApiHttpError(403, 'MEMBERSHIP_REQUIRED', 'Active Pro membership is required')
+      }
     }
 
     const release = await getRegistryReleaseByVersion(requireDb(), row.id, row.latestVersion)
