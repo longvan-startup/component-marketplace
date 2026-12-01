@@ -7,6 +7,7 @@
 export * from './contracts/auth'
 export * from './contracts/catalog'
 export * from './contracts/common'
+export * from './contracts/membership'
 
 export const APP_NAME = 'component-marketplace'
 export const APP_VERSION = '0.1.0'

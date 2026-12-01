@@ -8,7 +8,14 @@ import postgres from 'postgres'
 
 import * as schema from './schema'
 
-export type { Component, NewComponent, NewUser, User } from './schema'
+export type {
+  Component,
+  NewComponent,
+  NewSubscription,
+  NewUser,
+  Subscription,
+  User,
+} from './schema'
 export { schema }
 
 export type Database = PostgresJsDatabase<typeof schema>
