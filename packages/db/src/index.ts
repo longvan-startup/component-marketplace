@@ -30,10 +30,17 @@ export interface DatabaseHandle {
  */
 export function createDbHandle(
   url: string,
-  clientOptions?: { connectTimeout?: number },
+  clientOptions?: { connectTimeout?: number; max?: number },
 ): DatabaseHandle {
+  // Issue #206: trên Vercel (serverless) dùng 1 kết nối để tránh cạn pool.
+  const max =
+    clientOptions?.max ??
+    ((globalThis as { process?: { env?: Record<string, string | undefined> } }).process?.env?.VERCEL
+      ? 1
+      : undefined)
   const client = postgres(url, {
     connect_timeout: clientOptions?.connectTimeout,
+    ...(max !== undefined ? { max } : {}),
   })
   const db = drizzle(client, { schema })
   return {
@@ -46,3 +53,16 @@ export function createDbHandle(
 export function createDb(url: string, clientOptions?: { connectTimeout?: number }): Database {
   return createDbHandle(url, clientOptions).db
 }
+
+/**
+ * Drizzle migration journal — expected `created_at` timestamps (the `when`
+ * values in `drizzle/meta/_journal.json`). Used by `/health/db` to detect a
+ * database that is reachable but has pending migrations.
+ *
+ * Regenerate this list whenever a new migration is added (`bun run db:generate`
+ * then append the new `when` value from the journal).
+ */
+export const EXPECTED_MIGRATION_WHENS: readonly number[] = [
+  1792578271271, 1792638551732, 1793332563070, 1793849860724, 1793864599338, 1793972231715,
+  1794406187860, 1795354558923, 1796005608412, 1796005765929,
+]
