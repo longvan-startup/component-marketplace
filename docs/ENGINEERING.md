@@ -11,11 +11,11 @@ Quy trình (branch/commit/PR) ở [`CONTRIBUTING.md`](../CONTRIBUTING.md); quy t
 
 ## Ownership map
 
-| Phạm vi | Owner (GitHub) | Vai |
-|---|---|---|
-| Toàn bộ repo + Backend (apps/api, auth, `packages/db`, `packages/shared`) — default code owner | `NguyenTuMinhLong` | Backend/AI |
-| Frontend (`apps/web`, `apps/mobile`) | `DaoDungVan` | Frontend/AI |
-| CI / Docker / infra / `scripts/` | `NguyenTuMinhLong` + `DaoDungVan` | both required |
+| Phạm vi                                                                                        | Owner (GitHub)                    | Vai           |
+| ---------------------------------------------------------------------------------------------- | --------------------------------- | ------------- |
+| Toàn bộ repo + Backend (apps/api, auth, `packages/db`, `packages/shared`) — default code owner | `NguyenTuMinhLong`                | Backend/AI    |
+| Frontend (`apps/web`, `apps/mobile`)                                                           | `DaoDungVan`                      | Frontend/AI   |
+| CI / Docker / infra / `scripts/`                                                               | `NguyenTuMinhLong` + `DaoDungVan` | both required |
 
 Việc bắt buộc review ở tầng GitHub được quản bằng **branch protection + CODEOWNERS**, không chỉ bằng docs.
 
@@ -62,13 +62,13 @@ Run the full set of gates (excluding Docker runtime) with a single command:
 `bun run verify` (`scripts/verify.sh` — add `--docker` to include the compose
 runtime smoke layer).
 
-| Gate | Command | PASS when |
-|---|---|---|
-| Lint | `bun run lint` | 0 errors, 0 warnings from Biome |
-| Boundary | `bun run boundary` | 0 cross-workspace imports (web/mobile→DB/api, api→web/mobile, shared→internal deps, db→apps or other @marketplace packages) |
-| Typecheck | `bun run typecheck` | `tsc --noEmit` passes for shared + db + api + web + mobile (test files are excluded from tsc; checked at runtime by `bun test`). Mobile is not part of `bun run build`; store binaries stay out of this gate |
-| Test | `bun test` | 0 failures; tests must contain real assertions |
-| Build | `bun run build` | exit 0; artifacts in the expected `dist`/`.next` paths |
+| Gate           | Command                                                        | PASS when                                                                                                                                                                                                                                                                                               |
+| -------------- | -------------------------------------------------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| Lint           | `bun run lint`                                                 | 0 errors, 0 warnings from Biome                                                                                                                                                                                                                                                                         |
+| Boundary       | `bun run boundary`                                             | 0 cross-workspace imports (web/mobile→DB/api, api→web/mobile, shared→internal deps, db→apps or other @marketplace packages)                                                                                                                                                                             |
+| Typecheck      | `bun run typecheck`                                            | `tsc --noEmit` passes for shared + db + api + web + mobile (test files are excluded from tsc; checked at runtime by `bun test`). Mobile is not part of `bun run build`; store binaries stay out of this gate                                                                                            |
+| Test           | `bun test`                                                     | 0 failures; tests must contain real assertions                                                                                                                                                                                                                                                          |
+| Build          | `bun run build`                                                | exit 0; artifacts in the expected `dist`/`.next` paths                                                                                                                                                                                                                                                  |
 | Docker runtime | CI job `docker-runtime` — or `bun run verify --docker` locally | compose runs inside an **isolated project** `cmp-verify-*` (no host ports published) + in-container probes `/health`, `/health/db` (`= connected`), web `/`, and catalog list/detail responses after migration on a blank database; `users`/`components` tables exist and repeated migration is a no-op |
 
 Docker isolation (mandatory — see `scripts/docker-smoke.lib.sh`): smoke runs must
@@ -81,8 +81,8 @@ Kết quả mỗi gate **chỉ được báo PASS / FAIL / UNVERIFIED** — khô
 
 ## Phiên bản toolchain
 
-| Tool | Nơi pin | Giá trị hiện tại |
-|---|---|---|
-| Bun | `.bun-version`, `docker/*.Dockerfile` | 1.4.3 |
-| Node runtime cho Next image | `docker/web.Dockerfile` runner | `node:22-alpine` |
-| PostgreSQL | `compose.yaml` and the CI quality service | `postgres:17-alpine` |
+| Tool                        | Nơi pin                                   | Giá trị hiện tại     |
+| --------------------------- | ----------------------------------------- | -------------------- |
+| Bun                         | `.bun-version`, `docker/*.Dockerfile`     | 1.4.3                |
+| Node runtime cho Next image | `docker/web.Dockerfile` runner            | `node:22-alpine`     |
+| PostgreSQL                  | `compose.yaml` and the CI quality service | `postgres:17-alpine` |

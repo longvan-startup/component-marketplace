@@ -1,4 +1,5 @@
 ---
+
 name: changing-the-database-schema
 description: Use when adding, altering, or dropping a database table, column, index, relation, or constraint in `packages/db`, or when generating, reviewing, or applying Drizzle migrations in component-marketplace.
 ---
@@ -11,13 +12,13 @@ description: Use when adding, altering, or dropping a database table, column, in
 
 ## Where Things Live
 
-| Path | Purpose |
-| :-- | :-- |
-| `packages/db/src/schema.ts` | Complete physical schema definitions (currently `users`, `components`). The **only** schema file edited by hand. |
-| `packages/db/drizzle/*.sql` | Generated migration scripts. **Never hand-edit applied migrations.** |
-| `packages/db/drizzle/meta/` | Drizzle migration sequence journal (`_journal.json`) and schema snapshots. Generated; Biome must not reformat it (issue #16). |
-| `packages/db/drizzle.config.ts` | Drizzle Kit configuration — reads `DATABASE_URL` from the environment, defaults to `localhost:5433` locally. |
-| `packages/db/src/index.ts` | Postgres client pool connection and typed Drizzle `db` instance. |
+| Path                            | Purpose                                                                                                                       |
+| :------------------------------ | :---------------------------------------------------------------------------------------------------------------------------- |
+| `packages/db/src/schema.ts`     | Complete physical schema definitions (currently `users`, `components`). The **only** schema file edited by hand.              |
+| `packages/db/drizzle/*.sql`     | Generated migration scripts. **Never hand-edit applied migrations.**                                                          |
+| `packages/db/drizzle/meta/`     | Drizzle migration sequence journal (`_journal.json`) and schema snapshots. Generated; Biome must not reformat it (issue #16). |
+| `packages/db/drizzle.config.ts` | Drizzle Kit configuration — reads `DATABASE_URL` from the environment, defaults to `localhost:5433` locally.                  |
+| `packages/db/src/index.ts`      | Postgres client pool connection and typed Drizzle `db` instance.                                                              |
 
 ## The Migration Loop
 

@@ -9,13 +9,13 @@ mở, thay vì coi toàn bộ D1–D7 là câu hỏi chưa được giải quy�
 Trạng thái cập nhật: **#33/#29/#31/#41 hoàn tất; #56 còn mở**
 (cập nhật cuối: 2026-10-28).
 
-| Hạng mục | Trạng thái hiện tại | Bằng chứng |
-|---|---|---|
-| #33 — đồng bộ TypeScript | Hoàn tất; `^7.0.2` được dùng thống nhất | PR #59; issue #33 đã đóng |
-| #29 — API bootstrap | Hoàn tất qua PR #55; logging triển khai dạng text một dòng, không phải JSON như đề xuất ban đầu | `apps/api/src/index.ts`; issue #29 đã đóng |
-| #31 — catalog read endpoints | Hoàn tất qua PR #58; detail dùng `:slug` | `apps/api/src/catalog/`; issue #31 đã đóng |
-| #41 — nguồn của `summary` | Hoàn tất: Option A, derive trong API mapper; không cần migration | PR #58 và quyết định tại issue #41 |
-| #32 — web data layer | acceptance ban đầu hoàn tất qua #38/#39/#46; live wiring tách sang #56 | issue #32 đóng; issue #56 còn mở |
+| Hạng mục                     | Trạng thái hiện tại                                                                             | Bằng chứng                                 |
+| ---------------------------- | ----------------------------------------------------------------------------------------------- | ------------------------------------------ |
+| #33 — đồng bộ TypeScript     | Hoàn tất; `^7.0.2` được dùng thống nhất                                                         | PR #59; issue #33 đã đóng                  |
+| #29 — API bootstrap          | Hoàn tất qua PR #55; logging triển khai dạng text một dòng, không phải JSON như đề xuất ban đầu | `apps/api/src/index.ts`; issue #29 đã đóng |
+| #31 — catalog read endpoints | Hoàn tất qua PR #58; detail dùng `:slug`                                                        | `apps/api/src/catalog/`; issue #31 đã đóng |
+| #41 — nguồn của `summary`    | Hoàn tất: Option A, derive trong API mapper; không cần migration                                | PR #58 và quyết định tại issue #41         |
+| #32 — web data layer         | acceptance ban đầu hoàn tất qua #38/#39/#46; live wiring tách sang #56                          | issue #32 đóng; issue #56 còn mở           |
 
 ## Thứ tự code khuyên dùng tại thời điểm nghiên cứu
 
@@ -44,12 +44,12 @@ baseline đo ngày 2026-10-26 trước khi PR #59 đồng bộ TypeScript.
 
 Dữ liệu thật từ `bun.lock` + manifests (2026-10-26):
 
-| Gói | Manifest các workspace | Thực tế trong `bun.lock` |
-|---|---|---|
-| typescript | root / shared / api / web `^7.0.2` — **db `^5.9.3`** | hai version (cần kiểm tra lại khi regen) |
-| express | api `^5.1.0` | **một** `express@5.3.0` duy nhất |
-| react / react-dom | web `^19.2.0` | **một** `react@19.3.1`, `react-dom@19.3.1` |
-| zod | `^4` (shared — contracts) | **một** `zod@4.6.7` |
+| Gói               | Manifest các workspace                               | Thực tế trong `bun.lock`                   |
+| ----------------- | ---------------------------------------------------- | ------------------------------------------ |
+| typescript        | root / shared / api / web `^7.0.2` — **db `^5.9.3`** | hai version (cần kiểm tra lại khi regen)   |
+| express           | api `^5.1.0`                                         | **một** `express@5.3.0` duy nhất           |
+| react / react-dom | web `^19.2.0`                                        | **một** `react@19.3.1`, `react-dom@19.3.1` |
+| zod               | `^4` (shared — contracts)                            | **một** `zod@4.6.7`                        |
 
 ⇒ React / express / zod **không có duplicate nào thực sự trong lock** —
 cụm "react 19.3.0 vs 19.3.1" và "express 5.0.6 vs 5.3.0" trong issue #33 đã
@@ -129,14 +129,14 @@ nghiên cứu; chúng không còn là blockers của #31.
 
 ## Khoảng cách Contract ↔ DB (bảng kiểm đọc thật từng field — rủi ro lớn nhất Wave-1)
 
-| Field hợp đồng (`componentSchema`) | DB schema thật (`components`) | Khoảng cách | Đề xuất Wave-1 |
-|---|---|---|---|
-| `summary` (required, ≤300) | **KHÔNG có cột** | #41 đã giải quyết | Derive ở mapper theo Option A; fallback sang `name` khi description rỗng |
-| `description` (required, ≥1) | `text NULL` | nullable vs required | Migrate: `NOT NULL DEFAULT ''` + mapper không fallback ngầm |
-| `category` (enum 3 giá trị) | `text DEFAULT 'general'` | `'general'` nằm ngoài hợp đồng enum | Migrate: default → `'react-component'` + check constraint; map các row `general` cũ khi migrate |
-| `author` (handle string ≥2) | `authorId` uuid FK | khác kiểu | Join `users` lấy `name` (handle v1 = name); `author_id NULL` ⇒ `'anonymous'` (ghi chú rõ trong mapper) |
-| `id / slug / name / tags / latestVersion / isPublished` | khớp | — | — |
-| `isPublished = false` | có | public list **chỉ hiện published** | SQL `WHERE is_published = true` cho list **và** detail (404 khi chưa publish) |
+| Field hợp đồng (`componentSchema`)                      | DB schema thật (`components`) | Khoảng cách                         | Đề xuất Wave-1                                                                                         |
+| ------------------------------------------------------- | ----------------------------- | ----------------------------------- | ------------------------------------------------------------------------------------------------------ |
+| `summary` (required, ≤300)                              | **KHÔNG có cột**              | #41 đã giải quyết                   | Derive ở mapper theo Option A; fallback sang `name` khi description rỗng                               |
+| `description` (required, ≥1)                            | `text NULL`                   | nullable vs required                | Migrate: `NOT NULL DEFAULT ''` + mapper không fallback ngầm                                            |
+| `category` (enum 3 giá trị)                             | `text DEFAULT 'general'`      | `'general'` nằm ngoài hợp đồng enum | Migrate: default → `'react-component'` + check constraint; map các row `general` cũ khi migrate        |
+| `author` (handle string ≥2)                             | `authorId` uuid FK            | khác kiểu                           | Join `users` lấy `name` (handle v1 = name); `author_id NULL` ⇒ `'anonymous'` (ghi chú rõ trong mapper) |
+| `id / slug / name / tags / latestVersion / isPublished` | khớp                          | —                                   | —                                                                                                      |
+| `isPublished = false`                                   | có                            | public list **chỉ hiện published**  | SQL `WHERE is_published = true` cho list **và** detail (404 khi chưa publish)                          |
 
 ## D2 — quyết định #41: **Option A — derive server-side**
 
@@ -222,17 +222,17 @@ RSC, smoke marker `data-smoke`.
 
 # E. Tóm tắt quyết định và trạng thái hiện tại
 
-| ID | Câu hỏi | Kết quả / trạng thái |
-|---|---|---|
-| **D1** | TS đồng bộ | Hoàn tất qua PR #59; `^7.0.2` đã thống nhất; #33 đóng |
-| **D2** | Nguồn `summary` | Option A được chốt ở #41 và triển khai ở #58; không migration |
-| **D3** | Logging | Hoàn tất qua #55; text một dòng, không phải JSON như đề xuất ban đầu |
-| **D4** | CORS | Hoàn tất qua #55; exact-match từ `CORS_ORIGINS`, không thêm package `cors` |
+| ID     | Câu hỏi                | Kết quả / trạng thái                                                                        |
+| ------ | ---------------------- | ------------------------------------------------------------------------------------------- |
+| **D1** | TS đồng bộ             | Hoàn tất qua PR #59; `^7.0.2` đã thống nhất; #33 đóng                                       |
+| **D2** | Nguồn `summary`        | Option A được chốt ở #41 và triển khai ở #58; không migration                               |
+| **D3** | Logging                | Hoàn tất qua #55; text một dòng, không phải JSON như đề xuất ban đầu                        |
+| **D4** | CORS                   | Hoàn tất qua #55; exact-match từ `CORS_ORIGINS`, không thêm package `cors`                  |
 | **D5** | `category` mismatch DB | Còn mở: DB default `general` ngoài enum; mapper hiện fail loud; chưa có migration chuẩn hóa |
-| **D6** | `author` hiển thị | PR #58 join `users.name`; author thiếu/rỗng thành `anonymous` |
-| **D7** | Cache list/detail live | Còn mở trong #56; issue đề xuất `revalidate = 60` và không thêm React Query |
-| — | Issue #31 body `:id` | Đã dùng `:slug` trong API của PR #58 |
-| — | Issue #33 số liệu cũ | #33 đóng qua PR #59; thống nhất TypeScript đã xong |
+| **D6** | `author` hiển thị      | PR #58 join `users.name`; author thiếu/rỗng thành `anonymous`                               |
+| **D7** | Cache list/detail live | Còn mở trong #56; issue đề xuất `revalidate = 60` và không thêm React Query                 |
+| —      | Issue #31 body `:id`   | Đã dùng `:slug` trong API của PR #58                                                        |
+| —      | Issue #33 số liệu cũ   | #33 đóng qua PR #59; thống nhất TypeScript đã xong                                          |
 
 ## Rủi ro Wave-1 (tổng hợp — giữ baseline)
 

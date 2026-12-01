@@ -19,14 +19,14 @@ export function PhotoGallery() {
 }
 ```
 
-| Prop | Default | Behavior |
-| --- | --- | --- |
-| `items` | Required | Each item has `name`, `src`, `alt`, and an optional stable `id`. |
-| `open` | `50` | Active panel target width in percent, clamped to 20–80. |
-| `reach` | `35` | How much neighboring panels widen, clamped to 0–100. |
-| `bounce` | `10` | Overshoot amount, clamped to 0–20. |
-| `gap` | `8` | Space between panels in pixels, clamped to 0–20. |
-| `prompt`, `countLabel` | English | Labels for the resting gallery. |
+| Prop                   | Default  | Behavior                                                         |
+| ---------------------- | -------- | ---------------------------------------------------------------- |
+| `items`                | Required | Each item has `name`, `src`, `alt`, and an optional stable `id`. |
+| `open`                 | `50`     | Active panel target width in percent, clamped to 20–80.          |
+| `reach`                | `35`     | How much neighboring panels widen, clamped to 0–100.             |
+| `bounce`               | `10`     | Overshoot amount, clamped to 0–20.                               |
+| `gap`                  | `8`      | Space between panels in pixels, clamped to 0–20.                 |
+| `prompt`, `countLabel` | English  | Labels for the resting gallery.                                  |
 
 Hover to explore, click or tap to pin, and use the arrow keys, Home or End to move across panels. Reduced-motion users get immediate panel sizing. The file picker lives in the Luva UI playground. In a consumer project, pass new `items` to replace photos.
 

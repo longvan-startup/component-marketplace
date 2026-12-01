@@ -1,4 +1,5 @@
 ---
+
 name: api-conventions
 description: component-marketplace specific conventions for coding `apps/api` and `packages/db` — boundaries, Drizzle-only data access, error envelope, migration immutability, and the verify pipeline. Load before any backend work.
 ---

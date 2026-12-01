@@ -26,12 +26,12 @@ The release input is the oldest `READY` deployment for the latest CI-verified SH
 
 ## Release targets
 
-| Target | Release boundary | Current behavior |
-| --- | --- | --- |
-| Web + Backend / API | One Vercel project and one staged deployment | Prepared after CI if Vercel Actions configuration exists; explicit promotion only. |
-| Admin | No application exists in `main` | Planned / Not configured; no fake server or deployment. |
-| VPS API | Separate host and deployment target | No automatic SSH deployment in this MVP. The GHCR full-SHA image may be prepared, but a VPS release path needs owner-approved host credentials and a later implementation. |
-| Neon database | Migration required by a release | `drizzle-kit migrate` runs only within the approved production release workflow. It never runs after merge by `CD preparation`. |
+| Target              | Release boundary                             | Current behavior                                                                                                                                                           |
+| ------------------- | -------------------------------------------- | -------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| Web + Backend / API | One Vercel project and one staged deployment | Prepared after CI if Vercel Actions configuration exists; explicit promotion only.                                                                                         |
+| Admin               | No application exists in `main`              | Planned / Not configured; no fake server or deployment.                                                                                                                    |
+| VPS API             | Separate host and deployment target          | No automatic SSH deployment in this MVP. The GHCR full-SHA image may be prepared, but a VPS release path needs owner-approved host credentials and a later implementation. |
+| Neon database       | Migration required by a release              | `drizzle-kit migrate` runs only within the approved production release workflow. It never runs after merge by `CD preparation`.                                            |
 
 ## Owner setup checklist
 

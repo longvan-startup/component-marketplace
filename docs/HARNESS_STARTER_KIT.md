@@ -12,12 +12,12 @@ Labels used below:
 
 Read the layers in this order. A lower layer may add constraints, but must not weaken an upper layer.
 
-| Layer | Owns | Example contents | Portability |
-|---|---|---|---|
-| Core Safety | Secrets, destructive actions, write scope, branch protection, truthful status reporting | Never expose credentials. Do not overwrite unrelated dirty work. Do not merge or deploy without authority. | REUSABLE principles, with project approval boundaries configured per repository. |
-| Repository Policy | Stack, architecture, source of truth, ownership, branch flow, verification gates | `docs/ENGINEERING.md`, `CONTRIBUTING.md`, required CI checks. | PROJECT-SPECIFIC files and commands. |
-| Domain Instructions | Local boundaries and conventions for a workspace | `apps/[DOMAIN]/AGENTS.md`, `packages/[DOMAIN]/AGENTS.md`. | REUSABLE shape, PROJECT-SPECIFIC paths, owners, and contracts. |
-| Task Skills | Procedure for a narrow task that benefits from reusable steps | Schema migration, API review, design critique, release process. | REUSABLE only after the team proves the trigger and maintenance value. |
+| Layer               | Owns                                                                                    | Example contents                                                                                           | Portability                                                                      |
+| ------------------- | --------------------------------------------------------------------------------------- | ---------------------------------------------------------------------------------------------------------- | -------------------------------------------------------------------------------- |
+| Core Safety         | Secrets, destructive actions, write scope, branch protection, truthful status reporting | Never expose credentials. Do not overwrite unrelated dirty work. Do not merge or deploy without authority. | REUSABLE principles, with project approval boundaries configured per repository. |
+| Repository Policy   | Stack, architecture, source of truth, ownership, branch flow, verification gates        | `docs/ENGINEERING.md`, `CONTRIBUTING.md`, required CI checks.                                              | PROJECT-SPECIFIC files and commands.                                             |
+| Domain Instructions | Local boundaries and conventions for a workspace                                        | `apps/[DOMAIN]/AGENTS.md`, `packages/[DOMAIN]/AGENTS.md`.                                                  | REUSABLE shape, PROJECT-SPECIFIC paths, owners, and contracts.                   |
+| Task Skills         | Procedure for a narrow task that benefits from reusable steps                           | Schema migration, API review, design critique, release process.                                            | REUSABLE only after the team proves the trigger and maintenance value.           |
 
 An agent should load core and repository policy, then only the domain files it will edit, then the skill whose trigger matches the task. The project must separately verify each client’s discovery behavior. A file existing in the repository does not prove every client reads it.
 
@@ -29,6 +29,7 @@ The root entrypoint routes to canonical documents. It should stay short enough t
 # Instructions for agents
 
 ## Core safety [REUSABLE]
+
 - Never print, commit, or publish secrets.
 - Never reset, stash, or overwrite unrelated local changes.
 - Do not merge, deploy, or change production without explicit authority.
@@ -36,15 +37,18 @@ The root entrypoint routes to canonical documents. It should stay short enough t
 - A lower-level instruction may narrow scope, never expand it.
 
 ## Repository policy [PROJECT-SPECIFIC]
+
 - Read `docs/ENGINEERING.md` for stack, ownership, boundaries, and gates.
 - Read `CONTRIBUTING.md` for branches, commits, and pull requests.
 - Read `docs/PRODUCT.md` only for product behavior or scope.
 
 ## Domain policy [REUSABLE shape, PROJECT-SPECIFIC paths]
+
 - Before editing a workspace, read its `AGENTS.md`.
 - Edit only the assigned scope. Report cross-domain defects to the owner.
 
 ## Task skills [REUSABLE]
+
 - Read only the skill whose trigger matches the task.
 - A skill supplements repository policy; it does not override it.
 - Do not load every skill directory.
@@ -62,23 +66,27 @@ Keep each domain file focused on the paths it owns and the domain invariants an 
 Owner: @[OWNER_GITHUB]
 
 ## Scope [PROJECT-SPECIFIC]
+
 - Read the repository root instructions first.
 - Edit only `[WORKSPACE_PATH]`.
 - Coordinate before changing `[SHARED_CONFIG_PATHS]`.
 - Report changes needed outside this domain to @[OTHER_OWNER].
 
 ## Boundaries [PROJECT-SPECIFIC]
+
 - Allowed imports: [ALLOWED_DEPENDENCIES].
 - Forbidden imports: [FORBIDDEN_DEPENDENCIES].
 - Public data crosses this boundary through [CONTRACT_OR_API].
 
 ## Domain conventions [PROJECT-SPECIFIC]
+
 - Stack: [LANGUAGE_AND_FRAMEWORK_VERSIONS].
 - Data store: [DATABASE_AND_MIGRATION_POLICY].
 - Design tool: [FIGMA_FILE_OR_NONE].
 - Deployment provider: [PROVIDER_AND_APPROVAL_PATH].
 
 ## Verification [PROJECT-SPECIFIC]
+
 - Focused command: `[FOCUSED_COMMAND]`.
 - Required repository gate: `[FULL_VERIFY_COMMAND]`.
 - Runtime check: `[RUNTIME_CHECK_OR_NOT_APPLICABLE]`.
@@ -90,14 +98,14 @@ Add a scoped file only for a real ownership boundary. Avoid copying root policy 
 
 The repository owns the trigger table. An agent should be able to decide whether a skill applies from the task and file scope alone.
 
-| Task | Always read | Add only when the trigger matches | Do not load by default |
-|---|---|---|---|
-| Documentation | Root and edited docs | Diagram skill when authoring a diagram; copywriting skill when writing user-facing prose | UI, API, database, and motion skills |
-| Web interface | Root and `[WEB_DOMAIN_INSTRUCTIONS]` | Accessibility, responsive layout, or animation skill when the change requires it | Database and deployment skills |
-| Web motion | Web interface instructions and approved animation policy | One motion skill if it adds a distinct procedure | Motion skill in place of framework or repository rules |
-| API endpoint | Root and `[API_DOMAIN_INSTRUCTIONS]` | API design skill for a new public resource; security skill for trust-boundary changes | UI and database migration skills unless schema changes |
-| Database migration | Root and `[DATABASE_DOMAIN_INSTRUCTIONS]` | Migration skill | UI and deployment skills |
-| CI or deployment | Root and `[INFRA_DOMAIN_INSTRUCTIONS]` | Provider-specific deployment skill when the provider is configured | Unrelated app and design skills |
+| Task               | Always read                                              | Add only when the trigger matches                                                        | Do not load by default                                 |
+| ------------------ | -------------------------------------------------------- | ---------------------------------------------------------------------------------------- | ------------------------------------------------------ |
+| Documentation      | Root and edited docs                                     | Diagram skill when authoring a diagram; copywriting skill when writing user-facing prose | UI, API, database, and motion skills                   |
+| Web interface      | Root and `[WEB_DOMAIN_INSTRUCTIONS]`                     | Accessibility, responsive layout, or animation skill when the change requires it         | Database and deployment skills                         |
+| Web motion         | Web interface instructions and approved animation policy | One motion skill if it adds a distinct procedure                                         | Motion skill in place of framework or repository rules |
+| API endpoint       | Root and `[API_DOMAIN_INSTRUCTIONS]`                     | API design skill for a new public resource; security skill for trust-boundary changes    | UI and database migration skills unless schema changes |
+| Database migration | Root and `[DATABASE_DOMAIN_INSTRUCTIONS]`                | Migration skill                                                                          | UI and deployment skills                               |
+| CI or deployment   | Root and `[INFRA_DOMAIN_INSTRUCTIONS]`                   | Provider-specific deployment skill when the provider is configured                       | Unrelated app and design skills                        |
 
 Use no skill when repository instructions are sufficient. Keep a short log of skill paths opened during representative tasks. If a client cannot expose this evidence, mark runtime selection UNVERIFIED. Do not infer skill use from skill descriptions.
 
@@ -155,15 +163,15 @@ Use no skill when repository instructions are sufficient. Keep a short log of sk
 
 Choose a small gate set that reflects the repository’s architecture. Record exact versions and required check names in the repository policy, not in every skill.
 
-| Gate | Project-specific command | Regression strategy |
-|---|---|---|
-| Format and lint | `[LINT_COMMAND]` | Include the same command in local verification and required CI. |
-| Dependency boundaries | `[BOUNDARY_COMMAND_OR_NONE]` | Add negative fixtures for forbidden imports and positive fixtures for allowed dependencies. |
-| Typecheck | `[TYPECHECK_COMMAND]` | Cover every maintained workspace, including apps not included in production build. |
-| Tests | `[TEST_COMMAND]` | Assert actual behavior; run the relevant integration service when the contract depends on it. |
-| Build | `[BUILD_COMMAND]` | Match CI workspace order and include packages whose build artifacts are consumed. |
-| Runtime smoke | `[RUNTIME_SMOKE_OR_NONE]` | Use isolated resources and prove cleanup cannot delete developer data. |
-| Security and schema | `[SECURITY_OR_MIGRATION_CHECKS]` | Test both safe input and stop conditions using fixtures, never production data. |
+| Gate                  | Project-specific command         | Regression strategy                                                                           |
+| --------------------- | -------------------------------- | --------------------------------------------------------------------------------------------- |
+| Format and lint       | `[LINT_COMMAND]`                 | Include the same command in local verification and required CI.                               |
+| Dependency boundaries | `[BOUNDARY_COMMAND_OR_NONE]`     | Add negative fixtures for forbidden imports and positive fixtures for allowed dependencies.   |
+| Typecheck             | `[TYPECHECK_COMMAND]`            | Cover every maintained workspace, including apps not included in production build.            |
+| Tests                 | `[TEST_COMMAND]`                 | Assert actual behavior; run the relevant integration service when the contract depends on it. |
+| Build                 | `[BUILD_COMMAND]`                | Match CI workspace order and include packages whose build artifacts are consumed.             |
+| Runtime smoke         | `[RUNTIME_SMOKE_OR_NONE]`        | Use isolated resources and prove cleanup cannot delete developer data.                        |
+| Security and schema   | `[SECURITY_OR_MIGRATION_CHECKS]` | Test both safe input and stop conditions using fixtures, never production data.               |
 
 Keep local and CI commands aligned. If CI intentionally adds or omits a gate, document why and keep required check names stable. Add a regression test when changing enforcement. Do not install a hook or branch rule just because a template lists it; first agree on the bypass and recovery path.
 
@@ -189,16 +197,16 @@ Keep local and CI commands aligned. If CI intentionally adds or omits a gate, do
 
 Configure all values below for the adopting repository:
 
-| Field | Placeholder |
-|---|---|
-| Owners and CODEOWNERS | `[OWNER_GITHUB]`, `[OTHER_OWNER]`, `[CODEOWNERS_PATH]` |
-| Workspace paths and allowed imports | `[WORKSPACE_PATHS]`, `[ALLOWED_DEPENDENCIES]` |
-| Stack and tool versions | `[LANGUAGE]`, `[FRAMEWORK]`, `[PACKAGE_MANAGER]`, `[PINNED_VERSIONS]` |
-| Database and migration approach | `[DATABASE_ENGINE]`, `[MIGRATION_TOOL]`, `[PREFLIGHT_POLICY]` |
-| Design system and Figma | `[FIGMA_FILE_OR_NONE]`, `[DESIGN_TOKEN_SOURCE]` |
-| Deployment | `[DEPLOYMENT_PROVIDER]`, `[ENVIRONMENTS]`, `[APPROVALS]`, `[ROLLBACK]` |
-| Required checks | `[REQUIRED_CHECK_NAMES]` |
-| Issue, commit, and PR workflow | `[ISSUE_TRACKER]`, `[BRANCH_RULE]`, `[PR_TEMPLATE]` |
+| Field                               | Placeholder                                                            |
+| ----------------------------------- | ---------------------------------------------------------------------- |
+| Owners and CODEOWNERS               | `[OWNER_GITHUB]`, `[OTHER_OWNER]`, `[CODEOWNERS_PATH]`                 |
+| Workspace paths and allowed imports | `[WORKSPACE_PATHS]`, `[ALLOWED_DEPENDENCIES]`                          |
+| Stack and tool versions             | `[LANGUAGE]`, `[FRAMEWORK]`, `[PACKAGE_MANAGER]`, `[PINNED_VERSIONS]`  |
+| Database and migration approach     | `[DATABASE_ENGINE]`, `[MIGRATION_TOOL]`, `[PREFLIGHT_POLICY]`          |
+| Design system and Figma             | `[FIGMA_FILE_OR_NONE]`, `[DESIGN_TOKEN_SOURCE]`                        |
+| Deployment                          | `[DEPLOYMENT_PROVIDER]`, `[ENVIRONMENTS]`, `[APPROVALS]`, `[ROLLBACK]` |
+| Required checks                     | `[REQUIRED_CHECK_NAMES]`                                               |
+| Issue, commit, and PR workflow      | `[ISSUE_TRACKER]`, `[BRANCH_RULE]`, `[PR_TEMPLATE]`                    |
 
 ## 10. Optional mechanisms
 

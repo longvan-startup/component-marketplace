@@ -1,4 +1,5 @@
 ---
+
 name: frontend-design
 description: Use when the task asks for a new page or a distinct visual treatment in apps/web. Do not load for a one-control change or for motion-only work.
 source: https://www.ui-skills.com/skills/anthropics/frontend-design

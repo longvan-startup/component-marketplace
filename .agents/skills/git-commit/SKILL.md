@@ -1,4 +1,5 @@
 ---
+
 name: git-commit
 description: Execute git commit with Conventional Commit message analysis, intelligent staging, and message generation for component-marketplace. Use when the user asks to commit changes, create a git commit, or mentions "/commit". Adapted from github/awesome-copilot's git-commit skill to this repo's commitlint/lefthook rules; defer to the `branch-and-document` skill for whether to branch first.
 license: MIT

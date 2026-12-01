@@ -22,15 +22,15 @@ Nếu cần chẩn đoán, chạy `git config --show-origin --get-all core.autoc
 
 Commit và tiêu đề PR cùng format: `type(scope): mô tả ngắn`.
 
-| type | dùng khi |
-|---|---|
-| `feat` | chức năng mới |
-| `fix` | sửa bug |
-| `chore` | tooling, config, infra nội bộ |
-| `docs` | tài liệu |
-| `refactor` | đảo code không đổi hành vi |
-| `test` | thêm/sửa test |
-| `ci` | CI/CD, Docker, workflows |
+| type       | dùng khi                      |
+| ---------- | ----------------------------- |
+| `feat`     | chức năng mới                 |
+| `fix`      | sửa bug                       |
+| `chore`    | tooling, config, infra nội bộ |
+| `docs`     | tài liệu                      |
+| `refactor` | đảo code không đổi hành vi    |
+| `test`     | thêm/sửa test                 |
+| `ci`       | CI/CD, Docker, workflows      |
 
 Một commit chỉ mang một type chính — không mix `feat` + `fix` + `docs` trong cùng commit.
 

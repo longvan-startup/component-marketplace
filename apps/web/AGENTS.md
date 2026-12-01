@@ -44,23 +44,23 @@ Feature-based layout. Group by feature and follow the size limits in
 `docs/ENGINEERING.md` § "Cấu trúc thư mục và kích thước file" (200 lines per
 source file, 10 source files per folder; `components/ui/` stays flat):
 
-| Path | Holds |
-|---|---|
-| `app/[lang]/` | routes, layouts, pages (Server Components by default); `proxy.ts` picks the language |
-| `i18n/` | languages: `messages/` (all UI text, vi and en), `server.ts`, `client.tsx`, `config.ts` |
-| `app/globals.css` | design tokens in the Tailwind v4 `@theme` block; the dark theme overrides the same names under `:root[data-theme="dark"]` (`lib/theme.ts` selects it) |
-| `components/ui/` | tiny presentational primitives (badge, card) |
-| `components/pricing/` | pricing page only: plan cards, their Free and Pro effects and the expiry note |
-| `components/layout/` | site shell and logo; `nav/` header, search and session; `footer/` footer; `theme/` light and dark switch; `status/` the 404 and error pages |
-| `components/home/` | home page only; `hero/` hero text and backdrop, `sections/` the sections below it |
-| `components/auth/` | auth layout pieces; `forms/` auth forms and social buttons, `showcase/` the dark panel |
-| `components/catalog/` | catalog card and skeleton; `demo/` live demo, popup bench and knobs; `popup/` the popup's tabs, heading, details and iframe sync |
-| `components/effects/` | decorative effects shared by more than one area (bubbles, pressable dots) |
-| `features/<name>/` | feature data layer — `<name>-source.ts` = the ONLY data access point of a feature |
-| `lib/api-client.ts` | typed HTTP client + per-runtime base URL (`API_URL_INTERNAL` binding on the server, `NEXT_PUBLIC_API_URL` in the browser, same-origin `/api` default per root `vercel.json` rewrites) |
-| `lib/gsap.ts` | GSAP entry `useGsapScope` — client islands only, scoped `gsap.context` auto-revert cleanup, reduced-motion enforced; onboarding guide: `apps/web/README.md` |
-| `README.md` | newcomer onboarding — stack versions, structure, data flow & envs, animation pattern, known gotchas |
-| `mocks/` | fixtures mirroring the proposed shared contract |
+| Path                  | Holds                                                                                                                                                                                 |
+| --------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| `app/[lang]/`         | routes, layouts, pages (Server Components by default); `proxy.ts` picks the language                                                                                                  |
+| `i18n/`               | languages: `messages/` (all UI text, vi and en), `server.ts`, `client.tsx`, `config.ts`                                                                                               |
+| `app/globals.css`     | design tokens in the Tailwind v4 `@theme` block; the dark theme overrides the same names under `:root[data-theme="dark"]` (`lib/theme.ts` selects it)                                 |
+| `components/ui/`      | tiny presentational primitives (badge, card)                                                                                                                                          |
+| `components/pricing/` | pricing page only: plan cards, their Free and Pro effects and the expiry note                                                                                                         |
+| `components/layout/`  | site shell and logo; `nav/` header, search and session; `footer/` footer; `theme/` light and dark switch; `status/` the 404 and error pages                                           |
+| `components/home/`    | home page only; `hero/` hero text and backdrop, `sections/` the sections below it                                                                                                     |
+| `components/auth/`    | auth layout pieces; `forms/` auth forms and social buttons, `showcase/` the dark panel                                                                                                |
+| `components/catalog/` | catalog card and skeleton; `demo/` live demo, popup bench and knobs; `popup/` the popup's tabs, heading, details and iframe sync                                                      |
+| `components/effects/` | decorative effects shared by more than one area (bubbles, pressable dots)                                                                                                             |
+| `features/<name>/`    | feature data layer — `<name>-source.ts` = the ONLY data access point of a feature                                                                                                     |
+| `lib/api-client.ts`   | typed HTTP client + per-runtime base URL (`API_URL_INTERNAL` binding on the server, `NEXT_PUBLIC_API_URL` in the browser, same-origin `/api` default per root `vercel.json` rewrites) |
+| `lib/gsap.ts`         | GSAP entry `useGsapScope` — client islands only, scoped `gsap.context` auto-revert cleanup, reduced-motion enforced; onboarding guide: `apps/web/README.md`                           |
+| `README.md`           | newcomer onboarding — stack versions, structure, data flow & envs, animation pattern, known gotchas                                                                                   |
+| `mocks/`              | fixtures mirroring the proposed shared contract                                                                                                                                       |
 
 Data rule: pages fetch ONLY through `getCatalogSource()` /
 `features/catalog/catalog-source.ts` — hydrating from `mocks/` directly, or

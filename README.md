@@ -7,18 +7,18 @@ epic #28. Catalog hiện chạy **mock data** (chi tiết: [Web & API mode](#web
 
 ## Stack
 
-| Lĩnh vực | Công nghệ |
-|---|---|
-| Monorepo | Bun Workspaces |
-| Frontend | Next.js + TypeScript (strict) + Tailwind v4 (design tokens trong `@theme`) + GSAP (client islands, reduced-motion mặc định) |
-| Backend | Bun + Express + TypeScript |
-| Database | PostgreSQL / Neon (production) |
-| ORM | Drizzle ORM (`@marketplace/db`, migrations, postgres.js) |
-| Contract | Zod 4 (`@marketplace/shared` — DTO + envelope dùng chung FE/BE) |
-| Lint | Biome (pin chính xác 2.5.15 — không bump trong PR không liên quan) |
-| Container | Docker + Docker Compose |
-| CI/CD | GitHub Actions |
-| Hosting | **Vercel Services** (1 project: web public + api internal, cùng domain; kích hoạt qua dashboard — owner-manual), API có thể lên thêm **VPS Mắt Bão** (GHCR + SSH, gated) |
+| Lĩnh vực  | Công nghệ                                                                                                                                                                |
+| --------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------ |
+| Monorepo  | Bun Workspaces                                                                                                                                                           |
+| Frontend  | Next.js + TypeScript (strict) + Tailwind v4 (design tokens trong `@theme`) + GSAP (client islands, reduced-motion mặc định)                                              |
+| Backend   | Bun + Express + TypeScript                                                                                                                                               |
+| Database  | PostgreSQL / Neon (production)                                                                                                                                           |
+| ORM       | Drizzle ORM (`@marketplace/db`, migrations, postgres.js)                                                                                                                 |
+| Contract  | Zod 4 (`@marketplace/shared` — DTO + envelope dùng chung FE/BE)                                                                                                          |
+| Lint      | Biome (pin chính xác 2.5.15 — không bump trong PR không liên quan)                                                                                                       |
+| Container | Docker + Docker Compose                                                                                                                                                  |
+| CI/CD     | GitHub Actions                                                                                                                                                           |
+| Hosting   | **Vercel Services** (1 project: web public + api internal, cùng domain; kích hoạt qua dashboard — owner-manual), API có thể lên thêm **VPS Mắt Bão** (GHCR + SSH, gated) |
 
 **Tích hợp sau** (chưa cài dependency, chỉ ghi nhận): Better Auth,
 Lemon Squeezy, Cloudflare R2, Expo (mobile), Playwright + Gemini (AI Factory).
@@ -209,6 +209,7 @@ Quy ước:
 `.github/workflows/ci.yml` — chạy khi push/PR vào `main`:
 
 **Job quality** — `Lint / Typecheck / Test / Build` (required check)
+
 1. Install dependencies (Bun 1.4.3 theo `.bun-version`, frozen lockfile)
 2. Boundary checks (workspace imports — không cross-domain tự do)
 3. Lint (Biome)

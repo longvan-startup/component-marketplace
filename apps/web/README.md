@@ -6,14 +6,14 @@ Tài liệu tiếp nhận cho người mới vào phần frontend. Quy tắc k�
 
 ## Stack
 
-| Thư viện | Phiên bản | Vai trò |
-|---|---|---|
-| Next.js (App Router) | `^16.4.2` | Framework — **RSC mặc định**, client island chỉ khi cần |
-| React | `^19.2.0` | |
-| TypeScript | `^7.0.2` — strict | |
-| Tailwind CSS | `^4` | Styling duy nhất; design tokens trong `@theme` (light-only) |
-| GSAP | `^3.15.0` | Animation — **chỉ qua `lib/gsap.ts`** (xem [§ Animation](#animation--gsap)) |
-| Zod (qua `@marketplace/shared`) | 4 | Contract FE/BE dùng chung |
+| Thư viện                        | Phiên bản         | Vai trò                                                                     |
+| ------------------------------- | ----------------- | --------------------------------------------------------------------------- |
+| Next.js (App Router)            | `^16.4.2`         | Framework — **RSC mặc định**, client island chỉ khi cần                     |
+| React                           | `^19.2.0`         |                                                                             |
+| TypeScript                      | `^7.0.2` — strict |                                                                             |
+| Tailwind CSS                    | `^4`              | Styling duy nhất; design tokens trong `@theme` (light-only)                 |
+| GSAP                            | `^3.15.0`         | Animation — **chỉ qua `lib/gsap.ts`** (xem [§ Animation](#animation--gsap)) |
+| Zod (qua `@marketplace/shared`) | 4                 | Contract FE/BE dùng chung                                                   |
 
 **Cố ý không có** (chỉ thêm khi có task chứng minh use case): state store
 (Zustand/Redux), UI kit (shadcn/ui), Storybook, framer-motion.
@@ -62,11 +62,11 @@ trong `features/catalog/catalog-source.ts`.
 
 ## Luồng dữ liệu & biến môi trường
 
-| Env | Ai đọc | Dùng khi nào |
-|---|---|---|
-| `API_MODE` | `catalog-source.ts` | `mock` (mặc định trong local) \| `live` (Vercel pin live) |
-| `API_URL_INTERNAL` | `lib/api-client.ts` (SSR) | Binding tự inject từ `vercel.json` trên Vercel — **không set thủ công** |
-| `NEXT_PUBLIC_API_URL` | `lib/api-client.ts` (browser) | Khi API có domain công khai riêng; không set → same-origin `/api` |
+| Env                   | Ai đọc                        | Dùng khi nào                                                            |
+| --------------------- | ----------------------------- | ----------------------------------------------------------------------- |
+| `API_MODE`            | `catalog-source.ts`           | `mock` (mặc định trong local) \| `live` (Vercel pin live)               |
+| `API_URL_INTERNAL`    | `lib/api-client.ts` (SSR)     | Binding tự inject từ `vercel.json` trên Vercel — **không set thủ công** |
+| `NEXT_PUBLIC_API_URL` | `lib/api-client.ts` (browser) | Khi API có domain công khai riêng; không set → same-origin `/api`       |
 
 Trên Vercel (Services, cấu hình `vercel.json` ở root): mỗi PR có **preview**
 (2 service api + web), `main` = production. Browser gọi API qua same-origin
@@ -110,11 +110,11 @@ export function CatalogHero() {
 
 Chọn công cụ nào?
 
-| Nhu cầu | Dùng |
-|---|---|
-| đổi màu/hover xuất hiện đơn giản | **class Tailwind** (transition/`@starting-style`) — rẻ nhất |
-| sequence, stagger, scroll-timeline | **GSAP qua `useGsapScope`** |
-| phức tạp hơn nữa (layout animation…) | mở issue trước — mặc định không thêm framer-motion |
+| Nhu cầu                              | Dùng                                                        |
+| ------------------------------------ | ----------------------------------------------------------- |
+| đổi màu/hover xuất hiện đơn giản     | **class Tailwind** (transition/`@starting-style`) — rẻ nhất |
+| sequence, stagger, scroll-timeline   | **GSAP qua `useGsapScope`**                                 |
+| phức tạp hơn nữa (layout animation…) | mở issue trước — mặc định không thêm framer-motion          |
 
 Không dùng: animation điều khiển bằng state store, plugin đăng ký global,
 GSAP chạy trực tiếp trong RSC. Bundle cost giảm dần theo thứ tự trên.
@@ -128,7 +128,6 @@ The 1.0.0 releases for Image Accordion, Stone Skip, Stacked Bars, and Glass Bubb
 The Bench sandbox keeps each preview interactive without changing immutable release files. Free source files can be copied individually from the live source panel. A CLI installer, Pro entitlement check, and payment flow are not implemented. All four releases use the product-wide MIT license.
 
 Glass Bubble reuses Luva's existing violet-dunes artwork on a neutral scene so refraction stays the focal point. Violet marks the reset action, while the restrained rim colors signal image distortion. The system font keeps the drop-in source dependency-free; placing instructions and reset below the scene keeps the image primary and the control reachable.
-
 
 ## Responsive
 

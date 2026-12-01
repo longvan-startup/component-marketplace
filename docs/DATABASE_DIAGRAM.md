@@ -88,13 +88,13 @@ erDiagram
 
 Index list:
 
-| Table | Indexes from Drizzle schema/migrations |
-|---|---|
-| `users` | unique `users_email_lower_unique(lower(email))` |
-| `sessions` | unique `sessions_token_unique(token)`; `sessions_user_id_idx(user_id)` |
-| `accounts` | `accounts_user_id_idx(user_id)`; unique `accounts_provider_account_unique(provider_id, account_id)` |
-| `verifications` | `verifications_identifier_idx(identifier)` |
-| `components` | unique `components_slug_unique(slug)`; GIN `components_tags_gin_idx(tags)` |
+| Table           | Indexes from Drizzle schema/migrations                                                              |
+| --------------- | --------------------------------------------------------------------------------------------------- |
+| `users`         | unique `users_email_lower_unique(lower(email))`                                                     |
+| `sessions`      | unique `sessions_token_unique(token)`; `sessions_user_id_idx(user_id)`                              |
+| `accounts`      | `accounts_user_id_idx(user_id)`; unique `accounts_provider_account_unique(provider_id, account_id)` |
+| `verifications` | `verifications_identifier_idx(identifier)`                                                          |
+| `components`    | unique `components_slug_unique(slug)`; GIN `components_tags_gin_idx(tags)`                          |
 
 Catalog checks enforce the shared slug, name, description, category, tag, version, and price rules. `price_amount_minor` and `price_currency` describe catalog pricing only; they do not create a payment, purchase, or entitlement record. `latest_version` remains a pointer, not release history.
 
@@ -285,16 +285,16 @@ Open points recorded in the shared-contract RFC; none are approved schema change
 
 Proposed indexes from the architecture/RFC documents:
 
-| Table/use | Proposed index or uniqueness rule |
-|---|---|
-| Threads | unique `slug`; `(category_id, last_activity_at DESC)` for feed, partial on active rows; partial `(component_id)` for component discussions |
-| Replies | `(thread_id, created_at)`; RFC-05 separately proposes adding `client_message_id` and unique `(thread_id, author_id, client_message_id)` |
-| Reactions | partial unique `(user_id, thread_id)` when `reply_id IS NULL`; partial unique `(user_id, reply_id)` when `thread_id IS NULL` |
-| Thread follows | composite unique/primary key `(user_id, thread_id)` |
-| Reports | partial `(status, created_at)` for open reports |
-| Chat channels | unique `slug` |
-| Chat messages | Architecture baseline: unique `(channel_id, client_message_id)` for idempotency; RFC-05 proposes adding `author_id` to this key; `(channel_id, seq)` for history/replay, with ordering strategy pending RFC-08 |
-| Chat read states | composite unique/primary key `(user_id, channel_id)` |
+| Table/use        | Proposed index or uniqueness rule                                                                                                                                                                              |
+| ---------------- | -------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| Threads          | unique `slug`; `(category_id, last_activity_at DESC)` for feed, partial on active rows; partial `(component_id)` for component discussions                                                                     |
+| Replies          | `(thread_id, created_at)`; RFC-05 separately proposes adding `client_message_id` and unique `(thread_id, author_id, client_message_id)`                                                                        |
+| Reactions        | partial unique `(user_id, thread_id)` when `reply_id IS NULL`; partial unique `(user_id, reply_id)` when `thread_id IS NULL`                                                                                   |
+| Thread follows   | composite unique/primary key `(user_id, thread_id)`                                                                                                                                                            |
+| Reports          | partial `(status, created_at)` for open reports                                                                                                                                                                |
+| Chat channels    | unique `slug`                                                                                                                                                                                                  |
+| Chat messages    | Architecture baseline: unique `(channel_id, client_message_id)` for idempotency; RFC-05 proposes adding `author_id` to this key; `(channel_id, seq)` for history/replay, with ordering strategy pending RFC-08 |
+| Chat read states | composite unique/primary key `(user_id, channel_id)`                                                                                                                                                           |
 
 ## Export format
 

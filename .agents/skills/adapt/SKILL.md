@@ -1,4 +1,5 @@
 ---
+
 name: adapt
 description: Adapt designs across breakpoints, device contexts, and platform constraints with responsive interaction quality.
 source: https://www.ui-skills.com/skills/pbakaus/adapt

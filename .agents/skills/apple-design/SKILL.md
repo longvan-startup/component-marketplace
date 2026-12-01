@@ -1,4 +1,5 @@
 ---
+
 name: apple-design
 description: Apple's approach to interface design and fluid, physical motion, translated for the web. Use when building or reviewing gesture-driven UI, spring animations, drag/swipe/sheet interactions, momentum and interruptible transitions, translucent materials and depth, typography (optical sizing, tracking, leading), reduced-motion, or the design foundations (feedback, spatial consistency, restraint) behind Apple-style interfaces.
 source: https://www.ui-skills.com/skills/emilkowalski/apple-design
@@ -53,10 +54,10 @@ When the user drags something, it must stay glued to the finger — and respect 
 
 ```js
 el.addEventListener('pointerdown', (e) => {
-  el.setPointerCapture(e.pointerId);
-  const grabOffset = e.clientY - el.getBoundingClientRect().top; // respect where they grabbed
+  el.setPointerCapture(e.pointerId)
+  const grabOffset = e.clientY - el.getBoundingClientRect().top // respect where they grabbed
   // ...track position + timestamp history for velocity
-});
+})
 ```
 
 ## 3. Interruptibility — the single most important principle
@@ -98,13 +99,13 @@ Apple deliberately replaced the physics triplet (mass/stiffness/damping) with tw
 **Web mapping (Motion / Framer Motion):** the `bounce` + `duration` spring API maps closely to Apple's damping + response. A safe house style is `damping: 1.0` springs everywhere by default; reserve bounce for momentum-driven, physical interactions.
 
 ```js
-import { animate } from 'motion';
+import { animate } from 'motion'
 
 // Critically damped default (no overshoot)
-animate(el, { y: 0 }, { type: 'spring', bounce: 0, duration: 0.4 });
+animate(el, { y: 0 }, { type: 'spring', bounce: 0, duration: 0.4 })
 
 // Momentum interaction — a little bounce, only because a flick preceded it
-animate(el, { y: target }, { type: 'spring', bounce: 0.2, duration: 0.4 });
+animate(el, { y: target }, { type: 'spring', bounce: 0.2, duration: 0.4 })
 ```
 
 ## 5. Velocity handoff — the seam between drag and animation
@@ -130,12 +131,12 @@ Apple's exact projection function (from the _Designing Fluid Interfaces_ sample 
 ```js
 // decelerationRate ≈ 0.998 for normal scroll feel; 0.99 for snappier
 function project(initialVelocity /* px/s */, decelerationRate = 0.998) {
-  return ((initialVelocity / 1000) * decelerationRate) / (1 - decelerationRate);
+  return ((initialVelocity / 1000) * decelerationRate) / (1 - decelerationRate)
 }
 
-const projectedEndpoint = currentPosition + project(releaseVelocity);
-const target = nearestSnapPoint(projectedEndpoint); // choose target from the projection
-animateSpringTo(target, { velocity: releaseVelocity }); // then hand off velocity (§5)
+const projectedEndpoint = currentPosition + project(releaseVelocity)
+const target = nearestSnapPoint(projectedEndpoint) // choose target from the projection
+animateSpringTo(target, { velocity: releaseVelocity }) // then hand off velocity (§5)
 ```
 
 Note: the physics-textbook `v²/(2·decel)` is _not_ what Apple ships — use the exponential-decay form above. This is the standard behavior in good bottom-sheets and carousels (Vaul, Embla).
@@ -159,7 +160,7 @@ At an edge, resist progressively instead of stopping hard. A hard stop reads as 
 ```js
 // The further past the bound, the less the element follows — real things slow before they stop
 function rubberband(overshoot, dimension, constant = 0.55) {
-  return (overshoot * dimension * constant) / (dimension + constant * Math.abs(overshoot));
+  return (overshoot * dimension * constant) / (dimension + constant * Math.abs(overshoot))
 }
 ```
 
@@ -244,7 +245,7 @@ Apple designs type to change shape with size; the same discipline applies on the
 ```css
 :root {
   font:
-    100%/1.5 system-ui,
+    100% / 1.5 system-ui,
     sans-serif;
 } /* body: system font, comfortable leading */
 
@@ -284,19 +285,19 @@ Tactical rules that serve these:
 
 ## Quick Reference
 
-| Need | Technique | Concrete value |
-| --- | --- | --- |
-| Default UI spring | Critically damped, no overshoot | `damping 1.0`, `response 0.3–0.4` |
-| Momentum / flick spring | Under-damped, slight bounce | `damping ~0.8`, `response 0.3–0.4` |
-| Gesture → spring velocity | Hand off release velocity | `gestureVelocity / (target − current)` if normalized |
-| Flick landing point | Project momentum | `current + (v/1000)·d/(1−d)`, `d ≈ 0.998` |
-| Interrupt cleanly | Start from presentation (live) value | read the on-screen transform |
-| Avoid reversal "brick wall" | Carry velocity through re-target | spring that blends velocity |
-| Reversible transition | Mirror the easing curve | inverse cubic-bézier |
-| Decide reverse vs. commit | Use velocity **sign**, not position | at release |
-| 1:1 drag | Pointer Events + capture | respect the grab offset |
-| Feedback | On pointer-down, continuous | never only at the end |
-| Boundary | Rubber-band, don't hard-stop | progressive resistance |
-| Translucent chrome | `backdrop-filter` layer | content scrolls under |
-| Type tracking | Size-specific, never fixed | tighten large text (`-0.02em`), body near `0` |
-| Reduced motion | Cross-fade, not slide/spring | `@media (prefers-reduced-motion)` |
+| Need                        | Technique                            | Concrete value                                       |
+| --------------------------- | ------------------------------------ | ---------------------------------------------------- |
+| Default UI spring           | Critically damped, no overshoot      | `damping 1.0`, `response 0.3–0.4`                    |
+| Momentum / flick spring     | Under-damped, slight bounce          | `damping ~0.8`, `response 0.3–0.4`                   |
+| Gesture → spring velocity   | Hand off release velocity            | `gestureVelocity / (target − current)` if normalized |
+| Flick landing point         | Project momentum                     | `current + (v/1000)·d/(1−d)`, `d ≈ 0.998`            |
+| Interrupt cleanly           | Start from presentation (live) value | read the on-screen transform                         |
+| Avoid reversal "brick wall" | Carry velocity through re-target     | spring that blends velocity                          |
+| Reversible transition       | Mirror the easing curve              | inverse cubic-bézier                                 |
+| Decide reverse vs. commit   | Use velocity **sign**, not position  | at release                                           |
+| 1:1 drag                    | Pointer Events + capture             | respect the grab offset                              |
+| Feedback                    | On pointer-down, continuous          | never only at the end                                |
+| Boundary                    | Rubber-band, don't hard-stop         | progressive resistance                               |
+| Translucent chrome          | `backdrop-filter` layer              | content scrolls under                                |
+| Type tracking               | Size-specific, never fixed           | tighten large text (`-0.02em`), body near `0`        |
+| Reduced motion              | Cross-fade, not slide/spring         | `@media (prefers-reduced-motion)`                    |

@@ -1,4 +1,5 @@
 ---
+
 name: branch-and-document
 description: Use when creating a branch or when the same change must update a doc. Not a substitute for git-commit or github-pr.
 ---
@@ -24,12 +25,12 @@ Follow the `git-commit` skill (Conventional Commits, mandatory body template, â‰
 
 A code change updates the matching doc **on the same branch**:
 
-| Changed area | Doc duty |
-|---|---|
-| Repo conventions/gates | `docs/ENGINEERING.md` (gates table, isolation rules) |
-| Agent instructions | relevant `AGENTS.md` (root) or scoped `apps/*/AGENTS.md`, `packages/*/AGENTS.md` |
-| Deploy/CD behavior | `docs/DEPLOYMENT.md` (verified-state table must be re-verified by real commands) |
-| Schema | see the `changing-the-database-schema` skill (invariants + shared schemas) |
+| Changed area             | Doc duty                                                                               |
+| ------------------------ | -------------------------------------------------------------------------------------- |
+| Repo conventions/gates   | `docs/ENGINEERING.md` (gates table, isolation rules)                                   |
+| Agent instructions       | relevant `AGENTS.md` (root) or scoped `apps/*/AGENTS.md`, `packages/*/AGENTS.md`       |
+| Deploy/CD behavior       | `docs/DEPLOYMENT.md` (verified-state table must be re-verified by real commands)       |
+| Schema                   | see the `changing-the-database-schema` skill (invariants + shared schemas)             |
 | New workspace convention | scoped `AGENTS.md` of that workspace, plus the root skill index if a new skill is born |
 
 If a documented fact (state table in `DEPLOYMENT.md`, versions, job names) becomes stale because of your change, update it â€” a PR that leaves its own docs wrong is a FAIL, not a nice-to-have.

@@ -1,4 +1,5 @@
 ---
+
 name: figma-design-verification
 description: Verify Figma Plugin API changes against real node data (not a screenshot alone) after every mutation, and ask one concrete question before building on an ambiguous instruction. Use for any task that reads or writes the Luva UI Figma file via use_figma/the Plugin API — components, variants, layout, variables, prototyping.
 license: MIT

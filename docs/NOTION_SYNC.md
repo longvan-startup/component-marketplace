@@ -26,18 +26,18 @@ Tạo 1 database (table) mới trong workspace, đặt tên tuỳ ý, với **đ
 property sau (tên và kiểu phải khớp chính xác — script build request theo
 đúng tên này):
 
-| Property | Kiểu |
-|---|---|
-| `Name` | Title (mặc định có sẵn) |
-| `Type` | Select — thêm 2 option: `Issue`, `Pull Request` |
-| `Repo` | Text |
-| `Number` | Number |
-| `State` | Select — thêm option khi cần: `open`, `closed`, `merged`, `draft` |
-| `URL` | URL |
-| `Labels` | Multi-select (để trống option, script tự tạo theo tên label GitHub) |
-| `Author` | Text |
-| `Assignee` | Text — danh sách GitHub login được assign, cách nhau bởi `, `; `—` nếu chưa ai |
-| `Updated At` | Date |
+| Property     | Kiểu                                                                           |
+| ------------ | ------------------------------------------------------------------------------ |
+| `Name`       | Title (mặc định có sẵn)                                                        |
+| `Type`       | Select — thêm 2 option: `Issue`, `Pull Request`                                |
+| `Repo`       | Text                                                                           |
+| `Number`     | Number                                                                         |
+| `State`      | Select — thêm option khi cần: `open`, `closed`, `merged`, `draft`              |
+| `URL`        | URL                                                                            |
+| `Labels`     | Multi-select (để trống option, script tự tạo theo tên label GitHub)            |
+| `Author`     | Text                                                                           |
+| `Assignee`   | Text — danh sách GitHub login được assign, cách nhau bởi `, `; `—` nếu chưa ai |
+| `Updated At` | Date                                                                           |
 
 Mở database → `...` (góc trên phải) → **Connections** → add integration vừa
 tạo ở bước 1. Thiếu bước này thì API trả 404 dù token đúng.
@@ -58,11 +58,11 @@ bất kỳ đâu → hover/click vào mention → copy link, dạng
 
 Settings → Secrets and variables → Actions:
 
-| Loại | Tên | Giá trị |
-|---|---|---|
-| Secret | `NOTION_API_TOKEN` | integration secret ở bước 1 |
-| Secret | `NOTION_GITHUB_USER_MAP` | JSON 1 dòng, vd `{"DaoDungVan":"<user-id-van>","NguyenTuMinhLong":"<user-id-long>"}` — để secret (không phải variable) vì đây là định danh nội bộ thành viên, repo đang public |
-| Variable | `NOTION_DATABASE_ID` | database ID ở bước 2 — không nhạy cảm, để variable cho dễ xem lại |
+| Loại     | Tên                      | Giá trị                                                                                                                                                                        |
+| -------- | ------------------------ | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------ |
+| Secret   | `NOTION_API_TOKEN`       | integration secret ở bước 1                                                                                                                                                    |
+| Secret   | `NOTION_GITHUB_USER_MAP` | JSON 1 dòng, vd `{"DaoDungVan":"<user-id-van>","NguyenTuMinhLong":"<user-id-long>"}` — để secret (không phải variable) vì đây là định danh nội bộ thành viên, repo đang public |
+| Variable | `NOTION_DATABASE_ID`     | database ID ở bước 2 — không nhạy cảm, để variable cho dễ xem lại                                                                                                              |
 
 Thiếu `NOTION_API_TOKEN` hoặc `NOTION_DATABASE_ID` ⇒ workflow tự skip có ghi
 chú (`::notice::`), không fail, không có hành vi "demo mode" nào thay thế.

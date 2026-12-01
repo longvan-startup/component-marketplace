@@ -1,4 +1,5 @@
 ---
+
 name: web-conventions
 description: component-marketplace specific conventions for coding `apps/web` — boundaries, contract-first shared types, mock mode, quality gates, and Next.js 16 caveats. Load before any `apps/web` feature work.
 ---
