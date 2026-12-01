@@ -391,10 +391,10 @@ describeIntegration('catalog endpoints (integration, requires TEST_DATABASE_URL)
     ])
   })
 
-  test('GET /registry/giant-tooltip → Pro error, without returning source', async () => {
+  test('GET /registry/giant-tooltip → Pro requires auth, without returning source', async () => {
     const { status, body } = await get('/registry/giant-tooltip')
-    expect(status).toBe(403)
-    expect(apiErrorSchema.parse(body).code).toBe('PRO_COMPONENT_UNAVAILABLE')
+    expect(status).toBe(401)
+    expect(apiErrorSchema.parse(body).code).toBe('UNAUTHENTICATED')
     expect(JSON.stringify(body)).not.toContain('PRO_SOURCE_MUST_NOT_BE_EXPOSED')
   })
 
