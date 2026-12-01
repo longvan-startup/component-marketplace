@@ -23,6 +23,10 @@ export const userRole = pgEnum('user_role', ['user', 'seller', 'admin'])
 export const catalogCategory = pgEnum('catalog_category', ['animation', 'react-component', 'tool'])
 export const componentAccessTier = pgEnum('component_access_tier', ['free', 'pro'])
 
+export const membershipPlan = pgEnum('membership_plan', ['pro'])
+export const membershipBillingInterval = pgEnum('membership_billing_interval', ['month', 'year'])
+export const membershipStatus = pgEnum('membership_status', ['active', 'canceled', 'expired'])
+
 export const users = pgTable(
   'users',
   {
@@ -204,6 +208,33 @@ export const componentReleaseFiles = pgTable(
   ],
 )
 
+export const subscriptions = pgTable(
+  'subscriptions',
+  {
+    id: uuid('id').defaultRandom().primaryKey(),
+    userId: uuid('user_id')
+      .notNull()
+      .references(() => users.id, { onDelete: 'cascade' }),
+    plan: membershipPlan('plan').notNull().default('pro'),
+    billingInterval: membershipBillingInterval('billing_interval').notNull(),
+    status: membershipStatus('status').notNull().default('active'),
+    currentPeriodEnd: timestamp('current_period_end', { withTimezone: true }).notNull(),
+    provider: text('provider').notNull().default('mock'),
+    providerRef: text('provider_ref'),
+    createdAt: timestamp('created_at', { withTimezone: true }).notNull().defaultNow(),
+    updatedAt: timestamp('updated_at', { withTimezone: true }).notNull().defaultNow(),
+  },
+  (table) => [
+    // Mỗi user tối đa một subscription chưa expired (active/canceled).
+    uniqueIndex('subscriptions_user_active_unique')
+      .on(table.userId)
+      .where(sql`${table.status} IN ('active', 'canceled')`),
+    uniqueIndex('subscriptions_provider_ref_unique').on(table.provider, table.providerRef),
+    index('subscriptions_user_id_idx').on(table.userId),
+    index('subscriptions_status_idx').on(table.status),
+  ],
+)
+
 export type User = typeof users.$inferSelect
 export type NewUser = typeof users.$inferInsert
 export type Component = typeof components.$inferSelect
@@ -212,3 +243,5 @@ export type ComponentRelease = typeof componentReleases.$inferSelect
 export type NewComponentRelease = typeof componentReleases.$inferInsert
 export type ComponentReleaseFile = typeof componentReleaseFiles.$inferSelect
 export type NewComponentReleaseFile = typeof componentReleaseFiles.$inferInsert
+export type Subscription = typeof subscriptions.$inferSelect
+export type NewSubscription = typeof subscriptions.$inferInsert

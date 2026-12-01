@@ -27,7 +27,7 @@ import { existsSync } from 'node:fs'
 import { dirname, resolve } from 'node:path'
 import { fileURLToPath } from 'node:url'
 import { createDbHandle, type DatabaseHandle, EXPECTED_MIGRATION_WHENS } from '@marketplace/db'
-import { getAppInfo, registryResponseSchema } from '@marketplace/shared'
+import { checkoutRequestSchema, getAppInfo, registryResponseSchema } from '@marketplace/shared'
 import { toNodeHandler } from 'better-auth/node'
 import { sql } from 'drizzle-orm'
 import express from 'express'
@@ -50,6 +50,7 @@ import { RegistryReleaseIntegrityError, readRegistryReleaseFiles } from './catal
 import { parseListRequest, parseSlugParam } from './catalog/requests'
 import { type ApiEnv, applyDotEnvFile, parseApiEnv, resolveRootDotEnvPath } from './env'
 import { ApiHttpError, errorHandler, notFoundHandler, sendError } from './errors'
+import { cancelMembership, checkoutMock, getMembership, listPlans } from './membership/service'
 
 /** Mount paths computed per call so tests can vary the VERCEL env. */
 export function resolveMountPaths(env = process.env.VERCEL): string[] {
@@ -356,6 +357,66 @@ export function createServer(options: ServerOptions = {}) {
     const slug = parseSlugParam(req.params.slug)
     const row = await setPublished(requireDb(), slug, false)
     res.status(200).json({ item: toCatalogComponent(row) })
+  })
+
+  /* --- Membership (issue #203) ---------------------------------------- */
+  apiRouter.get('/plans', async (_req, res) => {
+    res.status(200).json({ plans: listPlans() })
+  })
+
+  const membershipGuard: express.RequestHandler[] = auth
+    ? [requireAuth(auth)]
+    : [
+        (_req, res) =>
+          sendError(res, {
+            code: 'AUTH_UNAVAILABLE',
+            message: 'Authentication is not configured',
+            status: 503,
+          }),
+      ]
+  apiRouter.get('/me/membership', ...membershipGuard, async (req, res) => {
+    const session = req.authSession
+    if (!session) throw new ApiHttpError(401, 'UNAUTHENTICATED', 'Authentication is required')
+    const now = new Date()
+    const membership = await getMembership(requireDb(), session.user.id, now)
+    res.status(200).json(membership)
+  })
+
+  apiRouter.post('/membership/checkout', ...membershipGuard, async (req, res) => {
+    const session = req.authSession
+    if (!session) throw new ApiHttpError(401, 'UNAUTHENTICATED', 'Authentication is required')
+    if (!env.MEMBERSHIP_MOCK_CHECKOUT_ENABLED) {
+      throw new ApiHttpError(403, 'MOCK_CHECKOUT_DISABLED', 'Mock checkout is disabled')
+    }
+    const body = checkoutRequestSchema.parse(req.body ?? {})
+    if (body.provider !== 'mock') {
+      throw new ApiHttpError(400, 'INVALID_PROVIDER', 'Unsupported provider')
+    }
+    const now = new Date()
+    try {
+      const result = await checkoutMock(requireDb(), session.user.id, body.interval, now)
+      res.status(200).json(result)
+    } catch (error) {
+      if (error instanceof Error && error.message === 'INTERVAL_CHANGE_NOT_ALLOWED') {
+        throw new ApiHttpError(
+          409,
+          'INTERVAL_CHANGE_NOT_ALLOWED',
+          'Cannot change billing interval while subscription is active',
+        )
+      }
+      throw error
+    }
+  })
+
+  apiRouter.post('/membership/cancel', ...membershipGuard, async (req, res) => {
+    const session = req.authSession
+    if (!session) throw new ApiHttpError(401, 'UNAUTHENTICATED', 'Authentication is required')
+    const now = new Date()
+    const result = await cancelMembership(requireDb(), session.user.id, now)
+    if (!result) {
+      throw new ApiHttpError(404, 'NOT_FOUND', 'No active subscription')
+    }
+    res.status(200).json(result)
   })
 
   for (const mountPath of resolveMountPaths()) {

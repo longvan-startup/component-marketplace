@@ -80,6 +80,10 @@ const envConfigSchema = z
       .refine((secret) => secret === undefined || secret.length >= 32, {
         message: 'BETTER_AUTH_SECRET must be at least 32 characters',
       }),
+    MEMBERSHIP_MOCK_CHECKOUT_ENABLED: z
+      .string()
+      .optional()
+      .transform((raw) => raw === 'true' || raw === '1'),
     BETTER_AUTH_URL: z
       .string()
       .optional()
