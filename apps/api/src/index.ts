@@ -23,8 +23,7 @@
  * (issue #29 §D).
  */
 
-import { existsSync } from 'node:fs'
-import { dirname, resolve } from 'node:path'
+import { dirname } from 'node:path'
 import { fileURLToPath } from 'node:url'
 import { createDbHandle, type DatabaseHandle, EXPECTED_MIGRATION_WHENS } from '@marketplace/db'
 import { checkoutRequestSchema, getAppInfo, registryResponseSchema } from '@marketplace/shared'
@@ -47,6 +46,7 @@ import {
 import { toCatalogComponent } from './catalog/mapper'
 import { getComponentBySlug, getRegistryReleaseByVersion, listComponents } from './catalog/queries'
 import { RegistryReleaseIntegrityError, readRegistryReleaseFiles } from './catalog/registry'
+import { resolveRegistryRoot } from './catalog/registry-root'
 import { parseListRequest, parseSlugParam } from './catalog/requests'
 import { type ApiEnv, applyDotEnvFile, parseApiEnv, resolveRootDotEnvPath } from './env'
 import { ApiHttpError, errorHandler, notFoundHandler, sendError } from './errors'
@@ -82,7 +82,14 @@ export interface ServerOptions {
 
 export function createServer(options: ServerOptions = {}) {
   const env = options.env ?? parseApiEnv()
-  const registryRoot = options.registryRoot ?? resolveRegistryRoot(import.meta.url)
+  const registryRoot =
+    options.registryRoot ??
+    resolveRegistryRoot({
+      moduleUrl: import.meta.url,
+      cwd: process.cwd(),
+      argv1: process.argv[1],
+      vercel: Boolean(process.env.VERCEL),
+    })
 
   // postgres.js lazy-connect: tạo handle KHÔNG mở socket — socket mở ở truy
   // vấn đầu tiên (/health/db, endpoint #31...).
@@ -475,23 +482,6 @@ export async function shutdown(options: {
   if (options.db) {
     await options.db.close()
   }
-}
-
-/**
- * Source runs from `src/`, Docker from `dist/`, and Vercel from the function
- * root. The build copies registry next to the Docker bundle and Vercel's API
- * service explicitly includes `registry/**` next to its function entrypoint.
- */
-function resolveRegistryRoot(moduleUrl: string): string {
-  const moduleDirectory = dirname(fileURLToPath(moduleUrl))
-  const candidates = [
-    resolve(moduleDirectory, 'registry'),
-    resolve(moduleDirectory, '../registry'),
-    resolve(process.cwd(), 'registry'),
-    resolve(process.cwd(), 'apps/api/registry'),
-  ]
-  const fallback = resolve(moduleDirectory, 'registry')
-  return candidates.find((candidate) => existsSync(candidate)) ?? fallback
 }
 
 /* ------------------------------------------------------------------ */
