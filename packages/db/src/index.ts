@@ -27,6 +27,33 @@ export interface DatabaseHandle {
   close: (options?: { timeout?: number }) => Promise<void>
 }
 
+export interface PoolClientOptions {
+  connectTimeout?: number
+  max?: number
+  /** Seconds before an idle connection is closed. Ignored on Vercel. */
+  idleTimeout?: number
+}
+
+/**
+ * Vercel stays at one connection (#206) even if the caller asks for more.
+ * A long-running host passes `max` and `idleTimeout`; unset means the driver default.
+ */
+export function resolvePoolClientOptions(
+  clientOptions: PoolClientOptions | undefined,
+  env: { VERCEL?: string | undefined },
+): { connect_timeout?: number; max?: number; idle_timeout?: number } {
+  const onVercel = Boolean(env.VERCEL)
+  const max = onVercel ? 1 : clientOptions?.max
+  const idleTimeout = onVercel ? undefined : clientOptions?.idleTimeout
+  return {
+    ...(clientOptions?.connectTimeout !== undefined
+      ? { connect_timeout: clientOptions.connectTimeout }
+      : {}),
+    ...(max !== undefined ? { max } : {}),
+    ...(idleTimeout !== undefined ? { idle_timeout: idleTimeout } : {}),
+  }
+}
+
 /**
  * Tạo db + client KÈOM handle đóng. API dùng variant này để shutdown có thể
  * `close()`: SIGTERM = ngừng nhận request mới, `server.close()` drain xong,
@@ -35,20 +62,10 @@ export interface DatabaseHandle {
  * `connect_timeout` (s) giới hạn thời gian chờ connect lần đầu — nhờ vậy
  * `/health/db` với host sai trả `unreachable` nhanh thay vì treo pool.
  */
-export function createDbHandle(
-  url: string,
-  clientOptions?: { connectTimeout?: number; max?: number },
-): DatabaseHandle {
-  // Issue #206: trên Vercel (serverless) dùng 1 kết nối để tránh cạn pool.
-  const max =
-    clientOptions?.max ??
-    ((globalThis as { process?: { env?: Record<string, string | undefined> } }).process?.env?.VERCEL
-      ? 1
-      : undefined)
-  const client = postgres(url, {
-    connect_timeout: clientOptions?.connectTimeout,
-    ...(max !== undefined ? { max } : {}),
-  })
+export function createDbHandle(url: string, clientOptions?: PoolClientOptions): DatabaseHandle {
+  const vercel = (globalThis as { process?: { env?: Record<string, string | undefined> } }).process
+    ?.env?.VERCEL
+  const client = postgres(url, resolvePoolClientOptions(clientOptions, { VERCEL: vercel }))
   const db = drizzle(client, { schema })
   return {
     db,

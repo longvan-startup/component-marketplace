@@ -48,4 +48,8 @@ COPY --from=builder /app/packages/db packages/db
 USER appuser
 EXPOSE 4000
 
+# Same probe CI already runs inside this image. Shell form so PORT overrides apply.
+HEALTHCHECK --interval=30s --timeout=5s --start-period=15s --retries=3 \
+  CMD wget -qO- "http://127.0.0.1:${PORT}/health" || exit 1
+
 CMD ["bun", "apps/api/dist/index.js"]

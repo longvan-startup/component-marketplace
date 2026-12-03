@@ -30,7 +30,7 @@ The release input is the oldest `READY` deployment for the latest CI-verified SH
 | --- | --- | --- |
 | Web + Backend / API | One Vercel project and one staged deployment | Prepared after CI if Vercel Actions configuration exists; explicit promotion only. |
 | Admin | No application exists in `main` | Planned / Not configured; no fake server or deployment. |
-| VPS API | Separate host and deployment target | No automatic SSH deployment in this MVP. The GHCR full-SHA image may be prepared, but a VPS release path needs owner-approved host credentials and a later implementation. |
+| VPS API | Manual pull of the GHCR SHA image via `deploy/vps/compose.yaml` | No automatic SSH promotion. The release workflow still promotes Vercel. Database stays Neon. |
 | Neon database | Migration required by a release | `drizzle-kit migrate` runs only within the approved production release workflow. It never runs after merge by `CD preparation`. |
 
 ## Owner setup checklist
@@ -55,9 +55,21 @@ Do not set the enable flags until all required steps below are complete and a st
 
 GitHub documents environment protection and required reviewers at <https://docs.github.com/en/actions/how-tos/deploy/configure-and-manage-deployments/control-deployments>.
 
-### 3. Optional VPS connection later
+### 3. VM staging (manual)
 
-This MVP does not deploy to a VPS. To add that target later, first provision and secure a Linux host, set up TLS/reverse proxy and health monitoring, and use a least-privilege GHCR reader. The production image must be pinned by registry digest or full commit SHA; `deploy/vps/compose.yaml` has no mutable `latest` fallback. Add a protected release job and explicit owner approval before setting any VPS credential. Do not add SSH secrets to this repository for the current Vercel-only release target.
+The release workflow still promotes Vercel. It does not SSH to a VM and it does not migrate from the container. `deploy/vps/compose.yaml` is the host contract for a later manual pull of an image that CD preparation already published.
+
+1. Provision the Linux host, TLS reverse proxy, and a least-privilege GHCR reader outside this repository. Do not add SSH secrets here.
+2. Copy `deploy/vps/` to `/opt/cmp-api`. Fill `.env` from `.env.example` on the host only (`chmod 600`). `API_IMAGE` must be a GHCR digest or `sha-<full commit>`. There is no mutable tag fallback.
+3. `DATABASE_URL` is the Neon URL, never a local database. The container does not run migrations. Migrations stay in the protected release workflow.
+4. Compose refuses to start if `DATABASE_URL`, `BETTER_AUTH_SECRET`, `BETTER_AUTH_URL`, or `CORS_ORIGINS` is missing. The error names the variable and does not print the value. Do not paste `docker compose config` output; it expands secrets.
+5. `CORS_ORIGINS` is a comma-separated exact-origin list. The API never reflects `*`.
+6. Probes: the image `HEALTHCHECK` and the compose healthcheck both call `GET /health`. A load balancer may also call `GET /health/db` (`200` connected, `503` if the database is down or migrations are pending).
+7. `restart: unless-stopped` is the supervisor contract, whether the host uses Compose or Dokploy. The process drains on `SIGTERM` and then closes the pool. A second systemd unit is not part of this file.
+8. Compose sets `DB_POOL_MAX=10` and `DB_POOL_IDLE_TIMEOUT=20` unless the host `.env` overrides them. On Vercel the pool stays at 1 regardless of those variables.
+9. Email and OAuth variables are optional passthrough. Leave them unset until those providers exist. Leave `MEMBERSHIP_MOCK_CHECKOUT_ENABLED` unset unless a demo explicitly needs mock checkout.
+
+A live boot of this file on a VM was not run as part of the contract change. Do not treat a green CI run as that boot.
 
 ## Verification and rollback notes
 

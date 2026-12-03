@@ -47,6 +47,8 @@ are ignored (Vercel/compose inject plenty). Invalid values ⇒ `ApiConfigError`
 | `GOOGLE_CLIENT_SECRET` | Google OAuth client secret | optional; pair with `GOOGLE_CLIENT_ID` |
 | `GITHUB_CLIENT_ID` | GitHub OAuth client id | optional; set or omit together with `GITHUB_CLIENT_SECRET`; never log the secret |
 | `GITHUB_CLIENT_SECRET` | GitHub OAuth client secret | optional; pair with `GITHUB_CLIENT_ID` |
+| `DB_POOL_MAX` | postgres.js pool size for a long-running host | optional integer 1–20; empty/missing keeps the driver default; invalid ⇒ boot fails; Vercel still forces 1 |
+| `DB_POOL_IDLE_TIMEOUT` | seconds before an idle pool connection closes | optional integer 1–600; empty/missing keeps the driver default; invalid ⇒ boot fails; ignored on Vercel |
 
 Never log the values of these variables (secrets live inside `DATABASE_URL`).
 

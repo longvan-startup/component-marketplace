@@ -1,8 +1,10 @@
 # ==========================================================================
-# deploy/vps/compose.yaml — production compose for the VPS.
-# Copy this directory to /opt/cmp-api on the VPS (docs/DEPLOYMENT.md).
+# deploy/vps/compose.yaml — staging/production compose for a VM.
+# Copy this directory to /opt/cmp-api on the host (docs/DEPLOYMENT.md).
 # Runs the PREBUILT image from GHCR (published by the CD preparation workflow) — no
-# builds on the VPS, no repo needed. Secrets live ONLY in local .env.
+# builds on the host, no repo needed. Secrets live ONLY in the host .env.
+# Do not print `docker compose config`: it expands secret values.
+# Database stays on Neon. This file does not start Postgres and does not migrate.
 # ==========================================================================
 name: cmp-api
 
@@ -14,10 +16,22 @@ services:
     environment:
       NODE_ENV: production
       PORT: 4000
-      DATABASE_URL: ${DATABASE_URL:?DATABASE_URL required — the Neon connection string}
+      DATABASE_URL: ${DATABASE_URL:?DATABASE_URL is required}
+      BETTER_AUTH_SECRET: ${BETTER_AUTH_SECRET:?BETTER_AUTH_SECRET is required}
+      BETTER_AUTH_URL: ${BETTER_AUTH_URL:?BETTER_AUTH_URL is required}
+      CORS_ORIGINS: ${CORS_ORIGINS:?CORS_ORIGINS is required}
+      DB_POOL_MAX: ${DB_POOL_MAX:-10}
+      DB_POOL_IDLE_TIMEOUT: ${DB_POOL_IDLE_TIMEOUT:-20}
+      RESEND_API_KEY: ${RESEND_API_KEY:-}
+      AUTH_EMAIL_FROM: ${AUTH_EMAIL_FROM:-}
+      GOOGLE_CLIENT_ID: ${GOOGLE_CLIENT_ID:-}
+      GOOGLE_CLIENT_SECRET: ${GOOGLE_CLIENT_SECRET:-}
+      GITHUB_CLIENT_ID: ${GITHUB_CLIENT_ID:-}
+      GITHUB_CLIENT_SECRET: ${GITHUB_CLIENT_SECRET:-}
+      MEMBERSHIP_MOCK_CHECKOUT_ENABLED: ${MEMBERSHIP_MOCK_CHECKOUT_ENABLED:-}
     ports:
       # Bind to localhost only; TLS termination belongs to the reverse proxy
-      # (nginx/caddy) on the VPS. Override with API_PORT in .env if needed.
+      # (nginx/caddy) on the host. Override with API_PORT in .env if needed.
       - '${API_BIND:-127.0.0.1}:${API_PORT:-4000}:4000'
     healthcheck:
       test: ['CMD', 'wget', '-qO-', 'http://127.0.0.1:4000/health']

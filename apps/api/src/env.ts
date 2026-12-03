@@ -26,6 +26,28 @@ const optionalConfigValue = z
   .optional()
   .transform((raw) => (raw && raw.trim() !== '' ? raw.trim() : undefined))
 
+function optionalBoundedInt(name: string, min: number, max: number) {
+  return z
+    .string()
+    .optional()
+    .transform((raw) => (raw && raw.trim() !== '' ? raw.trim() : undefined))
+    .superRefine((raw, ctx) => {
+      if (raw === undefined) return
+      if (!/^\d+$/.test(raw)) {
+        ctx.addIssue({ code: 'custom', message: `${name} must be an integer` })
+        return
+      }
+      const value = Number(raw)
+      if (value < min || value > max) {
+        ctx.addIssue({
+          code: 'custom',
+          message: `${name} must be between ${min} and ${max}`,
+        })
+      }
+    })
+    .transform((raw) => (raw === undefined ? undefined : Number(raw)))
+}
+
 function requirePair(
   ctx: z.RefinementCtx,
   left: string | undefined,
@@ -119,6 +141,10 @@ const envConfigSchema = z
     GOOGLE_CLIENT_SECRET: optionalConfigValue,
     GITHUB_CLIENT_ID: optionalConfigValue,
     GITHUB_CLIENT_SECRET: optionalConfigValue,
+    /** Long-running host only. Vercel ignores this and keeps a single connection. */
+    DB_POOL_MAX: optionalBoundedInt('DB_POOL_MAX', 1, 20),
+    /** Seconds. Unset keeps the driver default. Ignored on Vercel. */
+    DB_POOL_IDLE_TIMEOUT: optionalBoundedInt('DB_POOL_IDLE_TIMEOUT', 1, 600),
   })
   .superRefine((env, ctx) => {
     if (Boolean(env.RESEND_API_KEY) !== Boolean(env.AUTH_EMAIL_FROM)) {
