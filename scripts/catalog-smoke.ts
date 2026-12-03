@@ -28,6 +28,31 @@ function hasSeededCatalog(body: unknown): boolean {
   )
 }
 
+const FREE_RELEASES = [
+  { slug: 'image-accordion', file: 'image-accordion.tsx', exportName: 'ImageAccordion' },
+  { slug: 'stone-skip', file: 'stone-skip.tsx', exportName: 'StoneSkip' },
+  { slug: 'stacked-bars', file: 'stacked-bars.tsx', exportName: 'StackedBars' },
+] as const
+
+function isFreeRelease(slug: string, exportName: string, file: string, body: unknown): boolean {
+  if (!isRecord(body) || !isRecord(body.item) || !Array.isArray(body.item.files)) return false
+  const item = body.item
+  const source = item.files.find(
+    (entry) => isRecord(entry) && entry.path === file && typeof entry.content === 'string',
+  )
+  return (
+    item.slug === slug &&
+    item.version === '1.0.0' &&
+    isRecord(source) &&
+    source.content.includes(`export function ${exportName}`)
+  )
+}
+
+function isProInstallBlocked(body: unknown): boolean {
+  if (!isRecord(body) || body.code !== 'UNAUTHENTICATED') return false
+  return !JSON.stringify(body).includes('export function GlassBubble')
+}
+
 function isGlassBubbleDetail(body: unknown): boolean {
   if (!isRecord(body) || !isRecord(body.item)) return false
   const item = body.item
@@ -63,6 +88,16 @@ export async function probeCatalog(baseUrl: string): Promise<ProbeResult[]> {
       path: '/components/smoke-not-found',
       status: 404,
       valid: (body: unknown) => isRecord(body) && body.code === 'NOT_FOUND',
+    },
+    ...FREE_RELEASES.map((release) => ({
+      path: `/registry/${release.slug}`,
+      status: 200,
+      valid: (body: unknown) => isFreeRelease(release.slug, release.exportName, release.file, body),
+    })),
+    {
+      path: '/registry/glass-bubble',
+      status: 401,
+      valid: isProInstallBlocked,
     },
   ]
 

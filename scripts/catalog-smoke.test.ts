@@ -8,6 +8,16 @@ const glassBubble = {
   price: { amountMinor: 0, currency: 'VND' },
 }
 
+function freeRelease(slug: string, file: string, exportName: string) {
+  return {
+    item: {
+      slug,
+      version: '1.0.0',
+      files: [{ path: file, content: `export function ${exportName}() {}` }],
+    },
+  }
+}
+
 const seededCatalog = {
   items: [
     glassBubble,
@@ -28,11 +38,32 @@ describe('catalog Docker smoke probe', () => {
         const path = new URL(request.url).pathname
         if (path === '/components') return Response.json(seededCatalog)
         if (path === '/components/glass-bubble') return Response.json({ item: glassBubble })
+        if (path === '/registry/image-accordion') {
+          return Response.json(
+            freeRelease('image-accordion', 'image-accordion.tsx', 'ImageAccordion'),
+          )
+        }
+        if (path === '/registry/stone-skip') {
+          return Response.json(freeRelease('stone-skip', 'stone-skip.tsx', 'StoneSkip'))
+        }
+        if (path === '/registry/stacked-bars') {
+          return Response.json(freeRelease('stacked-bars', 'stacked-bars.tsx', 'StackedBars'))
+        }
+        if (path === '/registry/glass-bubble') {
+          return Response.json(
+            { code: 'UNAUTHENTICATED', message: 'Authentication is required', status: 401 },
+            { status: 401 },
+          )
+        }
         return Response.json({ code: 'NOT_FOUND' }, { status: 404 })
       },
     })
     try {
       expect((await probeCatalog(server.url.origin)).map((result) => result.passed)).toEqual([
+        true,
+        true,
+        true,
+        true,
         true,
         true,
         true,
@@ -64,7 +95,49 @@ describe('catalog Docker smoke probe', () => {
         false,
         false,
         false,
+        false,
+        false,
+        false,
+        false,
       ])
+    } finally {
+      server.stop(true)
+    }
+  })
+
+  test('rejects a Free release that is missing its export and a Pro release that leaks source', async () => {
+    const server = Bun.serve({
+      port: 0,
+      fetch(request) {
+        const path = new URL(request.url).pathname
+        if (path === '/components') return Response.json(seededCatalog)
+        if (path === '/components/glass-bubble') return Response.json({ item: glassBubble })
+        if (path === '/components/__smoke__' || path === '/components/smoke-not-found') {
+          return Response.json({ code: 'NOT_FOUND' }, { status: 404 })
+        }
+        if (path === '/registry/image-accordion') {
+          return Response.json({
+            item: {
+              slug: 'image-accordion',
+              version: '1.0.0',
+              files: [{ path: 'image-accordion.tsx', content: 'export const unused = 1' }],
+            },
+          })
+        }
+        if (path === '/registry/glass-bubble') {
+          return Response.json(
+            { code: 'UNAUTHENTICATED', message: 'export function GlassBubble() {}' },
+            { status: 401 },
+          )
+        }
+        return Response.json(freeRelease('stone-skip', 'stone-skip.tsx', 'StoneSkip'))
+      },
+    })
+    try {
+      const passed = (await probeCatalog(server.url.origin)).map((result) => result.passed)
+      expect(passed[4]).toBe(false)
+      expect(passed[7]).toBe(false)
+      expect(passed[5]).toBe(true)
     } finally {
       server.stop(true)
     }
@@ -84,6 +157,10 @@ describe('catalog Docker smoke probe', () => {
       expect((await probeCatalog(server.url.origin)).map((result) => result.passed)).toEqual([
         true,
         true,
+        false,
+        false,
+        false,
+        false,
         false,
         false,
       ])
