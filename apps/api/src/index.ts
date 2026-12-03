@@ -87,7 +87,16 @@ export function createServer(options: ServerOptions = {}) {
   // postgres.js lazy-connect: tạo handle KHÔNG mở socket — socket mở ở truy
   // vấn đầu tiên (/health/db, endpoint #31...).
   const dbHandle =
-    'db' in options ? options.db : env.DATABASE_URL ? createDbHandle(env.DATABASE_URL) : undefined
+    'db' in options
+      ? options.db
+      : env.DATABASE_URL
+        ? createDbHandle(env.DATABASE_URL, {
+            ...(env.DB_POOL_MAX !== undefined ? { max: env.DB_POOL_MAX } : {}),
+            ...(env.DB_POOL_IDLE_TIMEOUT !== undefined
+              ? { idleTimeout: env.DB_POOL_IDLE_TIMEOUT }
+              : {}),
+          })
+        : undefined
   const auth =
     dbHandle && env.BETTER_AUTH_SECRET && env.BETTER_AUTH_URL
       ? createAuth(dbHandle.db, env)

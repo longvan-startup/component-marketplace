@@ -20,6 +20,8 @@ describe('parseApiEnv', () => {
     expect(env.NODE_ENV).toBe('development')
     expect(env.DATABASE_URL).toBeUndefined()
     expect(env.CORS_ORIGINS).toBeUndefined()
+    expect(env.DB_POOL_MAX).toBeUndefined()
+    expect(env.DB_POOL_IDLE_TIMEOUT).toBeUndefined()
   })
 
   test('PORT/NODE_ENV/URL hợp lệ được giữ đúng', () => {
@@ -80,6 +82,29 @@ describe('parseApiEnv', () => {
     } catch (error) {
       expect(error).toBeInstanceOf(ApiConfigError)
       expect((error as ApiConfigError).message).not.toContain('short')
+    }
+  })
+
+  test('DB_POOL_MAX và DB_POOL_IDLE_TIMEOUT hợp lệ được giữ, giá trị sai không lộ ra message', () => {
+    const env = parseApiEnv({ DB_POOL_MAX: '10', DB_POOL_IDLE_TIMEOUT: '20' })
+    expect(env.DB_POOL_MAX).toBe(10)
+    expect(env.DB_POOL_IDLE_TIMEOUT).toBe(20)
+
+    try {
+      parseApiEnv({ DB_POOL_MAX: '99' })
+      expect.unreachable()
+    } catch (error) {
+      expect(error).toBeInstanceOf(ApiConfigError)
+      expect((error as ApiConfigError).message).not.toContain('99')
+      expect((error as ApiConfigError).message).toContain('DB_POOL_MAX')
+    }
+
+    try {
+      parseApiEnv({ DB_POOL_IDLE_TIMEOUT: 'nope' })
+      expect.unreachable()
+    } catch (error) {
+      expect(error).toBeInstanceOf(ApiConfigError)
+      expect((error as ApiConfigError).message).not.toContain('nope')
     }
   })
 
