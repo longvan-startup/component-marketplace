@@ -31,6 +31,7 @@ The release input is the oldest `READY` deployment for the latest CI-verified SH
 | Web + Backend / API | One Vercel project and one staged deployment | Prepared after CI if Vercel Actions configuration exists; explicit promotion only. |
 | Admin | No application exists in `main` | Planned / Not configured; no fake server or deployment. |
 | VPS API | Manual pull of the GHCR SHA image via `deploy/vps/compose.yaml` | No automatic SSH promotion. The release workflow still promotes Vercel. Database stays Neon. |
+| VPS without Docker (web + API) | Manual run of [`deploy/vps/native/deploy.sh`](../deploy/vps/native/README.md) on the host | Bun from a checkout, kept running by `supervise.sh`. Refuses a plain deploy when new migrations are pending. Not yet booted from a cold host. |
 | Neon database | Migration required by a release | `drizzle-kit migrate` runs only within the approved production release workflow. It never runs after merge by `CD preparation`. |
 
 ## Owner setup checklist
