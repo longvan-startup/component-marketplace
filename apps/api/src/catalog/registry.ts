@@ -49,6 +49,11 @@ export class RegistryReleaseIntegrityError extends Error {
   }
 }
 
+export interface VerifiedRegistryRelease {
+  files: RegistryFile[]
+  checksums: Record<string, string>
+}
+
 /** Reads only paths listed in the release ledger and verifies raw bytes first.
  *
  * @param registryRoot Directory containing component release source folders.
@@ -64,6 +69,17 @@ export async function readRegistryReleaseFiles(
   version: string,
   releaseFiles: RegistryReleaseFileRecord[],
 ): Promise<RegistryFile[]> {
+  const verified = await readVerifiedRegistryRelease(registryRoot, slug, version, releaseFiles)
+  return verified.files
+}
+
+/** Reads and verifies all ledger files, returning both files and their SHA-256 checksums. */
+export async function readVerifiedRegistryRelease(
+  registryRoot: string,
+  slug: string,
+  version: string,
+  releaseFiles: RegistryReleaseFileRecord[],
+): Promise<VerifiedRegistryRelease> {
   if (
     !catalogSlugSchema.safeParse(slug).success ||
     !catalogVersionSchema.safeParse(version).success ||
@@ -81,6 +97,7 @@ export async function readRegistryReleaseFiles(
 
   const seenPaths = new Set<string>()
   const files: RegistryFile[] = []
+  const checksums: Record<string, string> = {}
   let totalBytes = 0
 
   try {
@@ -158,13 +175,14 @@ export async function readRegistryReleaseFiles(
       const file = registryFileSchema.safeParse({ path: releaseFile.path, content })
       if (!file.success) throw new RegistryReleaseIntegrityError()
       files.push(file.data)
+      checksums[file.data.path] = checksum
     }
   } catch (error) {
     if (error instanceof RegistryReleaseIntegrityError) throw error
     throw new RegistryReleaseIntegrityError()
   }
 
-  return files
+  return { files, checksums }
 }
 
 function extensionOf(filename: string): string {

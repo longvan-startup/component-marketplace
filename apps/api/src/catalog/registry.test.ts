@@ -3,7 +3,11 @@ import { createHash } from 'node:crypto'
 import { mkdir, mkdtemp, rm, symlink, writeFile } from 'node:fs/promises'
 import { tmpdir } from 'node:os'
 import { join } from 'node:path'
-import { RegistryReleaseIntegrityError, readRegistryReleaseFiles } from './registry'
+import {
+  RegistryReleaseIntegrityError,
+  readRegistryReleaseFiles,
+  readVerifiedRegistryRelease,
+} from './registry'
 
 let root: string | undefined
 
@@ -130,6 +134,44 @@ describe('readRegistryReleaseFiles', () => {
     await expect(
       readRegistryReleaseFiles(registryRoot, 'hero-section', '1.2.3', [
         { path: 'index.tsx', checksumSha256: checksum(oversized) },
+      ]),
+    ).rejects.toBeInstanceOf(RegistryReleaseIntegrityError)
+  })
+})
+
+describe('readVerifiedRegistryRelease', () => {
+  test('returns verified files alongside per-path SHA-256 checksums', async () => {
+    const { registryRoot, releaseDir } = await makeRelease()
+    const source = 'export const Hero = () => null\n'
+    const styles = '.hero { display: grid; }\n'
+    await writeFile(join(releaseDir, 'index.tsx'), source)
+    await writeFile(join(releaseDir, 'styles.css'), styles)
+
+    await expect(
+      readVerifiedRegistryRelease(registryRoot, 'hero-section', '1.2.3', [
+        { path: 'styles.css', checksumSha256: checksum(styles) },
+        { path: 'index.tsx', checksumSha256: checksum(source) },
+      ]),
+    ).resolves.toEqual({
+      files: [
+        { path: 'index.tsx', content: source },
+        { path: 'styles.css', content: styles },
+      ],
+      checksums: {
+        'index.tsx': checksum(source),
+        'styles.css': checksum(styles),
+      },
+    })
+  })
+
+  test('rejects uppercase SHA-256 checksums', async () => {
+    const { registryRoot, releaseDir } = await makeRelease()
+    const source = 'export const Hero = () => null\n'
+    await writeFile(join(releaseDir, 'index.tsx'), source)
+
+    await expect(
+      readVerifiedRegistryRelease(registryRoot, 'hero-section', '1.2.3', [
+        { path: 'index.tsx', checksumSha256: checksum(source).toUpperCase() },
       ]),
     ).rejects.toBeInstanceOf(RegistryReleaseIntegrityError)
   })

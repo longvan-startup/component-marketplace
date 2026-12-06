@@ -389,6 +389,10 @@ describeIntegration('catalog endpoints (integration, requires TEST_DATABASE_URL)
       { path: 'index.tsx', content: HERO_SOURCE },
       { path: 'styles.css', content: HERO_STYLES },
     ])
+    expect(parsed.item.checksums).toEqual({
+      'index.tsx': checksum(HERO_SOURCE),
+      'styles.css': checksum(HERO_STYLES),
+    })
   })
 
   test('GET /registry/giant-tooltip → Pro requires auth, without returning source', async () => {

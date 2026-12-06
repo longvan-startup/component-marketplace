@@ -45,7 +45,7 @@ import {
 } from './catalog/admin-requests'
 import { toCatalogComponent } from './catalog/mapper'
 import { getComponentBySlug, getRegistryReleaseByVersion, listComponents } from './catalog/queries'
-import { RegistryReleaseIntegrityError, readRegistryReleaseFiles } from './catalog/registry'
+import { RegistryReleaseIntegrityError, readVerifiedRegistryRelease } from './catalog/registry'
 import { resolveRegistryRoot } from './catalog/registry-root'
 import { parseListRequest, parseRegistryVersionQuery, parseSlugParam } from './catalog/requests'
 import { type ApiEnv, applyDotEnvFile, parseApiEnv, resolveRootDotEnvPath } from './env'
@@ -312,16 +312,18 @@ export function createServer(options: ServerOptions = {}) {
     }
 
     try {
+      const verified = await readVerifiedRegistryRelease(
+        registryRoot,
+        row.slug,
+        targetVersion,
+        release.files,
+      )
       const response = registryResponseSchema.parse({
         item: {
           slug: row.slug,
           version: targetVersion,
-          files: await readRegistryReleaseFiles(
-            registryRoot,
-            row.slug,
-            targetVersion,
-            release.files,
-          ),
+          files: verified.files,
+          checksums: verified.checksums,
         },
       })
       res.status(200).json(response)
