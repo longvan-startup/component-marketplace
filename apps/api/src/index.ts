@@ -73,6 +73,7 @@ import {
   hasActiveProSubscription,
   listPlans,
 } from './membership/service'
+import { createRateLimiter, type RateLimiterOptions } from './rate-limit'
 
 /** Mount paths computed per call so tests can vary the VERCEL env. */
 export function resolveMountPaths(env = process.env.VERCEL): string[] {
@@ -94,6 +95,8 @@ export interface ServerOptions {
   db?: DatabaseHandle | undefined
   /** Root of the checked-in registry source tree (tests may inject a fixture). */
   registryRoot?: string
+  /** Optional rate limiter overrides (used by tests). */
+  rateLimit?: RateLimiterOptions
 }
 
 export function createServer(options: ServerOptions = {}) {
@@ -180,6 +183,10 @@ export function createServer(options: ServerOptions = {}) {
     }
     next()
   })
+
+  if (env.NODE_ENV !== 'test' || options.rateLimit) {
+    app.use(createRateLimiter(options.rateLimit))
+  }
 
   /* --- Better Auth owns its route contract and must receive the raw body --- */
   const unavailableAuthHandler: express.RequestHandler = (_req, res) => {
