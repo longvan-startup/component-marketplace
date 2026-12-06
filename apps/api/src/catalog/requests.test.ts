@@ -7,7 +7,7 @@
 import { describe, expect, test } from 'bun:test'
 
 import { ApiHttpError } from '../errors'
-import { parseListRequest, parseSlugParam } from './requests'
+import { parseListRequest, parseRegistryVersionQuery, parseSlugParam } from './requests'
 
 describe('parseListRequest', () => {
   test('empty query → defaults per contract (page 1, pageSize 12, newest)', () => {
@@ -73,6 +73,32 @@ describe('parseSlugParam', () => {
         const httpError = error as ApiHttpError
         expect(httpError.status).toBe(404)
         expect(httpError.code).toBe('NOT_FOUND')
+      }
+    }
+  })
+})
+
+describe('parseRegistryVersionQuery', () => {
+  test('omitted or undefined version → returns undefined', () => {
+    expect(parseRegistryVersionQuery({})).toBeUndefined()
+    expect(parseRegistryVersionQuery({ version: undefined })).toBeUndefined()
+  })
+
+  test('valid exact semver x.y.z passes through', () => {
+    expect(parseRegistryVersionQuery({ version: '1.0.0' })).toBe('1.0.0')
+    expect(parseRegistryVersionQuery({ version: '0.9.12' })).toBe('0.9.12')
+  })
+
+  test('invalid version formats or arrays → 422 VALIDATION_QUERY without echoing input', () => {
+    for (const bad of ['', 'v1.0.0', '1.0', 'latest', '../1.0.0', ['1.0.0', '2.0.0']]) {
+      try {
+        parseRegistryVersionQuery({ version: bad })
+        expect.unreachable(`${String(bad)} should fail validation`)
+      } catch (error) {
+        const httpError = error as ApiHttpError
+        expect(httpError.status).toBe(422)
+        expect(httpError.code).toBe('VALIDATION_QUERY')
+        expect(httpError.details?.every((line) => !line.includes('latest'))).toBe(true)
       }
     }
   })

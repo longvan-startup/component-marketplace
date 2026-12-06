@@ -47,7 +47,7 @@ import { toCatalogComponent } from './catalog/mapper'
 import { getComponentBySlug, getRegistryReleaseByVersion, listComponents } from './catalog/queries'
 import { RegistryReleaseIntegrityError, readRegistryReleaseFiles } from './catalog/registry'
 import { resolveRegistryRoot } from './catalog/registry-root'
-import { parseListRequest, parseSlugParam } from './catalog/requests'
+import { parseListRequest, parseRegistryVersionQuery, parseSlugParam } from './catalog/requests'
 import { type ApiEnv, applyDotEnvFile, parseApiEnv, resolveRootDotEnvPath } from './env'
 import { ApiHttpError, errorHandler, notFoundHandler, sendError } from './errors'
 import {
@@ -279,11 +279,12 @@ export function createServer(options: ServerOptions = {}) {
     res.status(200).json({ item: toCatalogComponent(row) })
   })
 
-  // GET /registry/:slug — cài source của đúng latestVersion cho Free đã
-  // publish. Pro bị từ chối trước khi filesystem được đọc; draft không khác
-  // với component không tồn tại.
+  // GET /registry/:slug — cài source của bản version được pin (?version=x.y.z)
+  // hoặc latestVersion mặc định. Pro bị từ chối trước khi filesystem được đọc;
+  // draft không khác với component không tồn tại.
   apiRouter.get('/registry/:slug', async (req, res) => {
     const slug = parseSlugParam(req.params.slug)
+    const requestedVersion = parseRegistryVersionQuery(req.query)
     const row = await getComponentBySlug(requireDb(), slug)
     if (!row) {
       throw new ApiHttpError(404, 'NOT_FOUND', 'Component not found')
@@ -304,7 +305,8 @@ export function createServer(options: ServerOptions = {}) {
       }
     }
 
-    const release = await getRegistryReleaseByVersion(requireDb(), row.id, row.latestVersion)
+    const targetVersion = requestedVersion ?? row.latestVersion
+    const release = await getRegistryReleaseByVersion(requireDb(), row.id, targetVersion)
     if (!release) {
       throw new ApiHttpError(404, 'NOT_FOUND', 'Component release not found')
     }
@@ -313,11 +315,11 @@ export function createServer(options: ServerOptions = {}) {
       const response = registryResponseSchema.parse({
         item: {
           slug: row.slug,
-          version: row.latestVersion,
+          version: targetVersion,
           files: await readRegistryReleaseFiles(
             registryRoot,
             row.slug,
-            row.latestVersion,
+            targetVersion,
             release.files,
           ),
         },

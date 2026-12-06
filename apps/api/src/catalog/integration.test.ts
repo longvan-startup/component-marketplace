@@ -419,6 +419,33 @@ describeIntegration('catalog endpoints (integration, requires TEST_DATABASE_URL)
     expect(JSON.stringify(body)).not.toContain(ANONYMOUS_LATEST_SOURCE)
   })
 
+  test('GET /registry/anonymous-row?version=0.9.0 → 200 returns pinned older release', async () => {
+    const { status, body } = await get('/registry/anonymous-row?version=0.9.0')
+    expect(status).toBe(200)
+    const parsed = registryResponseSchema.parse(body)
+    expect(parsed.item.slug).toBe('anonymous-row')
+    expect(parsed.item.version).toBe('0.9.0')
+    expect(parsed.item.files).toEqual([{ path: 'index.tsx', content: 'OLDER_RELEASE_SOURCE' }])
+  })
+
+  test('GET /registry/hero-section?version=9.9.9 → 404 when pinned version is missing', async () => {
+    const { status, body } = await get('/registry/hero-section?version=9.9.9')
+    expect(status).toBe(404)
+    expect(apiErrorSchema.parse(body).code).toBe('NOT_FOUND')
+  })
+
+  test('GET /registry/hero-section?version=invalid → 422 VALIDATION_QUERY', async () => {
+    const { status, body } = await get('/registry/hero-section?version=invalid')
+    expect(status).toBe(422)
+    expect(apiErrorSchema.parse(body).code).toBe('VALIDATION_QUERY')
+  })
+
+  test('GET /registry/giant-tooltip?version=1.0.0 → Pro gate still rejects unauthenticated', async () => {
+    const { status, body } = await get('/registry/giant-tooltip?version=1.0.0')
+    expect(status).toBe(401)
+    expect(apiErrorSchema.parse(body).code).toBe('UNAUTHENTICATED')
+  })
+
   test('signup returns full user contract (role dropped, no session) while unverified; session arrives after verify+signin', async () => {
     const email = `auth-${crypto.randomUUID()}@test.local`
     const password = 'correct-horse-auth-test'
