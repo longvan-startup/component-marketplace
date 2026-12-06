@@ -78,6 +78,13 @@
       "when": 1796094792008,
       "tag": "0010_white_tyger_tiger",
       "breakpoints": true
+    },
+    {
+      "idx": 11,
+      "version": "7",
+      "when": 1796550728699,
+      "tag": "0011_clever_lockheed",
+      "breakpoints": true
     }
   ]
 }

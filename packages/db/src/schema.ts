@@ -235,6 +235,28 @@ export const subscriptions = pgTable(
   ],
 )
 
+export const personalAccessTokens = pgTable(
+  'personal_access_tokens',
+  {
+    id: uuid('id').defaultRandom().primaryKey(),
+    userId: uuid('user_id')
+      .notNull()
+      .references(() => users.id, { onDelete: 'cascade' }),
+    name: varchar('name', { length: 100 }).notNull(),
+    tokenPrefix: varchar('token_prefix', { length: 16 }).notNull(),
+    tokenHash: varchar('token_hash', { length: 64 }).notNull(),
+    expiresAt: timestamp('expires_at', { withTimezone: true }),
+    lastUsedAt: timestamp('last_used_at', { withTimezone: true }),
+    revokedAt: timestamp('revoked_at', { withTimezone: true }),
+    createdAt: timestamp('created_at', { withTimezone: true }).notNull().defaultNow(),
+  },
+  (table) => [
+    uniqueIndex('personal_access_tokens_token_hash_unique').on(table.tokenHash),
+    index('personal_access_tokens_user_id_idx').on(table.userId),
+    check('personal_access_tokens_token_hash_check', sql`${table.tokenHash} ~ '^[0-9a-f]{64}$'`),
+  ],
+)
+
 export type User = typeof users.$inferSelect
 export type NewUser = typeof users.$inferInsert
 export type Component = typeof components.$inferSelect
@@ -245,3 +267,5 @@ export type ComponentReleaseFile = typeof componentReleaseFiles.$inferSelect
 export type NewComponentReleaseFile = typeof componentReleaseFiles.$inferInsert
 export type Subscription = typeof subscriptions.$inferSelect
 export type NewSubscription = typeof subscriptions.$inferInsert
+export type PersonalAccessToken = typeof personalAccessTokens.$inferSelect
+export type NewPersonalAccessToken = typeof personalAccessTokens.$inferInsert
