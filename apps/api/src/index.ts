@@ -64,6 +64,11 @@ import { getComponentBySlug, getRegistryReleaseByVersion, listComponents } from 
 import { RegistryReleaseIntegrityError, readVerifiedRegistryRelease } from './catalog/registry'
 import { resolveRegistryRoot } from './catalog/registry-root'
 import { parseListRequest, parseRegistryVersionQuery, parseSlugParam } from './catalog/requests'
+import {
+  parseShadcnSlugJsonParam,
+  toShadcnRegistryIndex,
+  toShadcnRegistryItem,
+} from './catalog/shadcn-adapter'
 import { type ApiEnv, applyDotEnvFile, parseApiEnv, resolveRootDotEnvPath } from './env'
 import { ApiHttpError, errorHandler, notFoundHandler, sendError } from './errors'
 import {
@@ -303,11 +308,11 @@ export function createServer(options: ServerOptions = {}) {
   })
 
   // GET /registry/:slug — cài source của bản version được pin (?version=x.y.z)
-  // hoặc latestVersion mặc định. Pro bị từ chối trước khi filesystem được đọc;
-  // draft không khác với component không tồn tại.
-  apiRouter.get('/registry/:slug', async (req, res) => {
-    const slug = parseSlugParam(req.params.slug)
-    const requestedVersion = parseRegistryVersionQuery(req.query)
+  const resolveVerifiedRelease = async (
+    req: express.Request,
+    slug: string,
+    requestedVersion: string | undefined,
+  ) => {
     const row = await getComponentBySlug(requireDb(), slug)
     if (!row) {
       throw new ApiHttpError(404, 'NOT_FOUND', 'Component not found')
@@ -356,21 +361,61 @@ export function createServer(options: ServerOptions = {}) {
         targetVersion,
         release.files,
       )
-      const response = registryResponseSchema.parse({
-        item: {
-          slug: row.slug,
-          version: targetVersion,
-          files: verified.files,
-          checksums: verified.checksums,
-        },
-      })
-      res.status(200).json(response)
+      return { row, targetVersion, verified }
     } catch (error) {
       if (error instanceof RegistryReleaseIntegrityError) {
         throw new ApiHttpError(500, 'REGISTRY_RELEASE_INVALID', 'Component release is invalid')
       }
       throw error
     }
+  }
+
+  // GET /registry/:slug — cài source của bản version được pin (?version=x.y.z)
+  // hoặc latestVersion mặc định. Pro bị từ chối trước khi filesystem được đọc;
+  // draft không khác với component không tồn tại.
+  apiRouter.get('/registry/:slug', async (req, res) => {
+    const slug = parseSlugParam(req.params.slug)
+    const requestedVersion = parseRegistryVersionQuery(req.query)
+    const { row, targetVersion, verified } = await resolveVerifiedRelease(
+      req,
+      slug,
+      requestedVersion,
+    )
+    const response = registryResponseSchema.parse({
+      item: {
+        slug: row.slug,
+        version: targetVersion,
+        files: verified.files,
+        checksums: verified.checksums,
+      },
+    })
+    res.status(200).json(response)
+  })
+
+  // GET /r/registry.json — shadcn-compatible registry index (published items only).
+  apiRouter.get('/r/registry.json', async (_req, res) => {
+    const result = await listComponents(requireDb(), { page: 1, pageSize: 100, sort: 'name' })
+    res.status(200).json(toShadcnRegistryIndex(result.rows))
+  })
+
+  // GET /r/:slug.json — shadcn-compatible registry-item.json endpoint (issue #335).
+  apiRouter.get('/r/:slugJson', async (req, res) => {
+    const slug = parseShadcnSlugJsonParam(req.params.slugJson)
+    const requestedVersion = parseRegistryVersionQuery(req.query)
+    const { row, targetVersion, verified } = await resolveVerifiedRelease(
+      req,
+      slug,
+      requestedVersion,
+    )
+    res.status(200).json(
+      toShadcnRegistryItem({
+        slug: row.slug,
+        name: row.name,
+        description: row.description,
+        version: targetVersion,
+        files: verified.files,
+      }),
+    )
   })
 
   /* --- Catalog admin write endpoints (issue #111) ------------------------

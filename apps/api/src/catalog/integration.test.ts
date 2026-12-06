@@ -450,6 +450,37 @@ describeIntegration('catalog endpoints (integration, requires TEST_DATABASE_URL)
     expect(apiErrorSchema.parse(body).code).toBe('UNAUTHENTICATED')
   })
 
+  test('GET /r/registry.json → lists published components in shadcn index format', async () => {
+    const { status, body } = await get('/r/registry.json')
+    expect(status).toBe(200)
+    const index = body as { name: string; items: Array<{ name: string }> }
+    expect(index.name).toBe('luva')
+    expect(index.items.map((item) => item.name)).toContain('hero-section')
+    expect(index.items.map((item) => item.name)).not.toContain('hidden-draft')
+  })
+
+  test('GET /r/hero-section.json → returns shadcn registry-item.json', async () => {
+    const { status, body } = await get('/r/hero-section.json')
+    expect(status).toBe(200)
+    const item = body as {
+      name: string
+      version: string
+      files: Array<{ path: string; type: string }>
+    }
+    expect(item.name).toBe('hero-section')
+    expect(item.version).toBe('1.2.3')
+    expect(item.files).toEqual([
+      { path: 'index.tsx', content: HERO_SOURCE, type: 'registry:component' },
+      { path: 'styles.css', content: HERO_STYLES, type: 'registry:style' },
+    ])
+  })
+
+  test('GET /r/giant-tooltip.json → Pro requires auth', async () => {
+    const { status, body } = await get('/r/giant-tooltip.json')
+    expect(status).toBe(401)
+    expect(apiErrorSchema.parse(body).code).toBe('UNAUTHENTICATED')
+  })
+
   test('signup returns full user contract (role dropped, no session) while unverified; session arrives after verify+signin', async () => {
     const email = `auth-${crypto.randomUUID()}@test.local`
     const password = 'correct-horse-auth-test'
