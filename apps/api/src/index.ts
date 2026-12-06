@@ -26,12 +26,28 @@
 import { dirname } from 'node:path'
 import { fileURLToPath } from 'node:url'
 import { createDbHandle, type DatabaseHandle, EXPECTED_MIGRATION_WHENS } from '@marketplace/db'
-import { checkoutRequestSchema, getAppInfo, registryResponseSchema } from '@marketplace/shared'
+import {
+  checkoutRequestSchema,
+  createPatRequestSchema,
+  createPatResponseSchema,
+  getAppInfo,
+  listPatsResponseSchema,
+  registryResponseSchema,
+  revokePatResponseSchema,
+} from '@marketplace/shared'
 import { fromNodeHeaders, toNodeHandler } from 'better-auth/node'
 import { sql } from 'drizzle-orm'
 import express from 'express'
+import { z } from 'zod'
 import { configuredSocialProviderIds, createAuth } from './auth/config'
 import { requireAuth, requireRole } from './auth/guards'
+import {
+  authenticatePersonalAccessToken,
+  createPersonalAccessToken,
+  listPersonalAccessTokens,
+  parseBearerToken,
+  revokePersonalAccessToken,
+} from './auth/pat'
 import {
   insertComponent,
   listAdminComponents,
@@ -289,16 +305,31 @@ export function createServer(options: ServerOptions = {}) {
       throw new ApiHttpError(404, 'NOT_FOUND', 'Component not found')
     }
     if (row.accessTier === 'pro') {
-      const session = auth
-        ? await auth.api.getSession({ headers: fromNodeHeaders(req.headers) }).catch(() => null)
-        : null
-      if (!session) {
-        throw new ApiHttpError(401, 'UNAUTHENTICATED', 'Authentication is required')
-      }
       const now = new Date()
+      const bearerToken = parseBearerToken(req.headers.authorization)
+
+      let callerUserId: string
+      let callerRole: string
+      if (bearerToken !== null) {
+        const caller = await authenticatePersonalAccessToken(requireDb(), bearerToken, now)
+        if (!caller) {
+          throw new ApiHttpError(401, 'UNAUTHENTICATED', 'Invalid or expired personal access token')
+        }
+        callerUserId = caller.userId
+        callerRole = caller.role
+      } else {
+        const session = auth
+          ? await auth.api.getSession({ headers: fromNodeHeaders(req.headers) }).catch(() => null)
+          : null
+        if (!session) {
+          throw new ApiHttpError(401, 'UNAUTHENTICATED', 'Authentication is required')
+        }
+        callerUserId = session.user.id
+        callerRole = session.user.role ?? 'user'
+      }
+
       const allowed =
-        session.user.role === 'admin' ||
-        (await hasActiveProSubscription(requireDb(), session.user.id, now))
+        callerRole === 'admin' || (await hasActiveProSubscription(requireDb(), callerUserId, now))
       if (!allowed) {
         throw new ApiHttpError(403, 'MEMBERSHIP_REQUIRED', 'Active Pro membership is required')
       }
@@ -447,6 +478,53 @@ export function createServer(options: ServerOptions = {}) {
       throw new ApiHttpError(404, 'NOT_FOUND', 'No active subscription')
     }
     res.status(200).json(result)
+  })
+
+  /* --- Personal Access Tokens for registry / CI (issue #318) ------------- */
+  apiRouter.get('/me/tokens', ...membershipGuard, async (req, res) => {
+    const session = req.authSession
+    if (!session) throw new ApiHttpError(401, 'UNAUTHENTICATED', 'Authentication is required')
+    const items = await listPersonalAccessTokens(requireDb(), session.user.id)
+    res.status(200).json(listPatsResponseSchema.parse({ items }))
+  })
+
+  apiRouter.post('/me/tokens', ...membershipGuard, async (req, res) => {
+    const session = req.authSession
+    if (!session) throw new ApiHttpError(401, 'UNAUTHENTICATED', 'Authentication is required')
+    const parsed = createPatRequestSchema.safeParse(req.body ?? {})
+    if (!parsed.success) {
+      const details = parsed.error.issues.map((issue) => {
+        const path = issue.path.length > 0 ? issue.path.map(String).join('.') : '(root)'
+        return `${path}: ${issue.message}`
+      })
+      throw new ApiHttpError(422, 'VALIDATION_BODY', 'Invalid request body', details.slice(0, 10))
+    }
+    const created = await createPersonalAccessToken(
+      requireDb(),
+      session.user.id,
+      parsed.data,
+      new Date(),
+    )
+    res.status(201).json(createPatResponseSchema.parse(created))
+  })
+
+  apiRouter.delete('/me/tokens/:id', ...membershipGuard, async (req, res) => {
+    const session = req.authSession
+    if (!session) throw new ApiHttpError(401, 'UNAUTHENTICATED', 'Authentication is required')
+    const idParsed = z.string().uuid().safeParse(req.params.id)
+    if (!idParsed.success) {
+      throw new ApiHttpError(404, 'NOT_FOUND', 'Personal access token not found')
+    }
+    const item = await revokePersonalAccessToken(
+      requireDb(),
+      session.user.id,
+      idParsed.data,
+      new Date(),
+    )
+    if (!item) {
+      throw new ApiHttpError(404, 'NOT_FOUND', 'Personal access token not found')
+    }
+    res.status(200).json(revokePatResponseSchema.parse({ item }))
   })
 
   for (const mountPath of resolveMountPaths()) {

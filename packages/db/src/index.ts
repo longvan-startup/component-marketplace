@@ -11,8 +11,10 @@ import * as schema from './schema'
 export type {
   Component,
   NewComponent,
+  NewPersonalAccessToken,
   NewSubscription,
   NewUser,
+  PersonalAccessToken,
   Subscription,
   User,
 } from './schema'
@@ -88,5 +90,5 @@ export function createDb(url: string, clientOptions?: { connectTimeout?: number 
  */
 export const EXPECTED_MIGRATION_WHENS: readonly number[] = [
   1792578271271, 1792638551732, 1793332563070, 1793849860724, 1793864599338, 1793972231715,
-  1794406187860, 1795354558923, 1796005608412, 1796005765929,
+  1794406187860, 1795354558923, 1796005608412, 1796005765929, 1796550728699,
 ]
