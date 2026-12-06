@@ -171,6 +171,8 @@ const registryFilePathSchema = z
   .max(240)
   .refine(isSafeRegistryFilePath, 'path must be a safe relative file path')
 
+const sha256HexSchema = z.string().regex(/^[0-9a-f]{64}$/, 'checksum must be lowercase SHA-256 hex')
+
 /** One installable text file with a safe repository-relative path. */
 export const registryFileSchema = z.object({
   path: registryFilePathSchema,
@@ -183,6 +185,7 @@ export const registryResponseSchema = z.object({
     slug: catalogSlugSchema,
     version: semverSchema,
     files: z.array(registryFileSchema).min(1).max(100),
+    checksums: z.record(registryFilePathSchema, sha256HexSchema).optional(),
   }),
 })
 
