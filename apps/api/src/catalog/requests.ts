@@ -11,7 +11,7 @@
  */
 
 import type { CatalogListQuery } from '@marketplace/shared'
-import { catalogSlugSchema, listRequestSchema } from '@marketplace/shared'
+import { catalogSlugSchema, catalogVersionSchema, listRequestSchema } from '@marketplace/shared'
 
 import { ApiHttpError } from '../errors'
 
@@ -42,6 +42,26 @@ export function parseSlugParam(raw: unknown): string {
   const result = catalogSlugSchema.safeParse(raw)
   if (!result.success) {
     throw new ApiHttpError(404, 'NOT_FOUND', 'Component not found')
+  }
+  return result.data
+}
+
+/**
+ * Optional exact semantic version query (`?version=x.y.z`) for registry pinning (#315).
+ * Unspecified returns `undefined` (caller falls back to `latestVersion`).
+ */
+export function parseRegistryVersionQuery(query: unknown): string | undefined {
+  if (typeof query !== 'object' || query === null || !('version' in query)) {
+    return undefined
+  }
+  const rawVersion = (query as { version?: unknown }).version
+  if (rawVersion === undefined) {
+    return undefined
+  }
+  const result = catalogVersionSchema.safeParse(rawVersion)
+  if (!result.success) {
+    const details = result.error.issues.map((issue) => `version: ${issue.message}`)
+    throw new ApiHttpError(422, 'VALIDATION_QUERY', 'Invalid query parameters', details.slice(0, 5))
   }
   return result.data
 }
