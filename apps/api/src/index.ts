@@ -168,7 +168,9 @@ export function createServer(options: ServerOptions = {}) {
     next()
   })
 
-  app.use(createRateLimiter(options.rateLimit))
+  if (env.NODE_ENV !== 'test' || options.rateLimit) {
+    app.use(createRateLimiter(options.rateLimit))
+  }
 
   /* --- Better Auth owns its route contract and must receive the raw body --- */
   const unavailableAuthHandler: express.RequestHandler = (_req, res) => {
