@@ -71,7 +71,7 @@ export default async function HomePage() {
               <Words>{m.home.heroSecond}</Words>
             </span>
           </h1>
-          <p className="max-w-[640px] text-base leading-6 text-muted-foreground">
+          <p className="max-w-[19rem] text-balance text-base leading-6 text-muted-foreground sm:max-w-[640px]">
             <Words>{m.home.heroSubtitle}</Words>
           </p>
         </HeroText>
