@@ -13,6 +13,7 @@ import { demo } from './demo'
 import { home } from './home'
 import { layout } from './layout'
 import { pricing } from './pricing'
+import { tokens } from './tokens'
 
 export function messagesFor(locale: Locale) {
   return {
@@ -25,6 +26,7 @@ export function messagesFor(locale: Locale) {
     home: home[locale],
     layout: layout[locale],
     pricing: pricing[locale],
+    tokens: tokens[locale],
   }
 }
 

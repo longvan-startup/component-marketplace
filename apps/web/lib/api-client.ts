@@ -118,6 +118,8 @@ interface MutateJsonOptions extends FetchJsonOptions {
    * (see apps/api/AUTH.md); every auth call needs this, GET-only catalog
    * reads never do. */
   credentials?: RequestCredentials
+  /** `DELETE` sends no body (the token revoke call); the default is `POST`. */
+  method?: 'POST' | 'DELETE'
 }
 
 /**
@@ -142,10 +144,14 @@ export async function apiMutateJson<T>(
 
   let response: Response
   try {
+    const hasBody = options.method !== 'DELETE'
     response = await doFetch(url, {
-      method: 'POST',
-      headers: { accept: 'application/json', 'content-type': 'application/json' },
-      body: JSON.stringify(body),
+      method: options.method ?? 'POST',
+      headers: {
+        accept: 'application/json',
+        ...(hasBody ? { 'content-type': 'application/json' } : {}),
+      },
+      ...(hasBody ? { body: JSON.stringify(body) } : {}),
       credentials: options.credentials ?? 'include',
       signal: AbortSignal.timeout(options.timeoutMs ?? DEFAULT_TIMEOUT_MS),
     })
