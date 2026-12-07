@@ -22,7 +22,7 @@ const vi = {
   toDark: 'Chuyển sang nền tối',
   language: 'Ngôn ngữ',
   splashLabel: 'Đang mở Luva UI',
-  splashStatus: 'Đang khởi tạo thư viện…',
+  splashStatus: 'Thư viện component · Hiệu ứng tương tác',
   footer: {
     blurb: 'Khám phá các component UI trong thư viện cho dự án của bạn.',
     columns: { product: 'Sản phẩm', company: 'Công ty', resources: 'Tài nguyên' },
@@ -67,7 +67,7 @@ const en: typeof vi = {
   toDark: 'Switch to dark theme',
   language: 'Language',
   splashLabel: 'Opening Luva UI',
-  splashStatus: 'Preparing the library…',
+  splashStatus: 'Component library · Interactive motion',
   footer: {
     blurb: 'Discover the UI components in our library and use them in your project.',
     columns: { product: 'Product', company: 'Company', resources: 'Resources' },

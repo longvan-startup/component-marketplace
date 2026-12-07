@@ -3,17 +3,18 @@
 /**
  * First-visit app launch splash screen.
  *
- * Rendered hidden by default in SSR and revealed synchronously before first
- * paint by `SPLASH_INIT_SCRIPT` (via `html[data-splash="pending"]`) only on an
- * eligible first visit in the browser session. After the GSAP choreography
- * unveils the page — or immediately if dismissed with Escape/click — the node
- * unmounts cleanly so nothing stays over the interface.
+ * Armed synchronously before first paint by `SPLASH_INIT_SCRIPT` only on an
+ * eligible first visit in the browser session (never in `/runtime/*` iframes or
+ * under `prefers-reduced-motion: reduce`). Plays a 4-act 3D + optical portal
+ * GSAP choreography and unmounts completely once the page is unveiled — or at
+ * once when dismissed with Escape or a click/tap.
  */
 import { useCallback, useEffect, useRef, useState } from 'react'
 import { useMessages } from '../../../i18n/client'
 import { useGsapScope } from '../../../lib/gsap'
 import { BRAND_NAME } from '../logo'
 import { playSplash, type SplashTimeline } from './splash-motion'
+import { SplashPortal } from './splash-portal'
 import { clearSplashAttribute, isSplashPending, markSplashSeen } from './splash-state'
 
 const BLOCKS = [
@@ -22,8 +23,8 @@ const BLOCKS = [
   { place: 'left-[0.9em] top-0', color: 'bg-primary-dark' },
 ] as const
 
-const SHUTTER_COLUMNS = [0, 1, 2, 3, 4] as const
-const HARD_FALLBACK_MS = 1650
+const INDICATOR_DOTS = ['bg-primary-light', 'bg-primary', 'bg-primary-dark'] as const
+const HARD_FALLBACK_MS = 2600
 
 export function AppSplash() {
   const m = useMessages().layout
@@ -39,8 +40,6 @@ export function AppSplash() {
     setDismissed(true)
   }, [])
 
-  // Dismiss immediately if the pre-hydration script did not arm the splash,
-  // or if Escape is pressed, or if the hard safety deadline elapses.
   useEffect(() => {
     if (!isSplashPending()) {
       finish()
@@ -72,13 +71,19 @@ export function AppSplash() {
     timelineRef.current = playSplash(
       gsap,
       {
+        tiles: qa<HTMLElement>('[data-splash-tile]'),
+        ring: q<SVGElement>('[data-splash-ring]'),
+        hole: q<SVGElement>('[data-splash-hole]'),
+        rim: q<SVGElement>('[data-splash-rim]'),
+        mark: q<HTMLElement>('[data-splash-mark]'),
         blocks: qa<HTMLElement>('[data-splash-block]'),
+        sheens: qa<HTMLElement>('[data-splash-sheen]'),
         letters: qa<HTMLElement>('[data-splash-letter]'),
         aura: q<HTMLElement>('[data-splash-aura]'),
+        capsule: q<HTMLElement>('[data-splash-capsule]'),
+        dots: qa<HTMLElement>('[data-splash-dot]'),
         track: q<HTMLElement>('[data-splash-track]'),
-        status: q<HTMLElement>('[data-splash-status]'),
-        stage: q<HTMLElement>('[data-splash-stage]'),
-        shutters: qa<HTMLElement>('[data-splash-shutter]'),
+        wordWrap: q<HTMLElement>('[data-splash-word]'),
       },
       finish,
     )
@@ -100,47 +105,48 @@ export function AppSplash() {
       data-parity="off"
       className="app-splash fixed inset-0 z-[100] cursor-pointer select-none items-center justify-center overflow-hidden"
     >
-      {/* Five vertical shutter panels part from the centre to unveil the page. */}
-      <div aria-hidden="true" className="pointer-events-none absolute inset-0 grid grid-cols-5">
-        {SHUTTER_COLUMNS.map((col) => (
-          <div
-            key={col}
-            data-splash-shutter
-            className="relative h-full w-full bg-background will-change-transform"
-          >
-            <span className="absolute inset-x-0 bottom-0 h-0.5 bg-primary/45" />
-          </div>
-        ))}
-      </div>
+      <SplashPortal />
 
-      {/* Centered Luva UI brand stage */}
-      <div
-        data-splash-stage
-        className="relative z-10 flex flex-col items-center gap-6 px-6 will-change-transform"
-      >
+      {/* Monumental 3D Luva UI brand centerpiece */}
+      <div className="relative z-20 flex flex-col items-center gap-7 px-6 [perspective:1000px]">
         <div
           aria-hidden="true"
           data-splash-aura
-          className="pointer-events-none absolute -inset-16 rounded-full bg-primary/15 blur-3xl will-change-transform"
+          className="pointer-events-none absolute -inset-24 rounded-full bg-primary/18 blur-3xl will-change-transform"
         />
 
-        <div className="relative flex items-center gap-[0.42em] text-4xl font-bold tracking-tight text-foreground sm:text-5xl">
-          <span aria-hidden="true" className="relative block size-[1.6em] shrink-0">
+        <div className="relative flex items-center gap-[0.42em] text-5xl font-bold tracking-tighter text-foreground sm:text-7xl">
+          {/* 3-block brand mark flying in 3D, each block carrying its own glass sheen */}
+          <span
+            aria-hidden="true"
+            data-splash-mark
+            className="relative block size-[1.6em] shrink-0 [transform-style:preserve-3d]"
+          >
             {BLOCKS.map((block) => (
               <span
                 key={block.color}
                 data-splash-block
-                className={`absolute size-[0.7em] rounded-[0.2em] will-change-transform ${block.place} ${block.color}`}
-              />
+                className={`absolute size-[0.7em] overflow-hidden rounded-[0.2em] shadow-lg shadow-primary/20 will-change-transform ${block.place} ${block.color}`}
+              >
+                <span
+                  data-splash-sheen
+                  className="pointer-events-none absolute inset-y-0 -left-full w-full -skew-x-24 bg-gradient-to-r from-transparent via-white/65 to-transparent opacity-0 will-change-transform"
+                />
+              </span>
             ))}
           </span>
+
           <span className="sr-only">{BRAND_NAME}</span>
-          <span aria-hidden="true" className="inline-flex overflow-hidden py-1">
+          <span
+            aria-hidden="true"
+            data-splash-word
+            className="inline-flex overflow-hidden py-1.5 [perspective:800px]"
+          >
             {letters.map((letter) => (
               <span
                 key={letter.id}
                 data-splash-letter
-                className="inline-block whitespace-pre will-change-transform"
+                className="inline-block whitespace-pre text-[color:color-mix(in_srgb,var(--color-primary)_var(--tint,0%),var(--color-foreground))] will-change-transform"
               >
                 {letter.char}
               </span>
@@ -148,17 +154,31 @@ export function AppSplash() {
           </span>
         </div>
 
-        {/* Hairline loading rail + bilingual status copy */}
-        <div className="relative flex w-44 flex-col items-center gap-3 sm:w-52">
-          <div className="h-[2px] w-full overflow-hidden rounded-full bg-border">
+        {/* Single glassmorphic architectural capsule (R-10 accent cap) */}
+        <div
+          data-splash-capsule
+          className="relative flex flex-col items-center gap-3 rounded-2xl border border-border/80 bg-card/75 px-5 py-3 shadow-sm backdrop-blur-md will-change-transform"
+        >
+          <div className="flex items-center gap-2.5">
+            <span aria-hidden="true" className="inline-flex items-center gap-1">
+              {INDICATOR_DOTS.map((color) => (
+                <span
+                  key={color}
+                  data-splash-dot
+                  className={`block size-1.5 rounded-[2px] will-change-transform ${color}`}
+                />
+              ))}
+            </span>
+            <p className="whitespace-nowrap text-xs font-medium tracking-wide text-muted-foreground sm:text-sm">
+              {m.splashStatus}
+            </p>
+          </div>
+          <div className="h-[2px] w-48 overflow-hidden rounded-full bg-border sm:w-56">
             <div
               data-splash-track
-              className="h-full w-full origin-left bg-primary will-change-transform"
+              className="h-full w-full origin-center bg-primary will-change-transform"
             />
           </div>
-          <p data-splash-status className="text-xs font-medium tracking-wide text-muted-foreground">
-            {m.splashStatus}
-          </p>
         </div>
       </div>
     </div>
