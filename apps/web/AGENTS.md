@@ -53,6 +53,7 @@ source file, 10 source files per folder; `components/ui/` stays flat):
 | `components/pricing/` | pricing page only: plan cards, their Free and Pro effects and the expiry note |
 | `components/layout/` | site shell and logo; `nav/` header, search and session; `footer/` footer; `theme/` light and dark switch; `status/` the 404 and error pages |
 | `components/home/` | home page only; `hero/` hero text and backdrop, `sections/` the sections below it |
+| `components/account/` | account page pieces; `tokens/` the personal access token card on the security page (list, create, one-time reveal, revoke) |
 | `components/auth/` | auth layout pieces; `forms/` auth forms and social buttons, `showcase/` the dark panel |
 | `components/catalog/` | catalog card and skeleton; `demo/` live demo, popup bench and knobs; `popup/` the popup's tabs, heading, details, shadcn install command and iframe sync |
 | `components/effects/` | decorative effects shared by more than one area (bubbles, pressable dots) |

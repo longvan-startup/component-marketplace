@@ -122,6 +122,23 @@ describe('apiMutateJson', () => {
     expect(JSON.parse(String(seenRequest?.init.body))).toEqual({ email: 'user@example.com' })
   })
 
+  test('DELETE sends no body and no JSON content type', async () => {
+    let seenInit: RequestInit | undefined
+    await apiMutateJson('/me/tokens/abc', undefined, {
+      method: 'DELETE',
+      fetchImpl: async (_url, init) => {
+        seenInit = init as RequestInit
+        return new Response(JSON.stringify({ item: {} }), { status: 200 })
+      },
+      publicApiUrl: 'https://public.example.test',
+      runtime: 'browser',
+    })
+    expect(seenInit?.method).toBe('DELETE')
+    expect(seenInit?.body).toBeUndefined()
+    expect(seenInit?.credentials).toBe('include')
+    expect(new Headers(seenInit?.headers).has('content-type')).toBe(false)
+  })
+
   test('non-2xx surfaces the response body code + message on ApiClientError', async () => {
     try {
       await apiMutateJson(
