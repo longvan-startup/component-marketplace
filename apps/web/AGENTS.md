@@ -54,7 +54,7 @@ source file, 10 source files per folder; `components/ui/` stays flat):
 | `components/layout/` | site shell and logo; `nav/` header, search and session; `footer/` footer; `theme/` light and dark switch; `status/` the 404 and error pages |
 | `components/home/` | home page only; `hero/` hero text and backdrop, `sections/` the sections below it |
 | `components/auth/` | auth layout pieces; `forms/` auth forms and social buttons, `showcase/` the dark panel |
-| `components/catalog/` | catalog card and skeleton; `demo/` live demo, popup bench and knobs; `popup/` the popup's tabs, heading, details and iframe sync |
+| `components/catalog/` | catalog card and skeleton; `demo/` live demo, popup bench and knobs; `popup/` the popup's tabs, heading, details, shadcn install command and iframe sync |
 | `components/effects/` | decorative effects shared by more than one area (bubbles, pressable dots) |
 | `features/<name>/` | feature data layer — `<name>-source.ts` = the ONLY data access point of a feature |
 | `lib/api-client.ts` | typed HTTP client + per-runtime base URL (`API_URL_INTERNAL` binding on the server, `NEXT_PUBLIC_API_URL` in the browser, same-origin `/api` default per root `vercel.json` rewrites) |

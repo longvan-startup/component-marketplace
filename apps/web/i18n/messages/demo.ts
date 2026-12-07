@@ -49,10 +49,24 @@ const vi = {
     loading: 'Đang tải source release…',
     mockMode:
       'Source release được tải khi catalog chạy ở chế độ live. Ví dụ sử dụng và props vẫn có sẵn ở phía trên.',
-    restricted: 'Source release hiện chỉ được cung cấp cho component Free.',
+    restrictedSignIn: 'Hãy đăng nhập để xem source của component Pro.',
+    restrictedMembership:
+      'Tài khoản của bạn chưa có gói Pro đang hoạt động nên chưa xem được source.',
+    signIn: 'Đăng nhập',
+    viewPricing: 'Xem gói thành viên',
     failed: 'Không tải được source khớp với phiên bản catalog. Kiểm tra kết nối rồi thử lại.',
     reload: 'Thử tải lại',
     chooseFile: 'Chọn file source',
+  },
+  install: {
+    title: 'Cài bằng lệnh',
+    freeHint: 'Chạy một dòng trong dự án của bạn, shadcn CLI sẽ tải đủ các file của component.',
+    proHint:
+      'Component Pro cần token. Thêm registry này vào components.json, đặt biến LUVA_TOKEN rồi chạy lệnh bên dưới.',
+    configLabel: 'components.json',
+    copyCommand: 'Sao chép lệnh cài',
+    copyConfig: 'Sao chép cấu hình registry',
+    tokenLink: 'Tạo token ở trang Bảo mật',
   },
   runtime: {
     stonePrompt: 'Kéo viên đá lùi rồi thả.',
@@ -119,11 +133,26 @@ const en: typeof vi = {
     loading: 'Loading the source release…',
     mockMode:
       'The source release loads when the catalog runs in live mode. The usage example and props are above.',
-    restricted: 'The source release is currently available for Free components only.',
+    restrictedSignIn: 'Sign in to view the source of a Pro component.',
+    restrictedMembership:
+      'Your account has no active Pro plan, so the source is not available yet.',
+    signIn: 'Sign in',
+    viewPricing: 'View membership plans',
     failed:
       'The source matching the catalog version could not load. Check your connection and try again.',
     reload: 'Reload',
     chooseFile: 'Choose a source file',
+  },
+  install: {
+    title: 'Install with a command',
+    freeHint:
+      'Run one line in your project and the shadcn CLI fetches every file of the component.',
+    proHint:
+      'A Pro component needs a token. Add this registry to components.json, set LUVA_TOKEN, then run the command below.',
+    configLabel: 'components.json',
+    copyCommand: 'Copy install command',
+    copyConfig: 'Copy registry config',
+    tokenLink: 'Create a token in Security',
   },
   runtime: {
     stonePrompt: 'Pull the stone back and release.',

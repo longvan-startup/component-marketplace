@@ -1,44 +1,61 @@
 'use client'
 
 import type { RegistryResponse } from '@marketplace/shared'
+import Link from 'next/link'
 import { useCallback, useEffect, useRef, useState } from 'react'
 import { getCatalogRegistryRelease } from '../../../features/catalog/catalog-registry-release'
 import type { ApiMode, CatalogItem } from '../../../features/catalog/catalog-source'
 import { useMessages } from '../../../i18n/client'
+import { buttonClasses } from '../../ui/button'
 import { DemoCopyButton } from './demo-guide-content'
 
 type RegistryRelease = RegistryResponse['item']
-type SourceStatus = 'loading' | 'ready' | 'unavailable' | 'mock' | 'restricted'
+type SourceStatus =
+  | 'loading'
+  | 'ready'
+  | 'unavailable'
+  | 'mock'
+  | 'unauthenticated'
+  | 'membership-required'
+
+/** The API refused a Pro source: say why and point to the step that fixes it. */
+export function RestrictedNotice({
+  reason,
+}: {
+  reason: 'unauthenticated' | 'membership-required'
+}) {
+  const m = useMessages().demo.source
+  const signIn = reason === 'unauthenticated'
+  return (
+    <div className="mt-3 flex flex-wrap items-center justify-between gap-3">
+      <p role="status" className="max-w-2xl text-sm leading-6 text-muted-foreground">
+        {signIn ? m.restrictedSignIn : m.restrictedMembership}
+      </p>
+      <Link
+        href={signIn ? '/login' : '/pricing'}
+        className={buttonClasses({ variant: 'primary', size: 'md', className: 'min-h-11' })}
+      >
+        {signIn ? m.signIn : m.viewPricing}
+      </Link>
+    </div>
+  )
+}
 
 export function DemoSourceFiles({ item, sourceMode }: { item: CatalogItem; sourceMode: ApiMode }) {
   const m = useMessages().demo.source
   const [release, setRelease] = useState<RegistryRelease | null>(null)
-  const [status, setStatus] = useState<SourceStatus>(
-    sourceMode === 'mock' ? 'mock' : item.accessTier === 'free' ? 'loading' : 'restricted',
-  )
+  const [status, setStatus] = useState<SourceStatus>(sourceMode === 'mock' ? 'mock' : 'loading')
   const [selectedPath, setSelectedPath] = useState('')
   const requestId = useRef(0)
 
   const loadRelease = useCallback(async () => {
     const currentRequest = ++requestId.current
-    if (sourceMode !== 'live' || item.accessTier !== 'free') {
-      setRelease(null)
-      setStatus(sourceMode === 'mock' ? 'mock' : 'restricted')
-      return
-    }
-
     setRelease(null)
-    setStatus('loading')
-    try {
-      const nextRelease = await getCatalogRegistryRelease(item, sourceMode)
-      if (requestId.current !== currentRequest) return
-      setRelease(nextRelease)
-      setStatus(nextRelease ? 'ready' : 'unavailable')
-    } catch {
-      if (requestId.current !== currentRequest) return
-      setRelease(null)
-      setStatus('unavailable')
-    }
+    setStatus(sourceMode === 'mock' ? 'mock' : 'loading')
+    const result = await getCatalogRegistryRelease(item, sourceMode)
+    if (requestId.current !== currentRequest) return
+    if (result.status === 'ready') setRelease(result.release)
+    setStatus(result.status)
   }, [item, sourceMode])
 
   useEffect(() => {
@@ -75,8 +92,8 @@ export function DemoSourceFiles({ item, sourceMode }: { item: CatalogItem; sourc
         </p>
       ) : status === 'mock' ? (
         <p className="mt-3 text-sm leading-6 text-muted-foreground">{m.mockMode}</p>
-      ) : status === 'restricted' ? (
-        <p className="mt-3 text-sm leading-6 text-muted-foreground">{m.restricted}</p>
+      ) : status === 'unauthenticated' || status === 'membership-required' ? (
+        <RestrictedNotice reason={status} />
       ) : status === 'unavailable' ? (
         <div className="mt-3 flex flex-wrap items-center justify-between gap-3">
           <p role="status" className="max-w-2xl text-sm leading-6 text-muted-foreground">

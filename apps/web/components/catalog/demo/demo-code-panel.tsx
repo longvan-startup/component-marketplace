@@ -3,6 +3,7 @@
 import type { ApiMode, CatalogItem } from '../../../features/catalog/catalog-source'
 import type { DemoGuide } from '../../../features/demo/demo-manifest'
 import { useMessages } from '../../../i18n/client'
+import { InstallCommand } from '../popup/install-command'
 import { DemoGuideContent } from './demo-guide-content'
 import { DemoSourceFiles } from './demo-source-files'
 
@@ -24,6 +25,7 @@ export function DemoCodePanel({
           <p className="mt-2 max-w-3xl text-sm leading-6 text-muted-foreground">{item.summary}</p>
         </header>
         <DemoGuideContent guide={guide} />
+        <InstallCommand item={item} sourceMode={sourceMode} />
         <DemoSourceFiles item={item} sourceMode={sourceMode} />
       </div>
     </div>
