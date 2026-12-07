@@ -1,6 +1,8 @@
 import type { Metadata } from 'next'
 import { Inter } from 'next/font/google'
 import '../globals.css'
+import { AppSplash } from '@/components/layout/splash/app-splash'
+import { SPLASH_INIT_SCRIPT } from '@/components/layout/splash/splash-state'
 import { InlineScript } from '@/components/layout/theme/inline-script'
 import { LocaleProvider } from '@/i18n/client'
 import { LOCALES } from '@/i18n/config'
@@ -38,9 +40,13 @@ export default async function RootLayout({ children }: { children: React.ReactNo
     <html lang={locale} className={inter.variable} suppressHydrationWarning>
       <head>
         <InlineScript html={THEME_INIT_SCRIPT} />
+        <InlineScript html={SPLASH_INIT_SCRIPT} />
       </head>
       <body className="min-h-screen" data-smoke="web">
-        <LocaleProvider locale={locale}>{children}</LocaleProvider>
+        <LocaleProvider locale={locale}>
+          <AppSplash />
+          {children}
+        </LocaleProvider>
       </body>
     </html>
   )

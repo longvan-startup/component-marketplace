@@ -164,3 +164,14 @@ html,
 body {
   overflow-x: clip;
 }
+
+/* First-visit app splash (components/layout/splash/): stays hidden by default
+   and is revealed before first paint only when SPLASH_INIT_SCRIPT sets
+   data-splash="pending" on <html>. */
+.app-splash {
+  display: none;
+}
+
+html[data-splash="pending"] .app-splash {
+  display: flex;
+}
