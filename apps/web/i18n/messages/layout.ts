@@ -21,6 +21,8 @@ const vi = {
   toLight: 'Chuyển sang nền sáng',
   toDark: 'Chuyển sang nền tối',
   language: 'Ngôn ngữ',
+  splashLabel: 'Đang mở Luva UI',
+  splashStatus: 'Đang khởi tạo thư viện…',
   footer: {
     blurb: 'Khám phá các component UI trong thư viện cho dự án của bạn.',
     columns: { product: 'Sản phẩm', company: 'Công ty', resources: 'Tài nguyên' },
@@ -64,6 +66,8 @@ const en: typeof vi = {
   toLight: 'Switch to light theme',
   toDark: 'Switch to dark theme',
   language: 'Language',
+  splashLabel: 'Opening Luva UI',
+  splashStatus: 'Preparing the library…',
   footer: {
     blurb: 'Discover the UI components in our library and use them in your project.',
     columns: { product: 'Product', company: 'Company', resources: 'Resources' },

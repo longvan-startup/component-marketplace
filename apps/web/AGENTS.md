@@ -51,7 +51,7 @@ source file, 10 source files per folder; `components/ui/` stays flat):
 | `app/globals.css` | design tokens in the Tailwind v4 `@theme` block; the dark theme overrides the same names under `:root[data-theme="dark"]` (`lib/theme.ts` selects it) |
 | `components/ui/` | tiny presentational primitives (badge, card) |
 | `components/pricing/` | pricing page only: plan cards, their Free and Pro effects and the expiry note |
-| `components/layout/` | site shell and logo; `nav/` header, search and session; `footer/` footer; `theme/` light and dark switch; `status/` the 404 and error pages |
+| `components/layout/` | site shell and logo; `nav/` header, search and session; `footer/` footer; `theme/` light and dark switch; `status/` the 404 and error pages; `splash/` first-visit app launch screen |
 | `components/home/` | home page only; `hero/` hero text and backdrop, `sections/` the sections below it |
 | `components/account/` | account page pieces; `tokens/` the personal access token card on the security page (list, create, one-time reveal, revoke) |
 | `components/auth/` | auth layout pieces; `forms/` auth forms and social buttons, `showcase/` the dark panel |
