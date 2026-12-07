@@ -13,6 +13,8 @@
 import { type ApiError, apiErrorSchema } from '@marketplace/shared'
 import type { NextFunction, Request, Response } from 'express'
 
+import { formatSafeLogError } from './log-redact'
+
 /** Lỗi "bị ném có ý đồ" từ các tầng ứng dụng (route/service/db). */
 export class ApiHttpError extends Error {
   readonly status: number
@@ -66,7 +68,11 @@ export function errorHandler(
     typeof (error as unknown as { status?: unknown }).status === 'number' &&
     (error as unknown as { status: number }).status === 400
 
+  const hasHttpStatus = typeof (error as unknown as { status?: unknown })?.status === 'number'
+  let responseStatus = 500
+
   if (error instanceof ApiHttpError) {
+    responseStatus = error.status
     sendError(res, {
       code: error.code,
       message: error.message,
@@ -74,15 +80,17 @@ export function errorHandler(
       ...(error.details ? { details: error.details } : {}),
     })
   } else if (malformed) {
+    responseStatus = 400
     sendError(res, {
       code: 'INVALID_JSON',
       message: 'Request body must be valid JSON',
       status: 400,
     })
-  } else if (typeof (error as unknown as { status?: unknown }).status === 'number') {
+  } else if (hasHttpStatus) {
     // Express internal status errors (payload too large, ...) — generic message
     const status = (error as unknown as { status: number }).status
     if (status >= 400 && status < 500) {
+      responseStatus = status
       sendError(res, { code: 'REQUEST_ERROR', message: 'Request failed validation', status })
     } else {
       sendError(res, { code: 'INTERNAL_ERROR', message: 'Internal server error', status: 500 })
@@ -91,16 +99,17 @@ export function errorHandler(
     sendError(res, { code: 'INTERNAL_ERROR', message: 'Internal server error', status: 500 })
   }
 
-  // Log server-side duy nhất 1 lần (KHÔNG qua HTTP response). Stack chỉ cả
-  // chi tiết nội bộ — prod: không in stack, không in giá trị env.
-  console.error('[api] request error', {
-    handled: error instanceof ApiHttpError,
-    message: error instanceof Error ? error.message : String(error),
-    stack:
-      process.env.NODE_ENV === 'production'
-        ? undefined
-        : error instanceof Error
-          ? error.stack
-          : undefined,
-  })
+  // Log server-side duy nhất 1 lần (KHÔNG qua HTTP response).
+  // Production: chỉ metadata allowlist; dev/test: message/stack/cause đã redact.
+  console.error(
+    '[api] request error',
+    formatSafeLogError(error, {
+      isProduction: process.env.NODE_ENV === 'production',
+      status: responseStatus,
+      isApiHttpError: error instanceof ApiHttpError,
+      apiErrorCode: error instanceof ApiHttpError ? error.code : undefined,
+      isMalformedJson: malformed,
+      hasHttpStatus,
+    }),
+  )
 }
