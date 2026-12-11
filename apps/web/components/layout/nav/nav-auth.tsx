@@ -4,12 +4,14 @@
  * NavAuth — the session-aware right end of the desktop NavBar. Reads the
  * Better Auth session once on mount (the cookie is HTTP-only, so only the
  * API can tell us who is signed in) and swaps the Đăng nhập / Đăng ký links
- * for the user's name + Đăng xuất. Signed-out is the render before the
- * session resolves, so there is no layout jump for anonymous visitors.
+ * for one avatar button with a menu (UserMenu). Signed-out is the render
+ * before the session resolves, so there is no layout jump for anonymous
+ * visitors.
  */
 import Link from 'next/link'
 import { useMessages } from '../../../i18n/client'
-import { Button, buttonClasses } from '../../ui/button'
+import { buttonClasses } from '../../ui/button'
+import { UserMenu } from './menus/user-menu'
 import { NAV_ACTIONS } from './nav-items'
 import { useNavSession } from './nav-session'
 
@@ -18,28 +20,7 @@ export function NavAuth() {
   const m = useMessages().layout
 
   if (user) {
-    return (
-      <div className="flex items-center gap-3">
-        <span className="max-w-40 truncate text-sm font-medium text-foreground">
-          {user.name || user.email}
-        </span>
-        <Link
-          href="/account/security"
-          className={buttonClasses({ variant: 'ghost', size: 'sm', className: 'min-h-11' })}
-        >
-          {m.security}
-        </Link>
-        <Button
-          variant="ghost"
-          size="sm"
-          className="min-h-11"
-          loading={pendingAction !== null}
-          onClick={() => void signOut()}
-        >
-          {m.signOut}
-        </Button>
-      </div>
-    )
+    return <UserMenu user={user} busy={pendingAction !== null} onSignOut={() => void signOut()} />
   }
 
   return (

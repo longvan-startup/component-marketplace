@@ -1,7 +1,6 @@
 /** Account security page. */
 const vi = {
   metaTitle: 'Bảo mật tài khoản',
-  eyebrow: 'Tài khoản',
   title: 'Bảo mật',
   wrongCurrent: 'Mật khẩu hiện tại không đúng.',
   newTooShort: 'Mật khẩu mới cần có ít nhất 8 ký tự.',
@@ -42,11 +41,25 @@ const vi = {
   planCancelConfirm: 'Xác nhận hủy gói',
   planCancelFailed: 'Chưa hủy được gói. Vui lòng thử lại.',
   planCanceled: 'Gói đã hủy và sẽ không gia hạn.',
+  profileMetaTitle: 'Hồ sơ',
+  profileChecking: 'Đang tải hồ sơ…',
+  profileSignIn: 'Đăng nhập để xem hồ sơ của bạn.',
+  verified: 'Đã xác minh',
+  unverified: 'Chưa xác minh',
+  settingsTitle: 'Cài đặt tài khoản',
+  nameLabel: 'Họ và tên',
+  emailLabel: 'Email',
+  settingsNote: 'Đổi tên và ảnh đại diện sẽ có ở đây sớm.',
+  securityLink: 'Mật khẩu và bảo mật',
+  securityIntro: 'Mật khẩu, phiên đăng nhập và token truy cập của bạn.',
+  backToAccount: 'Về trang tài khoản',
+  navPassword: 'Mật khẩu',
+  navTokens: 'Token truy cập',
+  sectionsLabel: 'Các mục bảo mật',
 }
 
 const en: typeof vi = {
   metaTitle: 'Account security',
-  eyebrow: 'Account',
   title: 'Security',
   wrongCurrent: 'The current password is wrong.',
   newTooShort: 'The new password needs at least 8 characters.',
@@ -86,6 +99,21 @@ const en: typeof vi = {
   planCancelConfirm: 'Confirm cancel',
   planCancelFailed: 'The plan could not be canceled. Please try again.',
   planCanceled: 'The plan is canceled and will not renew.',
+  profileMetaTitle: 'Profile',
+  profileChecking: 'Loading your profile…',
+  profileSignIn: 'Sign in to see your profile.',
+  verified: 'Verified',
+  unverified: 'Not verified',
+  settingsTitle: 'Account settings',
+  nameLabel: 'Full name',
+  emailLabel: 'Email',
+  settingsNote: 'Changing your name and photo here is coming soon.',
+  securityLink: 'Password and security',
+  securityIntro: 'Your password, sign-in sessions and access tokens.',
+  backToAccount: 'Back to your account',
+  navPassword: 'Password',
+  navTokens: 'Access tokens',
+  sectionsLabel: 'Security sections',
 }
 
 export const account = { vi, en }

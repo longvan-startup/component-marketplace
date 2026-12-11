@@ -10,6 +10,8 @@ import {
   validateNewPassword,
 } from '../../../features/auth/form-validation'
 import { useMessages } from '../../../i18n/client'
+import { IconDevices, IconKey } from '../../account/account-icons'
+import { SectionHeading } from '../../account/section-heading'
 import { useNavSession } from '../../layout/nav/nav-session'
 import { Button, buttonClasses } from '../../ui/button'
 import { Card } from '../../ui/card'
@@ -144,14 +146,14 @@ export function SecuritySettings({ apiMode }: { apiMode: ApiMode }) {
 
   return (
     <div className="flex flex-col gap-5">
-      <Card className="p-5 sm:p-6">
-        <section aria-labelledby="change-password-heading">
-          <header className="mb-5">
-            <h2 id="change-password-heading" className="text-lg font-semibold tracking-tight">
-              {m.changeTitle}
-            </h2>
-            <p className="mt-1 text-sm text-muted-foreground">{m.changeNote}</p>
-          </header>
+      <Card className="scroll-mt-24 p-5 sm:p-6" id="password">
+        <section aria-labelledby="change-password-heading" className="flex flex-col gap-6">
+          <SectionHeading
+            id="change-password-heading"
+            icon={<IconKey />}
+            title={m.changeTitle}
+            note={m.changeNote}
+          />
 
           <form onSubmit={submitPasswordChange} noValidate className="flex flex-col gap-5">
             <Field label={m.current} htmlFor={currentPasswordId} error={errors.current}>
@@ -218,14 +220,14 @@ export function SecuritySettings({ apiMode }: { apiMode: ApiMode }) {
         </section>
       </Card>
 
-      <Card className="p-5 sm:p-6">
-        <section aria-labelledby="sign-out-everywhere-heading">
-          <header className="mb-4">
-            <h2 id="sign-out-everywhere-heading" className="text-lg font-semibold tracking-tight">
-              {m.sessions}
-            </h2>
-            <p className="mt-1 text-sm text-muted-foreground">{m.sessionsNote}</p>
-          </header>
+      <Card className="scroll-mt-24 p-5 sm:p-6" id="sessions">
+        <section aria-labelledby="sign-out-everywhere-heading" className="flex flex-col gap-5">
+          <SectionHeading
+            id="sign-out-everywhere-heading"
+            icon={<IconDevices />}
+            title={m.sessions}
+            note={m.sessionsNote}
+          />
           {confirmingSignOutEverywhere ? (
             <div className="flex flex-col items-start gap-3">
               <p className="text-sm font-medium">{m.askAll}</p>

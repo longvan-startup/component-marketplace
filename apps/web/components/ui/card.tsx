@@ -9,13 +9,17 @@ export function Card({
   children,
   className = '',
   interactive = false,
+  id,
 }: {
   children: ReactNode
   className?: string
   interactive?: boolean
+  /** For in-page links to the card. */
+  id?: string
 }) {
   return (
     <div
+      id={id}
       className={`rounded-card border border-border bg-card ${interactive ? 'transition-colors hover:border-primary focus-within:border-primary' : ''} ${className}`}
     >
       {children}
