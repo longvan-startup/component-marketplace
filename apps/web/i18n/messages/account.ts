@@ -31,6 +31,17 @@ const vi = {
   cancel: 'Hủy',
   signOutAll: 'Đăng xuất mọi thiết bị',
   retry: 'Thử lại',
+  planTitle: 'Gói thành viên',
+  planChecking: 'Đang kiểm tra gói…',
+  planUnavailable: 'Chưa tải được gói của bạn. Hãy thử lại.',
+  planFree: 'Bạn đang dùng gói Free.',
+  planPro: 'Bạn đang dùng gói Pro.',
+  planSeePlans: 'Xem gói thành viên',
+  planCancel: 'Hủy gói Pro',
+  planCancelAsk: 'Hủy gói Pro? Bạn vẫn dùng được đến hết kỳ hiện tại.',
+  planCancelConfirm: 'Xác nhận hủy gói',
+  planCancelFailed: 'Chưa hủy được gói. Vui lòng thử lại.',
+  planCanceled: 'Gói đã hủy và sẽ không gia hạn.',
 }
 
 const en: typeof vi = {
@@ -64,6 +75,17 @@ const en: typeof vi = {
   cancel: 'Cancel',
   signOutAll: 'Sign out everywhere',
   retry: 'Try again',
+  planTitle: 'Membership plan',
+  planChecking: 'Checking your plan…',
+  planUnavailable: 'Your plan could not load. Try again.',
+  planFree: 'You are on the Free plan.',
+  planPro: 'You are on the Pro plan.',
+  planSeePlans: 'View membership plans',
+  planCancel: 'Cancel Pro plan',
+  planCancelAsk: 'Cancel the Pro plan? You keep access until the end of this period.',
+  planCancelConfirm: 'Confirm cancel',
+  planCancelFailed: 'The plan could not be canceled. Please try again.',
+  planCanceled: 'The plan is canceled and will not renew.',
 }
 
 export const account = { vi, en }

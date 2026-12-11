@@ -14,6 +14,18 @@ const vi = {
   keepsBody: 'Code Pro đã cài vẫn dùng được.',
   stops: 'Tạm dừng',
   stopsBody: 'Không cài hay kéo bản Pro mới.',
+  checking: 'Đang kiểm tra gói…',
+  currentPlan: 'Gói hiện tại',
+  inPro: 'Đã gồm trong Pro',
+  signInForPro: 'Đăng nhập để dùng Pro',
+  upgrade: 'Nâng cấp lên Pro',
+  upgrading: 'Đang nâng cấp…',
+  upgradeNote: 'Bản mô phỏng, không thu tiền thật.',
+  proUntil: (date: string) => `Pro đến ${date}`,
+  canceledUntil: (date: string) => `Đã hủy, còn dùng đến ${date}`,
+  sessionExpired: 'Phiên đã hết hạn. Hãy đăng nhập lại.',
+  planConflict: 'Gói đang dùng chu kỳ khác nên chưa đổi được.',
+  actionFailed: 'Chưa thực hiện được. Vui lòng thử lại.',
 }
 
 const en: typeof vi = {
@@ -31,6 +43,18 @@ const en: typeof vi = {
   keepsBody: 'Installed Pro code still works.',
   stops: 'Paused',
   stopsBody: 'No new Pro installs or pulls.',
+  checking: 'Checking your plan…',
+  currentPlan: 'Current plan',
+  inPro: 'Included in Pro',
+  signInForPro: 'Sign in to use Pro',
+  upgrade: 'Upgrade to Pro',
+  upgrading: 'Upgrading…',
+  upgradeNote: 'A simulation, no real charge.',
+  proUntil: (date: string) => `Pro until ${date}`,
+  canceledUntil: (date: string) => `Canceled, active until ${date}`,
+  sessionExpired: 'Your session has expired. Sign in again.',
+  planConflict: 'Your plan uses a different billing cycle, so it cannot change yet.',
+  actionFailed: 'That did not go through. Please try again.',
 }
 
 export const pricing = { vi, en }

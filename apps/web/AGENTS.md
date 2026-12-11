@@ -53,7 +53,8 @@ source file, 10 source files per folder; `components/ui/` stays flat):
 | `components/pricing/` | pricing page only: plan cards, their Free and Pro effects and the expiry note |
 | `components/layout/` | site shell and logo; `nav/` header, search trigger and session; `search/` Search modal popup and result list; `footer/` footer; `theme/` light and dark switch; `status/` the 404 and error pages; `splash/` first-visit app launch screen |
 | `components/home/` | home page only; `hero/` hero text and backdrop, `sections/` featured card, carousel, category fan, Pro banner and Why grid, `cinema/` scroll manifesto, 3D video loop and sand portraits |
-| `components/account/` | account page pieces; `tokens/` the personal access token card on the security page (list, create, one-time reveal, revoke) |
+| `components/account/` | account page pieces; `tokens/` the personal access token card on the security page (list, create, one-time reveal, revoke); `membership/` the plan card (current plan, two-step cancel) |
+| `components/membership/` | the plan provider and `useMembership()` hook shared by the pricing buttons and the account card |
 | `components/auth/` | auth layout pieces; `forms/` auth forms and social buttons, `showcase/` the dark panel |
 | `components/catalog/` | catalog card and skeleton; `gallery/` the `/components` explorer, live filters, uniform cards and stages; `demo/` live demo, popup bench and knobs; `popup/` the popup's tabs, heading, details, shadcn install command and iframe sync |
 | `components/effects/` | decorative effects shared by more than one area (bubbles, pressable dots) |
