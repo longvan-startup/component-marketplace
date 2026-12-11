@@ -26,6 +26,7 @@ const PAGES = [
   '/register',
   '/forgot-password',
   '/reset-password',
+  '/account',
   '/account/security',
   '/verify-email/success?error=x',
   '/page-that-does-not-exist',

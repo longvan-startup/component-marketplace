@@ -9,6 +9,8 @@ import { AuthStatusBanner } from '../../auth/auth-status-banner'
 import { useNavSession } from '../../layout/nav/nav-session'
 import { Button } from '../../ui/button'
 import { Card } from '../../ui/card'
+import { IconCode } from '../account-icons'
+import { SectionHeading } from '../section-heading'
 import { TokenCreateForm } from './token-create-form'
 import { TokenList } from './token-list'
 import { TokenReveal } from './token-reveal'
@@ -48,14 +50,9 @@ export function TokenSettings({ apiMode }: { apiMode: ApiMode }) {
   if (!signedIn) return null
 
   return (
-    <Card className="p-5 sm:p-6">
+    <Card className="scroll-mt-24 p-5 sm:p-6" id="tokens">
       <section aria-labelledby="tokens-heading" className="flex flex-col gap-5">
-        <header>
-          <h2 id="tokens-heading" className="text-lg font-semibold tracking-tight">
-            {m.title}
-          </h2>
-          <p className="mt-1 text-sm text-muted-foreground">{m.note}</p>
-        </header>
+        <SectionHeading id="tokens-heading" icon={<IconCode />} title={m.title} note={m.note} />
 
         {plainToken ? (
           <TokenReveal token={plainToken} onDone={() => setPlainToken(null)} />
