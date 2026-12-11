@@ -10,6 +10,7 @@ import { authForms } from './auth-forms'
 import { catalog } from './catalog'
 import { common } from './common'
 import { demo } from './demo'
+import { demoGuides } from './demo-guides'
 import { home } from './home'
 import { layout } from './layout'
 import { pricing } from './pricing'
@@ -23,6 +24,7 @@ export function messagesFor(locale: Locale) {
     catalog: catalog[locale],
     common: common[locale],
     demo: demo[locale],
+    demoGuides: demoGuides[locale],
     home: home[locale],
     layout: layout[locale],
     pricing: pricing[locale],

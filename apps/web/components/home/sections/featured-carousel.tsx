@@ -20,26 +20,21 @@ import { CarouselArrows } from './carousel-arrows'
 
 type Gsap = GsapScopeApi['gsap']
 
-/* A card cut off by the row's edge swings away like a door: it shrinks, fades
-   and turns around its inner edge by up to TURN_DEG. A card that is fully in view
-   rests flat. As the row moves, cards swing open as they arrive. */
+/* Edge cards swing like a door (shrink/fade/turn up to TURN_DEG); full-view cards rest flat. */
 const TURN_DEG = 14
 const SHRINK = 0.1
 const FADE = 0.45
 const SETTLE_S = 0.3
 const PERSPECTIVE = 900
 
-/* The loop: the row drifts left at DRIFT_PX_S and never stops at an end, because
-   the cards are listed twice and the row jumps back by one list length, which
-   looks the same. It eases to a halt when the mouse arrives and eases back up
-   when it leaves. An arrow moves it by one card. */
+/* Endless loop: cards list twice and jump back by one list length; hovers pause, arrows step. */
 const DRIFT_PX_S = 36
 const HOLD_S = 0.5
 const RESUME_S = 0.9
 const STEP_S = 0.8
 /* Dragging: a pointer must move this far before it counts as a drag and not a
    click, and a flick glides on for FLICK_S after release. */
-const DRAG_SLOP_PX = 5
+const DRAG_SLOP_PX = 9
 const FLICK_S = 0.8
 /* Fewer cards than this would not fill the row twice over, so no loop. */
 const LOOP_MIN_CARDS = 4
@@ -48,10 +43,7 @@ const LOOP_MIN_CARDS = 4
    one is always peeking in. */
 const ITEM_CLASS = 'min-w-0 shrink-0 basis-[80%] snap-start sm:basis-[44%] lg:basis-[28%]'
 
-/* The featured row. Without script, or under prefers-reduced-motion, it is an
-   ordinary row you scroll sideways with touch, wheel or keys, snapping to cards,
-   with the arrows paging it. With motion on and enough cards, GSAP turns it into
-   an endless loop that drifts on its own. Each child is one card. */
+/* Featured row: native scroll under reduced-motion; GSAP endless loop when motion is on. */
 export function FeaturedCarousel({
   heading,
   children,
@@ -197,6 +189,10 @@ export function FeaturedCarousel({
       render()
     }
     measure()
+    /* Keep the duplicate copy out of Tab order while allowing pointer clicks. */
+    for (const el of list.querySelectorAll<HTMLElement>('[data-carousel-copy] :is(button, a)')) {
+      el.tabIndex = -1
+    }
     const resize = new ResizeObserver(measure)
     resize.observe(view)
 
@@ -216,6 +212,7 @@ export function FeaturedCarousel({
        wheel is left alone, so the page still scrolls. Not passive, to be able to
        stop the browser's own sideways scroll and back-swipe. */
     const onWheel = (event: WheelEvent) => {
+      if (event.target instanceof Element && event.target.closest('dialog')) return
       if (Math.abs(event.deltaX) <= Math.abs(event.deltaY)) return
       event.preventDefault()
       glideRef.current?.kill()
@@ -258,6 +255,7 @@ export function FeaturedCarousel({
     }
     const onDown = (event: PointerEvent) => {
       if (event.pointerType === 'mouse' && event.button !== 0) return
+      if (event.target instanceof Element && event.target.closest('dialog')) return
       glideRef.current?.kill()
       busy.current = false
       grabbing.current = true
@@ -323,42 +321,41 @@ export function FeaturedCarousel({
         if (!hovering.current) hold(false)
       }}
     >
-      <div className="flex items-end justify-between gap-4">
-        {heading}
+      {heading}
+      <div className="relative">
+        <div
+          ref={viewRef}
+          onScroll={looping ? undefined : onScroll}
+          className={`-my-4 py-4 ${
+            looping
+              ? 'touch-pan-y select-none overflow-hidden'
+              : 'snap-x snap-mandatory overflow-x-auto [scrollbar-width:none] [&::-webkit-scrollbar]:hidden'
+          }`}
+        >
+          <ul ref={listRef} className="relative flex gap-6">
+            {cards.map((card) => (
+              <li key={isValidElement(card) ? card.key : undefined} className={ITEM_CLASS}>
+                {card}
+              </li>
+            ))}
+            {looping &&
+              cards.map((card) => (
+                <li
+                  key={`copy-${isValidElement(card) ? card.key : ''}`}
+                  aria-hidden="true"
+                  data-carousel-copy=""
+                  className={ITEM_CLASS}
+                >
+                  {card}
+                </li>
+              ))}
+          </ul>
+        </div>
         <CarouselArrows
           atStart={!looping && atEdge.start}
           atEnd={!looping && atEdge.end}
           onStep={step}
         />
-      </div>
-      <div
-        ref={viewRef}
-        onScroll={looping ? undefined : onScroll}
-        className={`-my-4 py-4 ${
-          looping
-            ? 'touch-pan-y select-none overflow-hidden'
-            : 'snap-x snap-mandatory overflow-x-auto [scrollbar-width:none] [&::-webkit-scrollbar]:hidden'
-        }`}
-      >
-        <ul ref={listRef} className="relative flex gap-6">
-          {cards.map((card) => (
-            <li key={isValidElement(card) ? card.key : undefined} className={ITEM_CLASS}>
-              {card}
-            </li>
-          ))}
-          {looping
-            ? cards.map((card) => (
-                <li
-                  key={`copy-${isValidElement(card) ? card.key : ''}`}
-                  aria-hidden="true"
-                  inert
-                  className={ITEM_CLASS}
-                >
-                  {card}
-                </li>
-              ))
-            : null}
-        </ul>
       </div>
     </section>
   )

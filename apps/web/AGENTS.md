@@ -51,15 +51,16 @@ source file, 10 source files per folder; `components/ui/` stays flat):
 | `app/globals.css` | design tokens in the Tailwind v4 `@theme` block; the dark theme overrides the same names under `:root[data-theme="dark"]` (`lib/theme.ts` selects it) |
 | `components/ui/` | tiny presentational primitives (badge, card) |
 | `components/pricing/` | pricing page only: plan cards, their Free and Pro effects and the expiry note |
-| `components/layout/` | site shell and logo; `nav/` header, search and session; `footer/` footer; `theme/` light and dark switch; `status/` the 404 and error pages; `splash/` first-visit app launch screen |
-| `components/home/` | home page only; `hero/` hero text and backdrop, `sections/` the sections below it |
+| `components/layout/` | site shell and logo; `nav/` header, search trigger and session; `search/` Search modal popup and result list; `footer/` footer; `theme/` light and dark switch; `status/` the 404 and error pages; `splash/` first-visit app launch screen |
+| `components/home/` | home page only; `hero/` hero text and backdrop, `sections/` featured card, carousel, category fan, Pro banner and Why grid, `cinema/` scroll manifesto, 3D video loop and sand portraits |
 | `components/account/` | account page pieces; `tokens/` the personal access token card on the security page (list, create, one-time reveal, revoke) |
 | `components/auth/` | auth layout pieces; `forms/` auth forms and social buttons, `showcase/` the dark panel |
-| `components/catalog/` | catalog card and skeleton; `demo/` live demo, popup bench and knobs; `popup/` the popup's tabs, heading, details, shadcn install command and iframe sync |
+| `components/catalog/` | catalog card and skeleton; `gallery/` the `/components` explorer, live filters, uniform cards and stages; `demo/` live demo, popup bench and knobs; `popup/` the popup's tabs, heading, details, shadcn install command and iframe sync |
 | `components/effects/` | decorative effects shared by more than one area (bubbles, pressable dots) |
 | `features/<name>/` | feature data layer — `<name>-source.ts` = the ONLY data access point of a feature |
 | `lib/api-client.ts` | typed HTTP client + per-runtime base URL (`API_URL_INTERNAL` binding on the server, `NEXT_PUBLIC_API_URL` in the browser, same-origin `/api` default per root `vercel.json` rewrites) |
-| `lib/gsap.ts` | GSAP entry `useGsapScope` — client islands only, scoped `gsap.context` auto-revert cleanup, reduced-motion enforced; onboarding guide: `apps/web/README.md` |
+| `lib/gsap.ts` | GSAP entry `useGsapScope` — client islands only, scoped `gsap.context` + cleanup auto-revert, reduced-motion enforced; onboarding guide: `apps/web/README.md` |
+| `lib/viewport-motion.ts` | `observeMotion()` viewport + tab-visibility pause/resume gate for looping GSAP animations |
 | `README.md` | newcomer onboarding — stack versions, structure, data flow & envs, animation pattern, known gotchas |
 | `mocks/` | fixtures mirroring the proposed shared contract |
 
@@ -124,6 +125,15 @@ Issue theo dõi: #286, **luôn mở**.
   for one component.
 - Exported provider and hook functions carry JSDoc with `@param`, `@returns`
   and `@throws`, matching `nav-session.tsx`.
+
+## Runtime performance & ops (DevOps mindset)
+
+Code only counts when it runs fast, light, and clean in production:
+
+- **Minimize network fan-out:** fetch a screen's data in the fewest requests possible. When the active slice is already loaded (e.g., `/components`), run filtering, tab switching, and live search client-side with zero page reloads and silent URL sync (`history.replaceState`).
+- **Zero idle CPU/GPU burn:** every looping animation (GSAP, canvas, `<video>`) must pause when scrolled off-screen or when `document.hidden` is true — wire GSAP loops through `observeMotion()` (`lib/viewport-motion.ts`) returned from `useGsapScope` so observers and listeners clean up on unmount. Always honor `prefers-reduced-motion`.
+- **Lean compositor & bundle:** avoid stacking `backdrop-blur` across repeated cards/badges, avoid `transition-all` (animate GPU properties `transform`/`opacity` or narrow property lists only), promote moving blurred layers with `will-change-transform`, `lazy()` heavy dialogs/panels, and keep static media in `public/` compressed and lazy-loaded.
+- **Verify on production builds:** validate UI changes against `API_MODE=mock bun run build:web` + `next start` (not dev server alone) with zero console/runtime errors, zero mobile horizontal overflow, and clean `check:lines` parity.
 
 <!-- BEGIN:nextjs-agent-rules -->
 

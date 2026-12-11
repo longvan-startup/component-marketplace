@@ -22,7 +22,12 @@ export interface VipPointer {
 
 const TILT_DEG = 7
 
-export function playVip(gsap: GsapScopeApi['gsap'], parts: VipParts): VipPointer {
+export function playVip(
+  gsap: GsapScopeApi['gsap'],
+  parts: VipParts,
+  options: { tiltDeg?: number } = {},
+): VipPointer {
+  const tiltDeg = options.tiltDeg ?? TILT_DEG
   gsap.to(parts.beam, { rotation: 360, duration: 4.5, ease: 'none', repeat: -1 })
   gsap.fromTo(
     parts.halo,
@@ -70,8 +75,8 @@ export function playVip(gsap: GsapScopeApi['gsap'], parts: VipParts): VipPointer
 
   return {
     move: (x, y, width, height) => {
-      tiltX((0.5 - y / height) * TILT_DEG)
-      tiltY((x / width - 0.5) * TILT_DEG)
+      tiltX((0.5 - y / height) * tiltDeg)
+      tiltY((x / width - 0.5) * tiltDeg)
       spotX(x)
       spotY(y)
       gsap.to(parts.spot, { opacity: 1, duration: 0.25, overwrite: 'auto' })

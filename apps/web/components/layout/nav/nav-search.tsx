@@ -1,124 +1,32 @@
 'use client'
 
 /**
- * Desktop header search. Shows only a search icon; a click opens the field
- * with GSAP, focuses it, and closes again on Esc, on a click away with an empty
- * field, or when the field is left empty. Submitting is a plain GET to the
- * catalog. Reduced motion skips the tween and switches at once.
+ * Compact desktop header search trigger. Recesses briefly while the modal lifts
+ * out and expands symmetrically into the Search popup box.
  */
-import { type FormEvent, useLayoutEffect, useRef, useState } from 'react'
+import { useRef } from 'react'
 import { useMessages } from '../../../i18n/client'
-import { type GsapScopeApi, prefersReducedMotion, useGsapScope } from '../../../lib/gsap'
-import { IconButton } from '../../ui/icon-button'
 import { IconSearch } from '../../ui/icons'
-
-const ICON_WIDTH = 44
-const OPEN_WIDTH = 360
-const OPEN_S = 0.7
-const CLOSE_S = 0.5
+import { useNavSearch } from '../search/search-context'
 
 export function NavSearch({ className = '' }: { className?: string }) {
-  const [open, setOpen] = useState(false)
+  const triggerRef = useRef<HTMLButtonElement>(null)
+  const { open, openSearch } = useNavSearch()
   const m = useMessages().layout
-  const boxRef = useRef<HTMLDivElement>(null)
-  const inputRef = useRef<HTMLInputElement>(null)
-  const formRef = useRef<HTMLFormElement>(null)
-  const gsapRef = useRef<GsapScopeApi['gsap'] | null>(null)
-  /* Which way the next width change goes, so the layout effect knows what to animate. */
-  const pending = useRef<'open' | 'close' | null>(null)
-
-  useGsapScope(boxRef, ({ gsap }) => {
-    gsapRef.current = gsap
-  })
-
-  /* After the field mounts, animate it open and focus it. */
-  useLayoutEffect(() => {
-    if (pending.current !== 'open') return
-    pending.current = null
-    const box = boxRef.current
-    if (!box) return
-    const gsap = gsapRef.current
-    if (gsap && !prefersReducedMotion()) {
-      gsap.fromTo(
-        box,
-        { width: ICON_WIDTH },
-        { width: OPEN_WIDTH, duration: OPEN_S, ease: 'power2.inOut' },
-      )
-    } else {
-      box.style.width = `${OPEN_WIDTH}px`
-    }
-    inputRef.current?.focus({ preventScroll: true })
-  })
-
-  function expand() {
-    if (open) return
-    pending.current = 'open'
-    setOpen(true)
-  }
-
-  function collapse() {
-    if (!open) return
-    const box = boxRef.current
-    const gsap = gsapRef.current
-    const done = () => {
-      formRef.current?.reset()
-      setOpen(false)
-    }
-    if (box && gsap && !prefersReducedMotion()) {
-      gsap.to(box, { width: ICON_WIDTH, duration: CLOSE_S, ease: 'power2.inOut', onComplete: done })
-    } else {
-      if (box) box.style.width = `${ICON_WIDTH}px`
-      done()
-    }
-  }
-
-  function onKeyDown(event: React.KeyboardEvent<HTMLInputElement>) {
-    if (event.key === 'Escape') {
-      event.preventDefault()
-      collapse()
-    }
-  }
-
-  function onBlur(event: React.FocusEvent<HTMLInputElement>) {
-    if (!event.currentTarget.value) collapse()
-  }
-
-  function onSubmit(event: FormEvent<HTMLFormElement>) {
-    /* a plain GET form: let the browser navigate to /components?q=… */
-    if (!inputRef.current?.value.trim()) event.preventDefault()
-  }
 
   return (
-    <div
-      ref={boxRef}
-      style={{ width: ICON_WIDTH }}
-      className={`flex h-11 shrink-0 items-center overflow-hidden rounded-badge ${open ? 'border border-border bg-card focus-within:border-ring focus-within:ring-1 focus-within:ring-ring' : ''} ${className}`}
+    <button
+      ref={triggerRef}
+      type="button"
+      aria-haspopup="dialog"
+      aria-expanded={open}
+      onClick={() => openSearch({ originRef: triggerRef, viaKeyboard: false })}
+      className={`relative inline-flex h-8 min-w-8 shrink-0 items-center justify-center gap-1.5 rounded-badge border border-border bg-card/90 px-2.5 text-xs font-medium text-muted-foreground transition-all duration-200 after:absolute after:-inset-x-1 after:-inset-y-1.5 hover:border-primary/60 hover:text-foreground focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring active:scale-[0.96] ${
+        open ? 'pointer-events-none scale-90 opacity-0' : 'scale-100 opacity-100'
+      } ${className}`}
     >
-      <IconButton
-        label={open ? m.closeSearch : m.openSearch}
-        onClick={open ? collapse : expand}
-        className="shrink-0"
-      >
-        <IconSearch />
-      </IconButton>
-      <form
-        ref={formRef}
-        action="/components"
-        method="get"
-        onSubmit={onSubmit}
-        inert={!open}
-        className={`flex h-full min-w-0 flex-1 items-center pr-3 ${open ? '' : 'invisible'}`}
-      >
-        <input
-          ref={inputRef}
-          type="search"
-          name="q"
-          aria-label={m.searchComponents}
-          onKeyDown={onKeyDown}
-          onBlur={onBlur}
-          className="h-full min-w-0 flex-1 bg-transparent text-base text-foreground outline-none"
-        />
-      </form>
-    </div>
+      <IconSearch className="size-3.5 shrink-0" />
+      <span className="sr-only xl:not-sr-only">{m.search.triggerLabel}</span>
+    </button>
   )
 }

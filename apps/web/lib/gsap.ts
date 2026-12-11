@@ -70,7 +70,7 @@ export interface GsapScopeApi {
  */
 export function useGsapScope(
   scopeRef: RefObject<HTMLElement | null>,
-  setup: (api: GsapScopeApi) => void,
+  setup: (api: GsapScopeApi) => (() => void) | undefined,
 ): void {
   // Latest-ref pattern: parents may pass an inline arrow (new identity every
   // render) WITHOUT restarting animations — the effect below runs once per
@@ -87,8 +87,9 @@ export function useGsapScope(
     // Accessibility first: no tween is ever created for reduced-motion users.
     if (prefersReducedMotion()) return
 
+    let cleanup: (() => void) | undefined
     const context = gsap.context(() => {
-      setupRef.current({
+      const result = setupRef.current({
         gsap,
         q: <T extends Element = Element>(selector: string): T | null =>
           node.querySelector<T>(selector),
@@ -96,9 +97,11 @@ export function useGsapScope(
           Array.from(node.querySelectorAll<T>(selector)),
         scope: node,
       })
+      if (typeof result === 'function') cleanup = result
     }, node)
 
     return () => {
+      cleanup?.()
       context.revert()
     }
     // Runs once per island mount — a changed setupREF identity only updates
