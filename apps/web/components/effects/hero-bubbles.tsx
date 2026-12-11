@@ -2,6 +2,7 @@
 
 import { type CSSProperties, useLayoutEffect, useRef, useState } from 'react'
 import { useGsapScope } from '../../lib/gsap'
+import { observeMotion } from '../../lib/viewport-motion'
 import { type Bubble, driftPath, makeBubbles } from './hero-bubble-motion'
 
 /* One GSAP tween per step of the drift path. A shorter step follows the bounces
@@ -38,6 +39,7 @@ function BubbleLayer({ bubbles }: { bubbles: Bubble[] }) {
     const section = scope.closest('section, aside')
     if (!section) return
     const bounds = section.getBoundingClientRect()
+    const anims: gsap.core.Animation[] = []
     qa<HTMLElement>('.hero-bubble').forEach((el, index) => {
       const bubble = bubbles[index]
       if (!bubble) return
@@ -57,6 +59,22 @@ function BubbleLayer({ bubbles }: { bubbles: Bubble[] }) {
         },
       )
       swell.time(-bubble.pulseDelay)
+      anims.push(swell)
+
+      /* slow gentle tilt so the Luva blocks float like translucent 3D cubes */
+      anims.push(
+        gsap.fromTo(
+          el,
+          { rotation: bubble.rotate },
+          {
+            rotation: bubble.rotate + bubble.rotateDelta,
+            duration: bubble.rotateDuration,
+            yoyo: true,
+            repeat: -1,
+            ease: 'sine.inOut',
+          },
+        ),
+      )
 
       /* drift: x and y are offsets from the CSS left and top, so start at 0 */
       const path = driftPath(bounds.width, bounds.height, bubble, startX, startY, PATH_S, STEP_S)
@@ -64,7 +82,9 @@ function BubbleLayer({ bubbles }: { bubbles: Bubble[] }) {
       for (const point of path) {
         drift.to(el, { x: point.x - startX, y: point.y - startY, duration: STEP_S, ease: 'none' })
       }
+      anims.push(drift)
     })
+    return observeMotion(section, anims)
   })
 
   return (
@@ -72,14 +92,16 @@ function BubbleLayer({ bubbles }: { bubbles: Bubble[] }) {
       {bubbles.map((bubble) => (
         <span
           key={`${bubble.left}-${bubble.top}`}
-          className="hero-bubble absolute rounded-full opacity-60 blur-[28px]"
+          className="hero-bubble absolute opacity-55 blur-[16px] will-change-transform"
           style={
             {
               left: `${bubble.left}%`,
               top: `${bubble.top}%`,
               width: bubble.size,
               height: bubble.size,
-              backgroundColor: bubble.color,
+              borderRadius: Math.round(bubble.size * 0.22),
+              transform: `rotate(${bubble.rotate}deg)`,
+              backgroundImage: `linear-gradient(135deg, color-mix(in srgb, ${bubble.color} 90%, white 22%), ${bubble.color} 56%, color-mix(in srgb, ${bubble.color} 72%, var(--color-violet-800)))`,
             } as CSSProperties
           }
         />

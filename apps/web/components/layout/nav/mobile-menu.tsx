@@ -11,16 +11,17 @@ import { useEffect, useId, useState } from 'react'
 import { useMessages } from '../../../i18n/client'
 import { Button, buttonClasses } from '../../ui/button'
 import { IconButton } from '../../ui/icon-button'
-import { IconClose, IconMenu } from '../../ui/icons'
+import { IconClose, IconMenu, IconSearch } from '../../ui/icons'
+import { useNavSearch } from '../search/search-context'
 import { NAV_ACTIONS, NAV_LINKS, NAV_SOON } from './nav-items'
 import { useNavSession } from './nav-session'
-import { SearchForm } from './search-form'
 
 export function MobileMenu() {
   const panelId = useId()
   const pathname = usePathname()
   const [open, setOpen] = useState(false)
   const { user, signOut, pendingAction } = useNavSession()
+  const { openSearch } = useNavSearch()
   const m = useMessages().layout
 
   // biome-ignore lint/correctness/useExhaustiveDependencies: pathname is the trigger — navigating closes the panel.
@@ -53,7 +54,17 @@ export function MobileMenu() {
         hidden={!open}
         className="absolute inset-x-0 top-full border-b border-border bg-card px-4 pb-4 pt-3"
       >
-        <SearchForm />
+        <button
+          type="button"
+          onClick={() => {
+            setOpen(false)
+            openSearch({ viaKeyboard: false })
+          }}
+          className="flex min-h-11 w-full items-center gap-2.5 rounded-badge border border-border bg-background px-3.5 text-left text-sm text-muted-foreground transition-colors hover:border-primary/50 hover:text-foreground focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring"
+        >
+          <IconSearch className="shrink-0" />
+          <span className="truncate">{m.searchComponents}</span>
+        </button>
         <nav aria-label={m.mainNav} className="mt-3 flex flex-col">
           {NAV_LINKS.map((link) => (
             <Link

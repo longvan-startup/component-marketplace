@@ -114,30 +114,6 @@ html[data-theme-switch]::view-transition-new(root) {
   clip-path: var(--theme-clip, none);
 }
 
-/* Language switch (i18n/switch.ts): the old text blurs out as the new one sharpens
-   in. The theme switch has its own rules above. */
-html:not([data-theme-switch])::view-transition-old(root) {
-  animation: language-out 160ms ease-in both;
-}
-
-html:not([data-theme-switch])::view-transition-new(root) {
-  animation: language-in 280ms ease-out both;
-}
-
-@keyframes language-out {
-  to {
-    opacity: 0;
-    filter: blur(4px);
-  }
-}
-
-@keyframes language-in {
-  from {
-    opacity: 0;
-    filter: blur(4px);
-  }
-}
-
 @keyframes theme-hold {
   from {
     opacity: 1;
@@ -163,6 +139,17 @@ body {
 html,
 body {
   overflow-x: clip;
+}
+
+/* Native <dialog> scroll containment: prevents scroll chaining over modal
+   dialogs and their ::backdrop without locking <html>/<body> overflow. */
+dialog:modal {
+  overscroll-behavior: contain;
+}
+
+dialog::backdrop {
+  overflow: hidden;
+  overscroll-behavior: contain;
 }
 
 /* First-visit app splash (components/layout/splash/): stays hidden by default

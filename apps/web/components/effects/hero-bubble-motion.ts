@@ -6,6 +6,9 @@ export type Bubble = {
   left: number
   top: number
   color: string
+  rotate: number
+  rotateDelta: number
+  rotateDuration: number
   pulseDuration: number
   pulseDelay: number
   pulseMax: number
@@ -36,17 +39,24 @@ export const randomBetween = (min: number, max: number) => min + Math.random() *
    client markup never disagree. */
 export function makeBubbles(): Bubble[] {
   const slot = 100 / BUBBLE_COUNT
-  return Array.from({ length: BUBBLE_COUNT }, (_, index) => ({
-    size: randomBetween(160, 260),
-    left: index * slot + randomBetween(0, slot * 0.6) - slot * 0.3,
-    top: randomBetween(-10, 75),
-    color:
-      BUBBLE_COLORS[Math.floor(Math.random() * BUBBLE_COLORS.length)] ?? 'var(--color-violet-400)',
-    /* swell and shrink run on their own rhythm, independent of the drift */
-    pulseDuration: randomBetween(4, 6),
-    pulseDelay: -randomBetween(0, 6),
-    pulseMax: Number(randomBetween(1.05, 1.15).toFixed(2)),
-  }))
+  return Array.from({ length: BUBBLE_COUNT }, (_, index) => {
+    const sign = index % 2 === 0 ? 1 : -1
+    return {
+      size: randomBetween(155, 250),
+      left: index * slot + randomBetween(0, slot * 0.6) - slot * 0.3,
+      top: randomBetween(-10, 75),
+      color:
+        BUBBLE_COLORS[Math.floor(Math.random() * BUBBLE_COLORS.length)] ??
+        'var(--color-violet-400)',
+      rotate: Math.round(sign * randomBetween(8, 24)),
+      rotateDelta: Math.round(-sign * randomBetween(10, 18)),
+      rotateDuration: Number(randomBetween(10, 16).toFixed(1)),
+      /* swell and shrink run on their own rhythm, independent of the drift */
+      pulseDuration: randomBetween(4, 6),
+      pulseDelay: -randomBetween(0, 6),
+      pulseMax: Number(randomBetween(1.05, 1.15).toFixed(2)),
+    }
+  })
 }
 
 /* The path a bubble follows for `totalS` seconds, one point per `stepS`. It moves

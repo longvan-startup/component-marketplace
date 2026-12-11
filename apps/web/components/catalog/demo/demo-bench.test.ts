@@ -219,3 +219,63 @@ test('the popup still shows details for a component without a demo', () => {
   expect(html).toContain('>Chi tiết</h3>')
   expect(html).not.toContain('<iframe')
 })
+
+test('Image Accordion popup localizes knobs, summary, description and includes Community CTA', () => {
+  const demo = MOCK_DEMOS.find((entry) => entry.slug === 'image-accordion')
+  const item = MOCK_COMPONENTS.find((entry) => entry.slug === 'image-accordion')
+  if (!demo || !item) throw new Error('Expected the Image Accordion demo fixture')
+
+  const render = (locale: typeof inVietnamese) =>
+    renderToStaticMarkup(
+      locale(
+        createElement(DemoBench, {
+          demo,
+          item,
+          sourceMode: 'mock',
+          originRef: { current: null },
+          onClose: () => {},
+        }),
+      ),
+    )
+
+  const vi = render(inVietnamese)
+  const en = render(inEnglish)
+
+  expect(vi).toContain('Độ mở')
+  expect(vi).toContain('Độ ảnh hưởng')
+  expect(vi).toContain('Cộng đồng')
+  expect(en).toContain('Expand width')
+  expect(en).toContain('Neighbor reach')
+  expect(en).toContain('Bounce')
+  expect(en).toContain('Gap (px)')
+  expect(en).toContain('Community')
+  expect(en).not.toContain('Độ mở')
+  expect(en).not.toContain('Mở rộng ảnh đang chọn')
+})
+
+test('DemoCodePanel localizes summary and full guide content for all guided demos', () => {
+  const VIETNAMESE = /[àáảãạăằắẳẵặâầấẩẫậèéẻẽẹêềếểễệìíỉĩịòóỏõọôồốổỗộơờớởỡợùúủũụưừứửữựỳýỷỹỵđ]/i
+  const guided = MOCK_DEMOS.filter((entry) => entry.guide)
+  expect(guided.length).toBeGreaterThanOrEqual(4)
+
+  for (const demo of guided) {
+    const item = MOCK_COMPONENTS.find((entry) => entry.slug === demo.slug)
+    if (!item || !demo.guide) throw new Error(`Missing fixture for ${demo.slug}`)
+
+    const enHtml = renderToStaticMarkup(
+      inEnglish(createElement(DemoCodePanel, { item, guide: demo.guide, sourceMode: 'mock' })),
+    )
+    const viHtml = renderToStaticMarkup(
+      inVietnamese(createElement(DemoCodePanel, { item, guide: demo.guide, sourceMode: 'mock' })),
+    )
+
+    expect(enHtml).toContain(`Using ${item.name}`)
+    expect(enHtml).toContain('Requirements')
+    expect(enHtml).toContain('Installation')
+    expect(VIETNAMESE.test(enHtml)).toBe(false)
+
+    expect(viHtml).toContain(`Dùng ${item.name}`)
+    expect(viHtml).toContain('Yêu cầu')
+    expect(viHtml).toContain('Cài đặt')
+  }
+})

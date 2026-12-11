@@ -1,26 +1,26 @@
 import type { CatalogCategory } from '@marketplace/shared'
-import Link from 'next/link'
-import { ComponentCard } from '@/components/catalog/component-card'
+import { SandPortraits } from '@/components/home/cinema/sand-portraits'
+import { ScrollManifesto } from '@/components/home/cinema/scroll-manifesto'
+import { VideoLoopBand } from '@/components/home/cinema/video-loop-band'
+import { HeroActions } from '@/components/home/hero/hero-actions'
 import { HeroBackdrop } from '@/components/home/hero/hero-backdrop'
 import { HeroText } from '@/components/home/hero/hero-text'
 import { Words } from '@/components/home/hero/hero-words'
 import { CategoryCard } from '@/components/home/sections/category-card'
 import { CategoryFan } from '@/components/home/sections/category-fan'
+import { FeaturedCard } from '@/components/home/sections/featured-card'
 import { FeaturedCarousel } from '@/components/home/sections/featured-carousel'
+import { ProPromoBanner } from '@/components/home/sections/pro-promo-banner'
 import { WhyGrid } from '@/components/home/sections/why-grid'
-import { buttonClasses } from '@/components/ui/button'
 import { CATEGORIES_IN_ORDER } from '@/features/catalog/catalog-labels'
-import { getCatalogSource } from '@/features/catalog/catalog-source'
+import { getCatalogSource, resolveApiMode } from '@/features/catalog/catalog-source'
 import { getDemoManifest } from '@/features/demo/demo-source'
 import { getMessages } from '@/i18n/server'
 
-/* Home — Server Component. Layout follows the Figma Home frame (13:18): hero,
-   featured components, category links and "Why Luva UI". Every list reads the
-   catalog data layer; the copy about categories and featured items only claims
-   what the catalog really does. */
-/* Static page regenerated in the background every 60 seconds, so visits are
-   served from the CDN. A catalog outage is cached only until the next
-   regeneration after the API recovers (at most about a minute). */
+/* Home — Server Component. Layout follows the upgraded Home showcase: hero,
+   VIP featured carousel, category fan, Pro ad banner, Why Luva UI, scroll-pinned
+   manifesto, pure 3D studio video loop, and interactive sand portraits above
+   the footer. Every list reads the catalog data layer. */
 export const revalidate = 60
 
 const CATEGORIES = CATEGORIES_IN_ORDER
@@ -31,6 +31,7 @@ const FEATURED_COUNT = 8
 export default async function HomePage() {
   const m = await getMessages()
   const source = getCatalogSource()
+  const sourceMode = resolveApiMode()
   /* Any failure (not just 503 or a network error) becomes an unavailable
      result, so a bad API response never fails the build or the render. */
   const list = (query: { category?: CatalogCategory; pageSize: number }) =>
@@ -75,24 +76,7 @@ export default async function HomePage() {
             <Words>{m.home.heroSubtitle}</Words>
           </p>
         </HeroText>
-        <div className="flex flex-wrap justify-center gap-3 pt-2">
-          <Link
-            href="/components"
-            className={buttonClasses({ size: 'lg', className: 'h-12 px-6 text-base' })}
-          >
-            {m.home.explore}
-          </Link>
-          <span
-            aria-disabled="true"
-            className={buttonClasses({
-              variant: 'secondary',
-              size: 'lg',
-              className: 'h-12 cursor-default px-6 text-base',
-            })}
-          >
-            {m.home.joinCommunity}
-          </span>
-        </div>
+        <HeroActions />
       </section>
 
       <section className="flex flex-col gap-8">
@@ -106,7 +90,12 @@ export default async function HomePage() {
         ) : (
           <FeaturedCarousel heading={featuredHeading}>
             {highlights.map((item) => (
-              <ComponentCard key={item.id} item={item} demo={getDemoManifest(item.slug)} />
+              <FeaturedCard
+                key={item.id}
+                item={item}
+                demo={getDemoManifest(item.slug)}
+                sourceMode={sourceMode}
+              />
             ))}
           </FeaturedCarousel>
         )}
@@ -131,10 +120,19 @@ export default async function HomePage() {
         </CategoryFan>
       </section>
 
+      <ProPromoBanner />
+
       <section className="flex flex-col gap-10">
         <h2 className="text-2xl font-semibold tracking-tight">{m.home.whyTitle}</h2>
         <WhyGrid items={m.home.why} />
       </section>
+
+      <div className="flex flex-col">
+        <ScrollManifesto />
+        <VideoLoopBand />
+      </div>
+
+      <SandPortraits />
     </div>
   )
 }

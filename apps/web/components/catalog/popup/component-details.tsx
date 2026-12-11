@@ -1,30 +1,48 @@
 'use client'
 
-/* The facts about a component, shown in the box below the popup's demo. */
+/* The localized metadata footer integrated at the bottom of the component popup. */
 import type { CatalogItem } from '../../../features/catalog/catalog-source'
 import { useMessages } from '../../../i18n/client'
 
 export function ComponentDetails({ item }: { item: CatalogItem }) {
   const m = useMessages().catalog
+  const description = m.componentCopy[item.slug]?.description ?? item.description
+
   return (
-    <section className="flex flex-col gap-3">
-      <h3 className="text-sm font-semibold">{m.details}</h3>
-      <p className="text-sm leading-6 text-muted-foreground">{item.description}</p>
-      <dl className="grid grid-cols-2 gap-3 text-sm">
-        <div className="min-w-0">
-          <dt className="text-xs text-muted-foreground">{m.author}</dt>
-          <dd className="mt-1 truncate">@{item.author}</dd>
+    <section className="flex flex-col gap-4">
+      <div className="flex flex-col gap-2 md:flex-row md:items-start md:justify-between md:gap-8">
+        <div className="min-w-0 flex-1 space-y-1.5">
+          <h3 className="text-xs font-semibold uppercase tracking-wider text-muted-foreground">
+            {m.details}
+          </h3>
+          <p className="text-sm leading-6 text-foreground/90">{description}</p>
         </div>
-        <div className="min-w-0">
-          <dt className="text-xs text-muted-foreground">{m.category}</dt>
-          <dd className="mt-1 truncate">{m.categories[item.category]}</dd>
-        </div>
-      </dl>
-      <ul className="flex flex-wrap gap-2">
+
+        <dl className="flex shrink-0 flex-wrap gap-x-6 gap-y-2 text-sm md:pt-1">
+          <div className="min-w-0">
+            <dt className="text-[11px] uppercase tracking-wider text-muted-foreground">
+              {m.author}
+            </dt>
+            <dd className="mt-0.5 truncate font-mono text-xs font-medium text-foreground">
+              @{item.author}
+            </dd>
+          </div>
+          <div className="min-w-0">
+            <dt className="text-[11px] uppercase tracking-wider text-muted-foreground">
+              {m.category}
+            </dt>
+            <dd className="mt-0.5 truncate text-xs font-medium text-foreground">
+              {m.categories[item.category]}
+            </dd>
+          </div>
+        </dl>
+      </div>
+
+      <ul className="flex flex-wrap gap-1.5">
         {item.tags.map((tag) => (
           <li
             key={tag}
-            className="rounded-badge bg-muted px-2.5 py-0.5 font-mono text-xs text-muted-foreground"
+            className="rounded-badge border border-border/70 bg-background/70 px-2.5 py-0.5 font-mono text-xs text-muted-foreground"
           >
             #{tag}
           </li>

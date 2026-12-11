@@ -148,6 +148,10 @@ export function DemoBench({
     setValues((prev) => ({ ...prev, [key]: value }))
   }
 
+  const defaults = defaultValues(demo?.knobs ?? [])
+  const isDirty = (demo?.knobs ?? []).some((knob) => values[knob.key] !== defaults[knob.key])
+  const handleReset = () => setValues(defaults)
+
   /* Keep clicks on panels, gaps and keyboard-activated controls inside the popup. */
   const handleBackdropClick = (
     event: Pick<MouseEvent<HTMLDialogElement>, 'target' | 'currentTarget' | 'clientX' | 'clientY'>,
@@ -169,6 +173,8 @@ export function DemoBench({
       closeRef={closeRef}
       frameRef={frameRef}
       onChange={handleChange}
+      onReset={handleReset}
+      isDirty={isDirty}
       onClose={requestClose}
       onBackdropClick={handleBackdropClick}
     />

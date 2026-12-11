@@ -8,6 +8,7 @@ import {
 } from '@marketplace/shared'
 import { ApiClientError, apiFetchJson } from '../../lib/api-client'
 import { MOCK_COMPONENTS } from '../../mocks/components'
+import { searchCatalogItems } from './catalog-search'
 
 export type CatalogItem = CatalogComponent
 
@@ -45,24 +46,22 @@ interface MockFilterSpec {
 
 function filterMockComponents(spec: MockFilterSpec): CatalogListResult {
   const { q, category, page, pageSize } = spec
-  const needle = q?.trim().toLowerCase() ?? ''
+  const needle = q?.trim() ?? ''
   const CATEGORY_WEIGHT: Record<CatalogCategory, number> = {
     animation: 0,
     'react-component': 1,
     tool: 2,
   }
-  const filtered = MOCK_COMPONENTS.filter((item) => {
-    const matchesTag = needle
-      ? item.name.toLowerCase().includes(needle) ||
-        item.summary.toLowerCase().includes(needle) ||
-        item.tags.some((tag) => tag.toLowerCase().includes(needle))
-      : true
-    return matchesTag && (category ? item.category === category : true)
-  }).sort(
-    (a, b) =>
-      CATEGORY_WEIGHT[a.category] - CATEGORY_WEIGHT[b.category] ||
-      b.latestVersion.localeCompare(a.latestVersion),
-  )
+  const byCategory = category
+    ? MOCK_COMPONENTS.filter((item) => item.category === category)
+    : MOCK_COMPONENTS
+  const filtered = needle
+    ? searchCatalogItems(byCategory, needle)
+    : [...byCategory].sort(
+        (a, b) =>
+          CATEGORY_WEIGHT[a.category] - CATEGORY_WEIGHT[b.category] ||
+          b.latestVersion.localeCompare(a.latestVersion),
+      )
 
   const start = (page - 1) * pageSize
   return {

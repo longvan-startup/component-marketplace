@@ -1,24 +1,39 @@
 'use client'
 
 /**
- * The popup's boxes, as separate panels over the backdrop: the demo (with its
- * tabs), the controls beside it and the details below. The dialog scrolls as a
- * whole. A component without a live demo gets the heading and details only.
+ * Unified studio modal popup for a component: top window chrome (heading,
+ * sliding view tabs, dedicated Community button, close), main split preview and
+ * animated tuning sidebar, and integrated details footer.
  */
 import type { MouseEvent, RefObject } from 'react'
 import type { ApiMode, CatalogItem } from '../../../features/catalog/catalog-source'
-import type { DemoManifest, DemoValues } from '../../../features/demo/demo-manifest'
+import type { DemoKnob, DemoManifest, DemoValues } from '../../../features/demo/demo-manifest'
 import { useLocale, useMessages } from '../../../i18n/client'
 import { localizedDemoSrc } from '../../../i18n/config'
 import { IconButton } from '../../ui/icon-button'
 import { IconClose } from '../../ui/icons'
 import { BenchHeading } from '../popup/bench-heading'
 import { BenchTabs, type BenchView } from '../popup/bench-tabs'
+import { CommunityButton } from '../popup/community-button'
 import { ComponentDetails } from '../popup/component-details'
 import { DemoCodePanel } from './demo-code-panel'
 import { KnobControls } from './knob-controls'
 
-const BOX = 'rounded-3xl border border-border bg-card'
+function localizeKnobs(
+  knobs: readonly DemoKnob[],
+  labels: Record<string, string>,
+  options: Record<string, string>,
+): DemoKnob[] {
+  return knobs.map((knob) => {
+    const label = labels[knob.key] ?? knob.label
+    if (knob.type === 'range') return { ...knob, label }
+    return {
+      ...knob,
+      label,
+      options: knob.options.map((opt) => ({ ...opt, label: options[opt.value] ?? opt.label })),
+    }
+  })
+}
 
 export function DemoBenchContent({
   demo,
@@ -32,6 +47,8 @@ export function DemoBenchContent({
   closeRef,
   frameRef,
   onChange,
+  onReset,
+  isDirty = false,
   onClose,
   onBackdropClick,
 }: {
@@ -46,13 +63,17 @@ export function DemoBenchContent({
   closeRef: RefObject<HTMLButtonElement | null>
   frameRef: RefObject<HTMLIFrameElement | null>
   onChange: (key: string, value: number | string) => void
+  onReset?: () => void
+  isDirty?: boolean
   onClose: () => void
   onBackdropClick: (
     event: Pick<MouseEvent<HTMLDialogElement>, 'target' | 'currentTarget' | 'clientX' | 'clientY'>,
   ) => void
 }) {
-  const { frameTitle, none, popup: m, runtime } = useMessages().demo
+  const messages = useMessages()
+  const { frameTitle, none, popup: m, runtime } = messages.demo
   const locale = useLocale()
+  const summary = messages.catalog.componentCopy[item.slug]?.summary ?? item.summary
   const frameSrc =
     demo?.slug === 'glass-bubble'
       ? `${demo.src}?${new URLSearchParams({
@@ -66,14 +87,8 @@ export function DemoBenchContent({
       : demo
         ? localizedDemoSrc(demo.src, locale)
         : undefined
-  const knobs =
-    demo?.slug === 'glass-bubble'
-      ? demo.knobs.map((knob) => ({
-          ...knob,
-          label:
-            m.glassBubbleKnobLabels[knob.key as keyof typeof m.glassBubbleKnobLabels] ?? knob.label,
-        }))
-      : (demo?.knobs ?? [])
+  const knobs = demo ? localizeKnobs(demo.knobs, m.knobLabels, m.knobOptions) : []
+
   const close = (
     <IconButton ref={closeRef} label={m.close} onClick={onClose}>
       <IconClose />
@@ -86,31 +101,41 @@ export function DemoBenchContent({
       ref={dialogRef}
       aria-labelledby="demo-bench-title"
       onClick={onBackdropClick}
-      /* no scrollbar: a click on it would count as a click outside the boxes */
-      className={`m-auto max-h-[calc(100dvh-16px)] overflow-y-auto rounded-3xl bg-transparent p-0 text-foreground [scrollbar-width:none] backdrop:bg-stage/70 ${
-        demo ? 'w-[min(1240px,calc(100vw-16px))]' : 'w-[min(520px,calc(100vw-16px))]'
+      className={`m-auto max-h-[calc(100dvh-20px)] overflow-y-auto rounded-[28px] bg-transparent p-0 text-foreground [scrollbar-width:none] backdrop:bg-stage/80 backdrop:backdrop-blur-md ${
+        demo ? 'w-[min(1240px,calc(100vw-20px))]' : 'w-[min(600px,calc(100vw-20px))]'
       }`}
     >
-      <div className="flex flex-col gap-3">
+      <div className="flex flex-col overflow-hidden rounded-[28px] border border-primary/30 bg-card shadow-[0_32px_90px_rgba(0,0,0,0.6),0_0_0_1px_color-mix(in_srgb,var(--color-violet-500)_18%,transparent)]">
+        {/* Unified studio modal header chrome */}
+        <div className="flex flex-wrap items-center justify-between gap-3 border-b border-border bg-card/95 px-4 py-3 sm:px-5">
+          <div className="min-w-0 flex-1">
+            <BenchHeading item={item} showSummary={false} />
+          </div>
+
+          {demo ? (
+            <div className="order-3 flex w-full justify-center md:order-2 md:w-auto">
+              <BenchTabs view={view} hasCode={Boolean(demo.guide)} onChange={onViewChange} />
+            </div>
+          ) : null}
+
+          <div className="order-2 flex shrink-0 items-center gap-2 md:order-3">
+            <CommunityButton item={item} />
+            {close}
+          </div>
+        </div>
+
+        {/* Main workbench body */}
         {demo ? (
-          <div className="grid gap-3 md:h-[min(640px,calc(100dvh-120px))] md:grid-cols-[minmax(0,1fr)_340px]">
-            <div
-              className={`${BOX} flex h-[min(520px,65dvh)] min-h-0 flex-col overflow-hidden md:h-auto`}
-            >
-              <div className="grid shrink-0 grid-cols-[2.75rem_1fr_2.75rem] items-center p-2">
-                {close}
-                <div className="justify-self-center">
-                  <BenchTabs view={view} hasCode={Boolean(demo.guide)} onChange={onViewChange} />
-                </div>
-              </div>
+          <div className="grid md:h-[min(600px,calc(100dvh-220px))] md:grid-cols-[minmax(0,1fr)_340px]">
+            <div className="flex h-[min(500px,62dvh)] min-h-0 flex-col bg-background/40 p-3 sm:p-4 md:h-auto md:border-r md:border-border">
               {view === 'code' && demo.guide ? (
-                <div className="min-h-0 flex-1">
+                <div className="min-h-0 flex-1 overflow-hidden rounded-2xl border border-border bg-card">
                   <DemoCodePanel item={item} guide={demo.guide} sourceMode={sourceMode} />
                 </div>
               ) : (
                 <section
                   aria-label={m.previewLabel}
-                  className="mx-2 mb-2 flex min-h-0 flex-1 flex-col overflow-hidden rounded-2xl bg-zinc-950"
+                  className="flex min-h-0 flex-1 flex-col overflow-hidden rounded-2xl border border-white/10 bg-zinc-950 shadow-inner"
                 >
                   {showFrame ? (
                     <iframe
@@ -132,27 +157,38 @@ export function DemoBenchContent({
               )}
             </div>
 
-            <aside className={`${BOX} flex min-h-0 flex-col gap-5 overflow-y-auto p-5`}>
-              <BenchHeading item={item} />
-              {demo.knobs.length > 0 ? (
-                <div className="flex flex-col gap-3 border-t border-border pt-5">
-                  <h3 className="text-sm font-semibold">{m.tune}</h3>
+            <aside className="flex min-h-0 flex-col gap-5 overflow-y-auto border-t border-border bg-muted/20 p-4 sm:p-5 md:border-t-0">
+              <p className="text-sm leading-6 text-muted-foreground">{summary}</p>
+              {knobs.length > 0 ? (
+                <div className="flex flex-col gap-3.5 border-t border-border/80 pt-4">
+                  <div className="flex items-center justify-between gap-2">
+                    <h3 className="text-xs font-semibold uppercase tracking-wider text-muted-foreground">
+                      {m.tune}
+                    </h3>
+                    {isDirty && onReset ? (
+                      <button
+                        type="button"
+                        onClick={onReset}
+                        className="rounded-badge border border-border bg-card px-2.5 py-1 text-xs font-medium text-muted-foreground transition-colors hover:border-primary/50 hover:text-primary focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring active:scale-[0.96]"
+                      >
+                        {m.resetKnobs}
+                      </button>
+                    ) : null}
+                  </div>
                   <KnobControls knobs={knobs} values={values} onChange={onChange} />
                 </div>
               ) : null}
             </aside>
           </div>
         ) : (
-          <div className={`${BOX} flex items-start justify-between gap-3 p-5`}>
-            <div className="flex flex-col gap-3">
-              <BenchHeading item={item} />
-              <p className="text-sm text-muted-foreground">{none}</p>
-            </div>
-            {close}
+          <div className="flex flex-col gap-2 bg-muted/15 px-5 py-6 sm:px-6">
+            <p className="text-sm leading-6 text-foreground/90">{summary}</p>
+            <p className="text-xs text-muted-foreground">{none}</p>
           </div>
         )}
 
-        <div className={`${BOX} p-5 sm:p-6`}>
+        {/* Integrated details footer band */}
+        <div className="border-t border-border bg-muted/15 px-5 py-4 sm:px-6">
           <ComponentDetails item={item} />
         </div>
       </div>
