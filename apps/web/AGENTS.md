@@ -57,7 +57,7 @@ source file, 10 source files per folder; `components/ui/` stays flat):
 | `components/membership/` | the plan provider and `useMembership()` hook shared by the pricing buttons and the account card |
 | `components/auth/` | auth layout pieces; `forms/` auth forms and social buttons, `showcase/` the dark panel |
 | `components/catalog/` | catalog card and skeleton; `gallery/` the `/components` explorer, live filters, uniform cards and stages; `demo/` live demo, popup bench and knobs; `popup/` the popup's tabs, heading, details, shadcn install command and iframe sync |
-| `components/effects/` | decorative effects shared by more than one area (bubbles, pressable dots) |
+| `components/effects/` | decorative effects shared by more than one area (bubbles, pressable dots, sand-ripple dots, shooting stars; `use-canvas-loop.ts` runs the canvas ones) |
 | `features/<name>/` | feature data layer — `<name>-source.ts` = the ONLY data access point of a feature |
 | `lib/api-client.ts` | typed HTTP client + per-runtime base URL (`API_URL_INTERNAL` binding on the server, `NEXT_PUBLIC_API_URL` in the browser, same-origin `/api` default per root `vercel.json` rewrites) |
 | `lib/gsap.ts` | GSAP entry `useGsapScope` — client islands only, scoped `gsap.context` + cleanup auto-revert, reduced-motion enforced; onboarding guide: `apps/web/README.md` |
