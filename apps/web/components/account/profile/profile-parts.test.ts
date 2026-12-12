@@ -5,6 +5,7 @@ import { renderToStaticMarkup } from 'react-dom/server'
 import { LocaleProvider } from '../../../i18n/client'
 import { ProfileHero } from './profile-hero'
 import { profileInitials, safeAvatarUrl } from './profile-initials'
+import { nameProblem } from './profile-name-field'
 import { ProfileSettings } from './profile-settings'
 
 const user: AuthUser = {
@@ -14,6 +15,8 @@ const user: AuthUser = {
   image: null,
   emailVerified: true,
 }
+
+const live = { apiMode: 'mock' as const, onUserChange: () => {} }
 
 const render = (element: ReactElement, locale: 'vi' | 'en' = 'en') =>
   renderToStaticMarkup(
@@ -39,7 +42,7 @@ describe('profile initials and photo', () => {
 
 describe('profile hero', () => {
   test('shows initials, name, email, verification and plan', () => {
-    const html = render(createElement(ProfileHero, { user, plan: 'pro' }))
+    const html = render(createElement(ProfileHero, { user, plan: 'pro', ...live }))
     expect(html).toContain('VĐ')
     expect(html).toContain('Văn Đào')
     expect(html).toContain('van@example.com')
@@ -53,6 +56,7 @@ describe('profile hero', () => {
       createElement(ProfileHero, {
         user: { ...user, image: 'https://cdn.example.com/a.png', emailVerified: false },
         plan: null,
+        ...live,
       }),
     )
     expect(html).toContain('src="https://cdn.example.com/a.png"')
@@ -62,19 +66,38 @@ describe('profile hero', () => {
   })
 
   test('is worded in Vietnamese', () => {
-    const html = render(createElement(ProfileHero, { user, plan: 'free' }), 'vi')
+    const html = render(createElement(ProfileHero, { user, plan: 'free', ...live }), 'vi')
     expect(html).toContain('Đã xác minh')
     expect(html).toContain('Free')
   })
 })
 
 describe('profile settings', () => {
-  test('shows name and email read-only, and links to security', () => {
-    const html = render(createElement(ProfileSettings, { user }))
+  test('the name is editable, the email is not, and security is linked', () => {
+    const html = render(createElement(ProfileSettings, { user, ...live }))
     expect(html).toContain('Account settings')
     expect(html).toContain('value="Văn Đào"')
+    expect(html).toContain('autoComplete="name"')
     expect(html).toContain('value="van@example.com"')
-    expect(html.match(/readOnly|readonly/g)?.length).toBe(2)
+    expect(html.match(/readOnly|readonly/g)?.length).toBe(1)
+    // the save button only shows once the name changes
+    expect(html).not.toContain('Save name')
     expect(html).toContain('href="/account/security"')
+  })
+
+  test('a name must be 1 to 100 characters once trimmed', () => {
+    expect(nameProblem('  Văn  ')).toBeNull()
+    expect(nameProblem('   ')).toBe('empty')
+    expect(nameProblem('a'.repeat(100))).toBeNull()
+    expect(nameProblem('a'.repeat(101))).toBe('too-long')
+  })
+})
+
+describe('profile avatar', () => {
+  test('the avatar is a button that opens the photo editor', () => {
+    const html = render(createElement(ProfileHero, { user, plan: 'pro', ...live }))
+    expect(html).toContain('aria-label="Change profile photo"')
+    expect(html).toContain('aria-haspopup="dialog"')
+    expect(html).not.toContain('<dialog')
   })
 })

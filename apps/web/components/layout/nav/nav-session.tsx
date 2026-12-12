@@ -20,6 +20,8 @@ type NavSessionValue = {
   pendingAction: NavSessionAction | null
   actionError: string | null
   refreshSession: () => Promise<void>
+  /** Shows a saved name or photo at once, without reloading the session. */
+  patchUser: (patch: Partial<Pick<AuthUser, 'name' | 'image'>>) => void
   signOut: () => Promise<boolean>
   signOutEverywhere: () => Promise<boolean>
 }
@@ -49,6 +51,11 @@ export function NavSessionProvider({
       dispatch({ type: 'session-unavailable' })
     }
   }, [apiMode])
+
+  const patchUser = useCallback(
+    (patch: Partial<Pick<AuthUser, 'name' | 'image'>>) => dispatch({ type: 'user-patched', patch }),
+    [],
+  )
 
   useEffect(() => {
     void refreshSession()
@@ -91,10 +98,11 @@ export function NavSessionProvider({
       pendingAction: state.pendingAction,
       actionError: state.actionError,
       refreshSession,
+      patchUser,
       signOut,
       signOutEverywhere,
     }),
-    [state, refreshSession, signOut, signOutEverywhere],
+    [state, refreshSession, patchUser, signOut, signOutEverywhere],
   )
   return <NavSessionContext.Provider value={value}>{children}</NavSessionContext.Provider>
 }
