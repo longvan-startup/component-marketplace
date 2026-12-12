@@ -121,7 +121,13 @@ export async function checkoutMock(
       if (row.billingInterval !== interval) {
         throw new Error('INTERVAL_CHANGE_NOT_ALLOWED')
       }
-      // Same interval: return current, do not extend.
+      if (row.status === 'canceled') {
+        await tx
+          .update(subscriptions)
+          .set({ status: 'active', updatedAt: now })
+          .where(eq(subscriptions.id, row.id))
+      }
+      // Same interval: reactivate if canceled, keep existing period end.
       return { status: 'active', currentPeriodEnd: row.currentPeriodEnd.toISOString() }
     }
 
