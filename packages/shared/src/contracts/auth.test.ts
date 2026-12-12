@@ -12,6 +12,8 @@ import {
   signInSocialRequestSchema,
   signInSocialResponseSchema,
   socialProvidersResponseSchema,
+  updateUserRequestSchema,
+  updateUserResponseSchema,
   verifyEmailCallbackErrorSchema,
 } from './auth'
 
@@ -220,5 +222,53 @@ describe('signInSocialResponseSchema', () => {
         redirect: false,
       }),
     ).toEqual({ url: 'https://github.com/login/oauth/authorize', redirect: false })
+  })
+})
+
+describe('updateUserRequestSchema', () => {
+  test('accepts trimmed name, https image URL, or null image to clear', () => {
+    expect(updateUserRequestSchema.parse({ name: '  Minh Long  ' })).toEqual({
+      name: 'Minh Long',
+    })
+    expect(updateUserRequestSchema.parse({ image: 'https://example.com/avatar.png' })).toEqual({
+      image: 'https://example.com/avatar.png',
+    })
+    expect(updateUserRequestSchema.parse({ image: null })).toEqual({ image: null })
+    expect(
+      updateUserRequestSchema.parse({
+        name: 'Minh Long',
+        image: 'https://example.com/avatar.png',
+      }),
+    ).toEqual({ name: 'Minh Long', image: 'https://example.com/avatar.png' })
+  })
+
+  test('rejects empty object with neither name nor image', () => {
+    expect(updateUserRequestSchema.safeParse({}).success).toBe(false)
+  })
+
+  test('rejects blank or oversized name', () => {
+    expect(updateUserRequestSchema.safeParse({ name: '' }).success).toBe(false)
+    expect(updateUserRequestSchema.safeParse({ name: '   ' }).success).toBe(false)
+    expect(updateUserRequestSchema.safeParse({ name: 'a'.repeat(101) }).success).toBe(false)
+  })
+
+  test('rejects non-https or oversized image URLs', () => {
+    for (const image of [
+      'http://example.com/avatar.png',
+      'javascript:alert(1)',
+      'data:image/png;base64,iVBOR',
+      'not-a-url',
+      `https://example.com/${'a'.repeat(2040)}`,
+    ]) {
+      expect(updateUserRequestSchema.safeParse({ image }).success).toBe(false)
+    }
+  })
+})
+
+describe('updateUserResponseSchema', () => {
+  test('accepts Better Auth runtime status payload and rejects invalid shapes', () => {
+    expect(updateUserResponseSchema.parse({ status: true })).toEqual({ status: true })
+    expect(updateUserResponseSchema.safeParse({}).success).toBe(false)
+    expect(updateUserResponseSchema.safeParse({ status: 'ok' }).success).toBe(false)
   })
 })

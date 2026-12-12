@@ -694,4 +694,62 @@ describeIntegration('catalog endpoints (integration, requires TEST_DATABASE_URL)
       await new Promise<void>((resolve) => guardServer.close(() => resolve()))
     }
   })
+
+  test('POST /api/auth/update-user updates name and image without elevating role', async () => {
+    const guest = await fetch(`${baseUrl}/api/auth/update-user`, {
+      method: 'POST',
+      headers: { 'content-type': 'application/json' },
+      body: JSON.stringify({ name: 'Guest' }),
+    })
+    expect(guest.status).toBe(401)
+
+    const created = await register()
+
+    const empty = await fetch(`${baseUrl}/api/auth/update-user`, {
+      method: 'POST',
+      headers: { 'content-type': 'application/json', cookie: created.cookie },
+      body: JSON.stringify({}),
+    })
+    expect(empty.status).toBe(400)
+
+    const updated = await fetch(`${baseUrl}/api/auth/update-user`, {
+      method: 'POST',
+      headers: { 'content-type': 'application/json', cookie: created.cookie },
+      body: JSON.stringify({
+        name: 'Updated Name',
+        image: 'https://example.com/avatar.png',
+        role: 'admin',
+      }),
+    })
+    expect(updated.status).toBe(200)
+    expect(await updated.json()).toEqual({ status: true })
+
+    const afterUpdate = await fetch(`${baseUrl}/api/auth/get-session`, {
+      headers: { cookie: created.cookie },
+    })
+    expect(afterUpdate.status).toBe(200)
+    const afterPayload = (await afterUpdate.json()) as {
+      user: AuthUserPayload & { name: string; image: string | null }
+    }
+    expect(afterPayload.user).toMatchObject({
+      name: 'Updated Name',
+      image: 'https://example.com/avatar.png',
+      role: 'user',
+    })
+
+    const cleared = await fetch(`${baseUrl}/api/auth/update-user`, {
+      method: 'POST',
+      headers: { 'content-type': 'application/json', cookie: created.cookie },
+      body: JSON.stringify({ image: null }),
+    })
+    expect(cleared.status).toBe(200)
+
+    const afterClear = await fetch(`${baseUrl}/api/auth/get-session`, {
+      headers: { cookie: created.cookie },
+    })
+    const clearPayload = (await afterClear.json()) as {
+      user: AuthUserPayload & { image: string | null }
+    }
+    expect(clearPayload.user.image).toBeNull()
+  })
 })
