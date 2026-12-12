@@ -117,3 +117,37 @@ describe('Vercel Services mounts (env VERCEL)', () => {
     }
   })
 })
+
+describe('CORS preflight (#365)', () => {
+  test('allowed origin OPTIONS includes DELETE in Access-Control-Allow-Methods', async () => {
+    const { app: corsApp } = createServer({
+      env: { ...fixedEnv, CORS_ORIGINS: ['http://localhost:3200'] },
+      db: undefined,
+    })
+    const s = corsApp.listen(0)
+    const p = (s.address() as { port: number }).port
+    try {
+      const allowedRes = await fetch(`http://127.0.0.1:${p}/me/tokens/123`, {
+        method: 'OPTIONS',
+        headers: {
+          Origin: 'http://localhost:3200',
+          'Access-Control-Request-Method': 'DELETE',
+        },
+      })
+      expect(allowedRes.status).toBe(204)
+      expect(allowedRes.headers.get('Access-Control-Allow-Origin')).toBe('http://localhost:3200')
+      expect(allowedRes.headers.get('Access-Control-Allow-Methods')).toContain('DELETE')
+
+      const blockedRes = await fetch(`http://127.0.0.1:${p}/me/tokens/123`, {
+        method: 'OPTIONS',
+        headers: {
+          Origin: 'https://evil.example.com',
+          'Access-Control-Request-Method': 'DELETE',
+        },
+      })
+      expect(blockedRes.status).toBe(403)
+    } finally {
+      s.close()
+    }
+  })
+})
