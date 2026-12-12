@@ -712,13 +712,22 @@ describeIntegration('catalog endpoints (integration, requires TEST_DATABASE_URL)
     })
     expect(empty.status).toBe(400)
 
+    const roleEscalation = await fetch(`${baseUrl}/api/auth/update-user`, {
+      method: 'POST',
+      headers: { 'content-type': 'application/json', cookie: created.cookie },
+      body: JSON.stringify({
+        name: 'Updated Name',
+        role: 'admin',
+      }),
+    })
+    expect(roleEscalation.status).toBe(400)
+
     const updated = await fetch(`${baseUrl}/api/auth/update-user`, {
       method: 'POST',
       headers: { 'content-type': 'application/json', cookie: created.cookie },
       body: JSON.stringify({
         name: 'Updated Name',
         image: 'https://example.com/avatar.png',
-        role: 'admin',
       }),
     })
     expect(updated.status).toBe(200)
