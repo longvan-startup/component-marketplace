@@ -5,12 +5,20 @@ import { buildCatalogUrl, deriveCatalogView } from './catalog-filter-state'
 describe('deriveCatalogView', () => {
   test('keeps category counts and visible items synchronized when filtering by Pro tier', () => {
     const view = deriveCatalogView(MOCK_COMPONENTS, { query: '', tier: 'pro' })
-    expect(view.visibleItems.map((i) => i.slug)).toEqual(['glass-bubble'])
+    expect(view.visibleItems.map((i) => i.slug)).toEqual([
+      'vernier-ruler',
+      'glass-bubble',
+      'paper-fold',
+      'vinyl-sleeve',
+      'split-flap',
+      'market-candle-chart',
+      'metallic-card',
+    ])
     expect(view.counts).toEqual({
-      all: 1,
-      animation: 1,
-      'react-component': 0,
-      tool: 0,
+      all: 7,
+      animation: 4,
+      'react-component': 2,
+      tool: 1,
     })
   })
 
@@ -22,10 +30,10 @@ describe('deriveCatalogView', () => {
     })
     expect(view.visibleItems.map((i) => i.slug)).toEqual(['stacked-bars'])
     expect(view.counts).toEqual({
-      all: 3,
+      all: 4,
       animation: 2,
       'react-component': 1,
-      tool: 0,
+      tool: 1,
     })
   })
 

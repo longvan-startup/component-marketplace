@@ -11,6 +11,14 @@ import type { DemoManifest } from '../../../features/demo/demo-manifest'
 import { useLocale, useMessages } from '../../../i18n/client'
 import { localizedDemoSrc } from '../../../i18n/config'
 import {
+  CommandVaultPreview,
+  PaperFoldPreview,
+  SplitFlapPreview,
+  VernierRulerPreview,
+  VinylSleevePreview,
+} from '../gallery/catalog-stage-previews'
+import { MarketCandlePreview, MetallicCardPreview } from '../gallery/catalog-stage-pro-previews'
+import {
   GlassBubbleCardPoster,
   ImageAccordionCardPoster,
   StackedBarsCardPoster,
@@ -19,7 +27,19 @@ import {
 import { acquireDemoSlot, releaseDemoSlot, subscribeDemoSlots } from './demo-pool'
 
 const DemoBench = lazy(() => import('./demo-bench').then((m) => ({ default: m.DemoBench })))
-const CARD_POSTER_SLUGS = new Set(['glass-bubble', 'image-accordion', 'stone-skip', 'stacked-bars'])
+const CARD_POSTER_SLUGS = new Set([
+  'glass-bubble',
+  'image-accordion',
+  'stone-skip',
+  'stacked-bars',
+  'vinyl-sleeve',
+  'vernier-ruler',
+  'paper-fold',
+  'command-vault',
+  'split-flap',
+  'market-candle-chart',
+  'metallic-card',
+])
 
 export function shouldLoadCardDemoIframe(
   slug: string | null,
@@ -103,6 +123,20 @@ export function DemoPreview({
           <StoneSkipCardPoster />
         ) : demo.slug === 'stacked-bars' ? (
           <StackedBarsCardPoster />
+        ) : demo.slug === 'vinyl-sleeve' ? (
+          <VinylSleevePreview />
+        ) : demo.slug === 'vernier-ruler' ? (
+          <VernierRulerPreview />
+        ) : demo.slug === 'paper-fold' ? (
+          <PaperFoldPreview />
+        ) : demo.slug === 'command-vault' ? (
+          <CommandVaultPreview />
+        ) : demo.slug === 'split-flap' ? (
+          <SplitFlapPreview />
+        ) : demo.slug === 'market-candle-chart' ? (
+          <MarketCandlePreview />
+        ) : demo.slug === 'metallic-card' ? (
+          <MetallicCardPreview />
         ) : live ? (
           <iframe
             src={localizedDemoSrc(demo.src, locale)}

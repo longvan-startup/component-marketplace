@@ -137,27 +137,32 @@ export function StackedBarsCardPoster({
 
 export function GlassBubbleCardPoster({ showHint = true }: { showHint?: boolean }) {
   const m = useMessages().demo.posters
-  const image = '/demo/image-accordion/violet-dunes.svg'
+  const image = '/demo/glass-bubble/optical-specimen.svg'
   return (
-    <div
-      aria-hidden="true"
-      className={`absolute inset-0 ${showHint ? 'bg-[#efede7] p-2' : 'bg-zinc-950'}`}
-    >
-      <div className={`relative h-full overflow-hidden ${showHint ? 'rounded-xl' : ''}`}>
+    <div aria-hidden="true" className={`absolute inset-0 bg-[#0d0f14] ${showHint ? 'p-2' : ''}`}>
+      <div
+        className={`relative h-full overflow-hidden ${showHint ? 'rounded-xl border border-white/10' : ''}`}
+      >
         <div
           className="h-full w-full bg-cover bg-center"
           style={{ backgroundImage: `url("${image}")` }}
         />
-        <div className="absolute left-1/2 top-1/2 size-24 -translate-x-1/2 -translate-y-1/2 overflow-hidden rounded-full border border-white/80 bg-white/15 shadow-lg">
+        <span className="pointer-events-none absolute left-1/2 top-[44%] size-32 -translate-x-1/2 -translate-y-1/2 rounded-full bg-black/55 blur-md" />
+        <div className="absolute left-1/2 top-[42%] size-28 -translate-x-1/2 -translate-y-1/2 overflow-hidden rounded-full shadow-[inset_0_0_0_1px_rgb(255_255_255_/_0.6),0_16px_32px_rgb(0_0_0_/_0.6)]">
           <div
-            className="absolute left-[-55%] top-[-25%] h-[150%] w-[210%] scale-110 bg-cover bg-center"
+            className="absolute left-[-72%] top-[-44%] h-[195%] w-[245%] scale-125 bg-cover bg-center"
             style={{ backgroundImage: `url("${image}")` }}
           />
-          <span className="absolute inset-0 rounded-full border border-white/45 bg-[radial-gradient(ellipse_at_34%_24%,rgb(255_255_255_/_0.48),transparent_42%)] shadow-[inset_0_0_0_1px_rgb(255_255_255_/_0.48)]" />
+          <span
+            data-gal-shimmer=""
+            className="pointer-events-none absolute inset-y-0 left-0 w-1/2 bg-linear-to-r from-transparent via-white/20 to-transparent"
+          />
+          <span className="absolute inset-[2px] rounded-full shadow-[inset_1.5px_0_2px_rgb(125_211_252_/_0.5),inset_-1.5px_0_2px_rgb(251_146_60_/_0.45),inset_0_1.5px_2px_rgb(255_255_255_/_0.75)]" />
+          <span className="absolute inset-0 rounded-full bg-[radial-gradient(ellipse_46%_26%_at_36%_22%,rgb(255_255_255_/_0.6),transparent_70%),radial-gradient(circle_at_50%_50%,transparent_64%,rgb(0_0_0_/_0.34)_100%)]" />
         </div>
       </div>
       {showHint ? (
-        <span className="absolute bottom-2 left-2 rounded-full bg-zinc-950/80 px-2 py-1 text-[10px] font-medium text-white">
+        <span className="absolute bottom-2 left-2 rounded-full bg-zinc-950/85 px-2 py-1 text-[10px] font-medium text-white">
           {m.glassBubble}
         </span>
       ) : null}

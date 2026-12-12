@@ -1,133 +1,156 @@
 'use client'
 
 /**
- * Bespoke dark-studio miniature previews for catalog items that do not have a
- * dedicated full-screen poster. Upper-weighted framing leaves room for the
- * full-bleed card's bottom glass dock.
+ * True-material miniature posters for the five tactile craft components.
+ * Each piece carries its own physical palette (Braun ivory, Swiss aluminum,
+ * folded paper, Linear graphite, Solari matte steel) with upper-weighted
+ * framing that leaves clean breathing room for full-bleed card docks.
  */
-export function ShimmerPreview() {
+const RULER_TICKS = [
+  10, 12, 16, 12, 22, 14, 18, 28, 36, 44, 34, 24, 18, 14, 22, 12, 16, 12, 10,
+].map((h, idx) => ({ id: `t${idx}`, h, center: idx === 9 }))
+const FLAP_ROW_A = [
+  { id: 'a0', ch: 'L' },
+  { id: 'a1', ch: 'U' },
+  { id: 'a2', ch: 'V' },
+  { id: 'a3', ch: 'A' },
+] as const
+const FLAP_ROW_B = [
+  { id: 'b0', ch: '6' },
+  { id: 'b1', ch: '0' },
+  { id: 'b2', ch: 'F' },
+  { id: 'b3', ch: 'P' },
+  { id: 'b4', ch: 'S' },
+] as const
+
+export function VinylSleevePreview() {
   return (
-    <div className="flex h-full w-full flex-col justify-center gap-3 bg-[radial-gradient(circle_at_50%_20%,rgba(124,58,237,0.24),#090812_74%)] px-6 pb-24 pt-12">
-      <div className="relative overflow-hidden rounded-xl border border-white/12 bg-zinc-900/95 p-3.5 shadow-inner">
-        <div className="flex items-center gap-3">
-          <span className="size-9 shrink-0 rounded-xl bg-white/12" />
-          <div className="flex flex-1 flex-col gap-2">
-            <span className="h-2.5 w-3/4 rounded-full bg-white/20" />
-            <span className="h-2 w-1/2 rounded-full bg-white/10" />
+    <div className="flex h-full w-full items-center justify-center bg-[#f3efe6] px-6 pb-20 pt-10">
+      <div className="relative flex size-[132px] items-center justify-center rounded-[20px] border border-black/10 bg-linear-to-br from-[#e7e3da] to-[#d9d4c9] shadow-[inset_0_1px_0_rgba(255,255,255,0.85),0_12px_26px_rgba(28,27,25,0.18)]">
+        <div className="relative flex size-[102px] items-center justify-center rounded-full bg-[#141414] shadow-md">
+          <div
+            data-gal-spin=""
+            className="absolute inset-1 rounded-full"
+            style={{
+              background:
+                'repeating-radial-gradient(circle at center, rgba(255,255,255,0.06) 0 1px, transparent 1px 4px), conic-gradient(from 25deg, rgba(255,255,255,0.16) 0deg, transparent 46deg, transparent 170deg, rgba(255,255,255,0.12) 205deg, transparent 250deg)',
+            }}
+          />
+          <span className="relative z-10 grid size-9 place-items-center rounded-full bg-[#d94e28] shadow-inner">
+            <span className="size-2 rounded-full bg-[#e7e3da]" />
+          </span>
+        </div>
+        <span className="absolute right-2.5 top-2.5 size-4 rounded-full bg-linear-to-br from-[#c6c1b7] to-[#9c978d] shadow-xs">
+          <span className="absolute left-[7px] top-2 block h-16 w-[2px] origin-top rotate-20 rounded-full bg-[#f4f2ec]">
+            <span className="absolute -bottom-1 -left-[3px] block h-2.5 w-2 rotate-12 rounded-[1px] bg-[#1d1c1a]" />
+          </span>
+        </span>
+      </div>
+    </div>
+  )
+}
+
+export function VernierRulerPreview() {
+  return (
+    <div className="flex h-full w-full flex-col items-center justify-center gap-3 bg-[#e9e8e3] px-6 pb-20 pt-10 text-[#181817]">
+      <div className="flex items-baseline gap-1.5 font-mono">
+        <span className="text-3xl font-bold tracking-tight text-[#141413]">085</span>
+        <span className="text-[11px] font-semibold text-[#71706a]">mm</span>
+      </div>
+      <div className="relative flex h-14 w-full max-w-[236px] items-end justify-between overflow-hidden rounded-xl border border-black/14 bg-linear-to-b from-[#f7f6f2] to-[#dfddd6] px-3 pb-2 shadow-sm">
+        {RULER_TICKS.map((tick) => (
+          <span
+            key={tick.id}
+            className={`block w-[1.5px] rounded-full ${tick.center ? 'bg-[#d9381e]' : 'bg-[#181817]/55'}`}
+            style={{ height: `${tick.h}px` }}
+          />
+        ))}
+        <span className="pointer-events-none absolute inset-y-1.5 left-1/2 w-[2px] -translate-x-1/2 bg-[#d9381e]" />
+      </div>
+    </div>
+  )
+}
+
+export function PaperFoldPreview() {
+  return (
+    <div className="flex h-full w-full items-center justify-center bg-[#e4e2dc] px-6 pb-20 pt-10 [perspective:680px]">
+      <div className="w-full max-w-[206px] [transform-style:preserve-3d]">
+        <div className="rounded-t-lg border border-b-0 border-black/10 bg-[#fcfbf8] px-3.5 py-2.5 shadow-sm">
+          <span className="block font-mono text-[8px] tracking-widest text-[#827e75]">
+            RECEIPT · #LV-4082
+          </span>
+          <span className="mt-0.5 block text-[11px] font-bold text-[#161513]">Luva Studio Pro</span>
+        </div>
+        <div className="relative origin-top border-x border-t border-dashed border-black/15 bg-[#f2f0ea] px-3.5 py-2.5 [transform:rotateX(-24deg)]">
+          <div className="flex justify-between font-mono text-[9px] text-[#3f3d38]">
+            <span>Tier</span>
+            <span className="font-semibold text-[#161513]">Pro MIT</span>
           </div>
         </div>
-        <div className="mt-3 h-7 w-full rounded-lg bg-white/8" />
-        <span
-          data-gal-shimmer=""
-          className="pointer-events-none absolute inset-y-0 left-0 w-2/5 bg-linear-to-r from-transparent via-violet-300/45 to-transparent"
-        />
-      </div>
-      <div className="relative h-2.5 w-3/4 overflow-hidden rounded-full bg-white/12">
-        <span
-          data-gal-shimmer=""
-          className="pointer-events-none absolute inset-y-0 left-0 w-1/2 bg-linear-to-r from-transparent via-white/35 to-transparent"
-        />
-      </div>
-    </div>
-  )
-}
-
-export function FadeListPreview() {
-  return (
-    <div className="flex h-full w-full items-center justify-center gap-3 bg-[radial-gradient(circle_at_35%_25%,rgba(139,92,246,0.3),#090812_74%)] pb-24 pt-12">
-      {[
-        { h: 'h-16', rot: '-rotate-6', tone: 'border-white/15 bg-violet-500/25' },
-        {
-          h: 'h-22',
-          rot: 'rotate-0',
-          tone: 'border-violet-300/50 bg-violet-500/45 shadow-[0_0_26px_rgba(139,92,246,0.4)]',
-        },
-        { h: 'h-16', rot: 'rotate-6', tone: 'border-white/15 bg-violet-500/22' },
-      ].map((tile, idx) => (
-        <span
-          key={tile.rot}
-          data-gal-fade=""
-          className={`flex w-13 flex-col justify-end gap-1.5 rounded-xl border p-2 ${tile.h} ${tile.rot} ${tile.tone}`}
-        >
-          <span className="h-1.5 w-full rounded-full bg-white/50" />
-          <span className={`h-1.5 rounded-full bg-white/25 ${idx === 1 ? 'w-3/4' : 'w-1/2'}`} />
-        </span>
-      ))}
-    </div>
-  )
-}
-
-export function BadgeRowPreview() {
-  return (
-    <div className="flex h-full w-full flex-col items-center justify-center gap-2.5 bg-[radial-gradient(circle_at_55%_25%,rgba(16,185,129,0.2),#090812_72%)] px-6 pb-24 pt-12">
-      <div className="flex flex-wrap justify-center gap-2">
-        <span
-          data-gal-fade=""
-          className="rounded-full border border-emerald-400/40 bg-emerald-500/20 px-3 py-1 font-mono text-[11px] font-semibold text-emerald-300"
-        >
-          FREE
-        </span>
-        <span
-          data-gal-fade=""
-          className="rounded-full border border-violet-400/50 bg-violet-500/25 px-3 py-1 font-mono text-[11px] font-semibold text-violet-200"
-        >
-          PRO
-        </span>
-        <span
-          data-gal-fade=""
-          className="rounded-full border border-white/15 bg-white/10 px-3 py-1 font-mono text-[11px] font-medium text-white/80"
-        >
-          MIT
-        </span>
-      </div>
-      <div className="flex gap-2">
-        <span className="h-2 w-14 rounded-full bg-white/12" />
-        <span className="h-2 w-10 rounded-full bg-violet-400/30" />
-      </div>
-    </div>
-  )
-}
-
-export function CopySlugPreview() {
-  return (
-    <div className="flex h-full w-full items-center justify-center bg-[radial-gradient(circle_at_50%_25%,rgba(124,58,237,0.24),#090812_74%)] px-6 pb-24 pt-12">
-      <div className="relative flex w-full max-w-[240px] items-center justify-between gap-2 overflow-hidden rounded-xl border border-white/15 bg-zinc-900/95 px-3.5 py-2.5 shadow-lg">
-        <span className="truncate font-mono text-xs text-violet-200/90">@luva/glass-bubble</span>
-        <span
-          data-gal-pulse=""
-          className="flex size-7 shrink-0 items-center justify-center rounded-[7px] border border-violet-300/40 bg-violet-500/80 font-mono text-[10px] font-bold text-white shadow-sm"
-        >
-          {'</>'}
-        </span>
-      </div>
-    </div>
-  )
-}
-
-export function VersionDiffPreview() {
-  return (
-    <div className="flex h-full w-full items-center justify-center bg-[radial-gradient(circle_at_50%_25%,rgba(124,58,237,0.24),#090812_74%)] px-6 pb-24 pt-12">
-      <div className="flex w-full max-w-[232px] flex-col gap-2 rounded-xl border border-white/12 bg-zinc-900/95 p-3.5 font-mono text-[10px]">
-        <div
-          data-gal-fade=""
-          className="flex items-center gap-2 rounded-md bg-rose-500/15 px-2 py-1 text-rose-300"
-        >
-          <span>-</span>
-          <span className="h-1.5 w-24 rounded-full bg-rose-300/50" />
+        <div className="relative -mt-1 origin-top rounded-b-lg border border-t border-dashed border-black/15 bg-[#fcfbf8] px-3.5 py-2.5 shadow-[0_12px_20px_rgba(28,27,25,0.16)] [transform:rotateX(16deg)]">
+          <div className="flex justify-between font-mono text-[9px] text-[#3f3d38]">
+            <span>Registry</span>
+            <span className="font-semibold text-[#161513]">@luva/*</span>
+          </div>
         </div>
-        <div
-          data-gal-fade=""
-          className="flex items-center gap-2 rounded-md bg-emerald-500/15 px-2 py-1 text-emerald-300"
-        >
-          <span>+</span>
-          <span className="h-1.5 w-32 rounded-full bg-emerald-300/65" />
+      </div>
+    </div>
+  )
+}
+
+export function CommandVaultPreview() {
+  return (
+    <div className="flex h-full w-full items-center justify-center bg-[#111113] px-5 pb-20 pt-10">
+      <div className="w-full max-w-[242px] overflow-hidden rounded-xl border border-white/12 bg-[#17171a] shadow-lg">
+        <div className="flex items-center gap-3 border-b border-white/8 px-3 py-1.5 font-mono text-[9.5px]">
+          <span className="border-b border-white pb-0.5 font-semibold text-white">bun</span>
+          <span className="text-[#7c7c86]">pnpm</span>
+          <span className="text-[#7c7c86]">npm</span>
         </div>
-        <div
-          data-gal-fade=""
-          className="flex items-center gap-2 rounded-md bg-violet-500/15 px-2 py-1 text-violet-200"
-        >
-          <span>~</span>
-          <span className="h-1.5 w-20 rounded-full bg-violet-300/55" />
+        <div className="relative flex items-center justify-between gap-2 overflow-hidden px-3 py-3 font-mono text-[10.5px]">
+          <span className="truncate text-[#f4f4f6]">
+            <span className="text-[#8c8c98]">bunx</span> @luva/vernier
+          </span>
+          <span className="shrink-0 rounded-md border border-white/15 bg-[#242429] px-2 py-0.5 text-[9px] font-semibold text-white">
+            Copy
+          </span>
+          <span
+            data-gal-shimmer=""
+            className="pointer-events-none absolute inset-y-0 left-0 w-1/3 bg-linear-to-r from-transparent via-white/14 to-transparent"
+          />
+        </div>
+      </div>
+    </div>
+  )
+}
+
+export function SplitFlapPreview() {
+  return (
+    <div className="flex h-full w-full items-center justify-center bg-[#1a1918] px-5 pb-20 pt-10">
+      <div className="flex flex-col items-center gap-1.5 rounded-xl border border-white/10 bg-[#111110] p-3 shadow-inner">
+        <div className="flex gap-1">
+          {FLAP_ROW_A.map((tile) => (
+            <span
+              key={tile.id}
+              data-gal-fade=""
+              className="relative flex h-9 w-7 items-center justify-center rounded-[4px] bg-[#232220] font-mono text-base font-bold text-[#f4f1ea] shadow-sm"
+            >
+              {tile.ch}
+              <span className="pointer-events-none absolute inset-x-0 top-1/2 h-[1px] bg-black/85" />
+            </span>
+          ))}
+        </div>
+        <div className="flex gap-1">
+          {FLAP_ROW_B.map((tile) => (
+            <span
+              key={tile.id}
+              data-gal-fade=""
+              className="relative flex h-9 w-7 items-center justify-center rounded-[4px] bg-[#232220] font-mono text-base font-bold text-[#f4f1ea] shadow-sm"
+            >
+              {tile.ch}
+              <span className="pointer-events-none absolute inset-x-0 top-1/2 h-[1px] bg-black/85" />
+            </span>
+          ))}
         </div>
       </div>
     </div>

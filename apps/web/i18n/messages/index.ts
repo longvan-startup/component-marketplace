@@ -10,6 +10,8 @@ import { auth } from './auth'
 import { authForms } from './auth-forms'
 import { catalog } from './catalog'
 import { common } from './common'
+import { proCraftRuntime } from './craft/pro-runtime'
+import { craftRuntime } from './craft/runtime'
 import { demo } from './demo'
 import { demoGuides } from './demo-guides'
 import { home } from './home'
@@ -25,6 +27,7 @@ export function messagesFor(locale: Locale) {
     authForms: authForms[locale],
     catalog: catalog[locale],
     common: common[locale],
+    craft: { ...craftRuntime[locale], ...proCraftRuntime[locale] },
     demo: demo[locale],
     demoGuides: demoGuides[locale],
     home: home[locale],

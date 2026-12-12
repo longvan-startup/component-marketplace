@@ -5,40 +5,53 @@
     <meta name="viewport" content="width=device-width, initial-scale=1" />
     <title></title>
     <link rel="stylesheet" href="/runtime/glass-bubble/preview.css" />
+    <script src="/runtime/glass-bubble/lens-map.js" defer></script>
     <script src="/runtime/glass-bubble/preview.js" defer></script>
   </head>
   <body>
     <section class="luva-glass-bubble">
       <div class="luva-glass-bubble__scene" id="scene">
         <div class="luva-glass-bubble__image" id="image" aria-hidden="true"></div>
+        <div class="luva-glass-bubble__caustic" id="caustic" aria-hidden="true"></div>
         <button
           class="luva-glass-bubble__lens"
           id="lens"
           type="button"
           aria-describedby="instructions"
         >
-          <div class="luva-glass-bubble__lens-image" id="lens-image" aria-hidden="true"></div>
+          <span class="luva-glass-bubble__refract" id="refract" aria-hidden="true">
+            <div class="luva-glass-bubble__lens-image" id="lens-image"></div>
+          </span>
+          <span class="luva-glass-bubble__rim" aria-hidden="true"></span>
+          <span class="luva-glass-bubble__glint" id="glint" aria-hidden="true"></span>
         </button>
+        <div class="luva-glass-bubble__hud" aria-hidden="true">
+          <span id="hud-coords">X 50 · Y 50</span>
+          <span id="hud-ior">IOR 1.52</span>
+        </div>
       </div>
+
       <div class="luva-glass-bubble__controls">
         <p id="instructions"></p>
-        <button id="reset" type="button"></button>
+        <div class="luva-glass-bubble__actions">
+          <div class="luva-glass-bubble__scenes">
+            <button type="button" data-scene="specimen" aria-pressed="true">Specimen</button>
+            <button type="button" data-scene="amber" aria-pressed="false">Amber</button>
+            <button type="button" data-scene="horizon" aria-pressed="false">Horizon</button>
+          </div>
+          <button id="reset" class="luva-glass-bubble__reset" type="button"></button>
+        </div>
       </div>
+
       <p class="luva-glass-bubble__status" id="status" role="status" aria-live="polite"></p>
       <svg aria-hidden="true" class="luva-glass-bubble__filters" width="1" height="1">
-        <filter id="refraction" x="-15%" y="-15%" width="130%" height="130%">
-          <feTurbulence
-            type="fractalNoise"
-            baseFrequency="0.018 0.024"
-            numOctaves="1"
-            seed="4"
-            result="refraction-map"
-          />
+        <filter id="refraction" x="-12%" y="-12%" width="124%" height="124%" color-interpolation-filters="sRGB">
+          <feImage id="lens-map" result="map" preserveAspectRatio="none" />
           <feDisplacementMap
             id="displacement"
             in="SourceGraphic"
-            in2="refraction-map"
-            scale="21"
+            in2="map"
+            scale="34"
             xChannelSelector="R"
             yChannelSelector="G"
           />

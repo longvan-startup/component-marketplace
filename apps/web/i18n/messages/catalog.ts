@@ -45,30 +45,40 @@ const vi = {
       description:
         'Một quả cầu kính làm biến dạng vùng ảnh bên dưới khi được kéo. Đổi kích thước, độ khúc xạ và độ bo góc để phù hợp với ảnh sản phẩm hoặc portfolio.',
     },
-    'shimmer-skeleton-block': {
-      summary: 'Khối khung chờ có tia sáng quét mượt, tôn trọng cài đặt giảm chuyển động.',
+    'vernier-ruler': {
+      summary: 'Thước đo cơ học Thụy Sĩ với quán tính trượt, vạch Gaussian và chữ số lăn.',
       description:
-        'Một khối placeholder chữ nhật có tia sáng shimmer lướt qua. Tự động chuyển sang nhịp thở dịu nhẹ khi người dùng bật prefers-reduced-motion.',
+        'Thước đo quang học mô phỏng vòng xoay ống kính bằng nhôm phay. Kéo ngang hoặc cuộn chuột để trượt theo đà quán tính kèm vạch phóng đại dưới kim đỏ và click cơ học 2ms.',
     },
-    'fade-list-group': {
-      summary: 'Danh sách hiện dần lần lượt theo thứ tự từng mục ngay khi hiển thị.',
+    'vinyl-sleeve': {
+      summary: 'Kệ đĩa than bìa giấy Bauhaus với đĩa trượt lên khi rê và cần kim cơ học.',
       description:
-        'Tạo hiệu ứng trượt và hiện dần nối tiếp cho các mục trong danh sách khi mở trang. Có thể chỉnh độ trễ xen kẽ và tự tắt ở chế độ giảm chuyển động.',
+        'Lấy cảm hứng từ máy đĩa Braun của Dieter Rams: rê vào từng bìa giấy để kéo đĩa than trượt lên, bấm đặt lên mâm quay nhôm phay kèm cần kim xoay mượt.',
     },
-    'badge-row': {
-      summary: 'Hàng huy hiệu trạng thái tự xuống dòng với các biến thể màu đồng bộ.',
+    'paper-fold': {
+      summary: 'Tờ giấy gấp ba nếp 3D có đổ bóng theo góc chiếu sáng khi kéo mép mở.',
       description:
-        'Hàng flex tự gói gọn trên màn hình nhỏ, sử dụng trực tiếp nguyên tố badge dùng chung để giữ phong cách nhất quán toàn ứng dụng.',
+        'Phiếu chi tiết bằng giấy ngà gấp ba nếp thật trên không gian 3D. Kéo trực tiếp mép dưới lên hoặc xuống để độ tối mặt giấy thay đổi theo góc gập thực tế.',
     },
-    'copyable-slug-field': {
-      summary: 'Ô hiển thị slug chỉ đọc kèm nút sao chép nhanh và phản hồi trực quan.',
+    'command-vault': {
+      summary: 'Thanh lệnh CLI giải mã tiền tố cơ học kèm nút giữ soi token bảo mật.',
       description:
-        'Trường tiện ích gọn cho trang chi tiết component. Dùng Web Clipboard API kèm trạng thái phản hồi rõ và dự phòng chọn vùng chữ khi trình duyệt chặn clipboard.',
+        'Thanh cài lệnh cho lập trình viên với nền than chì tối giản: trượt gạch chân chuyển bun/pnpm/npm/yarn, giải mã riêng phần tiền tố lệnh và giữ nút để tạm gỡ mờ token.',
     },
-    'version-diff-previewer': {
-      summary: 'So sánh gọn sự thay đổi props giữa hai phiên bản đã phát hành.',
+    'split-flap': {
+      summary: 'Bảng lật cơ học Solari có bản lề xẻ giữa, gõ chữ bất kỳ để lật từng lá.',
       description:
-        'Hiển thị bảng đối chiếu hai cột cho props giữa hai phiên bản, làm nổi bật phần thêm mới và loại bỏ cho trang chi tiết.',
+        'Bảng hiển thị trạng thái bằng các lá thép đen nhám xẻ đôi bản lề giữa. Chọn preset hoặc nhập dòng chữ bất kỳ để từng nửa lá trên lật 3D theo dây chuyền.',
+    },
+    'market-candle-chart': {
+      summary: 'Biểu đồ nến chứng khoán OHLCV kèm đường MA7, soi crosshair và khớp lệnh live.',
+      description:
+        'Biểu đồ tài chính nền đen nhám vẽ bằng Canvas Retina 2x: xem nến Nhật cùng cột khối lượng, rê chuột soi OHLCV từng phiên và chuyển nhanh khung giờ 1D/1W/1M/1Y.',
+    },
+    'metallic-card': {
+      summary: 'Thẻ ngân hàng Titanium & thẻ ID Studio nghiêng 3D bắt sáng kim loại, lật soi CVV.',
+      description:
+        'Thẻ kim loại 3D với lò xo quán tính và ánh phản chiếu theo góc nhìn. Chuyển đổi Titanium, thẻ ID Studio hoặc Private Gold, bấm lật 180 độ và giữ nút để soi CVV.',
     },
   } as Record<string, { summary: string; description: string }>,
 }
@@ -120,30 +130,41 @@ const en: typeof vi = {
       description:
         'A draggable glass sphere that bends the scene underneath. Adjust sphere size, refraction bend, and corner radius to match product shots or portfolios.',
     },
-    'shimmer-skeleton-block': {
-      summary: 'Content placeholder shimmer that respects reduced motion.',
+    'vernier-ruler': {
+      summary: 'Swiss mechanical dial with inertial glide, Gaussian ticks, and rolling digits.',
       description:
-        'One rectangular placeholder with a shimmer sweep. Respects prefers-reduced-motion by swapping to a soft pulse.',
+        'Brushed-aluminum optical scale inspired by camera focus rings. Drag or scroll with inertial momentum, Gaussian needle magnification, and an optional 2ms click.',
     },
-    'fade-list-group': {
-      summary: 'List whose items fade up on first paint, index-staggered.',
+    'vinyl-sleeve': {
+      summary: 'Bauhaus vinyl sleeve shelf with hover disc slide and mechanical tonearm.',
       description:
-        'Applies a short fade and translate to list items on mount. Configurable stagger; disabled entirely under prefers-reduced-motion.',
+        'Inspired by Dieter Rams Braun hardware: hover any sleeve to slide the grooved record upward, then click to drop it onto the aluminum platter with a pivoting tonearm.',
     },
-    'badge-row': {
-      summary: 'Wrapping row of status badges with neutral, brand, and success variants.',
+    'paper-fold': {
+      summary: 'Three-panel 3D folded paper sheet with angle-driven crease shading.',
       description:
-        'Flex row that wraps gracefully on narrow screens; relies on the shared badge primitive so variants stay consistent site-wide.',
+        'An editorial ivory receipt folded across three real 3D panels. Drag the bottom edge up or down to scrub the fold while Lambertian crease shading tracks the angle live.',
     },
-    'copyable-slug-field': {
-      summary: 'Readonly slug text with a copy-to-clipboard action and live feedback.',
+    'command-vault': {
+      summary: 'Graphite CLI bar with mechanical prefix decode and hold-to-reveal token.',
       description:
-        'Small utility field for marketplace detail pages. Uses the Web Clipboard API with visible feedback and falls back to text selection when clipboard access is denied.',
+        'A minimal developer command bar: slide between bun, pnpm, npm, and yarn while morphing only the prefix, copy with a crisp glint, and hold to unmask secrets safely.',
     },
-    'version-diff-previewer': {
-      summary: 'Compact component props diff between two published versions.',
+    'split-flap': {
+      summary: 'Solari mechanical split-flap board with hinged steel tiles and live input.',
       description:
-        'Renders a two-column diff of prop tables between versions, highlighting additions and removals. Read-only; intended for detail pages.',
+        'Matte-steel split-hinged departure tiles that fold in 3D across intermediate wheel glyphs. Trigger status presets or type custom text to cascade the board live.',
+    },
+    'market-candle-chart': {
+      summary:
+        'OHLCV stock candlestick chart with MA7 overlay, crosshair scrubbing, and live ticks.',
+      description:
+        'Trading-desk matte obsidian chart drawn on 2x Retina Canvas: inspect live OHLCV per candle, toggle Candles or Line, switch 1D/1W/1M/1Y timeframes, and auto-pause off-screen.',
+    },
+    'metallic-card': {
+      summary: '3D titanium bank & studio ID card with spring tilt sheen and hold-to-reveal CVV.',
+      description:
+        'Physical 3D card switching between anodized Titanium, frosted Studio ID, and Private Gold. Move pointer for damped metallic sheen, click to flip 180°, and hold to inspect CVV.',
     },
   },
 }
