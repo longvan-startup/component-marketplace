@@ -123,8 +123,9 @@ interface MutateJsonOptions extends FetchJsonOptions {
    * (see apps/api/AUTH.md); every auth call needs this, GET-only catalog
    * reads never do. */
   credentials?: RequestCredentials
-  /** `DELETE` sends no body (the token revoke call); the default is `POST`. */
-  method?: 'POST' | 'DELETE'
+  /** `DELETE` sends no body (the token revoke call); `PATCH` edits an admin
+   * record; the default is `POST`. */
+  method?: 'POST' | 'PATCH' | 'DELETE'
 }
 
 /**
