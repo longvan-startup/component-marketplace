@@ -28,6 +28,8 @@ const PAGES = [
   '/reset-password',
   '/account',
   '/account/security',
+  '/admin',
+  '/admin/components',
   '/verify-email/success?error=x',
   '/page-that-does-not-exist',
 ]
