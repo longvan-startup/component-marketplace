@@ -105,8 +105,8 @@ describeIntegration('end-to-end Pro entitlement across auth and registry (#359)'
     const registryRes = await fetch(`${baseUrl}/registry/${slug}`, { headers })
     expect(registryRes.status).toBe(200)
     const registryPayload = registryResponseSchema.parse(await registryRes.json())
-    expect(registryPayload.slug).toBe(slug)
-    expect(registryPayload.files).toEqual([{ path: FILE_PATH, content: expectedSource }])
+    expect(registryPayload.item.slug).toBe(slug)
+    expect(registryPayload.item.files).toEqual([{ path: FILE_PATH, content: expectedSource }])
 
     const shadcnRes = await fetch(`${baseUrl}/r/${slug}.json`, { headers })
     expect(shadcnRes.status).toBe(200)
