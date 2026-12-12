@@ -183,4 +183,37 @@ describe('apiMutateJson', () => {
       expect(e.message).toContain('Server Error')
     }
   })
+
+  test('propagates X-Request-Id header on GET and POST requests', async () => {
+    const uuidV4 = /^[0-9a-f]{8}-[0-9a-f]{4}-4[0-9a-f]{3}-[89ab][0-9a-f]{3}-[0-9a-f]{12}$/i
+    const seenIds: string[] = []
+
+    await apiFetchJson('/components', {
+      fetchImpl: async (_url, init) => {
+        const headers = new Headers(init?.headers)
+        seenIds.push(headers.get('x-request-id') ?? '')
+        return new Response(JSON.stringify({ ok: true }), { status: 200 })
+      },
+      publicApiUrl: 'https://public.example.test',
+      runtime: 'server',
+    })
+
+    await apiMutateJson(
+      '/auth/sign-out',
+      {},
+      {
+        fetchImpl: async (_url, init) => {
+          const headers = new Headers(init?.headers)
+          seenIds.push(headers.get('x-request-id') ?? '')
+          return new Response(JSON.stringify({ success: true }), { status: 200 })
+        },
+        publicApiUrl: 'https://public.example.test',
+        runtime: 'browser',
+        requestId: 'explicit-web-req-1',
+      },
+    )
+
+    expect(seenIds[0]).toMatch(uuidV4)
+    expect(seenIds[1]).toBe('explicit-web-req-1')
+  })
 })

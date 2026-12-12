@@ -79,6 +79,7 @@ import {
   listPlans,
 } from './membership/service'
 import { createRateLimiter, type RateLimiterOptions } from './rate-limit'
+import { getRequestId, REQUEST_ID_HEADER, resolveRequestId } from './request-id'
 
 /** Mount paths computed per call so tests can vary the VERCEL env. */
 export function resolveMountPaths(env = process.env.VERCEL): string[] {
@@ -138,6 +139,14 @@ export function createServer(options: ServerOptions = {}) {
   // Giảm bề mặt: không quảng cáo stack (x-powered-by).
   app.disable('x-powered-by')
 
+  /* --- Request ID correlation (issue #307): set early so CORS/404/500 all carry it --- */
+  app.use((req, res, next) => {
+    const requestId = resolveRequestId(req.headers[REQUEST_ID_HEADER])
+    res.locals.requestId = requestId
+    res.setHeader('X-Request-Id', requestId)
+    next()
+  })
+
   /* --- CORS: allowlist exact-match; preflight; prod không bao giờ `*` --- */
   const allowedOrigins = env.CORS_ORIGINS ?? []
   app.use((req, res, next) => {
@@ -151,6 +160,7 @@ export function createServer(options: ServerOptions = {}) {
     if (allowed) {
       res.setHeader('Access-Control-Allow-Origin', origin)
       res.setHeader('Access-Control-Allow-Credentials', 'true')
+      res.setHeader('Access-Control-Expose-Headers', 'X-Request-Id')
     }
 
     if (req.method === 'OPTIONS') {
@@ -165,7 +175,7 @@ export function createServer(options: ServerOptions = {}) {
       }
       res.status(204)
       res.setHeader('Access-Control-Allow-Methods', 'GET, POST, DELETE, OPTIONS')
-      res.setHeader('Access-Control-Allow-Headers', 'Content-Type, Authorization')
+      res.setHeader('Access-Control-Allow-Headers', 'Content-Type, Authorization, X-Request-Id')
       res.setHeader('Access-Control-Max-Age', '600')
       res.end()
       return
@@ -179,10 +189,11 @@ export function createServer(options: ServerOptions = {}) {
     const pathname = req.path
     if (!pathname.startsWith('/health')) {
       const started = performance.now()
+      const requestId = getRequestId(res) ?? '-'
       const logPath = /^\/api\/auth(?:\/|$)/i.test(pathname) ? '/api/auth/[redacted]' : pathname
       res.on('finish', () => {
         console.log(
-          `[api] ${req.method} ${logPath} ${res.statusCode} ${Math.round(performance.now() - started)}ms`,
+          `[api] ${requestId} ${req.method} ${logPath} ${res.statusCode} ${Math.round(performance.now() - started)}ms`,
         )
       })
     }

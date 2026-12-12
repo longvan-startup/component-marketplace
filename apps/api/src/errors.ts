@@ -14,6 +14,7 @@ import { type ApiError, apiErrorSchema } from '@marketplace/shared'
 import type { NextFunction, Request, Response } from 'express'
 
 import { formatSafeLogError } from './log-redact'
+import { getRequestId } from './request-id'
 
 /** Lỗi "bị ném có ý đồ" từ các tầng ứng dụng (route/service/db). */
 export class ApiHttpError extends Error {
@@ -101,9 +102,10 @@ export function errorHandler(
 
   // Log server-side duy nhất 1 lần (KHÔNG qua HTTP response).
   // Production: chỉ metadata allowlist; dev/test: message/stack/cause đã redact.
-  console.error(
-    '[api] request error',
-    formatSafeLogError(error, {
+  const requestId = getRequestId(res)
+  console.error('[api] request error', {
+    ...(requestId ? { requestId } : {}),
+    ...formatSafeLogError(error, {
       isProduction: process.env.NODE_ENV === 'production',
       status: responseStatus,
       isApiHttpError: error instanceof ApiHttpError,
@@ -111,5 +113,5 @@ export function errorHandler(
       isMalformedJson: malformed,
       hasHttpStatus,
     }),
-  )
+  })
 }

@@ -80,6 +80,8 @@ interface FetchJsonOptions {
    * repeat visit within the window skips the API round-trip. Unset means no
    * cache, as before. */
   revalidate?: number
+  /** Optional correlation ID propagated as `X-Request-Id`; defaults to a fresh UUID. */
+  requestId?: string
 }
 
 /** Typed JSON GET with normalized errors. See `apiMutateJson` below for POST. */
@@ -96,7 +98,10 @@ export async function apiFetchJson<T>(path: string, options: FetchJsonOptions = 
   let response: Response
   try {
     response = await doFetch(url, {
-      headers: { accept: 'application/json' },
+      headers: {
+        accept: 'application/json',
+        'x-request-id': options.requestId ?? crypto.randomUUID(),
+      },
       signal: AbortSignal.timeout(options.timeoutMs ?? DEFAULT_TIMEOUT_MS),
       ...(options.revalidate !== undefined
         ? { next: { revalidate: options.revalidate } }
@@ -149,6 +154,7 @@ export async function apiMutateJson<T>(
       method: options.method ?? 'POST',
       headers: {
         accept: 'application/json',
+        'x-request-id': options.requestId ?? crypto.randomUUID(),
         ...(hasBody ? { 'content-type': 'application/json' } : {}),
       },
       ...(hasBody ? { body: JSON.stringify(body) } : {}),
