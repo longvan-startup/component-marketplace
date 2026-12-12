@@ -114,6 +114,15 @@ html[data-theme-switch]::view-transition-new(root) {
   clip-path: var(--theme-clip, none);
 }
 
+/* The admin menu drawer on phones slides in from the left edge. */
+@keyframes admin-drawer-in {
+  from {
+    transform: translateX(-24px);
+    opacity: 0;
+    filter: blur(6px);
+  }
+}
+
 @keyframes theme-hold {
   from {
     opacity: 1;
