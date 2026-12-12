@@ -145,7 +145,7 @@ export function createMockAuthSource(): AuthSource {
 /* HTTP source — typed against the real Better Auth contract.          */
 /* ------------------------------------------------------------------ */
 
-interface HttpDeps {
+export interface HttpDeps {
   fetchImpl?: typeof fetch
   publicApiUrl?: string
   internalApiUrl?: string
@@ -167,7 +167,7 @@ interface HttpDeps {
  * API domain, and local Docker, using the exact same `NEXT_PUBLIC_API_URL`/
  * `API_URL_INTERNAL` values catalog already reads.
  */
-function resolveAuthBaseUrl(deps: HttpDeps): string {
+export function resolveAuthBaseUrl(deps: HttpDeps): string {
   const runtime = deps.runtime ?? (typeof window === 'undefined' ? 'server' : 'browser')
   const internal = deps.internalApiUrl ?? process.env.API_URL_INTERNAL
   const external = deps.publicApiUrl ?? process.env.NEXT_PUBLIC_API_URL

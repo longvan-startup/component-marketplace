@@ -11,10 +11,11 @@ export async function generateMetadata(): Promise<Metadata> {
 /* Figma "Profile — Desktop (1440)" (264:5292): the hero, the plan and the
    account settings. Community activity is left out until it has an API. */
 export default function AccountPage() {
+  const apiMode = resolveApiMode()
   return (
     <section className="mx-auto flex w-full max-w-4xl flex-col">
-      <MembershipProvider apiMode={resolveApiMode()}>
-        <ProfileView />
+      <MembershipProvider apiMode={apiMode}>
+        <ProfileView apiMode={apiMode} />
       </MembershipProvider>
     </section>
   )

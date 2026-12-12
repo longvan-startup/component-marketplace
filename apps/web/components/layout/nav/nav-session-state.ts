@@ -24,6 +24,7 @@ export type NavSessionEvent =
   | { type: 'session-loading' }
   | { type: 'session-loaded'; user: AuthUser | null }
   | { type: 'session-unavailable' }
+  | { type: 'user-patched'; patch: Partial<Pick<AuthUser, 'name' | 'image'>> }
   | { type: 'action-started'; action: NavSessionAction }
   | { type: 'action-failed' }
   | { type: 'action-succeeded' }
@@ -39,6 +40,9 @@ export function navSessionReducer(state: NavSessionState, event: NavSessionEvent
         pendingAction: null,
         actionError: null,
       }
+    case 'user-patched':
+      // Only a signed-in user can be renamed; a late reply after sign-out is dropped.
+      return state.user ? { ...state, user: { ...state.user, ...event.patch } } : state
     case 'session-unavailable':
       return { ...state, user: null, status: 'unavailable', pendingAction: null }
     case 'action-started':

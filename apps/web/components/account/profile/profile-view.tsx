@@ -3,6 +3,7 @@
 import type { AuthUser } from '@marketplace/shared'
 import Link from 'next/link'
 import { useRef } from 'react'
+import type { ApiMode } from '../../../features/auth/auth-source'
 import { useMessages } from '../../../i18n/client'
 import { useNavSession } from '../../layout/nav/nav-session'
 import { useMembership } from '../../membership/membership-provider'
@@ -16,9 +17,9 @@ import { ProfileSettings } from './profile-settings'
 
 /* The /account page: who is signed in, their plan, and their account settings.
    Needs the session and the membership providers above it. */
-export function ProfileView() {
+export function ProfileView({ apiMode }: { apiMode: ApiMode }) {
   const m = useMessages().account
-  const { user, status, refreshSession } = useNavSession()
+  const { user, status, refreshSession, patchUser } = useNavSession()
   const { view } = useMembership()
 
   if (status === 'loading') {
@@ -52,25 +53,35 @@ export function ProfileView() {
   }
 
   const plan: ProfilePlan = view.kind === 'ready' ? view.membership.plan : null
-  return <ProfileContent user={user} plan={plan} />
+  return <ProfileContent user={user} plan={plan} apiMode={apiMode} onUserChange={patchUser} />
 }
 
 /* Mounted once the user is known, so the entrance runs on the real content: each
    part rises out of a soft blur in turn, and the ring around the avatar turns.
    Parts start hidden only when motion is allowed, so with reduced motion they
    are simply there. */
-export function ProfileContent({ user, plan }: { user: AuthUser; plan: ProfilePlan }) {
+export function ProfileContent({
+  user,
+  plan,
+  apiMode,
+  onUserChange,
+}: {
+  user: AuthUser
+  plan: ProfilePlan
+  apiMode: ApiMode
+  onUserChange: (patch: Partial<Pick<AuthUser, 'name' | 'image'>>) => void
+}) {
   const rootRef = useRef<HTMLDivElement>(null)
 
   useAccountMotion(rootRef)
 
   return (
     <div ref={rootRef} className="flex flex-col gap-8">
-      <ProfileHero user={user} plan={plan} />
+      <ProfileHero user={user} plan={plan} apiMode={apiMode} onUserChange={onUserChange} />
       <div data-profile-rise="" className="motion-safe:opacity-0">
         <MembershipCard />
       </div>
-      <ProfileSettings user={user} />
+      <ProfileSettings user={user} apiMode={apiMode} onUserChange={onUserChange} />
     </div>
   )
 }

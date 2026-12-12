@@ -60,4 +60,20 @@ describe('navigation auth session state', () => {
     expect(signedOut.status).toBe('guest')
     expect(signedOut.actionError).toBeNull()
   })
+
+  test('a saved name or photo updates the user in place, and a guest stays a guest', () => {
+    const signedIn = navSessionReducer(initialNavSessionState, {
+      type: 'session-loaded',
+      user: USER,
+    })
+    const renamed = navSessionReducer(signedIn, {
+      type: 'user-patched',
+      patch: { name: 'Văn', image: 'https://cdn.test/a.webp' },
+    })
+    expect(renamed.user).toEqual({ ...USER, name: 'Văn', image: 'https://cdn.test/a.webp' })
+    expect(renamed.status).toBe('authenticated')
+
+    const guest = navSessionReducer(initialNavSessionState, { type: 'session-loaded', user: null })
+    expect(navSessionReducer(guest, { type: 'user-patched', patch: { name: 'Văn' } })).toBe(guest)
+  })
 })
