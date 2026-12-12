@@ -59,6 +59,16 @@ jobs:
       - name: Typecheck
         run: bun run typecheck
 
+      - name: Migration smoke (fresh DB + idempotent re-run)
+        env:
+          BASE_DATABASE_URL: postgresql://postgres:postgres@127.0.0.1:5432/postgres
+          DATABASE_URL: postgresql://postgres:postgres@127.0.0.1:5432/marketplace_migration_smoke
+        run: |
+          bun --cwd packages/db -e "import postgres from 'postgres'; const sql = postgres(process.env.BASE_DATABASE_URL!); await sql.unsafe('DROP DATABASE IF EXISTS marketplace_migration_smoke'); await sql.unsafe('CREATE DATABASE marketplace_migration_smoke'); await sql.end();"
+          bun run --cwd packages/db db:migrate
+          bun run --cwd packages/db db:migrate
+          bun --cwd packages/db -e "import postgres from 'postgres'; const sql = postgres(process.env.BASE_DATABASE_URL!); await sql.unsafe('DROP DATABASE IF EXISTS marketplace_migration_smoke'); await sql.end();"
+
       - name: Test (smoke)
         run: bun test
         env:
