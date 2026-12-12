@@ -1,0 +1,82 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1280 720" fill="none">
+  <title>Luva Optical Specimen</title>
+  <defs>
+    <pattern id="grid" width="40" height="40" patternUnits="userSpaceOnUse">
+      <path d="M 40 0 L 0 0 0 40" stroke="#ffffff" stroke-opacity="0.065" stroke-width="1"/>
+    </pattern>
+    <pattern id="subgrid" width="160" height="160" patternUnits="userSpaceOnUse">
+      <path d="M 160 0 L 0 0 0 160" stroke="#ffffff" stroke-opacity="0.12" stroke-width="1"/>
+    </pattern>
+    <linearGradient id="bg" x1="0" y1="0" x2="1280" y2="720" gradientUnits="userSpaceOnUse">
+      <stop offset="0%" stop-color="#13151a"/>
+      <stop offset="55%" stop-color="#0e1014"/>
+      <stop offset="100%" stop-color="#16181f"/>
+    </linearGradient>
+    <linearGradient id="warmBar" x1="0" y1="0" x2="1" y2="0">
+      <stop offset="0%" stop-color="#e05a33"/>
+      <stop offset="50%" stop-color="#e5a93c"/>
+      <stop offset="100%" stop-color="#ebe7df"/>
+    </linearGradient>
+  </defs>
+
+  <rect width="1280" height="720" fill="url(#bg)"/>
+  <rect width="1280" height="720" fill="url(#grid)"/>
+  <rect width="1280" height="720" fill="url(#subgrid)"/>
+
+  <!-- Optical alignment corner brackets -->
+  <g stroke="#f3efe6" stroke-opacity="0.35" stroke-width="1.5">
+    <path d="M 64 96 V 64 H 96"/>
+    <path d="M 1216 96 V 64 H 1184"/>
+    <path d="M 64 624 V 656 H 96"/>
+    <path d="M 1216 624 V 656 H 1184"/>
+  </g>
+
+  <!-- Swiss calibration concentric rings -->
+  <g stroke="#ffffff" stroke-opacity="0.13" stroke-width="1.2">
+    <circle cx="640" cy="360" r="240"/>
+    <circle cx="640" cy="360" r="170" stroke-dasharray="5 6"/>
+    <circle cx="640" cy="360" r="105"/>
+    <line x1="360" y1="360" x2="920" y2="360" stroke-opacity="0.18"/>
+    <line x1="640" y1="90" x2="640" y2="630" stroke-opacity="0.18"/>
+  </g>
+
+  <!-- Architectural color registration blocks (gives rich refraction contrast) -->
+  <rect x="112" y="132" width="168" height="12" rx="6" fill="url(#warmBar)"/>
+  <circle cx="1074" cy="212" r="56" fill="#d94e28"/>
+  <circle cx="1116" cy="248" r="34" fill="#e8e4db"/>
+  <rect x="112" y="528" width="96" height="58" rx="8" fill="#22577a" fill-opacity="0.88"/>
+  <rect x="224" y="528" width="96" height="58" rx="8" fill="#e5a93c" fill-opacity="0.9"/>
+  <rect x="336" y="528" width="96" height="58" rx="8" fill="#ece8df" fill-opacity="0.92"/>
+
+  <!-- High-contrast Swiss editorial specimen typography -->
+  <text x="112" y="182" fill="#9ea3b0" font-family="ui-monospace, SFMono-Regular, monospace" font-size="16" letter-spacing="4">
+    LUVA OPTICAL BENCH · SPECIMEN 04 · IOR 1.52
+  </text>
+
+  <text x="640" y="344" text-anchor="middle" fill="#f5f2eb" font-family="system-ui, -apple-system, sans-serif" font-size="112" font-weight="700" letter-spacing="-3">
+    REFRACT
+  </text>
+  <text x="640" y="422" text-anchor="middle" fill="#c7cbd6" font-family="ui-monospace, SFMono-Regular, monospace" font-size="30" font-weight="500" letter-spacing="10">
+    CRYSTAL · f/1.4 · 50MM
+  </text>
+
+  <!-- Crisp optical resolution test bars right side -->
+  <g fill="#ece8df" fill-opacity="0.8">
+    <rect x="940" y="528" width="6" height="58"/>
+    <rect x="954" y="528" width="6" height="58"/>
+    <rect x="968" y="528" width="6" height="58"/>
+    <rect x="984" y="528" width="10" height="58"/>
+    <rect x="1002" y="528" width="10" height="58"/>
+    <rect x="1022" y="528" width="16" height="58"/>
+    <rect x="1048" y="528" width="22" height="58"/>
+    <rect x="1082" y="528" width="32" height="58" fill="#d94e28"/>
+    <rect x="1126" y="528" width="42" height="58" fill="#e5a93c"/>
+  </g>
+
+  <text x="112" y="624" fill="#7d8391" font-family="ui-monospace, SFMono-Regular, monospace" font-size="14" letter-spacing="2.5">
+    CROWN GLASS · SPHERICAL CONCAVE/CONVEX DISPLACEMENT MAP
+  </text>
+  <text x="1168" y="624" text-anchor="end" fill="#7d8391" font-family="ui-monospace, SFMono-Regular, monospace" font-size="14" letter-spacing="2">
+    50.0% · 50.0%
+  </text>
+</svg>

@@ -1,3 +1,5 @@
+import { craftKnobLabels } from './craft/knobs'
+
 /** Demo previews, the demo popup and the runtime inside the demo iframe. */
 const vi = {
   none: 'Chưa có demo',
@@ -35,8 +37,7 @@ const vi = {
       power: 'Lực ném',
       skips: 'Số lần nảy',
       bars: 'Số cột',
-      duration: 'Thời gian quét',
-      tone: 'Tông màu',
+      ...craftKnobLabels.vi,
     } as Record<string, string>,
     knobOptions: { soft: 'Mềm', strong: 'Đậm' } as Record<string, string>,
     use: (name: string) => `Dùng ${name}`,
@@ -132,8 +133,7 @@ const en: typeof vi = {
       power: 'Throw power',
       skips: 'Skip count',
       bars: 'Columns',
-      duration: 'Sweep duration',
-      tone: 'Tone',
+      ...craftKnobLabels.en,
     },
     knobOptions: { soft: 'Soft', strong: 'Strong' },
     use: (name: string) => `Using ${name}`,

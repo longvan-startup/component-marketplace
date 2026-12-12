@@ -1,8 +1,8 @@
 'use client'
 
 /**
- * Full-bleed dark-studio preview stage for /components cards. Pauses looping
- * GSAP animations automatically when scrolled off-screen or in a hidden tab.
+ * Full-bleed preview stage for /components and AuthShowcase cards. Pauses
+ * looping GSAP animations automatically when scrolled off-screen or hidden.
  */
 import { useRef } from 'react'
 import type { CatalogItem } from '../../../features/catalog/catalog-source'
@@ -15,12 +15,13 @@ import {
   StoneSkipCardPoster,
 } from '../demo/demo-card-posters'
 import {
-  BadgeRowPreview,
-  CopySlugPreview,
-  FadeListPreview,
-  ShimmerPreview,
-  VersionDiffPreview,
+  CommandVaultPreview,
+  PaperFoldPreview,
+  SplitFlapPreview,
+  VernierRulerPreview,
+  VinylSleevePreview,
 } from './catalog-stage-previews'
+import { MarketCandlePreview, MetallicCardPreview } from './catalog-stage-pro-previews'
 
 export function CatalogStage({
   item,
@@ -33,6 +34,10 @@ export function CatalogStage({
 
   useGsapScope(scopeRef, ({ gsap, qa, scope }) => {
     const anims: gsap.core.Animation[] = []
+    const spins = qa('[data-gal-spin]')
+    if (spins.length) {
+      anims.push(gsap.to(spins, { rotation: 360, duration: 9, ease: 'none', repeat: -1 }))
+    }
     const shimmers = qa('[data-gal-shimmer]')
     if (shimmers.length) {
       anims.push(
@@ -41,11 +46,10 @@ export function CatalogStage({
           { xPercent: -130, skewX: -18 },
           {
             xPercent: 320,
-            duration: 1.65,
+            duration: 1.8,
             ease: 'power1.inOut',
-            stagger: 0.16,
             repeat: -1,
-            repeatDelay: 0.5,
+            repeatDelay: 1.2,
           },
         ),
       )
@@ -67,27 +71,15 @@ export function CatalogStage({
       anims.push(
         gsap.fromTo(
           fades,
-          { y: 5, opacity: 0.6 },
+          { y: 2, opacity: 0.82 },
           {
-            y: -3,
+            y: 0,
             opacity: 1,
-            duration: 1.2,
+            duration: 1.1,
             ease: 'sine.inOut',
-            stagger: { each: 0.18, repeat: -1, yoyo: true },
+            stagger: { each: 0.14, repeat: -1, yoyo: true },
           },
         ),
-      )
-    }
-    const pulses = qa('[data-gal-pulse]')
-    if (pulses.length) {
-      anims.push(
-        gsap.to(pulses, {
-          scale: 1.12,
-          duration: 0.9,
-          ease: 'sine.inOut',
-          repeat: -1,
-          yoyo: true,
-        }),
       )
     }
     return observeMotion(scope, anims)
@@ -104,16 +96,20 @@ export function CatalogStage({
           <StoneSkipCardPoster showHint={false} />
         ) : item.slug === 'stacked-bars' ? (
           <StackedBarsCardPoster showHint={false} bottomInset={inset} />
-        ) : item.slug === 'shimmer-skeleton-block' ? (
-          <ShimmerPreview />
-        ) : item.slug === 'badge-row' ? (
-          <BadgeRowPreview />
-        ) : item.slug === 'copyable-slug-field' ? (
-          <CopySlugPreview />
-        ) : item.slug === 'version-diff-previewer' ? (
-          <VersionDiffPreview />
+        ) : item.slug === 'vinyl-sleeve' ? (
+          <VinylSleevePreview />
+        ) : item.slug === 'vernier-ruler' ? (
+          <VernierRulerPreview />
+        ) : item.slug === 'paper-fold' ? (
+          <PaperFoldPreview />
+        ) : item.slug === 'command-vault' ? (
+          <CommandVaultPreview />
+        ) : item.slug === 'market-candle-chart' ? (
+          <MarketCandlePreview />
+        ) : item.slug === 'metallic-card' ? (
+          <MetallicCardPreview />
         ) : (
-          <FadeListPreview />
+          <SplitFlapPreview />
         )}
       </div>
       <div className="pointer-events-none absolute inset-x-0 top-0 h-16 bg-linear-to-b from-black/60 to-transparent" />

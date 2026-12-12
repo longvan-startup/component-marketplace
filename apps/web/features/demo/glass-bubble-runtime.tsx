@@ -32,10 +32,10 @@ export function GlassBubbleRuntime() {
   }, [])
 
   return (
-    <main className="grid min-h-screen place-items-center bg-background p-4 sm:p-8">
+    <main className="grid min-h-screen place-items-center bg-[#0a0b0e] p-4 sm:p-8">
       <div className="w-full max-w-3xl">
         <GlassBubble
-          image="/demo/image-accordion/violet-dunes.svg"
+          image="/demo/glass-bubble/optical-specimen.svg"
           size={values.size}
           bend={values.bend}
           corner={values.corner}

@@ -5,46 +5,47 @@ import { extractInitials, normalizeSearchText, searchCatalogItems } from './cata
 describe('catalog search — keywords and first letters', () => {
   test('extracts word initials and normalizes Vietnamese diacritics', () => {
     expect(extractInitials('Glass Bubble')).toBe('gb')
-    expect(extractInitials('Shimmer Skeleton Block')).toBe('ssb')
+    expect(extractInitials('Tactile Vernier Ruler')).toBe('tvr')
     expect(normalizeSearchText('Khúc xạ Đá')).toBe('khuc xa da')
   })
 
   test('single starting letter ranks matching component names first without substring noise', () => {
     const gHits = searchCatalogItems(MOCK_COMPONENTS, 'g')
     expect(gHits[0]?.slug).toBe('glass-bubble')
-    // "Image Accordion" has 'g' inside "Image", not as a starting letter — still matches via tag "gallery",
-    // whereas "Copyable Slug Field" has no 'g'-starting word/tag and must not match.
-    expect(gHits.some((item) => item.slug === 'copyable-slug-field')).toBe(false)
+    expect(gHits.some((item) => item.slug === 'command-vault')).toBe(false)
 
     const iHits = searchCatalogItems(MOCK_COMPONENTS, 'i')
     expect(iHits[0]?.slug).toBe('image-accordion')
 
-    const cHits = searchCatalogItems(MOCK_COMPONENTS, 'c')
-    expect(cHits[0]?.slug).toBe('copyable-slug-field')
+    const pHits = searchCatalogItems(MOCK_COMPONENTS, 'p')
+    expect(pHits[0]?.slug).toBe('paper-fold')
+
+    const vHits = searchCatalogItems(MOCK_COMPONENTS, 'v')
+    expect(vHits.slice(0, 2).map((item) => item.slug)).toEqual(['vernier-ruler', 'vinyl-sleeve'])
   })
 
   test('multi-word initials match components directly', () => {
     expect(searchCatalogItems(MOCK_COMPONENTS, 'gb')[0]?.slug).toBe('glass-bubble')
     expect(searchCatalogItems(MOCK_COMPONENTS, 'ia')[0]?.slug).toBe('image-accordion')
     expect(searchCatalogItems(MOCK_COMPONENTS, 'sb')[0]?.slug).toBe('stacked-bars')
-    expect(searchCatalogItems(MOCK_COMPONENTS, 'ssb')[0]?.slug).toBe('shimmer-skeleton-block')
-    expect(searchCatalogItems(MOCK_COMPONENTS, 'flg')[0]?.slug).toBe('fade-list-group')
-    expect(searchCatalogItems(MOCK_COMPONENTS, 'csf')[0]?.slug).toBe('copyable-slug-field')
-
-    const ssSlugs = searchCatalogItems(MOCK_COMPONENTS, 'ss').map((item) => item.slug)
-    expect(ssSlugs).toContain('stone-skip')
-    expect(ssSlugs).toContain('shimmer-skeleton-block')
+    expect(searchCatalogItems(MOCK_COMPONENTS, 'tvr')[0]?.slug).toBe('vernier-ruler')
+    expect(searchCatalogItems(MOCK_COMPONENTS, 'vsp')[0]?.slug).toBe('vinyl-sleeve')
+    expect(searchCatalogItems(MOCK_COMPONENTS, 'pfs')[0]?.slug).toBe('paper-fold')
+    expect(searchCatalogItems(MOCK_COMPONENTS, 'kcv')[0]?.slug).toBe('command-vault')
+    expect(searchCatalogItems(MOCK_COMPONENTS, 'sfb')[0]?.slug).toBe('split-flap')
+    expect(searchCatalogItems(MOCK_COMPONENTS, 'mcc')[0]?.slug).toBe('market-candle-chart')
+    expect(searchCatalogItems(MOCK_COMPONENTS, 'mic')[0]?.slug).toBe('metallic-card')
   })
 
   test('matches Vietnamese and English keywords regardless of diacritics or case', () => {
     expect(searchCatalogItems(MOCK_COMPONENTS, 'khuc xa')[0]?.slug).toBe('glass-bubble')
     expect(searchCatalogItems(MOCK_COMPONENTS, 'nem da')[0]?.slug).toBe('stone-skip')
-    expect(searchCatalogItems(MOCK_COMPONENTS, 'SHIMMER').map((i) => i.slug)).toEqual([
-      'shimmer-skeleton-block',
+    expect(searchCatalogItems(MOCK_COMPONENTS, 'SOLARI').map((i) => i.slug)).toEqual(['split-flap'])
+    expect(searchCatalogItems(MOCK_COMPONENTS, 'origami').map((i) => i.slug)).toEqual([
+      'paper-fold',
     ])
-    expect(searchCatalogItems(MOCK_COMPONENTS, 'skeleton').map((i) => i.slug)).toEqual([
-      'shimmer-skeleton-block',
-    ])
+    expect(searchCatalogItems(MOCK_COMPONENTS, 'chung khoan')[0]?.slug).toBe('market-candle-chart')
+    expect(searchCatalogItems(MOCK_COMPONENTS, 'titanium')[0]?.slug).toBe('metallic-card')
   })
 
   test('matches localized category labels and returns empty list on unknown queries', () => {

@@ -25,12 +25,12 @@ describe('mock catalog source', () => {
   })
 
   test('filters by q across name, summary and tags (case-insensitive)', async () => {
-    const byName = await mockSource.list({ q: 'SHIMMER' })
-    expect(byName.items.map((item) => item.slug)).toEqual(['shimmer-skeleton-block'])
+    const byName = await mockSource.list({ q: 'VERNIER' })
+    expect(byName.items.map((item) => item.slug)).toEqual(['vernier-ruler'])
 
-    const byTag = await mockSource.list({ q: 'skeleton' })
+    const byTag = await mockSource.list({ q: 'odometer' })
     expect(byTag.items.length).toBe(1)
-    expect(byTag.items[0]?.slug).toBe('shimmer-skeleton-block')
+    expect(byTag.items[0]?.slug).toBe('vernier-ruler')
   })
 
   test('filters by category', async () => {
@@ -59,11 +59,15 @@ describe('mock catalog source', () => {
   })
 
   test('detail returns published item by slug and null for unknown', async () => {
-    const found = await mockSource.detail('shimmer-skeleton-block')
-    expect(found?.name).toBe('Shimmer Skeleton Block')
+    const found = await mockSource.detail('vernier-ruler')
+    expect(found?.name).toBe('Tactile Vernier Ruler')
 
-    const unpublished = await mockSource.detail('version-diff-previewer')
-    expect(unpublished).toBeNull()
+    const draftFixture = MOCK_COMPONENTS[0]
+    if (!draftFixture) throw new Error('Expected at least one mock component')
+    const draftSource = createMockCatalogSource([
+      { ...draftFixture, slug: 'draft-preview', isPublished: false },
+    ])
+    expect(await draftSource.detail('draft-preview')).toBeNull()
 
     expect(await mockSource.detail('nope')).toBeNull()
   })
@@ -152,12 +156,12 @@ describe('http catalog source (API_MODE=live only)', () => {
       fetchImpl: async () => jsonResponse(503, { code: 'DATABASE_UNCONFIGURED' }),
       publicApiUrl: 'https://api.example.test',
     })
-    expect(await unconfigured.detail('shimmer-skeleton-block')).toBeNull()
+    expect(await unconfigured.detail('vernier-ruler')).toBeNull()
   })
 
   test('detail unwraps the shared API envelope and returns the component row', async () => {
-    const expected = MOCK_COMPONENTS.find((item) => item.slug === 'shimmer-skeleton-block')
-    if (!expected) throw new Error('shimmer-skeleton-block fixture is required')
+    const expected = MOCK_COMPONENTS.find((item) => item.slug === 'vernier-ruler')
+    if (!expected) throw new Error('vernier-ruler fixture is required')
 
     const source = createHttpCatalogSource({
       fetchImpl: async () => jsonResponse(200, { item: expected }),
