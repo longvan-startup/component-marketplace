@@ -189,6 +189,29 @@ export const authFormErrorCodeSchema = z.enum([
   'PASSWORD_TOO_LONG',
 ])
 
+/** `POST /api/auth/update-user` — Better Auth requires at least one of
+ * `name` or `image`. `image` accepts an `https://` URL or `null` to clear. */
+export const updateUserRequestSchema = z
+  .object({
+    name: z.string().trim().min(1).max(100).optional(),
+    image: z
+      .string()
+      .trim()
+      .max(2048)
+      .url()
+      .refine((u) => u.startsWith('https://'), 'Image URL must use https://')
+      .nullable()
+      .optional(),
+  })
+  .refine((v) => v.name !== undefined || v.image !== undefined, {
+    message: 'At least one field must be provided',
+  })
+
+/** Better Auth `POST /api/auth/update-user` returns `{ status: true }` at runtime. */
+export const updateUserResponseSchema = z.object({
+  status: z.boolean(),
+})
+
 export type AuthUser = z.infer<typeof authUserSchema>
 export type SignInEmailRequest = z.infer<typeof signInEmailRequestSchema>
 export type SignInEmailResponse = z.infer<typeof signInEmailResponseSchema>
@@ -201,3 +224,5 @@ export type SignInSocialRequest = z.infer<typeof signInSocialRequestSchema>
 export type SignInSocialResponse = z.infer<typeof signInSocialResponseSchema>
 export type SocialProvidersResponse = z.infer<typeof socialProvidersResponseSchema>
 export type AuthFormErrorCode = z.infer<typeof authFormErrorCodeSchema>
+export type UpdateUserRequest = z.infer<typeof updateUserRequestSchema>
+export type UpdateUserResponse = z.infer<typeof updateUserResponseSchema>
