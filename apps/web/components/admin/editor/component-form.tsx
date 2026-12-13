@@ -11,9 +11,8 @@ import { Segmented } from '../segmented'
 import { CURRENCIES, type Currency, type FieldError, type FormValues } from './form-state'
 import { TagInput } from './tag-input'
 
-/* The fields of the create and edit drawer. Category, tier and price are
-   liquid segmented controls; a paid price opens the amount and currency
-   row. Errors show only after a save was tried. */
+/* Structured inspector fields for creating or editing a component. Validation
+   messages appear only after the user submits. */
 export function ComponentForm({
   values,
   onChange,
@@ -40,6 +39,7 @@ export function ComponentForm({
           maxLength={140}
           aria-invalid={errors.has('name') || undefined}
           onChange={(event) => onChange({ name: event.target.value })}
+          className="rounded-md! text-sm"
         />
       </Field>
       <Field
@@ -53,11 +53,11 @@ export function ComponentForm({
           rows={4}
           aria-invalid={errors.has('description') || undefined}
           onChange={(event) => onChange({ description: event.target.value })}
-          className={`${INPUT_CLASSES} h-auto resize-y py-2.5 text-sm`}
+          className={`${INPUT_CLASSES} h-auto resize-y rounded-md! py-2.5 text-sm`}
         />
       </Field>
       {showDraftNote ? (
-        <p className="-mt-3 rounded-[10px] bg-muted/70 px-3 py-2 text-xs text-muted-foreground">
+        <p className="-mt-3 rounded-md border border-border bg-muted/50 px-3 py-2 text-xs text-muted-foreground">
           {t.draftNote}
         </p>
       ) : null}
@@ -87,7 +87,7 @@ export function ComponentForm({
           onChange={(tags) => onChange({ tags })}
         />
       </Field>
-      <div className="grid gap-5 sm:grid-cols-2">
+      <div className="grid gap-5 border-t border-border pt-5 sm:grid-cols-2">
         <Field
           label={t.fieldVersion}
           htmlFor={at('version')}
@@ -100,7 +100,7 @@ export function ComponentForm({
             inputMode="decimal"
             aria-invalid={errors.has('version') || undefined}
             onChange={(event) => onChange({ version: event.target.value })}
-            className="font-mono"
+            className="rounded-md! font-mono text-sm"
           />
         </Field>
         <div className="flex flex-col gap-1.5">
@@ -117,7 +117,7 @@ export function ComponentForm({
           />
         </div>
       </div>
-      <div className="flex flex-col gap-3 rounded-[16px] border border-border/70 bg-muted/40 p-4">
+      <div className="flex flex-col gap-3 rounded-lg border border-border bg-muted/30 p-4">
         <span className="text-sm font-medium text-foreground">{t.fieldPrice}</span>
         <Segmented
           label={t.fieldPrice}
@@ -130,7 +130,7 @@ export function ComponentForm({
           ]}
         />
         {values.paid ? (
-          <div className="grid grid-cols-[1fr_auto] gap-3 transition-[opacity,translate] duration-300 motion-safe:starting:-translate-y-1 motion-safe:starting:opacity-0">
+          <div className="grid grid-cols-[1fr_auto] gap-3">
             <Field label={t.amount} htmlFor={at('amount')} error={error('price', t.errPrice)}>
               <Input
                 id={at('amount')}
@@ -138,6 +138,7 @@ export function ComponentForm({
                 inputMode="decimal"
                 aria-invalid={errors.has('price') || undefined}
                 onChange={(event) => onChange({ amount: event.target.value })}
+                className="rounded-md! text-sm"
               />
             </Field>
             <Field label={t.currency} htmlFor={at('currency')}>
@@ -145,7 +146,7 @@ export function ComponentForm({
                 id={at('currency')}
                 value={values.currency}
                 onChange={(event) => onChange({ currency: event.target.value as Currency })}
-                className={`${INPUT_CLASSES} w-28 text-sm`}
+                className={`${INPUT_CLASSES} w-28 rounded-md! text-sm`}
               >
                 {CURRENCIES.map((currency) => (
                   <option key={currency} value={currency}>
@@ -161,13 +162,13 @@ export function ComponentForm({
   )
 }
 
-/** Placeholder rows while an edit loads the description, tags and price. */
+/** Placeholder rows while an edit loads description, tags and price. */
 export function FormSkeleton({ label }: { label: string }) {
   return (
     <div aria-busy="true" className="flex flex-col gap-5">
       <span className="sr-only">{label}</span>
       {['a', 'b', 'c', 'd'].map((key) => (
-        <Skeleton key={key} className="h-16 w-full rounded-[12px]" />
+        <Skeleton key={key} className="h-16 w-full rounded-md" />
       ))}
     </div>
   )

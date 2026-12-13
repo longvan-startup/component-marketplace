@@ -1,61 +1,78 @@
 import Link from 'next/link'
 import type { AdminItem } from '../../../features/admin/admin-source'
+import { TIER_LABEL } from '../../../features/catalog/catalog-labels'
 import { useMessages } from '../../../i18n/client'
-import { IconButton } from '../../ui/icon-button'
 import { useAdminData } from '../admin-data'
 import { IconPencil } from '../admin-icons'
+import { AdminStageThumb } from '../admin-stage-thumb'
 import { PublishSwitch } from '../publish-switch'
-import { GlassPanel } from './glass-panel'
+import { StudioSurface } from '../studio-surface'
 
 const SHOWN = 5
 
-/* Drafts waiting to go live, with the publish switch right there so the admin
-   can ship one without leaving the overview. */
+/* Draft queue waiting to go live: renders each draft's visual schematic, edit
+   trigger, and machined publish switch directly on the overview. */
 export function DraftsList({ items }: { items: AdminItem[] }) {
   const m = useMessages()
   const t = m.admin.overview
   const { openEditor } = useAdminData()
-  const drafts = items.filter((item) => !item.isPublished).slice(0, SHOWN)
+  const drafts = items.filter((item) => !item.isPublished)
+  const visible = drafts.slice(0, SHOWN)
+
   return (
-    <GlassPanel className="flex flex-col gap-4">
-      <div className="flex items-center justify-between gap-3">
-        <h2 className="text-sm font-medium text-muted-foreground">{t.drafts}</h2>
+    <StudioSurface>
+      <div className="flex items-center justify-between gap-3 border-b border-border bg-muted/35 px-5 py-3">
+        <div className="flex items-center gap-2.5">
+          <h2 className="font-mono text-[11px] font-medium uppercase tracking-[0.12em] text-muted-foreground">
+            {t.drafts}
+          </h2>
+          <span className="rounded-[4px] border border-border bg-card px-1.5 py-px font-mono text-[11px] tabular-nums text-foreground">
+            {drafts.length}
+          </span>
+        </div>
         <Link
           href="/admin/components"
-          className="rounded-badge px-2 py-1 text-sm font-medium text-primary hover:underline focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring"
+          className="rounded-sm text-xs font-medium text-foreground transition-colors hover:text-primary focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring"
         >
           {t.viewAll}
         </Link>
       </div>
-      {drafts.length === 0 ? (
-        <p className="py-6 text-center text-sm text-muted-foreground">{t.draftsEmpty}</p>
+      {visible.length === 0 ? (
+        <p className="py-8 text-center text-sm text-muted-foreground">{t.draftsEmpty}</p>
       ) : (
-        <ul className="flex flex-col divide-y divide-border/50">
-          {drafts.map((item) => (
-            <li key={item.slug} className="flex items-center gap-3 py-2.5">
-              <span
-                aria-hidden="true"
-                className="grid size-9 shrink-0 place-items-center rounded-[10px] bg-gradient-to-br from-primary-light/50 to-primary/40 text-sm font-semibold text-foreground"
-              >
-                {item.name.slice(0, 1).toUpperCase()}
-              </span>
-              <div className="flex min-w-0 flex-1 flex-col">
-                <span className="truncate text-sm font-medium text-foreground">{item.name}</span>
-                <span className="truncate text-xs text-muted-foreground">
+        <ul className="divide-y divide-border">
+          {visible.map((item) => (
+            <li
+              key={item.slug}
+              className="flex items-center gap-3.5 px-4 py-3 transition-colors hover:bg-muted/35 sm:px-5"
+            >
+              <AdminStageThumb slug={item.slug} category={item.category} size="sm" />
+              <div className="flex min-w-0 flex-1 flex-col gap-0.5">
+                <div className="flex min-w-0 items-center gap-2">
+                  <span className="truncate text-sm font-medium text-foreground">{item.name}</span>
+                  <span
+                    className={`hidden shrink-0 rounded-[4px] border px-1.5 py-px font-mono text-[10px] font-medium uppercase tracking-wider sm:inline-flex ${item.accessTier === 'pro' ? 'border-primary/35 bg-primary/10 text-primary' : 'border-border bg-muted text-muted-foreground'}`}
+                  >
+                    {TIER_LABEL[item.accessTier]}
+                  </span>
+                </div>
+                <span className="truncate font-mono text-xs text-muted-foreground">
                   {m.catalog.categories[item.category]} · v{item.latestVersion}
                 </span>
               </div>
-              <IconButton
-                label={m.admin.catalog.editLabel(item.name)}
+              <button
+                type="button"
+                aria-label={m.admin.catalog.editLabel(item.name)}
                 onClick={() => openEditor(item.slug)}
+                className="inline-flex size-10 shrink-0 items-center justify-center rounded-md border border-transparent text-muted-foreground transition-colors hover:border-border hover:bg-muted hover:text-foreground focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring sm:size-9"
               >
                 <IconPencil className="size-4" />
-              </IconButton>
+              </button>
               <PublishSwitch slug={item.slug} name={item.name} published={item.isPublished} />
             </li>
           ))}
         </ul>
       )}
-    </GlassPanel>
+    </StudioSurface>
   )
 }

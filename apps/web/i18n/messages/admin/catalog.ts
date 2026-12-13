@@ -17,6 +17,7 @@ const vi = {
   colActions: 'Thao tác',
   edit: 'Sửa',
   editLabel: (name: string) => `Sửa ${name}`,
+  openLive: (name: string) => `Xem ${name} trên thư viện`,
   publishLabel: (name: string) => `Đăng ${name} lên thư viện`,
   empty: 'Không có component nào khớp.',
   pageOf: (page: number, pages: number) => `Trang ${page} / ${pages}`,
@@ -56,6 +57,14 @@ const vi = {
   cancel: 'Huỷ',
   saved: (name: string) => `Đã lưu ${name}.`,
   created: (name: string) => `Đã tạo bản nháp ${name}.`,
+  viewLabel: 'Chế độ hiển thị',
+  viewTable: 'Bảng',
+  viewGrid: 'Lưới',
+  statusLive: 'Live',
+  statusDraft: 'Nháp',
+  previewLabel: 'Xem trước trực tiếp',
+  previewRun: 'Chạy thử',
+  previewStop: 'Ảnh tĩnh',
 }
 
 const en: typeof vi = {
@@ -76,6 +85,7 @@ const en: typeof vi = {
   colActions: 'Actions',
   edit: 'Edit',
   editLabel: (name: string) => `Edit ${name}`,
+  openLive: (name: string) => `View ${name} in the library`,
   publishLabel: (name: string) => `Publish ${name} in the library`,
   empty: 'No components match.',
   pageOf: (page: number, pages: number) => `Page ${page} of ${pages}`,
@@ -115,6 +125,14 @@ const en: typeof vi = {
   cancel: 'Cancel',
   saved: (name: string) => `Saved ${name}.`,
   created: (name: string) => `Created the draft ${name}.`,
+  viewLabel: 'View mode',
+  viewTable: 'Table',
+  viewGrid: 'Grid',
+  statusLive: 'Live',
+  statusDraft: 'Draft',
+  previewLabel: 'Live preview',
+  previewRun: 'Run live',
+  previewStop: 'Poster',
 }
 
 export const adminCatalog = { vi, en }

@@ -17,6 +17,10 @@ const vi = {
   drafts: 'Bản nháp chờ đăng',
   draftsEmpty: 'Không còn bản nháp nào.',
   viewAll: 'Xem tất cả',
+  dialModeLabel: 'Chọn chỉ số đo',
+  showcaseTitle: 'Sân khấu component',
+  statusLive: 'Live',
+  statusDraft: 'Nháp',
 }
 
 const en: typeof vi = {
@@ -37,6 +41,10 @@ const en: typeof vi = {
   drafts: 'Drafts waiting',
   draftsEmpty: 'No drafts left.',
   viewAll: 'View all',
+  dialModeLabel: 'Select gauge metric',
+  showcaseTitle: 'Component stage',
+  statusLive: 'Live',
+  statusDraft: 'Draft',
 }
 
 export const adminOverview = { vi, en }

@@ -3,38 +3,24 @@
 import { useEffect, useRef, useState } from 'react'
 import { tweenTo } from '../../../lib/gsap'
 import { useAdminData } from '../admin-data'
-import { IconSpark } from '../admin-icons'
+import { IconCheck } from '../admin-icons'
 
 const SHOW_MS = 3200
 
-/* A glass pill at the bottom that confirms a save or a publish, then drifts
-   away. Screen readers hear it through the status role. */
+/* Crisp studio status notification bar pinned to the bottom edge. Announces
+   saves and publish toggles through the ARIA status role. */
 export function AdminToast() {
   const { toast } = useAdminData()
-  const pillRef = useRef<HTMLDivElement>(null)
+  const barRef = useRef<HTMLDivElement>(null)
   const [message, setMessage] = useState('')
 
   useEffect(() => {
-    const pill = pillRef.current
-    if (!toast || !pill) return
+    const bar = barRef.current
+    if (!toast || !bar) return
     setMessage(toast.message)
-    tweenTo(pill, {
-      y: 0,
-      opacity: 1,
-      scale: 1,
-      filter: 'blur(0px)',
-      duration: 0.5,
-      ease: 'back.out(2)',
-    })
+    tweenTo(bar, { y: 0, opacity: 1, duration: 0.22, ease: 'power3.out' })
     const timer = window.setTimeout(() => {
-      tweenTo(pill, {
-        y: 24,
-        opacity: 0,
-        scale: 0.96,
-        filter: 'blur(6px)',
-        duration: 0.4,
-        ease: 'power2.in',
-      })
+      tweenTo(bar, { y: 12, opacity: 0, duration: 0.18, ease: 'power2.in' })
     }, SHOW_MS)
     return () => window.clearTimeout(timer)
   }, [toast])
@@ -42,12 +28,13 @@ export function AdminToast() {
   return (
     <div className="pointer-events-none fixed inset-x-0 bottom-5 z-50 flex justify-center px-4">
       <div
-        ref={pillRef}
+        ref={barRef}
         role="status"
-        className="flex translate-y-6 items-center gap-2 rounded-full border border-border/60 bg-card/75 px-4 py-2.5 text-sm font-medium text-foreground opacity-0 shadow-[0_20px_50px_-20px_var(--color-primary)] backdrop-blur-2xl"
+        className="relative flex translate-y-3 items-center gap-2.5 overflow-hidden rounded-md border border-border bg-card py-2.5 pl-4 pr-4 text-sm font-medium text-foreground opacity-0 shadow-xl"
       >
-        <IconSpark className="size-4 text-primary" />
-        {message}
+        <span aria-hidden="true" className="absolute inset-y-0 left-0 w-[3px] bg-accent" />
+        <IconCheck className="size-4 shrink-0 text-accent" />
+        <span>{message}</span>
       </div>
     </div>
   )

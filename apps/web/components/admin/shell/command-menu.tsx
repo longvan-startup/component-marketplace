@@ -3,23 +3,21 @@
 import { useRouter } from 'next/navigation'
 import { useEffect, useId, useMemo, useRef, useState } from 'react'
 import { useMessages } from '../../../i18n/client'
-import { type GsapScopeApi, useGsapScope } from '../../../lib/gsap'
+import { useGsapScope } from '../../../lib/gsap'
 import { IconSearch } from '../../ui/icons'
 import { useAdminData } from '../admin-data'
 import { IconCube, IconPlus } from '../admin-icons'
 import { type Command, CommandList } from './command-list'
 import { ADMIN_PAGES } from './nav-items'
 
-/* ⌘K / Ctrl K: one box to jump to a page, start a new component or open any
-   component for editing. Arrow keys move, Enter runs, Escape closes. The
-   panel drops in from a blur and the active row glides. */
+/* ⌘K / Ctrl K command palette: crisp solid dialog for jumping to pages,
+   creating a draft, or opening any component in the inspector drawer. */
 export function CommandMenu({ onClose }: { onClose: () => void }) {
   const m = useMessages().admin.shell
   const router = useRouter()
   const { items, openEditor } = useAdminData()
   const dialogRef = useRef<HTMLDialogElement>(null)
   const panelRef = useRef<HTMLDivElement>(null)
-  const gsapRef = useRef<GsapScopeApi['gsap'] | null>(null)
   const listId = useId()
   const [query, setQuery] = useState('')
   const [active, setActive] = useState(0)
@@ -50,6 +48,9 @@ export function CommandMenu({ onClose }: { onClose: () => void }) {
       group: m.commandComponents,
       label: item.name,
       hint: item.slug,
+      slug: item.slug,
+      category: item.category,
+      published: item.isPublished,
       run: done(() => openEditor(item.slug)),
       Icon: IconCube,
     }))
@@ -79,23 +80,12 @@ export function CommandMenu({ onClose }: { onClose: () => void }) {
   }, [onClose])
 
   useGsapScope(panelRef, ({ gsap, scope }) => {
-    gsapRef.current = gsap
     gsap.fromTo(
       scope,
-      { y: -16, scale: 0.96, opacity: 0, filter: 'blur(8px)' },
-      {
-        y: 0,
-        scale: 1,
-        opacity: 1,
-        filter: 'blur(0px)',
-        duration: 0.45,
-        ease: 'expo.out',
-        clearProps: 'filter',
-      },
+      { y: -8, scale: 0.985, opacity: 0 },
+      { y: 0, scale: 1, opacity: 1, duration: 0.2, ease: 'power3.out', clearProps: 'transform' },
     )
-    return () => {
-      gsapRef.current = null
-    }
+    return undefined
   })
 
   const pick = Math.min(active, Math.max(commands.length - 1, 0))
@@ -114,14 +104,14 @@ export function CommandMenu({ onClose }: { onClose: () => void }) {
     <dialog
       ref={dialogRef}
       aria-label={m.commandTitle}
-      className="m-auto mt-[12dvh] w-[min(620px,calc(100vw-24px))] overflow-visible bg-transparent p-0 text-foreground backdrop:bg-stage/50 backdrop:backdrop-blur-sm"
+      className="m-auto mt-[12dvh] w-[min(580px,calc(100vw-24px))] overflow-visible bg-transparent p-0 text-foreground backdrop:bg-stage/55"
     >
       <div
         ref={panelRef}
-        className="overflow-hidden rounded-[24px] border border-border/60 bg-card/75 shadow-[0_40px_100px_-30px_var(--color-primary)] backdrop-blur-2xl backdrop-saturate-150"
+        className="overflow-hidden rounded-xl border border-border bg-card shadow-2xl"
       >
-        <div className="flex items-center gap-3 border-b border-border/60 px-4">
-          <IconSearch className="size-5 shrink-0 text-muted-foreground" />
+        <div className="flex items-center gap-3 border-b border-border px-4">
+          <IconSearch className="size-4 shrink-0 text-muted-foreground" />
           <input
             autoFocus
             role="combobox"
@@ -136,11 +126,19 @@ export function CommandMenu({ onClose }: { onClose: () => void }) {
               setActive(0)
             }}
             onKeyDown={onKey}
-            className="h-14 flex-1 bg-transparent text-base text-foreground outline-none placeholder:text-muted-foreground"
+            className="h-12 flex-1 bg-transparent text-sm text-foreground outline-none placeholder:text-muted-foreground"
           />
+          <button
+            type="button"
+            onClick={() => dialogRef.current?.close()}
+            aria-label={m.commandClose}
+            className="rounded-[4px] border border-border bg-muted px-1.5 py-0.5 font-mono text-[10px] text-muted-foreground hover:text-foreground focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring"
+          >
+            ESC
+          </button>
         </div>
         {commands.length === 0 ? (
-          <p className="px-3 py-8 text-center text-sm text-muted-foreground">{m.commandEmpty}</p>
+          <p className="px-4 py-10 text-center text-sm text-muted-foreground">{m.commandEmpty}</p>
         ) : null}
         <CommandList
           listId={listId}
@@ -150,15 +148,24 @@ export function CommandMenu({ onClose }: { onClose: () => void }) {
           setActive={setActive}
           onKey={onKey}
         />
-        <div className="flex items-center gap-4 border-t border-border/60 px-4 py-2.5 text-xs text-muted-foreground">
-          <span>
-            <kbd className="font-sans">↵</kbd> {m.commandSelect}
+        <div className="flex items-center gap-4 border-t border-border bg-muted/35 px-4 py-2 text-[11px] text-muted-foreground">
+          <span className="inline-flex items-center gap-1.5">
+            <kbd className="rounded-[4px] border border-border bg-card px-1.5 py-px font-mono text-[10px]">
+              ↵
+            </kbd>
+            {m.commandSelect}
           </span>
-          <span>
-            <kbd className="font-sans">↑↓</kbd> {m.commandMove}
+          <span className="inline-flex items-center gap-1.5">
+            <kbd className="rounded-[4px] border border-border bg-card px-1.5 py-px font-mono text-[10px]">
+              ↑↓
+            </kbd>
+            {m.commandMove}
           </span>
-          <span className="ml-auto">
-            <kbd className="font-sans">Esc</kbd> {m.commandClose}
+          <span className="ml-auto inline-flex items-center gap-1.5">
+            <kbd className="rounded-[4px] border border-border bg-card px-1.5 py-px font-mono text-[10px]">
+              Esc
+            </kbd>
+            {m.commandClose}
           </span>
         </div>
       </div>

@@ -5,13 +5,19 @@ import { adminStats } from '../../../features/admin/admin-stats'
 import { useMessages } from '../../../i18n/client'
 import { useGsapScope } from '../../../lib/gsap'
 import { useNavSession } from '../../layout/nav/nav-session'
+import { Button } from '../../ui/button'
 import { Skeleton } from '../../ui/skeleton'
 import { useAdminData } from '../admin-data'
+import { IconPlus } from '../admin-icons'
 import { DraftsList } from './drafts-list'
-import { CategoryBars, ShareRing } from './library-charts'
+import { CategoryBars } from './library-charts'
 import { StatCards } from './stat-cards'
+import { StudioShowcase } from './studio-showcase'
+import { VernierDial } from './vernier-dial'
 
-/* The admin home: a greeting, the headline numbers and the library at a glance. */
+/* The admin command overview: studio masthead, split-flap KPI modules,
+   interactive Vernier optical dial, caliper category bench, live component
+   stage gallery, and actionable draft queue. */
 export function OverviewView() {
   const { status } = useAdminData()
   if (status !== 'ready') return <OverviewSkeleton />
@@ -19,8 +25,9 @@ export function OverviewView() {
 }
 
 function OverviewReady() {
-  const t = useMessages().admin.overview
-  const { items } = useAdminData()
+  const m = useMessages()
+  const t = m.admin.overview
+  const { items, openEditor } = useAdminData()
   const { user } = useNavSession()
   const stats = useMemo(() => adminStats(items), [items])
   const scopeRef = useRef<HTMLDivElement>(null)
@@ -28,46 +35,30 @@ function OverviewReady() {
   const [hour, setHour] = useState<number | null>(null)
   useEffect(() => setHour(new Date().getHours()), [])
   const greeting =
-    hour === null ? ' ' : hour < 12 ? t.greetMorning : hour < 18 ? t.greetAfternoon : t.greetEvening
+    hour === null
+      ? '\u00a0'
+      : hour < 12
+        ? t.greetMorning
+        : hour < 18
+          ? t.greetAfternoon
+          : t.greetEvening
   const firstName = user?.name?.trim().split(/\s+/).at(-1)
 
   useGsapScope(scopeRef, ({ gsap, qa }) => {
     gsap.from(qa('[data-reveal]'), {
-      y: 24,
+      y: 12,
       opacity: 0,
-      filter: 'blur(8px)',
-      duration: 0.8,
-      stagger: 0.07,
-      ease: 'expo.out',
-      clearProps: 'filter,transform',
+      duration: 0.38,
+      stagger: 0.04,
+      ease: 'power3.out',
+      clearProps: 'transform',
     })
-    for (const el of qa<HTMLElement>('[data-count]')) {
-      const text = el.firstChild
-      if (!text) continue
-      const counter = { value: 0 }
-      gsap.to(counter, {
-        value: Number(el.dataset.count),
-        duration: 1.4,
-        ease: 'power3.out',
-        onUpdate: () => {
-          text.nodeValue = String(Math.round(counter.value))
-        },
-      })
-    }
-    for (const ring of qa<SVGCircleElement>('[data-ring]')) {
-      gsap.from(ring, {
-        strokeDashoffset: Number(ring.dataset.full),
-        duration: 1.6,
-        ease: 'expo.out',
-        clearProps: 'strokeDashoffset',
-      })
-    }
     gsap.from(qa('[data-bar]'), {
       scaleX: 0,
-      duration: 1.1,
-      stagger: 0.05,
-      delay: 0.25,
-      ease: 'expo.out',
+      duration: 0.55,
+      stagger: 0.04,
+      delay: 0.1,
+      ease: 'power3.out',
       clearProps: 'transform',
     })
     return undefined
@@ -75,22 +66,28 @@ function OverviewReady() {
 
   return (
     <div ref={scopeRef} className="flex flex-col gap-6">
-      <header data-reveal className="flex flex-col gap-1">
-        <h1 className="text-3xl font-semibold tracking-tight text-foreground sm:text-4xl">
-          {greeting}
-          {hour !== null && firstName ? (
-            <span className="bg-gradient-to-r from-primary to-primary-light bg-clip-text text-transparent">
-              , {firstName}
-            </span>
-          ) : null}
-        </h1>
-        <p className="text-muted-foreground">{t.intro}</p>
+      <header
+        data-reveal
+        className="flex flex-col gap-4 border-b border-border pb-6 sm:flex-row sm:items-end sm:justify-between"
+      >
+        <div className="flex flex-col gap-1">
+          <h1 className="text-2xl font-semibold tracking-tight text-foreground sm:text-3xl">
+            {greeting}
+            {hour !== null && firstName ? `, ${firstName}` : ''}
+          </h1>
+          <p className="text-sm text-muted-foreground">{t.intro}</p>
+        </div>
+        <Button onClick={() => openEditor(null)} className="h-10 w-fit gap-2 rounded-md! px-4">
+          <IconPlus className="size-4" />
+          <span>{m.admin.catalog.create}</span>
+        </Button>
       </header>
       <StatCards stats={stats} />
-      <div className="grid gap-4 lg:grid-cols-[minmax(0,5fr)_minmax(0,7fr)]">
-        <ShareRing stats={stats} />
+      <div className="grid gap-5 lg:grid-cols-[minmax(0,5fr)_minmax(0,7fr)]">
+        <VernierDial stats={stats} />
         <CategoryBars stats={stats} />
       </div>
+      <StudioShowcase items={items} />
       <DraftsList items={items} />
     </div>
   )
@@ -99,15 +96,21 @@ function OverviewReady() {
 function OverviewSkeleton() {
   return (
     <div aria-busy="true" className="flex flex-col gap-6">
-      <Skeleton className="h-10 w-72 rounded-[12px]" />
-      <div className="grid grid-cols-2 gap-4 xl:grid-cols-4">
+      <div className="flex items-end justify-between border-b border-border pb-6">
+        <div className="flex flex-col gap-2">
+          <Skeleton className="h-8 w-64 rounded-md" />
+          <Skeleton className="h-4 w-52 rounded-md" />
+        </div>
+        <Skeleton className="hidden h-10 w-36 rounded-md sm:block" />
+      </div>
+      <div className="grid grid-cols-2 gap-3.5 xl:grid-cols-4">
         {['a', 'b', 'c', 'd'].map((key) => (
-          <Skeleton key={key} className="h-36 rounded-[24px]" />
+          <Skeleton key={key} className="h-36 rounded-xl" />
         ))}
       </div>
-      <div className="grid gap-4 lg:grid-cols-[minmax(0,5fr)_minmax(0,7fr)]">
-        <Skeleton className="h-72 rounded-[24px]" />
-        <Skeleton className="h-72 rounded-[24px]" />
+      <div className="grid gap-5 lg:grid-cols-[minmax(0,5fr)_minmax(0,7fr)]">
+        <Skeleton className="h-72 rounded-xl" />
+        <Skeleton className="h-72 rounded-xl" />
       </div>
     </div>
   )
