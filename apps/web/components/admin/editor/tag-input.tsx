@@ -4,9 +4,8 @@ import { type KeyboardEvent, useState } from 'react'
 import { useMessages } from '../../../i18n/client'
 import { IconClose } from '../../ui/icons'
 
-/* Tags as chips inside one field. Enter or a comma adds the typed tag
-   (lower-cased, no repeats); Backspace in the empty field removes the last.
-   New chips pop in. */
+/* Monospace tag chips inside one sharp field. Enter or comma adds a lower-case
+   unique tag; Backspace on an empty input removes the last tag. */
 export function TagInput({
   id,
   tags,
@@ -39,19 +38,19 @@ export function TagInput({
 
   return (
     <div
-      className={`flex min-h-10 flex-wrap items-center gap-1.5 rounded-[10px] border bg-card px-2 py-1.5 focus-within:border-ring focus-within:ring-1 focus-within:ring-ring ${invalid ? 'border-danger' : 'border-border'}`}
+      className={`flex min-h-10 flex-wrap items-center gap-1.5 rounded-md border bg-card px-2 py-1.5 focus-within:border-ring focus-within:ring-1 focus-within:ring-ring ${invalid ? 'border-danger' : 'border-border'}`}
     >
       {tags.map((tag) => (
         <span
           key={tag}
-          className="inline-flex items-center gap-1 rounded-full bg-primary/12 py-0.5 pl-2.5 pr-1 text-xs font-medium text-primary transition-[opacity,scale] duration-300 motion-safe:starting:scale-50 motion-safe:starting:opacity-0"
+          className="inline-flex items-center gap-1 rounded-[4px] border border-border bg-muted py-0.5 pl-2 pr-1 font-mono text-xs text-foreground"
         >
           {tag}
           <button
             type="button"
             aria-label={m.removeTag(tag)}
             onClick={() => onChange(tags.filter((item) => item !== tag))}
-            className="inline-flex size-5 items-center justify-center rounded-full hover:bg-primary/20 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring"
+            className="inline-flex size-4 items-center justify-center rounded-[3px] text-muted-foreground hover:bg-card hover:text-foreground focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring"
           >
             <IconClose className="size-3" />
           </button>

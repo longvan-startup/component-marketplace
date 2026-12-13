@@ -36,6 +36,7 @@ const vi = {
   unavailableBody: 'Kiểm tra API rồi thử lại.',
   retry: 'Thử lại',
   adminRole: 'Quản trị viên',
+  liveCounter: (live: number, total: number) => `${live}/${total} live`,
 }
 
 const en: typeof vi = {
@@ -75,6 +76,7 @@ const en: typeof vi = {
   unavailableBody: 'Check the API, then try again.',
   retry: 'Try again',
   adminRole: 'Administrator',
+  liveCounter: (live: number, total: number) => `${live}/${total} live`,
 }
 
 export const adminShell = { vi, en }

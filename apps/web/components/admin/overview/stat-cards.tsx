@@ -1,70 +1,85 @@
 import type { AdminStats } from '../../../features/admin/admin-stats'
 import { useMessages } from '../../../i18n/client'
-import { IconCube, IconLock, IconPencil, IconSpark } from '../admin-icons'
-import { CountNumber, GlassPanel } from './glass-panel'
+import { SplitFlapCounter, StudioSurface } from '../studio-surface'
 
-/* The four headline numbers. Each card has its own soft glow so the row reads
-   at a glance without four loud colours. */
+/* Four machined KPI deck modules with Solari split-flap mechanical counters,
+   calibrated proportion tracks, and pointer-tracking hairline bevel borders. */
 export function StatCards({ stats }: { stats: AdminStats }) {
   const t = useMessages().admin.overview
   const percent = (part: number) => (stats.total ? Math.round((part / stats.total) * 100) : 0)
-  const cards = [
+  const cells = [
     {
       key: 'total',
+      index: '01',
       label: t.statTotal,
       value: stats.total,
-      hint: null,
-      Icon: IconCube,
-      glow: 'bg-primary/25',
+      hint: t.publishedCount(stats.published),
+      ratio: percent(stats.published),
+      marker: 'bg-foreground',
+      bar: 'bg-foreground',
     },
     {
       key: 'published',
+      index: '02',
       label: t.statPublished,
       value: stats.published,
       hint: t.shareOfTotal(percent(stats.published)),
-      Icon: IconSpark,
-      glow: 'bg-primary-light/30',
+      ratio: percent(stats.published),
+      marker: 'bg-accent',
+      bar: 'bg-accent',
     },
     {
       key: 'drafts',
+      index: '03',
       label: t.statDrafts,
       value: stats.drafts,
       hint: t.shareOfTotal(percent(stats.drafts)),
-      Icon: IconPencil,
-      glow: 'bg-muted-foreground/20',
+      ratio: percent(stats.drafts),
+      marker: 'border border-muted-foreground bg-transparent',
+      bar: 'bg-muted-foreground/65',
     },
     {
       key: 'pro',
+      index: '04',
       label: t.statPro,
       value: stats.pro,
       hint: t.shareOfTotal(percent(stats.pro)),
-      Icon: IconLock,
-      glow: 'bg-accent/30',
+      ratio: percent(stats.pro),
+      marker: 'bg-primary',
+      bar: 'bg-primary',
     },
   ]
 
   return (
-    <div className="grid grid-cols-2 gap-4 xl:grid-cols-4">
-      {cards.map(({ key, label, value, hint, Icon, glow }) => (
-        <GlassPanel key={key} className="group flex min-h-36 flex-col justify-between gap-4">
-          <span
-            aria-hidden="true"
-            className={`pointer-events-none absolute -right-8 -top-10 size-32 rounded-full blur-2xl transition-transform duration-700 group-hover:scale-125 ${glow}`}
-          />
-          <div className="relative flex items-center justify-between gap-2">
-            <p className="text-sm text-muted-foreground">{label}</p>
-            <span className="grid size-9 place-items-center rounded-full border border-border/60 bg-card/70 text-foreground">
-              <Icon className="size-4" />
+    <div className="grid grid-cols-2 gap-3.5 xl:grid-cols-4">
+      {cells.map(({ key, index, label, value, hint, ratio, marker, bar }) => (
+        <StudioSurface key={key} className="flex flex-col justify-between gap-4 p-4 sm:p-5">
+          <div className="flex items-center justify-between gap-2">
+            <p className="whitespace-nowrap font-mono text-[11px] font-medium uppercase tracking-[0.1em] text-muted-foreground">
+              {label}
+            </p>
+            <span aria-hidden="true" className="inline-flex items-center gap-1.5">
+              <span className={`size-2 rounded-[2px] ${marker}`} />
+              <span className="font-mono text-[10px] text-muted-foreground/70">{index}</span>
             </span>
           </div>
-          <div className="relative flex flex-col gap-1">
-            <CountNumber
-              value={value}
-              className="text-4xl font-semibold tracking-tight text-foreground"
-            />
-            <p className="text-xs text-muted-foreground">{hint ?? ' '}</p>
+          <div className="flex flex-col gap-3">
+            <SplitFlapCounter value={value} minDigits={2} size="md" />
+            <div className="flex flex-col gap-1.5">
+              <p className="whitespace-nowrap text-xs text-muted-foreground tabular-nums">{hint}</p>
+              <div
+                aria-hidden="true"
+                className="h-[3px] w-full overflow-hidden rounded-[1px] bg-muted"
+              >
+                <div
+                  data-bar
+                  className={`h-full origin-left ${bar}`}
+                  style={{ width: `${Math.max(ratio, value > 0 ? 5 : 0)}%` }}
+                />
+              </div>
+            </div>
           </div>
-        </GlassPanel>
+        </StudioSurface>
       ))}
     </div>
   )

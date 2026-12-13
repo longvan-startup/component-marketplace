@@ -1,32 +1,35 @@
 import type { StatusFilter } from '../../../features/admin/admin-stats'
 import { useMessages } from '../../../i18n/client'
-import { Button } from '../../ui/button'
 import { IconSearch } from '../../ui/icons'
 import { Input } from '../../ui/input'
-import { IconPlus } from '../admin-icons'
+import { IconGrid, IconTable } from '../admin-icons'
 import { Segmented } from '../segmented'
 
 type Counts = Record<StatusFilter, number>
+export type CatalogViewMode = 'table' | 'grid'
 
-/* Status filter with counts, a search box and the create button. */
+/* Status filter rail, rectangular search input, and Table / Studio Grid mode
+   switcher. */
 export function CatalogToolbar({
   status,
   onStatus,
   query,
   onQuery,
   counts,
-  onCreate,
+  view,
+  onView,
 }: {
   status: StatusFilter
   onStatus: (status: StatusFilter) => void
   query: string
   onQuery: (query: string) => void
   counts: Counts
-  onCreate: () => void
+  view: CatalogViewMode
+  onView: (view: CatalogViewMode) => void
 }) {
   const t = useMessages().admin.catalog
   return (
-    <div className="flex flex-col gap-3 lg:flex-row lg:items-center">
+    <div className="flex flex-col gap-3 lg:flex-row lg:items-center lg:justify-between">
       <Segmented
         label={t.filterLabel}
         value={status}
@@ -37,8 +40,8 @@ export function CatalogToolbar({
           { value: 'draft', label: t.filterDraft, count: counts.draft },
         ]}
       />
-      <div className="flex flex-1 items-center gap-3">
-        <div className="flex h-11 min-w-0 flex-1 items-center gap-2 rounded-full border border-border/60 bg-card/60 px-4 backdrop-blur-xl transition-shadow focus-within:border-ring focus-within:ring-1 focus-within:ring-ring">
+      <div className="flex items-center gap-2.5">
+        <div className="flex h-10 min-w-0 flex-1 items-center gap-2 rounded-md border border-border bg-card px-3 transition-colors focus-within:border-ring focus-within:ring-1 focus-within:ring-ring sm:w-64 lg:w-72">
           <IconSearch className="size-4 shrink-0 text-muted-foreground" />
           <Input
             variant="bare"
@@ -47,16 +50,38 @@ export function CatalogToolbar({
             value={query}
             onChange={(event) => onQuery(event.target.value)}
             placeholder={t.searchLabel}
+            className="text-sm"
           />
         </div>
-        <Button
-          onClick={onCreate}
-          className="min-h-11 gap-2 shadow-[0_10px_30px_-12px_var(--color-primary)]"
+        <div
+          role="radiogroup"
+          aria-label={t.viewLabel}
+          className="inline-flex h-10 shrink-0 items-center gap-0.5 rounded-md border border-border bg-muted p-0.5"
         >
-          <IconPlus className="size-4" />
-          <span className="hidden sm:inline">{t.create}</span>
-          <span className="sr-only sm:hidden">{t.create}</span>
-        </Button>
+          {(
+            [
+              { value: 'table', label: t.viewTable, Icon: IconTable },
+              { value: 'grid', label: t.viewGrid, Icon: IconGrid },
+            ] as const
+          ).map(({ value, label, Icon }) => {
+            const active = view === value
+            return (
+              // biome-ignore lint/a11y/useSemanticElements: compact view mode radio toggle
+              <button
+                key={value}
+                type="button"
+                role="radio"
+                aria-checked={active}
+                aria-label={label}
+                onClick={() => onView(value)}
+                className={`inline-flex h-8.5 items-center gap-1.5 rounded-[4px] px-2.5 text-xs font-medium transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring ${active ? 'border border-border/80 bg-card text-foreground shadow-2xs [[data-theme=dark]_&]:border-foreground/15 [[data-theme=dark]_&]:bg-muted-pressed' : 'text-muted-foreground hover:text-foreground'}`}
+              >
+                <Icon className="size-3.5 shrink-0" />
+                <span className="hidden sm:inline">{label}</span>
+              </button>
+            )
+          })}
+        </div>
       </div>
     </div>
   )

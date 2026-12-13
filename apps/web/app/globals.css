@@ -117,9 +117,8 @@ html[data-theme-switch]::view-transition-new(root) {
 /* The admin menu drawer on phones slides in from the left edge. */
 @keyframes admin-drawer-in {
   from {
-    transform: translateX(-24px);
+    transform: translateX(-16px);
     opacity: 0;
-    filter: blur(6px);
   }
 }
 

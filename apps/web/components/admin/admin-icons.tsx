@@ -127,3 +127,50 @@ export function IconSpark({ className }: IconProps) {
     </Icon>
   )
 }
+
+export function IconCheck({ className }: IconProps) {
+  return (
+    <Icon className={className}>
+      <path d="m4.5 10.5 3.5 3.5 7.5-8" {...STROKE} />
+    </Icon>
+  )
+}
+
+export function IconExternal({ className }: IconProps) {
+  return (
+    <Icon className={className}>
+      <path d="M11.5 4.5h4v4M15.5 4.5 9.25 10.75" {...STROKE} />
+      <path
+        d="M14.5 11.5v3a1.5 1.5 0 0 1-1.5 1.5h-7.5A1.5 1.5 0 0 1 4 14.5V7a1.5 1.5 0 0 1 1.5-1.5h3"
+        {...STROKE}
+      />
+    </Icon>
+  )
+}
+
+export function IconGrid({ className }: IconProps) {
+  return (
+    <Icon className={className}>
+      <rect x="3" y="3" width="5.5" height="5.5" rx="1" {...STROKE} />
+      <rect x="11.5" y="3" width="5.5" height="5.5" rx="1" {...STROKE} />
+      <rect x="3" y="11.5" width="5.5" height="5.5" rx="1" {...STROKE} />
+      <rect x="11.5" y="11.5" width="5.5" height="5.5" rx="1" {...STROKE} />
+    </Icon>
+  )
+}
+
+export function IconTable({ className }: IconProps) {
+  return (
+    <Icon className={className}>
+      <path d="M3.5 5.5h13M3.5 10h13M3.5 14.5h13" {...STROKE} />
+    </Icon>
+  )
+}
+
+export function IconPlay({ className }: IconProps) {
+  return (
+    <Icon className={className}>
+      <path d="M6.5 4.75 15.25 10 6.5 15.25V4.75Z" {...STROKE} />
+    </Icon>
+  )
+}

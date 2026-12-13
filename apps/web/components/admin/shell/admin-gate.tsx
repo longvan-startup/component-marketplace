@@ -8,68 +8,70 @@ import { useGsapScope } from '../../../lib/gsap'
 import { Button, buttonClasses } from '../../ui/button'
 import { IconLock } from '../admin-icons'
 
-/* Shown instead of the admin when it cannot open: not signed in, not an
-   admin, or the API is down. A glass card rises over the backdrop, its lock
-   ringed by a slowly turning halo. */
+/* Shown when the admin console cannot open: unauthenticated, lacking admin
+   role, or API unreachable. Solid hairline card with zero ambient loops. */
 export function AdminGate({ block, onRetry }: { block: AdminBlock; onRetry: () => void }) {
   const m = useMessages().admin.shell
   const rootRef = useRef<HTMLDivElement>(null)
   const copy = {
-    signin: { title: m.signinTitle, body: m.signinBody },
-    denied: { title: m.deniedTitle, body: m.deniedBody },
-    unavailable: { title: m.unavailableTitle, body: m.unavailableBody },
+    signin: { title: m.signinTitle, body: m.signinBody, stripe: 'bg-primary' },
+    denied: { title: m.deniedTitle, body: m.deniedBody, stripe: 'bg-danger' },
+    unavailable: { title: m.unavailableTitle, body: m.unavailableBody, stripe: 'bg-danger' },
   }[block]
 
   useGsapScope(rootRef, ({ gsap, q }) => {
     gsap.fromTo(
       q('[data-gate-card]'),
-      { y: 30, opacity: 0, filter: 'blur(10px)' },
-      {
-        y: 0,
-        opacity: 1,
-        filter: 'blur(0px)',
-        duration: 0.8,
-        ease: 'expo.out',
-        clearProps: 'filter',
-      },
+      { y: 12, opacity: 0 },
+      { y: 0, opacity: 1, duration: 0.28, ease: 'power3.out', clearProps: 'transform' },
     )
-    gsap.to(q('[data-gate-halo]'), { rotation: 360, duration: 8, ease: 'none', repeat: -1 })
     return undefined
   })
 
   return (
-    <div ref={rootRef} className="flex min-h-dvh items-center justify-center p-4">
+    <div
+      ref={rootRef}
+      className="flex min-h-dvh items-center justify-center bg-background p-4 text-foreground"
+    >
       <div
         data-gate-card=""
-        className="flex w-full max-w-md flex-col items-center gap-5 rounded-[28px] border border-border/60 bg-card/60 p-8 text-center shadow-[0_30px_80px_-30px_var(--color-primary)] backdrop-blur-2xl motion-safe:opacity-0"
+        className="w-full max-w-md overflow-hidden rounded-lg border border-border bg-card shadow-sm"
       >
-        <span className="relative flex size-16 items-center justify-center">
-          <span
-            data-gate-halo=""
-            aria-hidden="true"
-            className="absolute inset-0 rounded-full bg-[conic-gradient(from_0deg,var(--color-primary),transparent_40%,var(--color-violet-300),transparent_75%,var(--color-primary))] opacity-80"
-          />
-          <span aria-hidden="true" className="absolute inset-[3px] rounded-full bg-card" />
-          <IconLock className="relative size-7 text-primary" />
-        </span>
-        <div className="flex flex-col gap-2">
-          <h1 className="text-xl font-semibold text-foreground">{copy.title}</h1>
-          <p className="text-sm text-muted-foreground">{copy.body}</p>
-        </div>
-        <div className="flex flex-wrap justify-center gap-3">
-          {block === 'signin' ? (
-            <Link href="/login" className={buttonClasses({ className: 'min-h-11' })}>
-              {m.signin}
+        <div aria-hidden="true" className={`h-0.5 w-full ${copy.stripe}`} />
+        <div className="flex flex-col gap-5 p-7">
+          <div className="flex items-center justify-between">
+            <span className="inline-flex size-10 items-center justify-center rounded-md border border-border bg-muted text-foreground">
+              <IconLock className="size-5" />
+            </span>
+            <span className="rounded-[4px] border border-border bg-muted px-2 py-0.5 font-mono text-[10px] font-medium uppercase tracking-[0.12em] text-muted-foreground">
+              {m.brandTag}
+            </span>
+          </div>
+          <div className="flex flex-col gap-1.5">
+            <h1 className="text-lg font-semibold tracking-tight text-foreground">{copy.title}</h1>
+            <p className="text-sm text-muted-foreground">{copy.body}</p>
+          </div>
+          <div className="flex flex-wrap gap-2.5 border-t border-border pt-5">
+            {block === 'signin' ? (
+              <Link href="/login" className={buttonClasses({ className: 'min-h-10 rounded-md!' })}>
+                {m.signin}
+              </Link>
+            ) : null}
+            {block === 'unavailable' ? (
+              <Button onClick={onRetry} className="min-h-10 rounded-md!">
+                {m.retry}
+              </Button>
+            ) : null}
+            <Link
+              href="/"
+              className={buttonClasses({
+                variant: 'secondary',
+                className: 'min-h-10 rounded-md!',
+              })}
+            >
+              {m.backToSite}
             </Link>
-          ) : null}
-          {block === 'unavailable' ? (
-            <Button onClick={onRetry} className="min-h-11">
-              {m.retry}
-            </Button>
-          ) : null}
-          <Link href="/" className={buttonClasses({ variant: 'secondary', className: 'min-h-11' })}>
-            {m.backToSite}
-          </Link>
+          </div>
         </div>
       </div>
     </div>

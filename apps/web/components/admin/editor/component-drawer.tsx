@@ -5,10 +5,9 @@ import { AdminRequestError } from '../../../features/admin/admin-source'
 import { useMessages } from '../../../i18n/client'
 import { type GsapScopeApi, useGsapScope } from '../../../lib/gsap'
 import { Button } from '../../ui/button'
-import { IconButton } from '../../ui/icon-button'
-import { IconClose } from '../../ui/icons'
 import { useAdminData } from '../admin-data'
 import { ComponentForm, FormSkeleton } from './component-form'
+import { DrawerHeader, DrawerPreview } from './drawer-preview'
 import {
   emptyValues,
   type FieldError,
@@ -19,9 +18,8 @@ import {
   valuesFrom,
 } from './form-state'
 
-/* The create and edit drawer: a glass panel that slides in from the right out
-   of a blur. Editing loads the description, tags and price first. Saving
-   updates the shared list, so the table and overview change at once. */
+/* Docked right-edge studio inspector drawer for creating or editing a
+   component. Saving updates the shared list immediately across all views. */
 export function ComponentDrawer({ slug }: { slug: string | null }) {
   const t = useMessages().admin.catalog
   const { items, source, upsert, closeEditor, announce } = useAdminData()
@@ -59,10 +57,9 @@ export function ComponentDrawer({ slug }: { slug: string | null }) {
     const gsap = gsapRef.current
     if (!gsap || !panelRef.current) return dialogRef.current?.close()
     gsap.to(panelRef.current, {
-      x: 40,
+      x: 24,
       opacity: 0,
-      filter: 'blur(8px)',
-      duration: 0.3,
+      duration: 0.18,
       ease: 'power2.in',
       onComplete: () => dialogRef.current?.close(),
     })
@@ -80,15 +77,8 @@ export function ComponentDrawer({ slug }: { slug: string | null }) {
     gsapRef.current = gsap
     gsap.fromTo(
       scope,
-      { x: 60, opacity: 0, filter: 'blur(12px)' },
-      {
-        x: 0,
-        opacity: 1,
-        filter: 'blur(0px)',
-        duration: 0.6,
-        ease: 'expo.out',
-        clearProps: 'filter',
-      },
+      { x: 28, opacity: 0 },
+      { x: 0, opacity: 1, duration: 0.24, ease: 'power3.out', clearProps: 'transform' },
     )
     return () => {
       gsapRef.current = null
@@ -134,50 +124,57 @@ export function ComponentDrawer({ slug }: { slug: string | null }) {
         requestClose()
       }}
       onClick={(event) => event.target === event.currentTarget && requestClose()}
-      className="ml-auto mr-0 h-dvh max-h-none w-[min(540px,100vw)] max-w-none bg-transparent p-0 sm:p-3 backdrop:bg-stage/45 backdrop:backdrop-blur-sm"
+      className="ml-auto mr-0 h-dvh max-h-none w-[min(520px,100vw)] max-w-none bg-transparent p-0 text-foreground backdrop:bg-stage/55"
     >
       <div
         ref={panelRef}
-        className="flex h-full flex-col overflow-hidden border-border/60 bg-card/80 shadow-[0_30px_90px_-30px_var(--color-primary)] backdrop-blur-2xl backdrop-saturate-150 sm:rounded-[28px] sm:border"
+        className="flex h-full flex-col border-l border-border bg-card shadow-2xl"
       >
-        <div className="flex items-center justify-between gap-3 border-b border-border/60 px-6 py-4">
-          <div className="flex min-w-0 flex-col">
-            <h2 id={titleId} className="text-lg font-semibold text-foreground">
-              {slug ? t.editTitle : t.createTitle}
-            </h2>
-            {slug ? (
-              <p className="truncate font-mono text-xs text-muted-foreground">{slug}</p>
-            ) : null}
-          </div>
-          <IconButton label={t.close} onClick={requestClose} className="-mr-2">
-            <IconClose className="size-5" />
-          </IconButton>
-        </div>
+        <DrawerHeader
+          titleId={titleId}
+          title={slug ? t.editTitle : t.createTitle}
+          slug={slug}
+          closeLabel={t.close}
+          onClose={requestClose}
+        />
         <form
           id={`${titleId}-form`}
           onSubmit={submit}
           noValidate
-          className="flex-1 overflow-y-auto px-6 py-5"
+          className="flex-1 overflow-y-auto px-6 py-6"
         >
           {initial ? (
-            <ComponentForm
-              values={values}
-              onChange={change}
-              errors={errors}
-              showDraftNote={Boolean(slug) && !detailsKnown}
-            />
+            <>
+              {slug && item ? (
+                <DrawerPreview
+                  slug={slug}
+                  name={values.name || item.name}
+                  category={values.category}
+                />
+              ) : null}
+              <ComponentForm
+                values={values}
+                onChange={change}
+                errors={errors}
+                showDraftNote={Boolean(slug) && !detailsKnown}
+              />
+            </>
           ) : (
             <FormSkeleton label={t.loadingDetails} />
           )}
         </form>
-        <div className="flex flex-col gap-3 border-t border-border/60 px-6 py-4">
+        <div className="flex shrink-0 flex-col gap-3 border-t border-border bg-muted/25 px-6 py-4">
           {failure ? (
             <p role="alert" className="text-sm text-danger">
               {failure}
             </p>
           ) : null}
-          <div className="flex justify-end gap-3">
-            <Button variant="ghost" onClick={requestClose} className="min-h-11">
+          <div className="flex justify-end gap-2.5">
+            <Button
+              variant="secondary"
+              onClick={requestClose}
+              className="min-h-10 rounded-md! px-4"
+            >
               {t.cancel}
             </Button>
             <Button
@@ -185,7 +182,7 @@ export function ComponentDrawer({ slug }: { slug: string | null }) {
               form={`${titleId}-form`}
               loading={saving}
               disabled={!initial}
-              className="min-h-11"
+              className="min-h-10 rounded-md! px-4"
             >
               {slug ? t.save : t.createSubmit}
             </Button>
