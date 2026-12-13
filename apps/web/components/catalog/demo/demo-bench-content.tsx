@@ -16,6 +16,7 @@ import { BenchHeading } from '../popup/bench-heading'
 import { BenchTabs, type BenchView } from '../popup/bench-tabs'
 import { CommunityButton } from '../popup/community-button'
 import { ComponentDetails } from '../popup/component-details'
+import { ShareLinkButton } from '../popup/share-link-button'
 import { DemoCodePanel } from './demo-code-panel'
 import { KnobControls } from './knob-controls'
 
@@ -119,6 +120,7 @@ export function DemoBenchContent({
           ) : null}
 
           <div className="order-2 flex shrink-0 items-center gap-2 md:order-3">
+            <ShareLinkButton item={item} />
             <CommunityButton item={item} />
             {close}
           </div>

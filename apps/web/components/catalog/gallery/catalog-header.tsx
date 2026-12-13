@@ -6,7 +6,32 @@
  * navbar search popup (avoiding a duplicate search input on the page).
  */
 import { useMessages } from '../../../i18n/client'
+import { buttonClasses } from '../../ui/button'
 import { IconClose } from '../../ui/icons'
+
+/** The dashed box shown instead of the grid: catalog unavailable or no match. */
+export function CatalogNotice({
+  message,
+  action,
+  onAction,
+}: {
+  message: string
+  action: string
+  onAction: () => void
+}) {
+  return (
+    <div className="flex flex-col items-center gap-4 rounded-[24px] border border-dashed border-border bg-card p-10 text-center">
+      <p className="text-sm text-muted-foreground">{message}</p>
+      <button
+        type="button"
+        onClick={onAction}
+        className={buttonClasses({ variant: 'secondary', size: 'sm' })}
+      >
+        {action}
+      </button>
+    </div>
+  )
+}
 
 export function CatalogHeader({
   total,

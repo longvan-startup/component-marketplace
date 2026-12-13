@@ -3,44 +3,14 @@
 import { useState } from 'react'
 import type { DemoGuide } from '../../../features/demo/demo-manifest'
 import { useMessages } from '../../../i18n/client'
+import { copyText } from '../popup/copy-text'
 
 export function DemoCopyButton({ label, value }: { label: string; value: string }) {
   const [status, setStatus] = useCopyStatus()
   const m = useMessages().demo.guide
 
   async function copy() {
-    try {
-      if (navigator.clipboard?.writeText) {
-        try {
-          await navigator.clipboard.writeText(value)
-          setStatus('copied')
-          return
-        } catch {
-          // Fall back when clipboard permission is unavailable.
-        }
-      }
-
-      const textarea = document.createElement('textarea')
-      const activeElement = document.activeElement as HTMLElement | null
-      textarea.value = value
-      textarea.setAttribute('readonly', '')
-      textarea.setAttribute('aria-hidden', 'true')
-      textarea.style.position = 'fixed'
-      textarea.style.left = '-9999px'
-      let copied = false
-      try {
-        document.body.append(textarea)
-        textarea.select()
-        copied = document.execCommand('copy')
-      } finally {
-        textarea.remove()
-        activeElement?.focus({ preventScroll: true })
-      }
-      if (!copied) throw new Error('Clipboard unavailable')
-      setStatus('copied')
-    } catch {
-      setStatus('failed')
-    }
+    setStatus((await copyText(value)) ? 'copied' : 'failed')
   }
 
   return (

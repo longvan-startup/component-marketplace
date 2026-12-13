@@ -12,11 +12,16 @@ import type { ApiMode, CatalogItem } from '../../../features/catalog/catalog-sou
 import type { DemoManifest } from '../../../features/demo/demo-manifest'
 import { useMessages } from '../../../i18n/client'
 import { type GsapScopeApi, useGsapScope } from '../../../lib/gsap'
-import { buttonClasses } from '../../ui/button'
-import { GalleryCard } from './catalog-card'
-import { buildCatalogUrl, deriveCatalogView, type TierFilter } from './catalog-filter-state'
+import { CardBench, GalleryCard } from './catalog-card'
+import {
+  deriveCatalogView,
+  hiddenOpenItem,
+  slideDirection,
+  type TierFilter,
+  useCatalogUrlSync,
+} from './catalog-filter-state'
 import { CatalogFilters } from './catalog-filters'
-import { CatalogHeader } from './catalog-header'
+import { CatalogHeader, CatalogNotice } from './catalog-header'
 
 const CAT_ORDER: readonly (CatalogCategory | undefined)[] = [undefined, ...CATEGORIES_IN_ORDER]
 const TIER_ORDER: readonly TierFilter[] = ['all', 'free', 'pro']
@@ -26,6 +31,7 @@ export function CatalogGrid({
   demos,
   initialCategory,
   initialQuery,
+  initialOpen,
   unavailable,
   sourceMode,
 }: {
@@ -33,6 +39,8 @@ export function CatalogGrid({
   demos: Record<string, DemoManifest | null>
   initialCategory?: CatalogCategory
   initialQuery?: string
+  /** A valid slug from `?open=`: its popup opens on arrival. */
+  initialOpen?: string
   unavailable?: boolean
   sourceMode: ApiMode
 }) {
@@ -41,10 +49,10 @@ export function CatalogGrid({
   const [query, setQuery] = useState(initialQuery ?? '')
   const [category, setCategory] = useState<CatalogCategory | undefined>(initialCategory)
   const [tier, setTier] = useState<TierFilter>('all')
+  const [openSlug, setOpenSlug] = useState(initialOpen)
   const scopeRef = useRef<HTMLDivElement>(null)
   const gridRef = useRef<HTMLUListElement>(null)
   const gsapRef = useRef<GsapScopeApi['gsap'] | null>(null)
-  const mountedRef = useRef(false)
   const dirRef = useRef<1 | -1>(1)
   const prevCatRef = useRef<CatalogCategory | undefined>(initialCategory)
   const prevTierRef = useRef<TierFilter>('all')
@@ -54,16 +62,7 @@ export function CatalogGrid({
     setCategory(initialCategory)
   }, [initialQuery, initialCategory])
 
-  useEffect(() => {
-    if (!mountedRef.current) {
-      mountedRef.current = true
-      return
-    }
-    const nextUrl = buildCatalogUrl(query, category)
-    if (`${window.location.pathname}${window.location.search}` !== nextUrl) {
-      window.history.replaceState(window.history.state, '', nextUrl)
-    }
-  }, [query, category])
+  useCatalogUrlSync(query, category, openSlug)
 
   const { visibleItems, counts } = useMemo(
     () => deriveCatalogView(items, { query, category, tier }),
@@ -87,6 +86,9 @@ export function CatalogGrid({
       },
     )
   })
+
+  const closeBench = () => setOpenSlug(undefined)
+  const hiddenOpen = hiddenOpenItem(items, visibleItems, openSlug)
 
   const filterKey = `${category ?? 'all'}|${tier}|${query.trim()}`
   const lastAnimatedKeyRef = useRef(filterKey)
@@ -117,17 +119,13 @@ export function CatalogGrid({
   }, [filterKey])
 
   const selectCategory = (next?: CatalogCategory) => {
-    const prevIdx = CAT_ORDER.indexOf(prevCatRef.current)
-    const nextIdx = CAT_ORDER.indexOf(next)
-    dirRef.current = nextIdx >= prevIdx ? 1 : -1
+    dirRef.current = slideDirection(CAT_ORDER, prevCatRef.current, next)
     prevCatRef.current = next
     setCategory(next)
   }
 
   const selectTier = (next: TierFilter) => {
-    const prevIdx = TIER_ORDER.indexOf(prevTierRef.current)
-    const nextIdx = TIER_ORDER.indexOf(next)
-    dirRef.current = nextIdx >= prevIdx ? 1 : -1
+    dirRef.current = slideDirection(TIER_ORDER, prevTierRef.current, next)
     prevTierRef.current = next
     setTier(next)
   }
@@ -159,29 +157,17 @@ export function CatalogGrid({
       />
 
       {unavailable ? (
-        <div className="flex flex-col items-center gap-4 rounded-[24px] border border-dashed border-border bg-card p-10 text-center">
-          <p className="text-sm text-muted-foreground">{m.unavailable}</p>
-          <button
-            type="button"
-            onClick={() => window.location.reload()}
-            className={buttonClasses({ variant: 'secondary', size: 'sm' })}
-          >
-            {messages.common.retry}
-          </button>
-        </div>
+        <CatalogNotice
+          message={m.unavailable}
+          action={messages.common.retry}
+          onAction={() => window.location.reload()}
+        />
       ) : visibleItems.length === 0 ? (
-        <div className="flex flex-col items-center gap-4 rounded-[24px] border border-dashed border-border bg-card p-10 text-center">
-          <p className="text-sm text-muted-foreground">
-            {tier !== 'all' || category ? m.emptyFiltered : m.empty}
-          </p>
-          <button
-            type="button"
-            onClick={resetAll}
-            className={buttonClasses({ variant: 'secondary', size: 'sm' })}
-          >
-            {m.resetFilters}
-          </button>
-        </div>
+        <CatalogNotice
+          message={tier !== 'all' || category ? m.emptyFiltered : m.empty}
+          action={m.resetFilters}
+          onAction={resetAll}
+        />
       ) : (
         <ul
           ref={gridRef}
@@ -189,11 +175,26 @@ export function CatalogGrid({
         >
           {visibleItems.map((item) => (
             <li key={item.id} className="min-w-0">
-              <GalleryCard item={item} demo={demos[item.slug] ?? null} sourceMode={sourceMode} />
+              <GalleryCard
+                item={item}
+                demo={demos[item.slug] ?? null}
+                sourceMode={sourceMode}
+                open={openSlug === item.slug}
+                onOpen={() => setOpenSlug(item.slug)}
+                onClose={closeBench}
+              />
             </li>
           ))}
         </ul>
       )}
+      {hiddenOpen ? (
+        <CardBench
+          item={hiddenOpen}
+          demo={demos[hiddenOpen.slug] ?? null}
+          sourceMode={sourceMode}
+          onClose={closeBench}
+        />
+      ) : null}
     </div>
   )
 }

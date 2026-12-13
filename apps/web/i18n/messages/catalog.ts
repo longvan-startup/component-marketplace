@@ -19,6 +19,10 @@ const vi = {
   tierFree: 'Miễn phí',
   tierPro: 'Pro',
   previewAction: 'Xem thử',
+  copyLink: 'Sao chép link',
+  copyLinkLabel: (name: string) => `Sao chép link tới ${name}`,
+  linkCopied: 'Đã sao chép',
+  copyLinkFailed: 'Chưa sao chép được',
   byAuthor: (author: string) => `bởi ${author}`,
   details: 'Chi tiết',
   author: 'Tác giả',
@@ -73,7 +77,7 @@ const vi = {
     'market-candle-chart': {
       summary: 'Biểu đồ nến chứng khoán OHLCV kèm đường MA7, soi crosshair và khớp lệnh live.',
       description:
-        'Biểu đồ tài chính nền đen nhám vẽ bằng Canvas Retina 2x: xem nến Nhật cùng cột khối lượng, rê chuột soi OHLCV từng phiên và chuyển nhanh khung giờ 1D/1W/1M/1Y.',
+        'Biểu đồ tài chính nền đen nhám trên Canvas Retina 2x: nến Nhật kèm cột khối lượng, rê chuột xem OHLCV và đổi khung 1D/1W/1M/1Y.',
     },
     'metallic-card': {
       summary: 'Thẻ ngân hàng Titanium & thẻ ID Studio nghiêng 3D bắt sáng kim loại, lật soi CVV.',
@@ -103,6 +107,10 @@ const en: typeof vi = {
   tierFree: 'Free',
   tierPro: 'Pro',
   previewAction: 'Preview',
+  copyLink: 'Copy link',
+  copyLinkLabel: (name: string) => `Copy link to ${name}`,
+  linkCopied: 'Copied',
+  copyLinkFailed: 'Could not copy',
   byAuthor: (author: string) => `by ${author}`,
   details: 'Details',
   author: 'Author',
@@ -159,7 +167,7 @@ const en: typeof vi = {
       summary:
         'OHLCV stock candlestick chart with MA7 overlay, crosshair scrubbing, and live ticks.',
       description:
-        'Trading-desk matte obsidian chart drawn on 2x Retina Canvas: inspect live OHLCV per candle, toggle Candles or Line, switch 1D/1W/1M/1Y timeframes, and auto-pause off-screen.',
+        'Matte obsidian trading chart on 2x Retina Canvas: candles with volume bars, hover for OHLCV per session and switch 1D/1W/1M/1Y.',
     },
     'metallic-card': {
       summary: '3D titanium bank & studio ID card with spring tilt sheen and hold-to-reveal CVV.',

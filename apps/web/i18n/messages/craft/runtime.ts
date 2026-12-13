@@ -98,7 +98,7 @@ const en: typeof vi = {
     rowAuthVal: 'PAT Active',
     rowTotal: 'Estimated total',
     rowTotalVal: '490,000₫ / year',
-    grip: 'Drag the bottom edge up or down to fold in 3D',
+    grip: 'Drag the bottom edge to fold in 3D',
     btnClose: 'Fold shut',
     btnHalf: 'Half fold 55%',
     btnOpen: 'Unfold flat',
