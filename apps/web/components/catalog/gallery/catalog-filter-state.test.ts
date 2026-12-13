@@ -1,6 +1,7 @@
 import { describe, expect, test } from 'bun:test'
+import { parseOpenSlug } from '../../../features/catalog/catalog-open'
 import { MOCK_COMPONENTS } from '../../../mocks/components'
-import { buildCatalogUrl, deriveCatalogView } from './catalog-filter-state'
+import { buildCatalogUrl, componentShareUrl, deriveCatalogView } from './catalog-filter-state'
 
 describe('deriveCatalogView', () => {
   test('keeps category counts and visible items synchronized when filtering by Pro tier', () => {
@@ -55,5 +56,33 @@ describe('deriveCatalogView', () => {
   test('builds clean catalog URLs without empty parameters', () => {
     expect(buildCatalogUrl('', undefined)).toBe('/components')
     expect(buildCatalogUrl('  image  ', 'animation')).toBe('/components?q=image&category=animation')
+  })
+
+  test('keeps the open component in the URL and drops it when closed', () => {
+    expect(buildCatalogUrl('', undefined, 'metallic-card')).toBe('/components?open=metallic-card')
+    expect(buildCatalogUrl('glass', 'animation', 'glass-bubble')).toBe(
+      '/components?q=glass&category=animation&open=glass-bubble',
+    )
+    expect(buildCatalogUrl('glass', 'animation', undefined)).toBe(
+      '/components?q=glass&category=animation',
+    )
+  })
+
+  test('opens only a slug that exists in the catalog', () => {
+    const items = [{ slug: 'market-candle-chart' }, { slug: 'glass-bubble' }]
+    expect(parseOpenSlug('market-candle-chart', items)).toBe('market-candle-chart')
+    expect(parseOpenSlug('missing-slug', items)).toBeUndefined()
+    expect(parseOpenSlug('Glass Bubble', items)).toBeUndefined()
+    expect(parseOpenSlug(['glass-bubble', 'x'], items)).toBeUndefined()
+    expect(parseOpenSlug(undefined, items)).toBeUndefined()
+  })
+
+  test('builds a share link without a language prefix', () => {
+    expect(componentShareUrl('https://luva.dev', 'metallic-card')).toBe(
+      'https://luva.dev/components?open=metallic-card',
+    )
+    expect(componentShareUrl('http://localhost:3000/', 'split-flap')).toBe(
+      'http://localhost:3000/components?open=split-flap',
+    )
   })
 })

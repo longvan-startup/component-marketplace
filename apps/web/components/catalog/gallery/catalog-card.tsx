@@ -5,7 +5,7 @@
  * translucent overlays (avoiding expensive per-badge backdrop-blur compositing
  * layers), narrow GPU transitions, cursor spotlight, and lazy DemoBench popup.
  */
-import { lazy, type PointerEvent, Suspense, useRef, useState } from 'react'
+import { lazy, type PointerEvent, type RefObject, Suspense, useRef } from 'react'
 import { TIER_LABEL } from '../../../features/catalog/catalog-labels'
 import type { ApiMode, CatalogItem } from '../../../features/catalog/catalog-source'
 import type { DemoManifest } from '../../../features/demo/demo-manifest'
@@ -16,24 +16,45 @@ const DemoBench = lazy(() =>
   import('../demo/demo-bench').then((mod) => ({ default: mod.DemoBench })),
 )
 
+type BenchProps = {
+  item: CatalogItem
+  demo: DemoManifest | null
+  sourceMode: ApiMode
+}
+
+/** The lazy popup for one component. It grows out of `originRef`; without
+ * one (a shared link to a card the filters hide) it opens in place. */
+export function CardBench({
+  originRef,
+  onClose,
+  ...props
+}: BenchProps & { originRef?: RefObject<HTMLElement | null>; onClose: () => void }) {
+  const noOrigin = useRef<HTMLElement>(null)
+  return (
+    <Suspense fallback={null}>
+      <DemoBench {...props} originRef={originRef ?? noOrigin} onClose={onClose} />
+    </Suspense>
+  )
+}
+
+/** One gallery card. The grid owns which popup is open, so it can mirror it
+ * in the URL (`?open=<slug>`). */
 export function GalleryCard({
   item,
   demo,
   sourceMode,
-}: {
-  item: CatalogItem
-  demo: DemoManifest | null
-  sourceMode: ApiMode
-}) {
+  open,
+  onOpen,
+  onClose,
+}: BenchProps & { open: boolean; onOpen: () => void; onClose: () => void }) {
   const m = useMessages()
-  const [open, setOpen] = useState(false)
   const openerRef = useRef<HTMLButtonElement>(null)
   const cardRef = useRef<HTMLElement>(null)
   const summary = m.catalog.componentCopy[item.slug]?.summary ?? item.summary
   const isPro = item.accessTier === 'pro'
 
   const closeBench = () => {
-    setOpen(false)
+    onClose()
     requestAnimationFrame(() => openerRef.current?.focus())
   }
 
@@ -111,21 +132,19 @@ export function GalleryCard({
       <button
         ref={openerRef}
         type="button"
-        onClick={() => setOpen(true)}
+        onClick={onOpen}
         aria-label={m.demo.open(item.name)}
         className="absolute inset-0 z-20 cursor-pointer rounded-[24px] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-inset focus-visible:ring-ring"
       />
 
       {open ? (
-        <Suspense fallback={null}>
-          <DemoBench
-            demo={demo}
-            item={item}
-            sourceMode={sourceMode}
-            originRef={openerRef}
-            onClose={closeBench}
-          />
-        </Suspense>
+        <CardBench
+          item={item}
+          demo={demo}
+          sourceMode={sourceMode}
+          originRef={openerRef}
+          onClose={closeBench}
+        />
       ) : null}
     </article>
   )

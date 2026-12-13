@@ -1,5 +1,6 @@
 import type { Metadata } from 'next'
 import { CatalogGrid } from '@/components/catalog/gallery/catalog-grid'
+import { parseOpenSlug } from '@/features/catalog/catalog-open'
 import {
   getCatalogSource,
   parseCatalogQuery,
@@ -14,6 +15,7 @@ interface CatalogPageProps {
     q?: string | string[]
     category?: string | string[]
     page?: string | string[]
+    open?: string | string[]
   }>
 }
 
@@ -45,6 +47,7 @@ export default async function CatalogPage({ searchParams }: CatalogPageProps) {
         demos={demos}
         initialCategory={query.category}
         initialQuery={query.q}
+        initialOpen={parseOpenSlug(params.open, result.items)}
         unavailable={result.unavailable}
         sourceMode={sourceMode}
       />
