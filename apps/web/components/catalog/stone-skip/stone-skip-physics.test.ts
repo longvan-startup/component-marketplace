@@ -1,6 +1,7 @@
 import { expect, test } from 'bun:test'
 import {
   clampStonePull,
+  predictStonePath,
   STONE_SCENE,
   sampleStoneFlight,
   simulateStoneThrow,
@@ -35,4 +36,24 @@ test('power and skip count are clamped to the component contract', () => {
   const expected = simulateStoneThrow(pull, 160, 4)
 
   expect(bounded).toEqual(expected)
+})
+
+test('a flight counts its skips and marks where it sank', () => {
+  const pull = { x: STONE_SCENE.rest.x - 58, y: STONE_SCENE.rest.y + 24 }
+  const flight = simulateStoneThrow(pull, 120, 3)
+
+  expect(flight.skips).toBe(flight.impacts.filter((impact) => impact.bounce).length)
+  expect(flight.impacts.at(-1)?.bounce).toBe(false)
+  expect(simulateStoneThrow(pull, 120, 0).skips).toBe(0)
+})
+
+test('the aiming guide follows the same flight and stops where the stone sinks', () => {
+  const pull = { x: STONE_SCENE.rest.x - 58, y: STONE_SCENE.rest.y + 24 }
+  const guide = predictStonePath(pull, 120, 3)
+  const flight = simulateStoneThrow(pull, 120, 3)
+
+  expect(guide.impacts).toEqual(flight.impacts)
+  expect(guide.points[0]).toEqual(STONE_SCENE.rest)
+  const sink = flight.impacts.at(-1)
+  expect(guide.points.every((point) => point.x <= (sink?.x ?? Infinity) + 1)).toBe(true)
 })

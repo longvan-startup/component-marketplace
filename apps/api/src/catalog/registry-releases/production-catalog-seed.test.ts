@@ -4,34 +4,16 @@ import { readdir, readFile } from 'node:fs/promises'
 import { fileURLToPath } from 'node:url'
 import { readVerifiedRegistryRelease } from '../registry'
 import { GLASS_BUBBLE_FILES } from './register-glass-bubble'
+import { STACKED_BARS_FILES, STACKED_BARS_LATEST_FILES } from './register-stacked-bars'
+import { STONE_SKIP_FILES, STONE_SKIP_LATEST_FILES } from './register-stone-skip'
 
 const sourceFiles = [
   {
     slug: 'image-accordion',
     files: ['LICENSE.txt', 'README.md', 'image-accordion.css', 'image-accordion.tsx'],
   },
-  {
-    slug: 'stone-skip',
-    files: [
-      'LICENSE.txt',
-      'README.md',
-      'THIRD_PARTY.md',
-      'stone-skip.css',
-      'stone-skip-physics.ts',
-      'stone-skip-scene.tsx',
-      'stone-skip.tsx',
-    ],
-  },
-  {
-    slug: 'stacked-bars',
-    files: [
-      'LICENSE.txt',
-      'README.md',
-      'stacked-bars.css',
-      'stacked-bars-data.ts',
-      'stacked-bars.tsx',
-    ],
-  },
+  { slug: 'stone-skip', files: STONE_SKIP_FILES },
+  { slug: 'stacked-bars', files: STACKED_BARS_FILES },
   { slug: 'glass-bubble', files: GLASS_BUBBLE_FILES },
 ]
 
@@ -63,15 +45,19 @@ test('production seed checksums match every checked-in catalog release file', as
   }
 })
 
-test('craft catalog seed checksums match checked-in bundles and pass registry integrity checks', async () => {
+/** Every file of each bundle has its checksum row in the migration and passes the registry checks. */
+async function expectSeededBundles(
+  migrationFile: string,
+  releases: readonly { slug: string; version: string }[],
+) {
   const migrationUrl = new URL(
-    '../../../../../packages/db/drizzle/0012_craft_catalog_seed.sql',
+    `../../../../../packages/db/drizzle/${migrationFile}`,
     import.meta.url,
   )
   const migration = await readFile(migrationUrl, 'utf8')
   const registryRoot = fileURLToPath(new URL('../../../registry/', import.meta.url))
 
-  for (const release of craftReleases) {
+  for (const release of releases) {
     const dirUrl = new URL(`../../../registry/${release.slug}/${release.version}/`, import.meta.url)
     const names = (await readdir(dirUrl)).sort()
     expect(names).toContain('LICENSE.txt')
@@ -95,4 +81,19 @@ test('craft catalog seed checksums match checked-in bundles and pass registry in
     )
     expect(verified.files.length).toBe(records.length)
   }
+}
+
+test('craft catalog seed checksums match checked-in bundles and pass registry integrity checks', async () => {
+  await expectSeededBundles('0012_craft_catalog_seed.sql', craftReleases)
+})
+
+test('free demos 1.1.0 seed matches the checked-in bundles and the registration file lists', async () => {
+  await expectSeededBundles('0013_free_demos_1_1_seed.sql', [
+    { slug: 'stone-skip', version: '1.1.0' },
+    { slug: 'stacked-bars', version: '1.1.0' },
+  ])
+  const stone = await readdir(new URL('../../../registry/stone-skip/1.1.0/', import.meta.url))
+  const bars = await readdir(new URL('../../../registry/stacked-bars/1.1.0/', import.meta.url))
+  expect(stone.sort()).toEqual([...STONE_SKIP_LATEST_FILES].sort())
+  expect(bars.sort()).toEqual([...STACKED_BARS_LATEST_FILES].sort())
 })

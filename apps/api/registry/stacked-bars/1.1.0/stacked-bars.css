@@ -1,0 +1,171 @@
+/* Stacked Bars: a graphite instrument panel. Override the --luva-sb-* variables to retheme. */
+.luva-stacked-bars {
+  --luva-sb-bg: #111113;
+  --luva-sb-raised: #18181c;
+  --luva-sb-line: #26262c;
+  --luva-sb-text: #f4f4f5;
+  --luva-sb-muted: #a1a1aa;
+  --luva-sb-faint: #8b8b94;
+  --luva-sb-accent: #a78bfa;
+  --luva-sb-ease: cubic-bezier(0.22, 1, 0.36, 1);
+  container-type: inline-size;
+  display: grid;
+  width: 100%;
+  gap: 1.25rem;
+  box-sizing: border-box;
+  border: 1px solid var(--luva-sb-line);
+  border-radius: 1.25rem;
+  padding: 1.25rem 1.25rem 1rem;
+  background: linear-gradient(180deg, #151518 0%, var(--luva-sb-bg) 60%);
+  box-shadow: inset 0 1px 0 rgb(255 255 255 / 0.05);
+  color: var(--luva-sb-text);
+  font-family: inherit;
+}
+
+.luva-stacked-bars button {
+  font: inherit;
+  cursor: pointer;
+}
+
+.luva-stacked-bars button:focus-visible,
+.luva-stacked-bars__plot:focus-visible {
+  outline: 2px solid var(--luva-sb-accent);
+  outline-offset: 3px;
+}
+
+.luva-stacked-bars__header {
+  display: flex;
+  align-items: flex-start;
+  justify-content: space-between;
+  gap: 1rem;
+}
+
+.luva-stacked-bars__title {
+  margin: 0;
+  font-size: 0.9375rem;
+  font-weight: 600;
+  line-height: 1.4;
+}
+
+.luva-stacked-bars__note,
+.luva-stacked-bars__hint {
+  margin: 0.125rem 0 0;
+  color: var(--luva-sb-muted);
+  font-size: 0.75rem;
+  line-height: 1.5;
+}
+
+.luva-stacked-bars__sr {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  overflow: hidden;
+  clip-path: inset(50%);
+  white-space: nowrap;
+}
+
+.luva-stacked-bars__mode {
+  display: inline-flex;
+  flex-shrink: 0;
+  margin: 0;
+  border: 1px solid var(--luva-sb-line);
+  border-radius: 999px;
+  padding: 3px;
+  background: var(--luva-sb-raised);
+}
+
+.luva-stacked-bars__mode button {
+  min-height: 2rem;
+  border: 0;
+  border-radius: 999px;
+  padding: 0 0.875rem;
+  background: transparent;
+  color: var(--luva-sb-muted);
+  font-size: 0.75rem;
+  font-weight: 500;
+  transition:
+    background-color 160ms,
+    color 160ms;
+}
+
+.luva-stacked-bars__mode button[aria-pressed="true"] {
+  background: #2c2c33;
+  color: var(--luva-sb-text);
+}
+
+.luva-stacked-bars__readout {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: flex-end;
+  justify-content: space-between;
+  gap: 0.875rem 1.5rem;
+}
+
+.luva-stacked-bars__total {
+  display: grid;
+  gap: 0.25rem;
+}
+
+.luva-stacked-bars__total span {
+  color: var(--luva-sb-muted);
+  font-size: 0.75rem;
+}
+
+.luva-stacked-bars__total strong {
+  font-size: 2.25rem;
+  font-weight: 600;
+  font-variant-numeric: tabular-nums;
+  letter-spacing: -0.03em;
+  line-height: 1;
+}
+
+.luva-stacked-bars__legend {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.5rem;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.luva-stacked-bars__legend button {
+  display: inline-flex;
+  min-height: 2.25rem;
+  align-items: center;
+  gap: 0.5rem;
+  border: 1px solid var(--luva-sb-line);
+  border-radius: 0.625rem;
+  padding: 0 0.75rem;
+  background: var(--luva-sb-raised);
+  color: var(--luva-sb-text);
+  font-size: 0.8125rem;
+  transition:
+    opacity 160ms,
+    border-color 160ms;
+}
+
+.luva-stacked-bars__legend button:hover {
+  border-color: #3a3a42;
+}
+
+.luva-stacked-bars__legend button[aria-pressed="false"] {
+  opacity: 0.5;
+}
+
+.luva-stacked-bars__swatch {
+  width: 0.625rem;
+  height: 0.625rem;
+  box-sizing: border-box;
+  border: 2px solid var(--luva-sb-color);
+  border-radius: 3px;
+  background: var(--luva-sb-color);
+}
+
+[aria-pressed="false"] > .luva-stacked-bars__swatch {
+  background: transparent;
+}
+
+.luva-stacked-bars__value {
+  color: var(--luva-sb-muted);
+  font-variant-numeric: tabular-nums;
+}

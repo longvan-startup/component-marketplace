@@ -1,12 +1,12 @@
 import { getImageAccordionSamples } from '../../../features/demo/image-accordion-data'
+import { useLocale, useMessages } from '../../../i18n/client'
 import {
+  niceCeiling,
   STACKED_BARS_SAMPLE_DATA,
   STACKED_BARS_SAMPLE_SERIES,
-} from '../../../features/demo/stacked-bars-data'
-import { useMessages } from '../../../i18n/client'
-import { STONE_SCENE } from '../stone-skip-physics'
-import { StoneSkipScene } from '../stone-skip-scene'
-import '../stone-skip.css'
+} from '../stacked-bars/stacked-bars-data'
+import { StoneSkipScene } from '../stone-skip/stone-skip-scene'
+import '../stone-skip/stone-skip.css'
 import '../demo-posters.css'
 
 const IMAGE_ACCORDION_POSTER_ITEMS = getImageAccordionSamples()
@@ -46,23 +46,11 @@ export function ImageAccordionCardPoster({ showHint = true }: { showHint?: boole
 export function StoneSkipCardPoster({ showHint = true }: { showHint?: boolean }) {
   const m = useMessages().demo.posters
   return (
-    <div aria-hidden="true" className="absolute inset-0 overflow-hidden bg-zinc-950">
-      <div
-        className={`luva-stone-skip-poster absolute inset-x-2 top-2 flex items-center justify-center ${
-          showHint ? 'bottom-8' : 'bottom-24'
-        }`}
-      >
-        <StoneSkipScene
-          pull={null}
-          flight={null}
-          progress={0}
-          stone={{ ...STONE_SCENE.rest, rotation: 0 }}
-          onPointerDown={() => {}}
-          onPointerMove={() => {}}
-          onPointerUp={() => {}}
-          onPointerCancel={() => {}}
-        />
-      </div>
+    <div
+      aria-hidden="true"
+      className="luva-stone-skip-poster absolute inset-0 overflow-hidden bg-zinc-950"
+    >
+      <StoneSkipScene fit="cover" />
       {showHint ? (
         <span className="absolute bottom-2 left-2 rounded-full bg-zinc-950/80 px-2 py-1 text-[10px] font-medium text-white">
           {m.stoneSkip}
@@ -72,6 +60,10 @@ export function StoneSkipCardPoster({ showHint = true }: { showHint?: boolean })
   )
 }
 
+const POSTER_TOTALS = STACKED_BARS_SAMPLE_DATA.map((bar) => bar.values.reduce((a, b) => a + b, 0))
+const POSTER_CEILING = niceCeiling(Math.max(...POSTER_TOTALS))
+const POSTER_SUM = POSTER_TOTALS.reduce((a, b) => a + b, 0)
+
 export function StackedBarsCardPoster({
   showHint = true,
   bottomInset = 'overlay',
@@ -80,50 +72,57 @@ export function StackedBarsCardPoster({
   bottomInset?: 'overlay' | 'flush'
 }) {
   const m = useMessages().demo.posters
-  const bars = STACKED_BARS_SAMPLE_DATA.slice(0, 8)
-  const maxTotal = Math.max(...bars.map((bar) => bar.values.reduce((sum, value) => sum + value, 0)))
+  const locale = useLocale()
 
   return (
     <div aria-hidden="true" className="absolute inset-0 bg-zinc-950 p-2">
       <div
-        className={`relative h-full overflow-hidden rounded-lg bg-zinc-900 px-5 ${
-          showHint ? 'pb-3 pt-4' : bottomInset === 'flush' ? 'pb-4 pt-11' : 'pb-20 pt-14'
+        className={`relative flex h-full flex-col overflow-hidden rounded-xl border border-white/10 bg-zinc-900 px-4 ${
+          showHint ? 'pb-3 pt-3' : bottomInset === 'flush' ? 'pb-4 pt-11' : 'pb-20 pt-14'
         }`}
       >
-        {showHint ? (
-          <div className="absolute left-5 top-3 text-[9px] font-medium text-zinc-300">
-            {m.stackedBarsTitle}
-          </div>
-        ) : null}
-        <div
-          className={`flex h-full items-end justify-between gap-1.5 border-b border-zinc-700/80 ${
-            showHint ? 'pt-6' : 'pt-2'
-          }`}
-        >
-          {bars.map((bar) => {
-            const total = bar.values.reduce((sum, value) => sum + value, 0)
-            return (
-              <div
-                key={bar.label}
-                data-poster-bar=""
-                className="flex min-w-0 flex-1 items-end"
-                style={{ height: `${(total / maxTotal) * 86}%` }}
-              >
-                <div className="flex h-full w-full flex-col-reverse overflow-hidden rounded-t-sm">
-                  {bar.values.map((value, seriesIndex) => (
-                    <span
-                      key={`${bar.label}-${STACKED_BARS_SAMPLE_SERIES[seriesIndex]?.label}`}
-                      className="block min-h-1 border-t border-zinc-900/90"
-                      style={{
-                        backgroundColor: STACKED_BARS_SAMPLE_SERIES[seriesIndex]?.color,
-                        height: `${(value / total) * 100}%`,
-                      }}
-                    />
-                  ))}
-                </div>
-              </div>
-            )
-          })}
+        {showHint ? <div className="text-[9px] text-zinc-400">{m.stackedBarsTitle}</div> : null}
+        <div className="flex items-end justify-between gap-3">
+          <span className="text-lg font-semibold tabular-nums leading-none text-zinc-100">
+            {new Intl.NumberFormat(locale === 'vi' ? 'vi-VN' : 'en-US').format(POSTER_SUM)}
+          </span>
+          <span className="flex gap-1.5">
+            {STACKED_BARS_SAMPLE_SERIES.map((entry) => (
+              <span
+                key={entry.label}
+                className="size-1.5 rounded-[2px]"
+                style={{ backgroundColor: entry.color }}
+              />
+            ))}
+          </span>
+        </div>
+        <div className="relative mt-3 flex flex-1 items-end gap-1 border-b border-white/20">
+          {[0.25, 0.5, 0.75].map((tick) => (
+            <span
+              key={tick}
+              className="absolute inset-x-0 h-px bg-white/5"
+              style={{ bottom: `${tick * 100}%` }}
+            />
+          ))}
+          {STACKED_BARS_SAMPLE_DATA.map((bar, index) => (
+            <div
+              key={bar.label}
+              data-poster-bar=""
+              className="relative flex min-w-0 flex-1 flex-col-reverse gap-[2px] overflow-hidden rounded-t-[4px]"
+              style={{ height: `${((POSTER_TOTALS[index] ?? 0) / POSTER_CEILING) * 100}%` }}
+            >
+              {bar.values.map((value, seriesIndex) => (
+                <span
+                  key={STACKED_BARS_SAMPLE_SERIES[seriesIndex]?.label}
+                  className="block"
+                  style={{
+                    backgroundColor: STACKED_BARS_SAMPLE_SERIES[seriesIndex]?.color,
+                    flexGrow: value,
+                  }}
+                />
+              ))}
+            </div>
+          ))}
         </div>
       </div>
       {showHint ? (

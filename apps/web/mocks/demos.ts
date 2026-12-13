@@ -1,9 +1,10 @@
 /** Mock demo manifests. Only components listed here get a live demo. */
 
 import type { DemoManifest } from '../features/demo/demo-manifest'
+import { stackedBarsGuide } from '../i18n/messages/demo-guides/stacked-bars'
+import { stoneSkipGuide } from '../i18n/messages/demo-guides/stone-skip'
 import { CRAFT_DEMOS } from './craft-demos'
 import { GLASS_BUBBLE_DEMO } from './glass-bubble-demo'
-import { STACKED_BARS_GUIDE } from './stacked-bars-guide'
 
 export const MOCK_DEMOS: DemoManifest[] = [
   GLASS_BUBBLE_DEMO,
@@ -114,50 +115,15 @@ export function PhotoGallery() {
     src: '/runtime/stone-skip',
     knobs: [
       { key: 'power', label: 'Lực ném', type: 'range', min: 50, max: 160, step: 1, default: 100 },
-      { key: 'skips', label: 'Số lần nảy', type: 'range', min: 0, max: 4, step: 1, default: 2 },
+      { key: 'skips', label: 'Số lần nảy', type: 'range', min: 0, max: 4, step: 1, default: 3 },
     ],
-    guide: {
-      requirements: [
-        'React 19',
-        'Không cần thư viện chuyển động ngoài',
-        'Bản phát hành gồm hai tệp TSX, stylesheet và hàm tính quỹ đạo',
-      ],
-      install:
-        'Đặt stone-skip.tsx, stone-skip-scene.tsx, stone-skip.css và stone-skip-physics.ts trong cùng thư mục, sau đó import component và stylesheet.',
-      usage: `import { StoneSkip } from './stone-skip'
-import './stone-skip.css'
-
-export function RiverDemo() {
-  return <StoneSkip power={100} skips={2} />
-}`,
-      props: [
-        {
-          name: 'power',
-          type: 'number',
-          defaultValue: '100',
-          description: 'Lực phóng ban đầu, giới hạn từ 50 đến 160.',
-        },
-        {
-          name: 'skips',
-          type: 'number',
-          defaultValue: '2',
-          description: 'Số lần tối đa viên đá nảy trên mặt nước, từ 0 đến 4.',
-        },
-      ],
-      behavior: [
-        'Kéo viên đá lùi để lấy đà rồi thả để ném về phía dòng nước.',
-        'Lực ném ảnh hưởng đến quãng bay; mỗi lần nảy làm giảm vận tốc.',
-        'Gợn sóng chỉ xuất hiện tại điểm viên đá chạm mặt nước.',
-        'Có thể ném lại bằng nút bên dưới cảnh. Nút hỗ trợ Enter và Space.',
-      ],
-      license: 'MIT',
-    },
+    guide: stoneSkipGuide.vi,
   },
   {
     slug: 'stacked-bars',
     src: '/runtime/stacked-bars',
     knobs: [
-      { key: 'bars', label: 'Số cột', type: 'range', min: 4, max: 12, step: 1, default: 8 },
+      { key: 'bars', label: 'Số cột', type: 'range', min: 4, max: 12, step: 1, default: 12 },
       {
         key: 'gap',
         label: 'Khoảng cách (px)',
@@ -168,6 +134,6 @@ export function RiverDemo() {
         default: 6,
       },
     ],
-    guide: STACKED_BARS_GUIDE,
+    guide: stackedBarsGuide.vi,
   },
 ]

@@ -13,11 +13,6 @@ const VIETNAMESE = /[àáảãạăằắẳẵặâầấẩẫậèéẻẽẹ
 
 /* Not site copy. Do not add UI files here. */
 const ALLOWED = new Set([
-  // Released component source, copied byte for byte into the API registry.
-  'components/catalog/stone-skip.tsx',
-  'components/catalog/stone-skip-scene.tsx',
-  'components/catalog/stacked-bars.tsx',
-  'features/demo/stacked-bars-data.ts',
   // The name of the user that the mock auth data returns.
   'features/auth/auth-source.ts',
 ])

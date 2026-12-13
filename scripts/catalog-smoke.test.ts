@@ -8,11 +8,18 @@ const glassBubble = {
   price: { amountMinor: 0, currency: 'VND' },
 }
 
+/** Latest Free versions: Stone Skip and Stacked Bars moved to 1.1.0 in migration 0013. */
+const FREE_VERSIONS: Record<string, string> = {
+  'image-accordion': '1.0.0',
+  'stone-skip': '1.1.0',
+  'stacked-bars': '1.1.0',
+}
+
 function freeRelease(slug: string, file: string, exportName: string) {
   return {
     item: {
       slug,
-      version: '1.0.0',
+      version: FREE_VERSIONS[slug],
       files: [{ path: file, content: `export function ${exportName}() {}` }],
     },
   }
