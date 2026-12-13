@@ -42,7 +42,7 @@ const vi = {
     'stacked-bars': {
       summary: 'So sánh tỷ trọng của nhiều nhóm qua từng mốc bằng một biểu đồ cột.',
       description:
-        'Dùng biểu đồ cột chồng để so sánh tỷ trọng từng nhóm theo thời gian. Người xem có thể dùng chuột hoặc bàn phím để đọc tỷ lệ, còn bạn truyền dữ liệu thật và điều chỉnh số cột cùng khoảng cách.',
+        'Biểu đồ cột chồng so sánh tỷ trọng từng nhóm theo thời gian. Bấm chú thích để ẩn nhóm, đổi giữa giá trị và tỷ lệ, đọc từng cột bằng chuột hoặc bàn phím.',
     },
     'glass-bubble': {
       summary: 'Di chuyển quả cầu để khúc xạ ảnh và tinh chỉnh hiệu ứng theo giao diện.',
@@ -131,7 +131,7 @@ const en: typeof vi = {
     'stacked-bars': {
       summary: 'Compare category shares across intervals in one interactive stacked column chart.',
       description:
-        'Uses stacked columns to compare each group share over time. Visitors can inspect ratios by mouse or keyboard while you pass real series data, column count, and spacing.',
+        'A stacked column chart that compares each group share over time. Toggle series from the legend, switch value and share, and read each column by mouse or keys.',
     },
     'glass-bubble': {
       summary: 'Drag a refractive glass orb over imagery and tune the lens to fit your layout.',

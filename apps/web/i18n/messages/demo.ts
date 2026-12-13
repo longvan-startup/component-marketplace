@@ -83,9 +83,6 @@ const vi = {
     tokenLink: 'Tạo token ở trang Bảo mật',
   },
   runtime: {
-    stonePrompt: 'Kéo viên đá lùi rồi thả.',
-    stoneThrow: 'Ném thử',
-    stoneReset: 'Ném lại',
     accordionPrompt: 'Di chuột hoặc chọn một ảnh',
     accordionCount: 'ảnh',
     glassBubbleLabel: 'Đặt lại quả cầu khúc xạ',
@@ -181,9 +178,6 @@ const en: typeof vi = {
     tokenLink: 'Create a token in Security',
   },
   runtime: {
-    stonePrompt: 'Pull the stone back and release.',
-    stoneThrow: 'Throw',
-    stoneReset: 'Throw again',
     accordionPrompt: 'Hover or pick an image',
     accordionCount: 'images',
     glassBubbleLabel: 'Reset refraction sphere',

@@ -144,7 +144,7 @@ test('a clean React consumer can compile the Pro Glass Bubble release', async ()
   }
 })
 
-test('a clean React consumer can compile all seven craft releases and Glass Bubble 1.1.0', async () => {
+test('a clean React consumer can compile the craft releases and every 1.1.0 release', async () => {
   const projectDir = await mkdtemp(join(tmpdir(), 'luva-craft-consumer-'))
   const bundles = [
     { slug: 'vernier-ruler', version: '1.0.0' },
@@ -155,6 +155,8 @@ test('a clean React consumer can compile all seven craft releases and Glass Bubb
     { slug: 'market-candle-chart', version: '1.0.0' },
     { slug: 'metallic-card', version: '1.0.0' },
     { slug: 'glass-bubble', version: '1.1.0' },
+    { slug: 'stone-skip', version: '1.1.0' },
+    { slug: 'stacked-bars', version: '1.1.0' },
   ]
 
   try {
@@ -182,6 +184,8 @@ test('a clean React consumer can compile all seven craft releases and Glass Bubb
         "import { MetallicIdentityCard } from './metallic-card/metallic-card'",
         "import { GlassBubble } from './glass-bubble/glass-bubble'",
         "import './glass-bubble/glass-bubble.css'",
+        "import { StoneSkip } from './stone-skip/stone-skip'",
+        "import { StackedBars } from './stacked-bars/stacked-bars'",
         'export const installed = [',
         '  createElement(TactileVernierRuler, { friction: 90, magnify: 14 }),',
         '  createElement(VinylSleevePlayer, { rpm: 33, lift: 24 }),',
@@ -191,6 +195,8 @@ test('a clean React consumer can compile all seven craft releases and Glass Bubb
         '  createElement(MarketCandleChart, { volatility: 50, candles: 42 }),',
         '  createElement(MetallicIdentityCard, { tilt: 15, sheen: 78 }),',
         "  createElement(GlassBubble, { image: '/s.svg', label: 'l', instructions: 'i', resetLabel: 'r', formatPosition: (x: number, y: number) => String(x) + ',' + String(y) }),",
+        "  createElement(StoneSkip, { power: 100, skips: 3, labels: { prompt: 'p' } }),",
+        "  createElement(StackedBars, { bars: 12, mode: 'share', labels: { title: 't' } }),",
         ']',
       ].join('\n'),
     )
@@ -203,6 +209,7 @@ test('a clean React consumer can compile all seven craft releases and Glass Bubb
     })
     expect(result.success).toBe(true)
     expect(result.outputs.some((o) => o.path.endsWith('consumer.js'))).toBe(true)
+    expect(result.outputs.some((o) => o.path.endsWith('.css'))).toBe(true)
   } finally {
     await rm(projectDir, { recursive: true, force: true })
   }

@@ -17,12 +17,16 @@ export interface StoneFrame extends StonePoint {
 
 export interface StoneImpact extends StonePoint {
   progress: number
+  /** true when the stone skipped off the water here, false where it sank */
+  bounce: boolean
 }
 
 export interface StoneFlight {
   frames: StoneFrame[]
   impacts: StoneImpact[]
   duration: number
+  /** how many times the stone skipped */
+  skips: number
 }
 
 const STEP = 1 / 60
@@ -54,7 +58,7 @@ export function simulateStoneThrow(pull: StonePoint, power = 100, maxSkips = 2):
   let rotation = 0
   let terminal = false
   const frames: StoneFrame[] = [{ x, y, rotation }]
-  const impactIndexes: Array<{ index: number; x: number }> = []
+  const impactIndexes: Array<{ index: number; x: number; bounce: boolean }> = []
 
   for (let index = 1; index <= MAX_FRAMES && !terminal; index += 1) {
     const previousY = y
@@ -68,8 +72,9 @@ export function simulateStoneThrow(pull: StonePoint, power = 100, maxSkips = 2):
       previousY < STONE_SCENE.waterLine &&
       y >= STONE_SCENE.waterLine
     ) {
-      impactIndexes.push({ index: frames.length, x })
-      if (remainingSkips > 0 && vx > 76 && Math.abs(vy / vx) < 0.9) {
+      const bounce = remainingSkips > 0 && vx > 76 && Math.abs(vy / vx) < 0.9
+      impactIndexes.push({ index: frames.length, x, bounce })
+      if (bounce) {
         y = STONE_SCENE.waterLine - 2
         vy = -Math.max(88, Math.abs(vy) * 0.48)
         vx *= 0.78
@@ -89,7 +94,7 @@ export function simulateStoneThrow(pull: StonePoint, power = 100, maxSkips = 2):
     x = xAtImpact
     y = STONE_SCENE.waterLine + 14
     frames.push({ x, y, rotation })
-    impactIndexes.push({ index: frames.length - 1, x })
+    impactIndexes.push({ index: frames.length - 1, x, bounce: false })
   }
 
   const last = frames.at(-1)
@@ -106,8 +111,10 @@ export function simulateStoneThrow(pull: StonePoint, power = 100, maxSkips = 2):
       x: impact.x,
       y: STONE_SCENE.waterLine,
       progress: impact.index / lastFrameIndex,
+      bounce: impact.bounce,
     })),
     duration: frames.length * STEP,
+    skips: impactIndexes.filter((impact) => impact.bounce).length,
   }
 }
 
@@ -122,4 +129,25 @@ export function sampleStoneFlight(frames: readonly StoneFrame[], progress: numbe
     y: from.y + (to.y - from.y) * mix,
     rotation: from.rotation + (to.rotation - from.rotation) * mix,
   }
+}
+
+/**
+ * The path a throw from `pull` would take, for the aiming guide: points every
+ * few frames up to where the stone sinks, and every point where it touches water.
+ */
+export function predictStonePath(
+  pull: StonePoint,
+  power = 100,
+  maxSkips = 2,
+): { points: StonePoint[]; impacts: StoneImpact[] } {
+  const flight = simulateStoneThrow(pull, power, maxSkips)
+  const last = flight.impacts.at(-1)
+  const end = last
+    ? Math.round(last.progress * (flight.frames.length - 1))
+    : flight.frames.length - 1
+  const points = flight.frames
+    .slice(0, end + 1)
+    .filter((_, index) => index % 3 === 0)
+    .map(({ x, y }) => ({ x, y }))
+  return { points, impacts: flight.impacts }
 }

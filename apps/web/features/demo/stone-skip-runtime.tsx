@@ -1,17 +1,17 @@
 'use client'
 
 import { useCallback, useEffect, useRef, useState } from 'react'
-import { type StoneFlightAnimator, StoneSkip } from '../../components/catalog/stone-skip'
+import { type StoneFlightAnimator, StoneSkip } from '../../components/catalog/stone-skip/stone-skip'
 import { useMessages } from '../../i18n/client'
 import { type GsapScopeApi, prefersReducedMotion, useGsapScope } from '../../lib/gsap'
 import { DEMO_CHANNEL, DEMO_PROTOCOL_VERSION, parseDemoMessage } from './demo-bridge'
 import { useDemoAutoplay } from './use-demo-autoplay'
 
 export function StoneSkipRuntime() {
-  const m = useMessages().demo.runtime
+  const m = useMessages().craft.stoneSkip
   const sceneRef = useRef<HTMLDivElement>(null)
   const gsapRef = useRef<GsapScopeApi['gsap'] | null>(null)
-  const [values, setValues] = useState({ power: 100, skips: 2 })
+  const [values, setValues] = useState({ power: 100, skips: 3 })
 
   useGsapScope(sceneRef, ({ gsap }) => {
     gsapRef.current = gsap
@@ -70,9 +70,7 @@ export function StoneSkipRuntime() {
           power={values.power}
           skips={values.skips}
           animateFlight={animateFlight}
-          prompt={m.stonePrompt}
-          throwLabel={m.stoneThrow}
-          resetLabel={m.stoneReset}
+          labels={m.labels}
         />
       </div>
     </main>

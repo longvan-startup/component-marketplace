@@ -1,6 +1,6 @@
 type ProbeResult = { path: string; passed: boolean }
 
-/** Published by migrations 0009 (first four) and 0012 (seven craft components). */
+/** Published by migrations 0009 (first four) and 0012 (seven craft components); 0013 adds Free 1.1.0 releases. */
 const SEEDED_SLUGS = [
   'glass-bubble',
   'image-accordion',
@@ -42,12 +42,18 @@ function hasSeededCatalog(body: unknown): boolean {
 }
 
 const FREE_RELEASES = [
-  { slug: 'image-accordion', file: 'image-accordion.tsx', exportName: 'ImageAccordion' },
-  { slug: 'stone-skip', file: 'stone-skip.tsx', exportName: 'StoneSkip' },
-  { slug: 'stacked-bars', file: 'stacked-bars.tsx', exportName: 'StackedBars' },
+  {
+    slug: 'image-accordion',
+    version: '1.0.0',
+    file: 'image-accordion.tsx',
+    exportName: 'ImageAccordion',
+  },
+  { slug: 'stone-skip', version: '1.1.0', file: 'stone-skip.tsx', exportName: 'StoneSkip' },
+  { slug: 'stacked-bars', version: '1.1.0', file: 'stacked-bars.tsx', exportName: 'StackedBars' },
 ] as const
 
-function isFreeRelease(slug: string, exportName: string, file: string, body: unknown): boolean {
+function isFreeRelease(release: (typeof FREE_RELEASES)[number], body: unknown): boolean {
+  const { slug, version, file, exportName } = release
   if (!isRecord(body) || !isRecord(body.item) || !Array.isArray(body.item.files)) return false
   const item = body.item
   const source = item.files.find(
@@ -55,7 +61,7 @@ function isFreeRelease(slug: string, exportName: string, file: string, body: unk
   )
   return (
     item.slug === slug &&
-    item.version === '1.0.0' &&
+    item.version === version &&
     isRecord(source) &&
     source.content.includes(`export function ${exportName}`)
   )
@@ -105,7 +111,7 @@ export async function probeCatalog(baseUrl: string): Promise<ProbeResult[]> {
     ...FREE_RELEASES.map((release) => ({
       path: `/registry/${release.slug}`,
       status: 200,
-      valid: (body: unknown) => isFreeRelease(release.slug, release.exportName, release.file, body),
+      valid: (body: unknown) => isFreeRelease(release, body),
     })),
     {
       path: '/registry/glass-bubble',

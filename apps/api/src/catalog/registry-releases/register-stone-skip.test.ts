@@ -1,7 +1,11 @@
 import { afterAll, beforeAll, describe, expect, test } from 'bun:test'
 import { createDbHandle, type Database, type DatabaseHandle, schema } from '@marketplace/db'
 import { eq } from 'drizzle-orm'
-import { registerStoneSkip, STONE_SKIP_RELEASE } from './register-stone-skip'
+import {
+  registerStoneSkip,
+  STONE_SKIP_LATEST_FILES,
+  STONE_SKIP_RELEASE,
+} from './register-stone-skip'
 
 const TEST_DB_URL = process.env.TEST_DATABASE_URL
 const describeIntegration = TEST_DB_URL ? describe : describe.skip
@@ -52,9 +56,9 @@ describeIntegration('registerStoneSkip (PostgreSQL integration)', () => {
         expect(component[0]?.slug).toBe(STONE_SKIP_RELEASE.slug)
         expect(component[0]?.isPublished).toBe(true)
         expect(first.version).toBe(STONE_SKIP_RELEASE.latestVersion)
-        expect(releases).toHaveLength(1)
-        expect(files.map((file) => file.path)).toContain('stone-skip.tsx')
-        expect(files.map((file) => file.path)).toContain('THIRD_PARTY.md')
+        // 1.0.0 comes from migration 0009, 1.1.0 from 0013.
+        expect(releases.map((release) => release.version).sort()).toEqual(['1.0.0', '1.1.0'])
+        expect(files.map((file) => file.path).sort()).toEqual([...STONE_SKIP_LATEST_FILES].sort())
         throw ROLLBACK
       })
     } catch (error) {

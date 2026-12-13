@@ -1,7 +1,11 @@
 import { afterAll, beforeAll, describe, expect, test } from 'bun:test'
 import { createDbHandle, type Database, type DatabaseHandle, schema } from '@marketplace/db'
 import { eq } from 'drizzle-orm'
-import { registerStackedBars, STACKED_BARS_RELEASE } from './register-stacked-bars'
+import {
+  registerStackedBars,
+  STACKED_BARS_LATEST_FILES,
+  STACKED_BARS_RELEASE,
+} from './register-stacked-bars'
 
 const TEST_DB_URL = process.env.TEST_DATABASE_URL
 const describeIntegration = TEST_DB_URL ? describe : describe.skip
@@ -53,14 +57,9 @@ describeIntegration('registerStackedBars (PostgreSQL integration)', () => {
         expect(component[0]?.accessTier).toBe('free')
         expect(component[0]?.isPublished).toBe(true)
         expect(first.version).toBe(STACKED_BARS_RELEASE.latestVersion)
-        expect(releases).toHaveLength(1)
-        expect(files.map((file) => file.path).sort()).toEqual([
-          'LICENSE.txt',
-          'README.md',
-          'stacked-bars-data.ts',
-          'stacked-bars.css',
-          'stacked-bars.tsx',
-        ])
+        // 1.0.0 comes from migration 0009, 1.1.0 from 0013.
+        expect(releases.map((release) => release.version).sort()).toEqual(['1.0.0', '1.1.0'])
+        expect(files.map((file) => file.path).sort()).toEqual([...STACKED_BARS_LATEST_FILES].sort())
         throw ROLLBACK
       })
     } catch (error) {
