@@ -9,8 +9,13 @@ const nextConfig = (phase: string): NextConfig => ({
   async headers() {
     return [
       {
-        // Sandboxed demos have opaque origins; Next media is public and safe to share.
-        source: '/_next/static/media/:asset*',
+        // Sandboxed demos have opaque origins (Origin: null); Next static assets are public.
+        source: '/_next/static/:asset*',
+        headers: [{ key: 'Access-Control-Allow-Origin', value: '*' }],
+      },
+      {
+        // Demo SVG/media assets loaded inside sandboxed iframes also need CORS for opaque origins.
+        source: '/demo/:asset*',
         headers: [{ key: 'Access-Control-Allow-Origin', value: '*' }],
       },
     ]
