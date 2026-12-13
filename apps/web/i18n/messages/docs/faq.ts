@@ -39,7 +39,7 @@ const vi = {
     {
       id: 'motion',
       q: 'Component có theo cài đặt Giảm chuyển động không?',
-      a: 'Phần lớn có: khi bật Giảm chuyển động, hiệu ứng lặp sẽ dừng. Glass Bubble và Stacked Bars chưa hỗ trợ.',
+      a: 'Có. Hiệu ứng tự chạy sẽ dừng khi máy bật Giảm chuyển động. Glass Bubble và Stacked Bars chỉ chuyển động khi bạn thao tác.',
     },
   ],
   guidesLink: 'Xem hướng dẫn cài đặt',
@@ -85,7 +85,7 @@ const en: typeof vi = {
     {
       id: 'motion',
       q: 'Do components follow the Reduce Motion setting?',
-      a: 'Most do: with Reduce Motion on, looping effects stop. Glass Bubble and Stacked Bars do not support it yet.',
+      a: 'Yes. Self-running effects stop when Reduce Motion is on. Glass Bubble and Stacked Bars only move when you interact.',
     },
   ],
   guidesLink: 'Read the install guide',
