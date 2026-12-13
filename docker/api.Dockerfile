@@ -13,6 +13,7 @@ COPY package.json bun.lock ./
 COPY apps/api/package.json apps/api/package.json
 COPY packages/shared/package.json packages/shared/package.json
 COPY packages/db/package.json packages/db/package.json
+COPY packages/registry/package.json packages/registry/package.json
 RUN bun install --frozen-lockfile
 
 # --- Stage 2: builder (compile TypeScript) ---
@@ -36,6 +37,7 @@ COPY package.json tsconfig.base.json ./
 COPY apps/api/package.json apps/api/package.json
 COPY packages/shared/package.json packages/shared/package.json
 COPY packages/db/package.json packages/db/package.json
+COPY packages/registry/package.json packages/registry/package.json
 COPY --from=builder /app/bun.lock bun.lock
 RUN bun install --frozen-lockfile --production
 
