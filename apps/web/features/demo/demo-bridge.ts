@@ -1,12 +1,24 @@
 /**
  * Message protocol between the Luva page and a demo iframe. The iframe is
- * sandboxed without `allow-same-origin`, so the page checks the sender window
+ * sandboxed (opaque origin in production), so the page checks the sender window
  * (`event.source`) instead of the origin, and only accepts this versioned shape.
  */
 import type { DemoValues } from './demo-manifest'
 
 export const DEMO_CHANNEL = 'luva-demo'
 export const DEMO_PROTOCOL_VERSION = 1
+
+/**
+ * Sandbox flags for the demo iframes. Production keeps the opaque origin
+ * (scripts only). The Next dev server refuses `/_next` requests from origin
+ * `null`, so in development the frame also gets its real origin; without it
+ * the runtime page loads with no CSS or JS.
+ * @param env - the `NODE_ENV` value, read at build time by default
+ * @returns the value for the iframe `sandbox` attribute
+ */
+export function demoFrameSandbox(env: string | undefined = process.env.NODE_ENV): string {
+  return env === 'development' ? 'allow-scripts allow-same-origin' : 'allow-scripts'
+}
 
 export type DemoMessage =
   | { source: typeof DEMO_CHANNEL; version: typeof DEMO_PROTOCOL_VERSION; type: 'ready' }

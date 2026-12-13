@@ -3,6 +3,7 @@ import {
   createAutoplayMessage,
   createKnobsMessage,
   DEMO_CHANNEL,
+  demoFrameSandbox,
   parseDemoMessage,
 } from './demo-bridge'
 import { defaultValues } from './demo-manifest'
@@ -55,5 +56,17 @@ describe('defaultValues', () => {
         },
       ]),
     ).toEqual({ a: 4, b: 'x' })
+  })
+})
+
+describe('demoFrameSandbox', () => {
+  test('keeps the opaque origin outside development', () => {
+    expect(demoFrameSandbox('production')).toBe('allow-scripts')
+    expect(demoFrameSandbox('test')).toBe('allow-scripts')
+    expect(demoFrameSandbox(undefined)).toBe('allow-scripts')
+  })
+
+  test('lets the dev server serve /_next to the frame', () => {
+    expect(demoFrameSandbox('development')).toBe('allow-scripts allow-same-origin')
   })
 })

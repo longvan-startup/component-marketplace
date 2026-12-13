@@ -7,6 +7,7 @@
  */
 import type { MouseEvent, RefObject } from 'react'
 import type { ApiMode, CatalogItem } from '../../../features/catalog/catalog-source'
+import { demoFrameSandbox } from '../../../features/demo/demo-bridge'
 import type { DemoKnob, DemoManifest, DemoValues } from '../../../features/demo/demo-manifest'
 import { useLocale, useMessages } from '../../../i18n/client'
 import { localizedDemoSrc } from '../../../i18n/config'
@@ -144,7 +145,7 @@ export function DemoBenchContent({
                       ref={frameRef}
                       src={frameSrc}
                       title={frameTitle(item.name)}
-                      sandbox="allow-scripts"
+                      sandbox={demoFrameSandbox()}
                       className="h-full min-h-0 w-full flex-1 border-0"
                     />
                   ) : (
