@@ -1,4 +1,6 @@
 import { describe, expect, test } from 'bun:test'
+import { readFile } from 'node:fs/promises'
+import { registryManifestSchema } from '@marketplace/registry'
 import { probeCatalog } from './catalog-smoke'
 
 const glassBubble = {
@@ -180,6 +182,18 @@ describe('catalog Docker smoke probe', () => {
       ])
     } finally {
       server.stop(true)
+    }
+  })
+
+  test('SEEDED_SLUGS stays in sync with packages/registry/registry.json', async () => {
+    const manifest = registryManifestSchema.parse(
+      JSON.parse(
+        await readFile(new URL('../packages/registry/registry.json', import.meta.url), 'utf8'),
+      ),
+    )
+    const smokeSource = await readFile(new URL('./catalog-smoke.ts', import.meta.url), 'utf8')
+    for (const item of manifest) {
+      expect(smokeSource).toContain(`'${item.slug}'`)
     }
   })
 })

@@ -9,10 +9,18 @@ export type ShadcnRegistryFileType =
   | 'registry:hook'
   | 'registry:lib'
 
+const NON_CODE_REGISTRY_FILES = new Set([
+  'license.txt',
+  'readme.md',
+  'third_party.md',
+  'release.json',
+])
+
 export interface ShadcnRegistryItemFile {
   path: string
   content: string
   type: ShadcnRegistryFileType
+  target?: string
 }
 
 export interface ShadcnRegistryItem {
@@ -22,6 +30,8 @@ export interface ShadcnRegistryItem {
   title: string
   description: string
   version: string
+  dependencies?: string[]
+  registryDependencies?: string[]
   files: ShadcnRegistryItemFile[]
 }
 
@@ -69,14 +79,23 @@ export function mapShadcnFileType(filePath: string): ShadcnRegistryFileType {
   return 'registry:component'
 }
 
+function isInstallableCodeFile(filePath: string): boolean {
+  const filename = (filePath.split('/').at(-1) ?? filePath).toLowerCase()
+  return !NON_CODE_REGISTRY_FILES.has(filename)
+}
+
 /** Adapts verified registry release files into the shadcn `registry-item.json` schema. */
 export function toShadcnRegistryItem(input: {
   slug: string
   name: string
   description: string | null
   version: string
+  dependencies?: string[]
+  registryDependencies?: string[]
+  useSlugTargets?: boolean
   files: RegistryFile[]
 }): ShadcnRegistryItem {
+  const codeFiles = input.files.filter((file) => isInstallableCodeFile(file.path))
   return {
     $schema: 'https://ui.shadcn.com/schema/registry-item.json',
     name: input.slug,
@@ -84,10 +103,15 @@ export function toShadcnRegistryItem(input: {
     title: input.name,
     description: input.description ?? input.name,
     version: input.version,
-    files: input.files.map((file) => ({
+    ...(input.dependencies?.length ? { dependencies: input.dependencies } : {}),
+    ...(input.registryDependencies?.length
+      ? { registryDependencies: input.registryDependencies }
+      : {}),
+    files: codeFiles.map((file) => ({
       path: file.path,
       content: file.content,
       type: mapShadcnFileType(file.path),
+      ...(input.useSlugTargets ? { target: `components/luva/${input.slug}/${file.path}` } : {}),
     })),
   }
 }

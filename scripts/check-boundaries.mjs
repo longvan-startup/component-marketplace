@@ -71,6 +71,12 @@ const DOMAINS = {
     packageHint:
       'Database must not import an app or another @marketplace package. Drizzle stays an external dependency.',
   },
+  'packages/registry': {
+    label: 'Registry (packages/registry)',
+    allowedInternal: [],
+    packageHint:
+      'Registry components must stay standalone (zero internal @marketplace/* deps) so consumers can install them cleanly.',
+  },
 }
 
 /** Name of the domain containing a path (matched by directory prefix). */
@@ -85,6 +91,7 @@ function domainOf(path) {
 const INTERNAL_PKGS = {
   'packages/shared': '@marketplace/shared',
   'packages/db': '@marketplace/db',
+  'packages/registry': '@marketplace/registry',
 }
 
 function collectFiles(rootDir, dir = '', out = []) {

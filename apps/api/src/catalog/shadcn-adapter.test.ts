@@ -63,6 +63,36 @@ describe('toShadcnRegistryItem & toShadcnRegistryIndex', () => {
     ])
   })
 
+  test('filters non-code documentation files and supports dependencies and slug targets', () => {
+    const item = toShadcnRegistryItem({
+      slug: 'vernier-ruler',
+      name: 'Tactile Vernier Ruler',
+      description: 'Optical ruler',
+      version: '1.0.0',
+      dependencies: ['lucide-react'],
+      registryDependencies: ['@luva/frame-loop'],
+      useSlugTargets: true,
+      files: [
+        { path: 'LICENSE.txt', content: 'MIT' },
+        { path: 'README.md', content: '# Docs' },
+        { path: 'THIRD_PARTY.md', content: 'Refs' },
+        { path: 'release.json', content: '{}' },
+        { path: 'vernier-ruler.tsx', content: 'export function TactileVernierRuler() {}' },
+      ],
+    })
+
+    expect(item.dependencies).toEqual(['lucide-react'])
+    expect(item.registryDependencies).toEqual(['@luva/frame-loop'])
+    expect(item.files).toEqual([
+      {
+        path: 'vernier-ruler.tsx',
+        content: 'export function TactileVernierRuler() {}',
+        type: 'registry:component',
+        target: 'components/luva/vernier-ruler/vernier-ruler.tsx',
+      },
+    ])
+  })
+
   test('formats published catalog rows as shadcn registry.json index', () => {
     const index = toShadcnRegistryIndex([
       {
