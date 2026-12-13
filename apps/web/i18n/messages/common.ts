@@ -11,11 +11,14 @@ const vi = {
   errorBody: 'Chồng khối bị đổ rồi. Bạn thử tải lại trang nhé.',
   globalErrorBody: 'Trang chưa tải được. Bạn thử lại sau ít phút.',
   notFoundTitle: 'Không tìm thấy trang',
-  notFoundBody: 'Mảnh ghép này đã rơi mất. Thử tìm component khác nhé.',
+  notFoundBody: 'Địa chỉ này không có trang nào. Số 0 cũng vừa rơi khỏi khay.',
   viewComponents: 'Xem component',
   searchHint: 'Tìm component…',
   putTileBack: 'Gắn lại số 0',
   takeTileOut: 'Tháo số 0 ra',
+  tileHint: 'Kéo số 0 về ô trống',
+  tileDone: 'Khớp rồi. Kéo ra để chơi lại',
+  didYouMean: 'Có phải bạn tìm',
 }
 
 const en: typeof vi = {
@@ -29,11 +32,14 @@ const en: typeof vi = {
   errorBody: 'The stack fell over. Try loading the page again.',
   globalErrorBody: 'The page could not load. Try again in a few minutes.',
   notFoundTitle: 'Page not found',
-  notFoundBody: 'This piece fell out. Try searching for another component.',
+  notFoundBody: 'Nothing lives at this address. The zero fell out of its tray too.',
   viewComponents: 'Browse components',
   searchHint: 'Search components…',
   putTileBack: 'Put the zero back',
   takeTileOut: 'Take the zero out',
+  tileHint: 'Drag the zero into the gap',
+  tileDone: 'Back in place. Drag it out again',
+  didYouMean: 'Were you looking for',
 }
 
 export const common = { vi, en }
