@@ -21,7 +21,36 @@ import {
   VernierRulerPreview,
   VinylSleevePreview,
 } from './catalog-stage-previews'
-import { MarketCandlePreview, MetallicCardPreview } from './catalog-stage-pro-previews'
+import {
+  GenericStagePreview,
+  MarketCandlePreview,
+  MetallicCardPreview,
+} from './catalog-stage-pro-previews'
+
+const KNOWN_STAGE_SLUGS = [
+  'glass-bubble',
+  'image-accordion',
+  'stone-skip',
+  'stacked-bars',
+  'vinyl-sleeve',
+  'vernier-ruler',
+  'paper-fold',
+  'command-vault',
+  'split-flap',
+  'market-candle-chart',
+  'metallic-card',
+] as const
+
+export type StageKind = (typeof KNOWN_STAGE_SLUGS)[number] | 'generic'
+
+const STAGE_SET = new Set<string>(KNOWN_STAGE_SLUGS)
+
+/** Maps a component slug to its dedicated stage poster, or `'generic'` for
+ * components without a custom poster so unknown slugs never impersonate
+ * Split-Flap Board. */
+export function resolveStageKind(slug: string): StageKind {
+  return STAGE_SET.has(slug) ? (slug as (typeof KNOWN_STAGE_SLUGS)[number]) : 'generic'
+}
 
 export function CatalogStage({
   item,
@@ -31,6 +60,7 @@ export function CatalogStage({
   inset?: 'overlay' | 'flush'
 }) {
   const scopeRef = useRef<HTMLDivElement>(null)
+  const kind = resolveStageKind(item.slug)
 
   useGsapScope(scopeRef, ({ gsap, qa, scope }) => {
     const anims: gsap.core.Animation[] = []
@@ -88,28 +118,30 @@ export function CatalogStage({
   return (
     <div ref={scopeRef} aria-hidden="true" className="absolute inset-0 overflow-hidden bg-zinc-950">
       <div className="absolute inset-0 transition-transform duration-300 ease-out group-hover:scale-[1.04]">
-        {item.slug === 'glass-bubble' ? (
+        {kind === 'glass-bubble' ? (
           <GlassBubbleCardPoster showHint={false} />
-        ) : item.slug === 'image-accordion' ? (
+        ) : kind === 'image-accordion' ? (
           <ImageAccordionCardPoster showHint={false} />
-        ) : item.slug === 'stone-skip' ? (
+        ) : kind === 'stone-skip' ? (
           <StoneSkipCardPoster showHint={false} />
-        ) : item.slug === 'stacked-bars' ? (
+        ) : kind === 'stacked-bars' ? (
           <StackedBarsCardPoster showHint={false} bottomInset={inset} />
-        ) : item.slug === 'vinyl-sleeve' ? (
+        ) : kind === 'vinyl-sleeve' ? (
           <VinylSleevePreview />
-        ) : item.slug === 'vernier-ruler' ? (
+        ) : kind === 'vernier-ruler' ? (
           <VernierRulerPreview />
-        ) : item.slug === 'paper-fold' ? (
+        ) : kind === 'paper-fold' ? (
           <PaperFoldPreview />
-        ) : item.slug === 'command-vault' ? (
+        ) : kind === 'command-vault' ? (
           <CommandVaultPreview />
-        ) : item.slug === 'market-candle-chart' ? (
+        ) : kind === 'split-flap' ? (
+          <SplitFlapPreview />
+        ) : kind === 'market-candle-chart' ? (
           <MarketCandlePreview />
-        ) : item.slug === 'metallic-card' ? (
+        ) : kind === 'metallic-card' ? (
           <MetallicCardPreview />
         ) : (
-          <SplitFlapPreview />
+          <GenericStagePreview item={item} />
         )}
       </div>
       <div className="pointer-events-none absolute inset-x-0 top-0 h-16 bg-linear-to-b from-black/60 to-transparent" />
