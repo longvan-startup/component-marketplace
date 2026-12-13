@@ -42,6 +42,21 @@ const SEED_SLUGS = [
   'checksum-mismatch',
 ]
 const PRODUCTION_CATALOG_SLUGS = ['image-accordion', 'stone-skip', 'stacked-bars', 'glass-bubble']
+/** Seeded by migration 0012; every one is Pro except Command Vault. */
+const CRAFT_CATALOG_SLUGS = [
+  'vernier-ruler',
+  'paper-fold',
+  'vinyl-sleeve',
+  'command-vault',
+  'split-flap',
+  'market-candle-chart',
+  'metallic-card',
+]
+const PRO_SLUGS = new Set([
+  'giant-tooltip',
+  'glass-bubble',
+  ...CRAFT_CATALOG_SLUGS.filter((slug) => slug !== 'command-vault'),
+])
 const AUTH_TEST_SECRET = 'auth-integration-test-secret-long-enough-32'
 const AUTH_TEST_EMAILS: string[] = []
 const HERO_SOURCE =
@@ -265,23 +280,27 @@ describeIntegration('catalog endpoints (integration, requires TEST_DATABASE_URL)
     const parsed = listResponseSchema.parse(body)
     expect(parsed.page).toBe(1)
     expect(parsed.pageSize).toBe(12)
-    expect(parsed.items.map((item) => item.slug)).toEqual(
+    // The seeded catalog (0009 + 0012) plus fixtures is more than one default
+    // page, so the slug and tier checks read one large page.
+    const all = await get('/components?pageSize=48')
+    expect(all.status).toBe(200)
+    const allParsed = listResponseSchema.parse(all.body)
+    expect(allParsed.items.map((item) => item.slug)).toEqual(
       expect.arrayContaining([
         ...PRODUCTION_CATALOG_SLUGS,
+        ...CRAFT_CATALOG_SLUGS,
         'anonymous-row',
         'checksum-mismatch',
         'giant-tooltip',
         'hero-section',
       ]),
     )
-    expect(parsed.items.map((item) => item.slug)).not.toContain('hidden-draft')
-    expect(parsed.total).toBeGreaterThanOrEqual(8)
-    for (const item of parsed.items) {
+    expect(allParsed.items.map((item) => item.slug)).not.toContain('hidden-draft')
+    expect(allParsed.total).toBe(allParsed.items.length)
+    for (const item of allParsed.items) {
       // Contrast: parse từ response THẬT (không phải fixture) — contract sống.
       void componentSchema.parse(item)
-      expect(item.accessTier).toBe(
-        item.slug === 'giant-tooltip' || item.slug === 'glass-bubble' ? 'pro' : 'free',
-      )
+      expect(item.accessTier).toBe(PRO_SLUGS.has(item.slug) ? 'pro' : 'free')
       expect(Object.keys(item as Record<string, unknown>).some((k) => k === 'createdAt')).toBe(
         false,
       )
