@@ -12,7 +12,7 @@ import {
 import { useMessages } from '../../../i18n/client'
 import { DemoCopyButton } from '../demo/demo-guide-content'
 
-function CommandBlock({ label, value }: { label: string; value: string }) {
+export function CommandBlock({ label, value }: { label: string; value: string }) {
   return (
     <div className="mt-3">
       <div className="flex justify-end">

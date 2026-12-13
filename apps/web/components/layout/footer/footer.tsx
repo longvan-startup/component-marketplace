@@ -2,10 +2,12 @@
  * Footer — Figma `Footer` (134:3645, master 10:67). Built from components:
  * FooterBrand (logo, blurb, social row, team chip), FooterColumn (heading plus
  * links), FooterDotField (the "Dot Mountain" band) and FooterLegal (copyright
- * and legal links). Links to routes not built yet use the same NavLink look
+ * and legal links). Guides, FAQ and the legal page are real routes; links to
+ * routes not built yet use the same NavLink look
  * with the default cursor, so they never look like dead anchors. The mail icon
  * has no address yet. There is no newsletter: sign-up already covers it.
  */
+import Link from 'next/link'
 import type { Messages } from '../../../i18n/messages'
 import { getMessages } from '../../../i18n/server'
 import { IconSocialGitHub, IconSocialMail } from '../../ui/icons'
@@ -27,6 +29,19 @@ const COLUMNS = [
 ] as const
 
 const LEGAL_LINKS = ['privacy', 'terms', 'license'] as const
+
+/* Footer-only routes: the reading pages and the anchors of /legal. */
+const FOOTER_ROUTES: Partial<Record<FooterLink, string>> = {
+  guides: '/guides',
+  faq: '/faq',
+  terms: '/legal#terms',
+  privacy: '/legal#privacy',
+  license: '/legal#license',
+}
+
+function routeFor(item: FooterLink): string | undefined {
+  return NAV_LINKS.find((link) => link.key === item)?.href ?? FOOTER_ROUTES[item]
+}
 
 /* Planned items share the NavLink base so their hover matches live links. */
 const PLANNED_CLASS = `${NAV_LINK_BASE} cursor-default text-[13px]`
@@ -74,9 +89,9 @@ function FooterColumn({
     <nav aria-label={title} className="flex flex-col items-start gap-4">
       <p className="px-0.5 text-[13px] font-semibold text-foreground">{title}</p>
       {items.map((item) => {
-        const live = NAV_LINKS.find((link) => link.key === item)
-        return live ? (
-          <NavLink key={item} href={live.href} className="cursor-default text-[13px]">
+        const href = routeFor(item)
+        return href ? (
+          <NavLink key={item} href={href} className="cursor-default text-[13px]">
             {words[item]}
           </NavLink>
         ) : (
@@ -95,9 +110,13 @@ function FooterLegal({ words }: { words: FooterWords['links'] }) {
       <p>© 2026 {BRAND_NAME}</p>
       <div className="flex flex-wrap gap-6">
         {LEGAL_LINKS.map((item) => (
-          <span key={item} className="cursor-default transition-colors hover:text-primary">
+          <Link
+            key={item}
+            href={FOOTER_ROUTES[item] ?? '/legal'}
+            className="cursor-default rounded-sm transition-colors hover:text-primary focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring"
+          >
             {words[item]}
-          </span>
+          </Link>
         ))}
       </div>
     </div>
