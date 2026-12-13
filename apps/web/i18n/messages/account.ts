@@ -13,7 +13,7 @@ const vi = {
   checking: 'Đang kiểm tra phiên đăng nhập…',
   unavailable: 'Chưa thể kiểm tra trạng thái đăng nhập. Thử tải lại trước khi tiếp tục.',
   signedOutAll: 'Đã đăng xuất khỏi mọi thiết bị.',
-  signInPrompt: 'Đăng nhập để đổi mật khẩu hoặc kết thúc các phiên đang hoạt động.',
+  signInPrompt: 'Đăng nhập để đổi mật khẩu hoặc đóng các phiên đang mở.',
   signIn: 'Đăng nhập',
   changeTitle: 'Đổi mật khẩu',
   changeNote:
@@ -159,7 +159,7 @@ const en: typeof vi = {
   avatarFailed: 'Could not save the photo. Please try again.',
   avatarUploadSoon: 'Photo uploads are not supported yet.',
   avatarClose: 'Close',
-  securityIntro: 'Your password, sign-in sessions and access tokens.',
+  securityIntro: 'Your password, sessions and access tokens.',
   backToAccount: 'Back to your account',
   navPassword: 'Password',
   navTokens: 'Access tokens',
