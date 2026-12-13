@@ -1,8 +1,11 @@
 'use client'
 
+import type { CatalogItem } from '../../../features/catalog/catalog-source'
+
 /**
- * True-material miniature posters for Market Candle Chart and Metallic Identity
- * Card. Upper-weighted framing leaves room for full-bleed gallery card docks.
+ * True-material miniature posters for Market Candle Chart, Metallic Identity
+ * Card, and the honest fallback specimen for components without a custom stage.
+ * Upper-weighted framing leaves room for full-bleed gallery card docks.
  */
 const MINI_CANDLES = [
   { id: 'c0', bull: true, top: 44, body: 18, wTop: 36, wBot: 68 },
@@ -101,6 +104,60 @@ export function MetallicCardPreview() {
         <div className="relative z-10 flex items-end justify-between font-mono">
           <span className="text-[9.5px] tracking-[0.14em] tabular-nums">4532 •••• 9814</span>
           <span className="text-[8px] text-[#9398a6]">08/29</span>
+        </div>
+      </div>
+    </div>
+  )
+}
+
+const CATEGORY_ACCENT = {
+  animation: { dot: 'bg-emerald-400', border: 'border-emerald-400/35', tint: 'bg-emerald-400/12' },
+  'react-component': {
+    dot: 'bg-violet-400',
+    border: 'border-violet-400/35',
+    tint: 'bg-violet-400/12',
+  },
+  tool: { dot: 'bg-amber-400', border: 'border-amber-400/35', tint: 'bg-amber-400/12' },
+} as const
+
+export function GenericStagePreview({
+  item,
+}: {
+  item: Pick<CatalogItem, 'slug' | 'category' | 'latestVersion'>
+}) {
+  const tone = CATEGORY_ACCENT[item.category]
+  return (
+    <div
+      className="flex h-full w-full items-center justify-center bg-[#111216] px-6 pb-20 pt-10"
+      style={{
+        backgroundImage: 'radial-gradient(rgba(255,255,255,0.11) 1px, transparent 1px)',
+        backgroundSize: '18px 18px',
+      }}
+    >
+      <div className="w-full max-w-[232px] overflow-hidden rounded-xl border border-white/12 bg-[#16171d] p-3.5 shadow-[0_14px_30px_rgba(0,0,0,0.45)]">
+        <div className="flex items-center justify-between gap-2 font-mono text-[9.5px] text-[#8d909c]">
+          <span className="inline-flex items-center gap-1.5">
+            <span className={`size-2 rounded-[2px] ${tone.dot}`} />
+            <span className="size-2 rounded-[2px] bg-white/25" />
+            <span className="size-2 rounded-[2px] bg-white/12" />
+          </span>
+          <span className="tabular-nums">v{item.latestVersion}</span>
+        </div>
+        <div className="my-3.5 flex items-center justify-center">
+          <div className="relative size-12">
+            <span
+              className={`absolute bottom-0 left-0 size-5 rounded-[4px] border ${tone.border} ${tone.tint}`}
+            />
+            <span
+              className={`absolute left-3.5 top-3.5 size-5 rounded-[4px] border ${tone.border} ${tone.tint}`}
+            />
+            <span
+              className={`absolute right-0 top-0 size-5 rounded-[4px] border ${tone.border} ${tone.tint}`}
+            />
+          </div>
+        </div>
+        <div className="truncate rounded-md border border-white/8 bg-[#111217] px-2.5 py-1.5 text-center font-mono text-[10px] text-[#d4d4dc]">
+          {item.slug}
         </div>
       </div>
     </div>

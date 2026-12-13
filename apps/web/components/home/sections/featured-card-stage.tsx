@@ -16,6 +16,7 @@ import {
   StackedBarsCardPoster,
   StoneSkipCardPoster,
 } from '../../catalog/demo/demo-card-posters'
+import { resolveStageKind } from '../../catalog/gallery/catalog-stage'
 import {
   CommandVaultPreview,
   PaperFoldPreview,
@@ -24,6 +25,7 @@ import {
   VinylSleevePreview,
 } from '../../catalog/gallery/catalog-stage-previews'
 import {
+  GenericStagePreview,
   MarketCandlePreview,
   MetallicCardPreview,
 } from '../../catalog/gallery/catalog-stage-pro-previews'
@@ -68,7 +70,7 @@ export function FeaturedCardStage({
     return observeMotion(scope, anims)
   })
 
-  const slug = demo?.slug ?? item.slug
+  const kind = resolveStageKind(demo?.slug ?? item.slug)
 
   return (
     <div
@@ -76,28 +78,30 @@ export function FeaturedCardStage({
       aria-hidden="true"
       className="absolute inset-0 transition-transform duration-500 ease-out group-hover:scale-[1.04]"
     >
-      {slug === 'glass-bubble' ? (
+      {kind === 'glass-bubble' ? (
         <GlassBubbleCardPoster showHint={false} />
-      ) : slug === 'image-accordion' ? (
+      ) : kind === 'image-accordion' ? (
         <ImageAccordionCardPoster showHint={false} />
-      ) : slug === 'stone-skip' ? (
+      ) : kind === 'stone-skip' ? (
         <StoneSkipCardPoster showHint={false} />
-      ) : slug === 'stacked-bars' ? (
+      ) : kind === 'stacked-bars' ? (
         <StackedBarsCardPoster showHint={false} />
-      ) : slug === 'vinyl-sleeve' ? (
+      ) : kind === 'vinyl-sleeve' ? (
         <VinylSleevePreview />
-      ) : slug === 'vernier-ruler' ? (
+      ) : kind === 'vernier-ruler' ? (
         <VernierRulerPreview />
-      ) : slug === 'paper-fold' ? (
+      ) : kind === 'paper-fold' ? (
         <PaperFoldPreview />
-      ) : slug === 'command-vault' ? (
+      ) : kind === 'command-vault' ? (
         <CommandVaultPreview />
-      ) : slug === 'market-candle-chart' ? (
+      ) : kind === 'split-flap' ? (
+        <SplitFlapPreview />
+      ) : kind === 'market-candle-chart' ? (
         <MarketCandlePreview />
-      ) : slug === 'metallic-card' ? (
+      ) : kind === 'metallic-card' ? (
         <MetallicCardPreview />
       ) : (
-        <SplitFlapPreview />
+        <GenericStagePreview item={item} />
       )}
     </div>
   )
