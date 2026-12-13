@@ -85,6 +85,13 @@
       "when": 1796550728699,
       "tag": "0011_clever_lockheed",
       "breakpoints": true
+    },
+    {
+      "idx": 12,
+      "version": "7",
+      "when": 1797147563668,
+      "tag": "0012_craft_catalog_seed",
+      "breakpoints": true
     }
   ]
 }

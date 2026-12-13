@@ -1,6 +1,19 @@
 type ProbeResult = { path: string; passed: boolean }
 
-const SEEDED_SLUGS = ['glass-bubble', 'image-accordion', 'stacked-bars', 'stone-skip']
+/** Published by migrations 0009 (first four) and 0012 (seven craft components). */
+const SEEDED_SLUGS = [
+  'glass-bubble',
+  'image-accordion',
+  'stacked-bars',
+  'stone-skip',
+  'command-vault',
+  'market-candle-chart',
+  'metallic-card',
+  'paper-fold',
+  'split-flap',
+  'vernier-ruler',
+  'vinyl-sleeve',
+]
 
 function isRecord(value: unknown): value is Record<string, unknown> {
   return value !== null && typeof value === 'object'

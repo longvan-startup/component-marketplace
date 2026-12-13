@@ -1,0 +1,179 @@
+.luva-glass-bubble {
+  display: grid;
+  width: 100%;
+  gap: 0.75rem;
+  color: #e8eaef;
+  font-family: system-ui, -apple-system, sans-serif;
+}
+
+.luva-glass-bubble__scene {
+  position: relative;
+  width: 100%;
+  aspect-ratio: 16 / 9;
+  overflow: hidden;
+  isolation: isolate;
+  background: #111318;
+  border: 1px solid rgb(255 255 255 / 0.12);
+  box-shadow: 0 22px 54px rgb(0 0 0 / 0.55);
+}
+
+.luva-glass-bubble__image {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  background-position: center;
+  background-size: cover;
+  pointer-events: none;
+  user-select: none;
+}
+
+.luva-glass-bubble__caustic {
+  position: absolute;
+  z-index: 1;
+  border-radius: 50%;
+  transform: translate(-50%, -42%);
+  pointer-events: none;
+  background: radial-gradient(
+    circle at 50% 58%,
+    rgb(255 246 226 / 0.22) 0%,
+    rgb(255 255 255 / 0.08) 38%,
+    rgb(0 0 0 / 0.52) 68%,
+    transparent 76%
+  );
+  filter: blur(8px);
+}
+
+.luva-glass-bubble__lens {
+  position: absolute;
+  z-index: 2;
+  overflow: hidden;
+  border: 0;
+  padding: 0;
+  transform: translate(-50%, -50%);
+  border-radius: 50%;
+  background: rgb(255 255 255 / 0.04);
+  cursor: grab;
+  touch-action: none;
+  user-select: none;
+  box-shadow:
+    inset 0 0 0 1px rgb(255 255 255 / 0.55),
+    inset 0 -14px 24px rgb(0 0 0 / 0.36),
+    inset 0 12px 22px rgb(255 255 255 / 0.22),
+    0 18px 38px rgb(0 0 0 / 0.55);
+}
+
+.luva-glass-bubble__lens:active {
+  cursor: grabbing;
+}
+
+.luva-glass-bubble__lens:focus-visible {
+  outline: 2px solid #fff;
+  outline-offset: 4px;
+}
+
+.luva-glass-bubble__refract {
+  position: absolute;
+  inset: 0;
+  overflow: hidden;
+  border-radius: inherit;
+  pointer-events: none;
+}
+
+.luva-glass-bubble__lens-image {
+  position: absolute;
+  background-position: center;
+  background-size: cover;
+  background-repeat: no-repeat;
+  pointer-events: none;
+  user-select: none;
+}
+
+.luva-glass-bubble__rim {
+  position: absolute;
+  inset: 2px;
+  border-radius: inherit;
+  pointer-events: none;
+  box-shadow:
+    inset 1.5px 0 2px rgb(125 211 252 / 0.45),
+    inset -1.5px 0 2px rgb(251 146 60 / 0.42),
+    inset 0 1.5px 2px rgb(255 255 255 / 0.72),
+    inset 0 -2px 4px rgb(255 237 213 / 0.35);
+}
+
+.luva-glass-bubble__glint {
+  position: absolute;
+  inset: 0;
+  border-radius: inherit;
+  pointer-events: none;
+  background:
+    radial-gradient(
+      ellipse 46% 24% at var(--gx, 36%) var(--gy, 22%),
+      rgb(255 255 255 / 0.62),
+      transparent 72%
+    ),
+    radial-gradient(circle at 68% 82%, rgb(255 244 218 / 0.22), transparent 36%),
+    radial-gradient(circle at 50% 50%, transparent 64%, rgb(0 0 0 / 0.32) 100%);
+}
+
+.luva-glass-bubble__hud {
+  position: absolute;
+  right: 0.75rem;
+  bottom: 0.75rem;
+  z-index: 3;
+  display: flex;
+  gap: 0.5rem;
+  padding: 0.3rem 0.6rem;
+  border-radius: 999px;
+  border: 1px solid rgb(255 255 255 / 0.14);
+  background: rgb(10 11 14 / 0.74);
+  backdrop-filter: blur(8px);
+  font-family: ui-monospace, SFMono-Regular, monospace;
+  font-size: 10.5px;
+  letter-spacing: 0.06em;
+  color: #cbd0dc;
+  pointer-events: none;
+}
+
+.luva-glass-bubble__controls {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 0.75rem;
+  color: #8f96a6;
+  font-size: 0.78rem;
+  font-family: ui-monospace, SFMono-Regular, monospace;
+}
+
+.luva-glass-bubble__controls p {
+  flex: 1 1 14rem;
+  margin: 0;
+}
+
+.luva-glass-bubble__controls button {
+  border: 1px solid rgb(255 255 255 / 0.16);
+  border-radius: 999px;
+  padding: 0.45rem 0.9rem;
+  background: #171920;
+  color: #eceef4;
+  font: inherit;
+  font-size: 0.75rem;
+  font-weight: 600;
+  cursor: pointer;
+}
+
+.luva-glass-bubble__controls button:hover {
+  background: #232732;
+}
+
+.luva-glass-bubble__status,
+.luva-glass-bubble__filters {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  overflow: hidden;
+  clip: rect(0, 0, 0, 0);
+  white-space: nowrap;
+  clip-path: inset(50%);
+}

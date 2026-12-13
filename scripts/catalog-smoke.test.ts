@@ -24,10 +24,17 @@ const seededCatalog = {
     { slug: 'image-accordion' },
     { slug: 'stacked-bars' },
     { slug: 'stone-skip' },
+    { slug: 'command-vault' },
+    { slug: 'market-candle-chart' },
+    { slug: 'metallic-card' },
+    { slug: 'paper-fold' },
+    { slug: 'split-flap' },
+    { slug: 'vernier-ruler' },
+    { slug: 'vinyl-sleeve' },
   ],
   page: 1,
   pageSize: 12,
-  total: 4,
+  total: 11,
 }
 
 describe('catalog Docker smoke probe', () => {

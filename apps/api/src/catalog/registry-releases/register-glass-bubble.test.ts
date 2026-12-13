@@ -2,7 +2,7 @@ import { afterAll, beforeAll, describe, expect, test } from 'bun:test'
 import { createDbHandle, type Database, type DatabaseHandle, schema } from '@marketplace/db'
 import { eq } from 'drizzle-orm'
 import {
-  GLASS_BUBBLE_FILES,
+  GLASS_BUBBLE_LATEST_FILES,
   GLASS_BUBBLE_RELEASE,
   registerGlassBubble,
 } from './register-glass-bubble'
@@ -58,8 +58,9 @@ describeIntegration('registerGlassBubble (PostgreSQL integration)', () => {
         expect(component?.priceAmountMinor).toBe(0)
         expect(component?.priceCurrency).toBe('VND')
         expect(component?.requiresPaymentForUpdate).toBe(false)
-        expect(releases).toHaveLength(1)
-        expect(files.map((file) => file.path).sort()).toEqual([...GLASS_BUBBLE_FILES].sort())
+        // 1.0.0 comes from migration 0009, 1.1.0 from 0012.
+        expect(releases.map((release) => release.version).sort()).toEqual(['1.0.0', '1.1.0'])
+        expect(files.map((file) => file.path).sort()).toEqual([...GLASS_BUBBLE_LATEST_FILES].sort())
         throw ROLLBACK
       })
     } catch (error) {
