@@ -22,6 +22,7 @@ const PAGES = [
   '/components?open=market-candle-chart',
   '/components?open=stone-skip',
   '/components?open=stacked-bars',
+  '/components/stone-skp',
   '/runtime/glass-bubble',
   '/runtime/vernier-ruler',
   '/runtime/vinyl-sleeve',
