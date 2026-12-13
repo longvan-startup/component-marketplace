@@ -14,6 +14,9 @@ import { proCraftRuntime } from './craft/pro-runtime'
 import { craftRuntime } from './craft/runtime'
 import { demo } from './demo'
 import { demoGuides } from './demo-guides'
+import { faq } from './docs/faq'
+import { guides } from './docs/guides'
+import { legal } from './docs/legal'
 import { home } from './home'
 import { layout } from './layout'
 import { pricing } from './pricing'
@@ -30,8 +33,11 @@ export function messagesFor(locale: Locale) {
     craft: { ...craftRuntime[locale], ...proCraftRuntime[locale] },
     demo: demo[locale],
     demoGuides: demoGuides[locale],
+    faq: faq[locale],
+    guides: guides[locale],
     home: home[locale],
     layout: layout[locale],
+    legal: legal[locale],
     pricing: pricing[locale],
     tokens: tokens[locale],
   }
