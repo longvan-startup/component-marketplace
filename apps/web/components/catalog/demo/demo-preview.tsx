@@ -7,6 +7,7 @@
  */
 import { lazy, Suspense, useEffect, useRef, useState } from 'react'
 import type { ApiMode, CatalogItem } from '../../../features/catalog/catalog-source'
+import { demoFrameSandbox } from '../../../features/demo/demo-bridge'
 import type { DemoManifest } from '../../../features/demo/demo-manifest'
 import { useLocale, useMessages } from '../../../i18n/client'
 import { localizedDemoSrc } from '../../../i18n/config'
@@ -141,7 +142,7 @@ export function DemoPreview({
           <iframe
             src={localizedDemoSrc(demo.src, locale)}
             title={m.frameTitle(item.name)}
-            sandbox="allow-scripts"
+            sandbox={demoFrameSandbox()}
             tabIndex={-1}
             className="h-full w-full border-0"
           />
