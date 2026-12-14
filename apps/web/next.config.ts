@@ -5,6 +5,7 @@ const nextConfig = (phase: string): NextConfig => ({
   // Vercel's Next adapter uses the default output; Docker opts into standalone.
   ...(process.env.NEXT_OUTPUT_STANDALONE === '1' ? { output: 'standalone' } : {}),
   reactStrictMode: true,
+  transpilePackages: ['@marketplace/registry'],
   experimental: { agentUpgrade: 'security' },
   async headers() {
     return [

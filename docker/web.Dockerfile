@@ -20,6 +20,7 @@ RUN bun install --frozen-lockfile
 # --- Stage 2: builder (build Next.js standalone) ---
 FROM deps AS builder
 COPY packages/shared packages/shared
+COPY packages/registry packages/registry
 COPY apps/web apps/web
 ENV NODE_ENV=production \
     NEXT_TELEMETRY_DISABLED=1 \

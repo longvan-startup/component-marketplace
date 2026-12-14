@@ -44,7 +44,7 @@ const CODE_EXTS = new Set(['.ts', '.tsx', '.js', '.jsx', '.mjs', '.cjs'])
 const DOMAINS = {
   'apps/web': {
     label: 'Frontend (apps/web)',
-    allowedInternal: ['@marketplace/shared'],
+    allowedInternal: ['@marketplace/shared', '@marketplace/registry'],
     packageHint:
       'Frontend talks to the Backend only via its public HTTP API — never import the DB directly.',
   },

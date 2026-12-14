@@ -10,6 +10,7 @@
     "check:lines": "bun i18n/line-parity.ts"
   },
   "dependencies": {
+    "@marketplace/registry": "workspace:*",
     "@marketplace/shared": "workspace:*",
     "@tailwindcss/postcss": "^4",
     "gsap": "^3.15.0",
