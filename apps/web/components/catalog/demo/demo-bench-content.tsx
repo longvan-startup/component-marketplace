@@ -1,10 +1,6 @@
 'use client'
 
-/**
- * Unified studio modal popup for a component: top window chrome (heading,
- * sliding view tabs, dedicated Community button, close), main split preview and
- * animated tuning sidebar, and integrated details footer.
- */
+/** Studio modal popup chrome, split preview/code + tuning sidebar, and details footer. */
 import type { MouseEvent, RefObject } from 'react'
 import type { ApiMode, CatalogItem } from '../../../features/catalog/catalog-source'
 import { demoFrameSandbox } from '../../../features/demo/demo-bridge'
@@ -108,22 +104,21 @@ export function DemoBenchContent({
       }`}
     >
       <div className="flex flex-col overflow-hidden rounded-[28px] border border-primary/30 bg-card shadow-[0_32px_90px_rgba(0,0,0,0.6),0_0_0_1px_color-mix(in_srgb,var(--color-violet-500)_18%,transparent)]">
-        {/* Unified studio modal header chrome */}
-        <div className="flex flex-wrap items-center justify-between gap-3 border-b border-border bg-card/95 px-4 py-3 sm:px-5">
-          <div className="min-w-0 flex-1">
-            <BenchHeading item={item} showSummary={false} />
+        <div className="flex flex-wrap items-center justify-between gap-x-2 gap-y-2.5 border-b border-border bg-card/95 px-3.5 py-3 sm:px-5">
+          <div className="flex w-full items-start justify-between gap-2 md:contents">
+            <div className="min-w-0 flex-1 md:order-1">
+              <BenchHeading item={item} showSummary={false} />
+            </div>
+            <div className="shrink-0 md:order-4">{close}</div>
           </div>
-
           {demo ? (
             <div className="order-3 flex w-full justify-center md:order-2 md:w-auto">
               <BenchTabs view={view} hasCode={Boolean(demo.guide)} onChange={onViewChange} />
             </div>
           ) : null}
-
-          <div className="order-2 flex shrink-0 items-center gap-2 md:order-3">
+          <div className="order-2 flex w-full items-center justify-start gap-2 md:order-3 md:w-auto">
             <ShareLinkButton item={item} />
             <CommunityButton item={item} />
-            {close}
           </div>
         </div>
 
@@ -145,6 +140,7 @@ export function DemoBenchContent({
                       ref={frameRef}
                       src={frameSrc}
                       title={frameTitle(item.name)}
+                      allow="autoplay"
                       sandbox={demoFrameSandbox()}
                       className="h-full min-h-0 w-full flex-1 border-0"
                     />

@@ -33,10 +33,6 @@ export interface CatalogSource {
   detail(slug: string): Promise<CatalogItem | null>
 }
 
-/* ------------------------------------------------------------------ */
-/* Mock source — the safe default for local development.                */
-/* ------------------------------------------------------------------ */
-
 interface MockFilterSpec {
   q?: string
   category?: CatalogCategory
@@ -44,17 +40,19 @@ interface MockFilterSpec {
   pageSize: number
 }
 
-function filterMockComponents(spec: MockFilterSpec): CatalogListResult {
+const CATEGORY_WEIGHT: Record<CatalogCategory, number> = {
+  animation: 0,
+  'react-component': 1,
+  tool: 2,
+}
+
+function filterMockComponents(
+  spec: MockFilterSpec,
+  fixtures: readonly CatalogItem[],
+): CatalogListResult {
   const { q, category, page, pageSize } = spec
   const needle = q?.trim() ?? ''
-  const CATEGORY_WEIGHT: Record<CatalogCategory, number> = {
-    animation: 0,
-    'react-component': 1,
-    tool: 2,
-  }
-  const byCategory = category
-    ? MOCK_COMPONENTS.filter((item) => item.category === category)
-    : MOCK_COMPONENTS
+  const byCategory = category ? fixtures.filter((item) => item.category === category) : fixtures
   const filtered = needle
     ? searchCatalogItems(byCategory, needle)
     : [...byCategory].sort(
@@ -62,65 +60,76 @@ function filterMockComponents(spec: MockFilterSpec): CatalogListResult {
           CATEGORY_WEIGHT[a.category] - CATEGORY_WEIGHT[b.category] ||
           b.latestVersion.localeCompare(a.latestVersion),
       )
-
   const start = (page - 1) * pageSize
-  return {
-    items: filtered.slice(start, start + pageSize),
-    page,
-    pageSize,
-    total: filtered.length,
-  }
+  return { items: filtered.slice(start, start + pageSize), page, pageSize, total: filtered.length }
 }
 
-export function createMockCatalogSource(): CatalogSource {
+export function createMockCatalogSource(
+  fixtures: readonly CatalogItem[] = MOCK_COMPONENTS,
+): CatalogSource {
   return {
     list: async (query = {}) =>
-      filterMockComponents({
-        q: query.q,
-        category: query.category,
-        page: Math.max(1, query.page ?? 1),
-        pageSize: Math.max(1, query.pageSize ?? 12),
-      }),
-    detail: async (slug) =>
-      MOCK_COMPONENTS.find((item) => item.slug === slug && item.isPublished) ?? null,
+      filterMockComponents(
+        {
+          q: query.q,
+          category: query.category,
+          page: Math.max(1, query.page ?? 1),
+          pageSize: Math.max(1, query.pageSize ?? 12),
+        },
+        fixtures,
+      ),
+    detail: async (slug) => fixtures.find((item) => item.slug === slug && item.isPublished) ?? null,
   }
 }
-
-/* ------------------------------------------------------------------ */
-/* HTTP source — validates API envelopes with the shared contract.     */
-/* ------------------------------------------------------------------ */
 
 interface HttpDeps {
   fetchImpl?: typeof fetch
   publicApiUrl?: string
   internalApiUrl?: string
   runtime?: 'browser' | 'server'
+  retryDelaysMs?: readonly number[]
 }
 
-/** Public catalog reads are cached for a minute, so moving between pages does
- * not wait on the API every time. Publish changes show up within this window. */
 const CATALOG_REVALIDATE_SECONDS = 60
-
-/** Matches `PAGINATION_LIMITS.maxPageSize` in `@marketplace/shared`. */
 const MAX_PAGE_SIZE = 48
+const DEFAULT_RETRY_DELAYS_MS: readonly number[] = [300, 800]
 
-function emptyCatalog(query: CatalogListQuery): CatalogListResult {
-  return {
-    items: [],
-    page: Math.max(1, query.page ?? 1),
-    pageSize: Math.min(MAX_PAGE_SIZE, Math.max(1, query.pageSize ?? 12)),
-    total: 0,
-    unavailable: true,
+const emptyCatalog = (query: CatalogListQuery): CatalogListResult => ({
+  items: [],
+  page: Math.max(1, query.page ?? 1),
+  pageSize: Math.min(MAX_PAGE_SIZE, Math.max(1, query.pageSize ?? 12)),
+  total: 0,
+  unavailable: true,
+})
+
+const isCatalogUnavailable = (error: unknown) =>
+  error instanceof ApiClientError && (error.status === 503 || error.status === 0)
+
+const isTransientCatalogError = (error: unknown) =>
+  error instanceof ApiClientError && (error.status === 0 || error.status >= 500)
+
+const waitMs = (ms: number) =>
+  ms <= 0 ? Promise.resolve() : new Promise<void>((resolve) => setTimeout(resolve, ms))
+
+async function fetchCatalogJson<T>(path: string, deps: HttpDeps): Promise<T> {
+  const delays = deps.retryDelaysMs ?? DEFAULT_RETRY_DELAYS_MS
+  const isBrowser = deps.runtime === 'browser'
+  let attempt = 0
+  while (true) {
+    try {
+      return await apiFetchJson<T>(path, {
+        revalidate: isBrowser || attempt > 0 ? undefined : CATALOG_REVALIDATE_SECONDS,
+        runtime: deps.runtime,
+        fetchImpl: deps.fetchImpl,
+        publicApiUrl: deps.publicApiUrl,
+        internalApiUrl: deps.internalApiUrl,
+      })
+    } catch (error) {
+      if (!isTransientCatalogError(error) || attempt >= delays.length) throw error
+      await waitMs(delays[attempt] ?? 0)
+      attempt += 1
+    }
   }
-}
-
-function isCatalogUnavailable(error: unknown): boolean {
-  return error instanceof ApiClientError && (error.status === 503 || error.status === 0)
-}
-
-/** List pages degrade to an empty catalog on any server or network failure. */
-function isCatalogListUnavailable(error: unknown): boolean {
-  return error instanceof ApiClientError && (error.status === 0 || error.status >= 500)
 }
 
 export function createHttpCatalogSource(deps: HttpDeps = {}): CatalogSource {
@@ -134,19 +143,11 @@ export function createHttpCatalogSource(deps: HttpDeps = {}): CatalogSource {
       const path = `/components?${params.toString()}`
       let payload: CatalogListResult
       try {
-        payload = await apiFetchJson<CatalogListResult>(path, {
-          revalidate: CATALOG_REVALIDATE_SECONDS,
-          runtime: deps.runtime,
-          fetchImpl: deps.fetchImpl,
-          publicApiUrl: deps.publicApiUrl,
-          internalApiUrl: deps.internalApiUrl,
-        })
+        payload = await fetchCatalogJson<CatalogListResult>(path, deps)
       } catch (error) {
-        if (isCatalogListUnavailable(error)) return emptyCatalog(query)
+        if (isTransientCatalogError(error)) return emptyCatalog(query)
         throw error
       }
-      // Keep list rendering resilient when an API deployment returns an
-      // incomplete payload. Detail responses use the shared envelope schema.
       const items = Array.isArray(payload.items) ? payload.items : []
       return {
         items,
@@ -158,13 +159,7 @@ export function createHttpCatalogSource(deps: HttpDeps = {}): CatalogSource {
     detail: async (slug) => {
       if (!/^[a-z0-9]+(?:-[a-z0-9]+)*$/.test(slug)) return null
       try {
-        const payload = await apiFetchJson<unknown>(`/components/${slug}`, {
-          revalidate: CATALOG_REVALIDATE_SECONDS,
-          runtime: deps.runtime,
-          fetchImpl: deps.fetchImpl,
-          publicApiUrl: deps.publicApiUrl,
-          internalApiUrl: deps.internalApiUrl,
-        })
+        const payload = await fetchCatalogJson<unknown>(`/components/${slug}`, deps)
         return detailResponseSchema.parse(payload).item
       } catch (error) {
         if (error instanceof ApiClientError && error.status === 404) return null
@@ -175,24 +170,15 @@ export function createHttpCatalogSource(deps: HttpDeps = {}): CatalogSource {
   }
 }
 
-/* ------------------------------------------------------------------ */
-/* Selection — API_MODE=mock|live (mock is the safe default).          */
-/* ------------------------------------------------------------------ */
-
 export type ApiMode = 'mock' | 'live'
 
 export function resolveApiMode(mode = process.env.API_MODE): ApiMode {
   return mode === 'live' ? 'live' : 'mock'
 }
 
-/** One call site for pages; swaps data source via API_MODE without UI changes. */
 export function getCatalogSource(deps: HttpDeps = {}): CatalogSource {
   return resolveApiMode() === 'live' ? createHttpCatalogSource(deps) : createMockCatalogSource()
 }
-
-/* ------------------------------------------------------------------ */
-/* Query helpers — server-side parsing of ?q / ?page.                  */
-/* ------------------------------------------------------------------ */
 
 /** Parse raw route searchParams into a safe catalog query (clamped page). */
 export function parseCatalogQuery(raw: {

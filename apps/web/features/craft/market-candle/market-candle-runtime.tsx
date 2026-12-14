@@ -67,8 +67,8 @@ export function MarketCandleRuntime() {
   }, [])
 
   return (
-    <main ref={sceneRef} className="grid min-h-screen place-items-center bg-[#090a0d] p-4 sm:p-8">
-      <div className="w-full max-w-2xl">
+    <main ref={sceneRef} className="grid min-h-screen place-items-center bg-[#090a0d] p-2.5 sm:p-8">
+      <div className="w-full min-w-0 max-w-2xl">
         <MarketCandleChart volatility={values.volatility} candles={values.candles} />
       </div>
     </main>

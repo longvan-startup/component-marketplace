@@ -2,12 +2,13 @@
 
 /**
  * Tactile Vinyl Sleeve Player inspired by Braun / Dieter Rams hardware.
- * Switching sleeves performs a physical stop -> tonearm lift -> record swap ->
- * tonearm drop sequence backed by 4 distinct RPM-coupled Web Audio vinyl genres.
+ * Auto-starts Web Audio on popup open when permitted and unlocks seamlessly
+ * on the first gesture inside strict mobile/sandboxed browsers.
  */
 import { type CSSProperties, useCallback, useEffect, useRef, useState } from 'react'
 import { useMessages } from '../../../i18n/client'
-import { createFrameLoop, prefersReducedMotion } from '../../../lib/gsap'
+import { prefersReducedMotion } from '../../../lib/gsap'
+import { useVinylSpinLoop, type VinylRuntimeState } from './use-vinyl-spin'
 import { createVinylAudioEngine, type VinylAudioEngine } from './vinyl-audio'
 import { VinylDeckInfo, VinylPlatter, VinylSleeveShelf } from './vinyl-parts'
 import { VINYL_ALBUMS } from './vinyl-sleeve-data'
@@ -18,23 +19,24 @@ export function VinylSleevePlayer({ rpm = 33, lift = 24 }: { rpm?: number; lift?
   const [playing, setPlaying] = useState(true)
   const [swapping, setSwapping] = useState(false)
   const [soundOn, setSoundOn] = useState(true)
+  const [audioRunning, setAudioRunning] = useState(false)
   const rootRef = useRef<HTMLDivElement>(null)
   const groovesRef = useRef<HTMLDivElement>(null)
   const eqRef = useRef<HTMLDivElement>(null)
   const audioRef = useRef<VinylAudioEngine | null>(null)
   const swapTimersRef = useRef<ReturnType<typeof setTimeout>[]>([])
-  const spinRef = useRef({ angle: 0, speed: 0, clock: 0 })
-  const stateRef = useRef({
-    playing: true,
-    rpm: 33,
-    soundOn: true,
-    art: VINYL_ALBUMS[0]?.art ?? 'kyoto',
-  })
-  const loopRef = useRef<{ wake: () => void; sleep: () => void } | null>(null)
 
   const current = VINYL_ALBUMS[selected] ?? VINYL_ALBUMS[0]
   const currentArt = current?.art ?? 'kyoto'
+  const stateRef = useRef<VinylRuntimeState>({
+    playing: true,
+    rpm: 33,
+    soundOn: true,
+    art: currentArt,
+  })
   stateRef.current = { playing, rpm, soundOn, art: currentArt }
+
+  const loopRef = useVinylSpinLoop({ rootRef, groovesRef, eqRef, audioRef, stateRef })
 
   const clearSwapTimers = useCallback(() => {
     for (const id of swapTimersRef.current) clearTimeout(id)
@@ -42,10 +44,29 @@ export function VinylSleevePlayer({ rpm = 33, lift = 24 }: { rpm?: number; lift?
     setSwapping(false)
   }, [])
 
+  const startCurrentAudio = () => {
+    const audio = audioRef.current
+    if (!audio) return
+    audio.playDropTonearm()
+    audio.sync({ ...stateRef.current, playing: true, soundOn: true })
+    audio.unlock()
+  }
+
   useEffect(() => {
-    const engine = createVinylAudioEngine()
+    const engine = createVinylAudioEngine({ onRunningChange: setAudioRunning })
     audioRef.current = engine
+    engine.sync(stateRef.current)
+    engine.unlock()
+    const unlockOnGesture = () => {
+      if (!stateRef.current.playing || !stateRef.current.soundOn || engine.isRunning()) return
+      engine.sync(stateRef.current)
+      engine.unlock()
+    }
+    window.addEventListener('pointerdown', unlockOnGesture, { passive: true })
+    window.addEventListener('keydown', unlockOnGesture, { passive: true })
     return () => {
+      window.removeEventListener('pointerdown', unlockOnGesture)
+      window.removeEventListener('keydown', unlockOnGesture)
       clearSwapTimers()
       engine.dispose()
       audioRef.current = null
@@ -56,69 +77,19 @@ export function VinylSleevePlayer({ rpm = 33, lift = 24 }: { rpm?: number; lift?
     audioRef.current?.sync({ art: currentArt, rpm, playing, soundOn })
   }, [currentArt, rpm, playing, soundOn])
 
-  useEffect(() => {
-    const root = rootRef.current
-    if (!root || prefersReducedMotion()) return
-    let visible = true
-    const loop = createFrameLoop((dt) => {
-      const s = stateRef.current
-      const sp = spinRef.current
-      const clampedDt = Math.min(dt, 0.05)
-      sp.speed += ((s.playing ? s.rpm * 2.2 : 0) - sp.speed) * (s.playing ? 0.09 : 0.16)
-      sp.angle = (sp.angle + sp.speed * clampedDt) % 360
-      sp.clock += clampedDt
-      if (groovesRef.current)
-        groovesRef.current.style.transform = `rotate(${sp.angle.toFixed(1)}deg)`
-      const bars = eqRef.current?.children
-      if (bars) {
-        for (let i = 0; i < bars.length; i += 1) {
-          const bar = bars[i] as HTMLElement | undefined
-          if (bar) {
-            const h = 4 + Math.abs(Math.sin(sp.clock * 7.5 + i * 1.4)) * 13
-            bar.style.height = `${s.playing ? h.toFixed(1) : '3'}px`
-          }
-        }
-      }
-      if (!s.playing && sp.speed < 0.25) loop.sleep()
-    })
-    loopRef.current = loop
-
-    const sync = () => {
-      const s = stateRef.current
-      const active = visible && !document.hidden
-      if (active && (s.playing || spinRef.current.speed > 0.25)) loop.wake()
-      else loop.sleep()
-      audioRef.current?.sync({ ...s, playing: active && s.playing })
-    }
-    const io = new IntersectionObserver(([entry]) => {
-      visible = Boolean(entry?.isIntersecting)
-      sync()
-    })
-    io.observe(root)
-    document.addEventListener('visibilitychange', sync)
-    sync()
-    return () => {
-      loop.sleep()
-      io.disconnect()
-      document.removeEventListener('visibilitychange', sync)
-    }
-  }, [])
-
   const togglePlay = () => {
     clearSwapTimers()
     const next = !playing
     stateRef.current.playing = next
     setPlaying(next)
     if (!prefersReducedMotion()) loopRef.current?.wake()
-    const audio = audioRef.current
-    if (!audio) return
     if (next) {
-      audio.playDropTonearm()
-      audio.sync({ ...stateRef.current, playing: true })
-      audio.unlock()
+      audioRef.current?.playDropTonearm()
+      audioRef.current?.sync({ ...stateRef.current, playing: true })
+      audioRef.current?.unlock()
     } else {
-      audio.playLiftTonearm()
-      audio.sync({ ...stateRef.current, playing: false })
+      audioRef.current?.playLiftTonearm()
+      audioRef.current?.sync({ ...stateRef.current, playing: false })
     }
   }
 
@@ -126,17 +97,17 @@ export function VinylSleevePlayer({ rpm = 33, lift = 24 }: { rpm?: number; lift?
     const album = VINYL_ALBUMS[idx]
     if (!album) return
     clearSwapTimers()
-    const audio = audioRef.current
-    if (idx === selected && !playing) {
-      togglePlay()
+    if (idx === selected) {
+      if (!playing) togglePlay()
+      else if (soundOn && !audioRef.current?.isRunning()) startCurrentAudio()
       return
     }
     stateRef.current.playing = false
     setPlaying(false)
     setSwapping(true)
     if (!prefersReducedMotion()) loopRef.current?.wake()
-    audio?.playLiftTonearm()
-    audio?.sync({ ...stateRef.current, playing: false })
+    audioRef.current?.playLiftTonearm()
+    audioRef.current?.sync({ ...stateRef.current, playing: false })
     const tSwap = setTimeout(() => {
       stateRef.current.art = album.art
       setSelected(idx)
@@ -146,24 +117,23 @@ export function VinylSleevePlayer({ rpm = 33, lift = 24 }: { rpm?: number; lift?
       stateRef.current = { ...stateRef.current, art: album.art, playing: true }
       setPlaying(true)
       if (!prefersReducedMotion()) loopRef.current?.wake()
-      audio?.playDropTonearm()
-      audio?.sync({ ...stateRef.current, art: album.art, playing: true })
-      audio?.unlock()
+      audioRef.current?.playDropTonearm()
+      audioRef.current?.sync({ ...stateRef.current, art: album.art, playing: true })
+      audioRef.current?.unlock()
     }, 640)
     swapTimersRef.current = [tSwap, tDrop]
   }
 
   const toggleSound = () => {
+    if (soundOn && playing && audioRef.current && !audioRef.current.isRunning()) {
+      startCurrentAudio()
+      return
+    }
     const next = !soundOn
     stateRef.current.soundOn = next
     setSoundOn(next)
-    const audio = audioRef.current
-    if (!audio) return
-    audio.sync({ ...stateRef.current, soundOn: next })
-    if (next && stateRef.current.playing) {
-      audio.playDropTonearm()
-      audio.unlock()
-    }
+    audioRef.current?.sync({ ...stateRef.current, soundOn: next })
+    if (next && stateRef.current.playing) startCurrentAudio()
   }
 
   if (!current) return null
@@ -172,9 +142,9 @@ export function VinylSleevePlayer({ rpm = 33, lift = 24 }: { rpm?: number; lift?
       ref={rootRef}
       aria-label={m.deckLabel}
       style={{ '--sleeve-lift': `-${lift}px` } as CSSProperties}
-      className="w-full rounded-[22px] border border-black/10 bg-[#f3efe6] px-5 py-7 text-[#1c1b19] shadow-[0_14px_34px_rgba(28,27,25,0.12)] sm:px-7"
+      className="w-full rounded-[22px] border border-black/10 bg-[#f3efe6] px-3.5 py-5 text-[#1c1b19] shadow-[0_14px_34px_rgba(28,27,25,0.12)] sm:px-7 sm:py-7"
     >
-      <div className="flex flex-wrap items-center justify-center gap-8 pb-6">
+      <div className="flex flex-wrap items-center justify-center gap-4 pb-4 sm:gap-8 sm:pb-6">
         <VinylPlatter
           groovesRef={groovesRef}
           coreColor={current.coreColor}
@@ -185,6 +155,7 @@ export function VinylSleevePlayer({ rpm = 33, lift = 24 }: { rpm?: number; lift?
           album={current}
           playing={playing}
           soundOn={soundOn}
+          audioRunning={audioRunning}
           labels={m}
           eqRef={eqRef}
           onTogglePlay={togglePlay}
@@ -192,7 +163,7 @@ export function VinylSleevePlayer({ rpm = 33, lift = 24 }: { rpm?: number; lift?
         />
       </div>
       <VinylSleeveShelf selected={selected} selectLabel={m.selectAlbum} onSelect={selectAlbum} />
-      <p className="mt-4 text-center font-mono text-[11px] text-[#78736a]">{m.hint}</p>
+      <p className="mt-3.5 text-center font-mono text-[11px] text-[#78736a] sm:mt-4">{m.hint}</p>
     </section>
   )
 }

@@ -87,7 +87,7 @@ export function MetallicIdentityCard({ tilt = 15, sheen = 78 }: { tilt?: number;
   return (
     <section
       aria-label={m.stageLabel}
-      className="flex w-full select-none flex-col items-center gap-6 rounded-[22px] border border-white/10 bg-[#141519] px-5 py-7 text-[#f4f4f6] shadow-[0_20px_48px_rgba(0,0,0,0.45)]"
+      className="flex w-full select-none flex-col items-center gap-4 rounded-[22px] border border-white/10 bg-[#141519] px-3 py-5 text-[#f4f4f6] shadow-[0_20px_48px_rgba(0,0,0,0.45)] sm:gap-6 sm:px-5 sm:py-7"
     >
       <div
         data-card-stage=""
@@ -145,7 +145,7 @@ export function MetallicIdentityCard({ tilt = 15, sheen = 78 }: { tilt?: number;
         </button>
       </div>
 
-      <p className="font-mono text-[11px] text-[#7c818d]">{m.hint}</p>
+      <p className="text-center font-mono text-[11px] text-[#7c818d]">{m.hint}</p>
     </section>
   )
 }

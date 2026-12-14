@@ -38,8 +38,8 @@ export function VinylSleeveRuntime() {
   }, [])
 
   return (
-    <main ref={sceneRef} className="grid min-h-screen place-items-center bg-[#ebe7dd] p-4 sm:p-8">
-      <div className="w-full max-w-2xl">
+    <main ref={sceneRef} className="grid min-h-screen place-items-center bg-[#ebe7dd] p-2.5 sm:p-8">
+      <div className="w-full min-w-0 max-w-2xl">
         <VinylSleevePlayer rpm={values.rpm} lift={values.lift} />
       </div>
     </main>

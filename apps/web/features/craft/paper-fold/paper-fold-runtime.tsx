@@ -43,8 +43,8 @@ export function PaperFoldRuntime() {
   }, [])
 
   return (
-    <main ref={sceneRef} className="grid min-h-screen place-items-center bg-[#dad7cf] p-4 sm:p-8">
-      <div className="w-full max-w-2xl">
+    <main ref={sceneRef} className="grid min-h-screen place-items-center bg-[#dad7cf] p-2.5 sm:p-8">
+      <div className="w-full min-w-0 max-w-2xl">
         <PaperFoldSheet shade={values.shade} stiffness={values.stiffness} />
       </div>
     </main>
