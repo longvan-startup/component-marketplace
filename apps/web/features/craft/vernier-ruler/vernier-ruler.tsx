@@ -131,7 +131,7 @@ export function TactileVernierRuler({
   return (
     <section
       aria-label={m.dialLabel}
-      className="flex w-full select-none flex-col items-center gap-5 rounded-[22px] border border-black/12 bg-[#e9e8e3] px-5 py-7 text-[#181817] shadow-[0_14px_34px_rgba(24,24,23,0.1)]"
+      className="flex w-full select-none flex-col items-center gap-4 rounded-[22px] border border-black/12 bg-[#e9e8e3] px-3 py-5 text-[#181817] shadow-[0_14px_34px_rgba(24,24,23,0.1)] sm:gap-5 sm:px-5 sm:py-7"
     >
       <VernierOdometer value={displayValue} unit={m.unit} />
       <div
@@ -184,7 +184,7 @@ export function TactileVernierRuler({
           {soundOn ? m.soundOn : m.soundOff}
         </button>
       </div>
-      <p className="font-mono text-[11px] text-[#71706a]">{m.hint}</p>
+      <p className="text-center font-mono text-[11px] text-[#71706a]">{m.hint}</p>
     </section>
   )
 }

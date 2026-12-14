@@ -3,21 +3,24 @@
 /**
  * Split-Flap Departure Board — Mechanical Solari matte-steel hinged character
  * tiles with 3D folding top leaves via Web Animations API + custom user text input.
- * Honors prefers-reduced-motion by snapping characters directly.
+ * Uses button/keydown handlers (never form submit) so custom text works inside
+ * strict sandbox="allow-scripts" iframes. Honors prefers-reduced-motion.
  */
-import { type FormEvent, useCallback, useEffect, useRef, useState } from 'react'
+import { useCallback, useEffect, useRef, useState } from 'react'
 import { useMessages } from '../../../i18n/client'
 import { prefersReducedMotion } from '../../../lib/gsap'
-import { FLAP_COLUMNS, normalizeFlapRow, planFlapSequence } from './split-flap-engine'
+import {
+  createEmptyFlapRow,
+  FLAP_COLUMNS,
+  type FlapTileState,
+  normalizeFlapRow,
+  patchFlapTile,
+  planFlapSequence,
+  splitCustomFlapRows,
+} from './split-flap-engine'
 
 const ROW_KEYS = ['r0', 'r1'] as const
 const COL_KEYS = Array.from({ length: FLAP_COLUMNS }, (_, idx) => `c${idx}`)
-
-interface FlapTileState {
-  current: string
-  next: string
-  flipping: boolean
-}
 
 export function SplitFlapBoard({
   flipMs = 75,
@@ -29,8 +32,8 @@ export function SplitFlapBoard({
   const m = useMessages().craft.flap
   const [input, setInput] = useState('')
   const [rows, setRows] = useState<[FlapTileState[], FlapTileState[]]>(() => [
-    Array.from({ length: FLAP_COLUMNS }, () => ({ current: ' ', next: ' ', flipping: false })),
-    Array.from({ length: FLAP_COLUMNS }, () => ({ current: ' ', next: ' ', flipping: false })),
+    createEmptyFlapRow(),
+    createEmptyFlapRow(),
   ])
   const currentTextRef = useRef<[string, string]>([
     ' '.repeat(FLAP_COLUMNS),
@@ -66,16 +69,14 @@ export function SplitFlapBoard({
           seq.forEach((glyph, stepIdx) => {
             const delay = c * cascade + stepIdx * (flipMs + 10)
             const tStart = setTimeout(() => {
-              setRows((prev) => {
-                const copy: [FlapTileState[], FlapTileState[]] = [[...prev[0]], [...prev[1]]]
-                const rowTarget = copy[r]
-                const prevTile = rowTarget?.[c]
-                if (!rowTarget || !prevTile) return prev
-                rowTarget[c] = { current: prevTile.current, next: glyph, flipping: true }
-                return copy
-              })
-              const leaf = leafRefs.current[`${r}-${c}`]
-              leaf?.animate(
+              setRows((prev) =>
+                patchFlapTile(prev, r, c, (cur) => ({
+                  current: cur.current,
+                  next: glyph,
+                  flipping: true,
+                })),
+              )
+              leafRefs.current[`${r}-${c}`]?.animate(
                 [
                   { transform: 'rotateX(0deg)', filter: 'brightness(1)' },
                   { transform: 'rotateX(-95deg)', filter: 'brightness(0.45)' },
@@ -83,12 +84,13 @@ export function SplitFlapBoard({
                 { duration: flipMs, easing: 'ease-in' },
               )
               const tEnd = setTimeout(() => {
-                setRows((prev) => {
-                  const copy: [FlapTileState[], FlapTileState[]] = [[...prev[0]], [...prev[1]]]
-                  const rowTarget = copy[r]
-                  if (rowTarget) rowTarget[c] = { current: glyph, next: glyph, flipping: false }
-                  return copy
-                })
+                setRows((prev) =>
+                  patchFlapTile(prev, r, c, () => ({
+                    current: glyph,
+                    next: glyph,
+                    flipping: false,
+                  })),
+                )
                 timersRef.current.delete(tEnd)
               }, flipMs)
               timersRef.current.add(tEnd)
@@ -108,29 +110,28 @@ export function SplitFlapBoard({
     return clearTimers
   }, [clearTimers, flipBoard])
 
-  const onSubmit = (event: FormEvent) => {
-    event.preventDefault()
-    const clean = input.trim() || 'HELLO LUVA'
-    flipBoard(clean, 'CUSTOM FLIP')
+  const submitCustom = () => {
+    const [row0, row1] = splitCustomFlapRows(input)
+    flipBoard(row0, row1)
   }
 
   return (
     <section
       aria-label={m.boardLabel}
-      className="flex w-full flex-col items-center gap-5 rounded-[22px] border border-white/10 bg-[#1a1918] px-4 py-7 text-[#f3f1ec] shadow-[0_18px_40px_rgba(0,0,0,0.45)] sm:px-6"
+      className="flex w-full flex-col items-center gap-4 rounded-[22px] border border-white/10 bg-[#1a1918] px-2.5 py-5 text-[#f3f1ec] shadow-[0_18px_40px_rgba(0,0,0,0.45)] sm:gap-5 sm:px-6 sm:py-7"
     >
-      <div className="flex flex-col gap-2.5 rounded-[14px] border border-white/10 bg-[#111110] p-3.5 shadow-[inset_0_2px_10px_rgba(0,0,0,0.85)] sm:p-4">
+      <div className="flex w-full max-w-[464px] flex-col gap-2 rounded-[14px] border border-white/10 bg-[#111110] p-2 shadow-[inset_0_2px_10px_rgba(0,0,0,0.85)] sm:gap-2.5 sm:p-4">
         {rows.map((row, rIdx) => (
-          <div key={ROW_KEYS[rIdx]} className="flex gap-1 sm:gap-1.5">
+          <div key={ROW_KEYS[rIdx]} className="grid w-full grid-cols-11 gap-[3px] sm:gap-1.5">
             {row.map((tile, cIdx) => (
               <div
                 key={COL_KEYS[cIdx]}
-                className="relative h-9 w-[23px] rounded-[5px] bg-[#1f1e1d] text-center font-mono text-lg font-bold leading-9 text-[#f4f1ea] shadow-[0_2px_4px_rgba(0,0,0,0.6),inset_0_1px_0_rgba(255,255,255,0.08)] [perspective:260px] sm:h-12 sm:w-[34px] sm:text-[26px] sm:leading-[48px]"
+                className="relative h-8 w-full rounded-[4px] bg-[#1f1e1d] text-center font-mono text-[15px] font-bold leading-8 text-[#f4f1ea] shadow-[0_2px_4px_rgba(0,0,0,0.6),inset_0_1px_0_rgba(255,255,255,0.08)] [perspective:260px] min-[400px]:h-9 min-[400px]:text-lg min-[400px]:leading-9 sm:h-12 sm:rounded-[5px] sm:text-[26px] sm:leading-[48px]"
               >
-                <span className="absolute inset-x-0 top-0 h-1/2 overflow-hidden rounded-t-[5px] bg-linear-to-b from-[#282725] to-[#1f1e1c]">
+                <span className="absolute inset-x-0 top-0 h-1/2 overflow-hidden rounded-t-[4px] bg-linear-to-b from-[#282725] to-[#1f1e1c] sm:rounded-t-[5px]">
                   {tile.next}
                 </span>
-                <span className="absolute inset-x-0 bottom-0 h-1/2 overflow-hidden rounded-b-[5px] bg-linear-to-b from-[#1b1a19] to-[#232220]">
+                <span className="absolute inset-x-0 bottom-0 h-1/2 overflow-hidden rounded-b-[4px] bg-linear-to-b from-[#1b1a19] to-[#232220] sm:rounded-b-[5px]">
                   <span className="block -translate-y-1/2">{tile.current}</span>
                 </span>
                 <div
@@ -138,7 +139,7 @@ export function SplitFlapBoard({
                     leafRefs.current[`${rIdx}-${cIdx}`] = el
                   }}
                   aria-hidden="true"
-                  className="pointer-events-none absolute inset-x-0 top-0 z-10 h-1/2 origin-bottom overflow-hidden rounded-t-[5px] bg-linear-to-b from-[#2d2c29] to-[#21201e] [backface-visibility:hidden]"
+                  className="pointer-events-none absolute inset-x-0 top-0 z-10 h-1/2 origin-bottom overflow-hidden rounded-t-[4px] bg-linear-to-b from-[#2d2c29] to-[#21201e] [backface-visibility:hidden] sm:rounded-t-[5px]"
                 >
                   {tile.current}
                 </div>
@@ -152,36 +153,48 @@ export function SplitFlapBoard({
         ))}
       </div>
 
-      <form
-        onSubmit={onSubmit}
-        className="flex w-full max-w-[600px] flex-wrap items-center justify-center gap-2"
+      <fieldset
+        aria-label={m.inputLabel}
+        className="flex w-full max-w-[600px] flex-wrap items-center justify-center gap-2 border-0 p-0"
       >
         {m.presets.map((preset) => (
           <button
             key={preset.label}
             type="button"
+            data-flap-preset=""
             onClick={() => flipBoard(preset.row0, preset.row1)}
-            className="cursor-pointer rounded-lg border border-white/14 bg-[#252422] px-3 py-1.5 font-mono text-[11.5px] font-semibold text-[#ebe8e1] transition-[background-color,transform] duration-150 hover:bg-[#32302d] active:scale-[0.96]"
+            className="cursor-pointer rounded-lg border border-white/14 bg-[#252422] px-2.5 py-1.5 font-mono text-[11px] font-semibold text-[#ebe8e1] transition-[background-color,transform] duration-150 hover:bg-[#32302d] active:scale-[0.96] sm:px-3 sm:text-[11.5px]"
           >
             {preset.label}
           </button>
         ))}
-        <input
-          type="text"
-          maxLength={FLAP_COLUMNS}
-          value={input}
-          onChange={(e) => setInput(e.target.value)}
-          aria-label={m.inputLabel}
-          placeholder={m.placeholder}
-          className="h-8.5 w-40 rounded-lg border border-white/18 bg-[#121211] px-2.5 font-mono text-xs uppercase text-[#f4f1ea] placeholder:text-[#78746d] focus:border-amber-500 focus:outline-none"
-        />
-        <button
-          type="submit"
-          className="cursor-pointer rounded-lg border border-amber-500 bg-amber-600 px-3 py-1.5 font-mono text-[11.5px] font-bold text-[#111] transition-[background-color,transform] duration-150 hover:bg-amber-500 active:scale-[0.96]"
-        >
-          {m.flipAction} ↵
-        </button>
-      </form>
+        <div className="flex w-full max-w-[320px] items-center justify-center gap-2 sm:w-auto">
+          <input
+            type="text"
+            enterKeyHint="go"
+            maxLength={FLAP_COLUMNS * 2}
+            value={input}
+            onChange={(e) => setInput(e.target.value)}
+            onKeyDown={(e) => {
+              if (e.key === 'Enter') {
+                e.preventDefault()
+                submitCustom()
+              }
+            }}
+            aria-label={m.inputLabel}
+            placeholder={m.placeholder}
+            className="h-9 min-w-0 flex-1 rounded-lg border border-white/18 bg-[#121211] px-2.5 font-mono text-xs uppercase text-[#f4f1ea] placeholder:text-[#78746d] focus:border-amber-500 focus:outline-none sm:h-8.5 sm:w-40 sm:flex-none"
+          />
+          <button
+            type="button"
+            data-flap-submit=""
+            onClick={submitCustom}
+            className="shrink-0 cursor-pointer whitespace-nowrap rounded-lg border border-amber-500 bg-amber-600 px-3 py-1.5 font-mono text-[11.5px] font-bold text-[#111] transition-[background-color,transform] duration-150 hover:bg-amber-500 active:scale-[0.96]"
+          >
+            {m.flipAction} ↵
+          </button>
+        </div>
+      </fieldset>
     </section>
   )
 }

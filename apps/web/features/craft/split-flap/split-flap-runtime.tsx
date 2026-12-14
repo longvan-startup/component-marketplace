@@ -13,7 +13,7 @@ export function SplitFlapRuntime() {
     everyMs: 2500,
     step: (count) => {
       const presets = sceneRef.current?.querySelectorAll<HTMLButtonElement>(
-        'form button[type="button"]',
+        'button[data-flap-preset]',
       )
       if (presets?.length) presets[(count + 1) % presets.length]?.click()
     },
@@ -40,8 +40,8 @@ export function SplitFlapRuntime() {
   }, [])
 
   return (
-    <main ref={sceneRef} className="grid min-h-screen place-items-center bg-[#121110] p-4 sm:p-8">
-      <div className="w-full max-w-2xl">
+    <main ref={sceneRef} className="grid min-h-screen place-items-center bg-[#121110] p-2.5 sm:p-8">
+      <div className="w-full min-w-0 max-w-2xl">
         <SplitFlapBoard flipMs={values.flipMs} cascade={values.cascade} />
       </div>
     </main>

@@ -1,4 +1,5 @@
 import { describe, expect, it } from 'bun:test'
+import { createVinylAudioEngine } from './vinyl-audio'
 import { midiToVinylHz, stepDurationMs, VINYL_TRACKS } from './vinyl-audio-tracks'
 
 describe('vinyl audio tracks & RPM coupling', () => {
@@ -22,5 +23,14 @@ describe('vinyl audio tracks & RPM coupling', () => {
       expect(track.bass.length).toBe(16)
       expect(track.melody.length).toBe(16)
     }
+  })
+
+  it('exposes safe running state and unlock/dispose lifecycle without browser AudioContext', () => {
+    const states: boolean[] = []
+    const engine = createVinylAudioEngine({ onRunningChange: (v) => states.push(v) })
+    expect(engine.isRunning()).toBe(false)
+    expect(() => engine.unlock()).not.toThrow()
+    expect(engine.isRunning()).toBe(false)
+    expect(() => engine.dispose()).not.toThrow()
   })
 })

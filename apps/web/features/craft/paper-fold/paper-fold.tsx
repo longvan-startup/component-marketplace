@@ -10,9 +10,9 @@ import { createFrameLoop, prefersReducedMotion } from '../../../lib/gsap'
 
 function ReceiptRow({ label, value }: { label: string; value: string }) {
   return (
-    <div className="flex justify-between py-1 text-xs text-[#3f3d38]">
-      <span>{label}</span>
-      <span className="font-mono font-semibold text-[#161513]">{value}</span>
+    <div className="flex items-baseline justify-between gap-2 py-1 text-xs text-[#3f3d38]">
+      <span className="min-w-0 truncate">{label}</span>
+      <span className="shrink-0 font-mono font-semibold text-[#161513]">{value}</span>
     </div>
   )
 }
@@ -124,19 +124,21 @@ export function PaperFoldSheet({
   return (
     <section
       aria-label={m.toggleLabel}
-      className="flex w-full select-none flex-col items-center gap-5 rounded-[22px] border border-black/10 bg-[#e4e2dc] px-5 py-8 text-[#1c1b19] [perspective:1100px]"
+      className="flex w-full select-none flex-col items-center gap-4 rounded-[22px] border border-black/10 bg-[#e4e2dc] px-3 py-5 text-[#1c1b19] [perspective:1100px] sm:gap-5 sm:px-5 sm:py-8"
     >
       <div className="w-full max-w-[376px] [transform-style:preserve-3d]">
         <button
           type="button"
           onClick={toggleOpen}
-          className="flex w-full cursor-pointer items-center justify-between gap-3 rounded-t-xl border border-b-0 border-black/10 bg-[#fcfbf8] px-5 py-4 text-left shadow-[0_8px_20px_rgba(28,27,25,0.08)] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#1c1b19]"
+          className="flex w-full cursor-pointer items-center justify-between gap-2.5 rounded-t-xl border border-b-0 border-black/10 bg-[#fcfbf8] px-3.5 py-3.5 text-left shadow-[0_8px_20px_rgba(28,27,25,0.08)] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#1c1b19] sm:gap-3 sm:px-5 sm:py-4"
         >
-          <div>
-            <span className="block font-mono text-[10px] tracking-[0.1em] text-[#827e75]">
+          <div className="min-w-0">
+            <span className="block truncate font-mono text-[10px] tracking-[0.1em] text-[#827e75]">
               {m.kicker}
             </span>
-            <span className="mt-0.5 block text-base font-bold text-[#161513]">{m.title}</span>
+            <span className="mt-0.5 block truncate text-sm font-bold text-[#161513] sm:text-base">
+              {m.title}
+            </span>
           </div>
           <span className="shrink-0 rounded-full bg-[#efede6] px-2.5 py-1 font-mono text-[11px] font-medium text-[#3f3d38]">
             {statusText}
@@ -145,7 +147,7 @@ export function PaperFoldSheet({
 
         <div
           ref={midRef}
-          className="relative origin-top border-x border-t border-dashed border-black/14 bg-[#fcfbf8] px-5 py-4 will-change-transform [transform-style:preserve-3d]"
+          className="relative origin-top border-x border-t border-dashed border-black/14 bg-[#fcfbf8] px-3.5 py-3.5 will-change-transform [transform-style:preserve-3d] sm:px-5 sm:py-4"
         >
           <div
             ref={shadeMidRef}
@@ -162,7 +164,7 @@ export function PaperFoldSheet({
           onPointerMove={onMove}
           onPointerUp={onUp}
           onPointerCancel={onUp}
-          className="relative origin-top cursor-ns-resize touch-none rounded-b-xl border border-t border-dashed border-black/14 bg-[#fcfbf8] px-5 py-4 shadow-[0_18px_34px_rgba(28,27,25,0.13)] will-change-transform [transform-style:preserve-3d]"
+          className="relative origin-top cursor-ns-resize touch-none rounded-b-xl border border-t border-dashed border-black/14 bg-[#fcfbf8] px-3.5 py-3.5 shadow-[0_18px_34px_rgba(28,27,25,0.13)] will-change-transform [transform-style:preserve-3d] sm:px-5 sm:py-4"
         >
           <div
             ref={shadeBotRef}

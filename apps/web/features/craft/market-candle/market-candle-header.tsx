@@ -53,7 +53,7 @@ export function MarketCandleHeader({
     <>
       <div className="flex flex-wrap items-start justify-between gap-3 border-b border-white/8 pb-3">
         <div>
-          <div className="flex items-center gap-2">
+          <div className="flex flex-wrap items-center gap-1.5 sm:gap-2">
             <span className="font-mono text-xs font-semibold tracking-wider text-[#f4f4f6]">
               LUVA
             </span>

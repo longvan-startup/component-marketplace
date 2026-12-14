@@ -13,13 +13,16 @@ import { stepDurationMs, VINYL_TRACKS, type VinylArtId } from './vinyl-audio-tra
 
 export interface VinylAudioEngine {
   unlock: () => void
+  isRunning: () => boolean
   playDropTonearm: () => void
   playLiftTonearm: () => void
   sync: (opts: { art: VinylArtId; rpm: number; playing: boolean; soundOn: boolean }) => void
   dispose: () => void
 }
 
-export function createVinylAudioEngine(): VinylAudioEngine {
+export function createVinylAudioEngine(opts?: {
+  onRunningChange?: (running: boolean) => void
+}): VinylAudioEngine {
   let ctx: AudioContext | null = null
   let master: GainNode | null = null
   let filter: BiquadFilterNode | null = null
@@ -27,7 +30,16 @@ export function createVinylAudioEngine(): VinylAudioEngine {
   let crackleSrc: AudioBufferSourceNode | null = null
   let timer: ReturnType<typeof setTimeout> | null = null
   let stepIdx = 0
+  let lastRunning = false
   let state = { art: 'kyoto' as VinylArtId, rpm: 33, playing: false, soundOn: true }
+
+  const notifyRunning = () => {
+    const next = ctx?.state === 'running'
+    if (next !== lastRunning) {
+      lastRunning = next
+      opts?.onRunningChange?.(next)
+    }
+  }
 
   const stopLoop = () => {
     if (timer) {
@@ -71,6 +83,13 @@ export function createVinylAudioEngine(): VinylAudioEngine {
     timer = setTimeout(scheduleNext, stepMs)
   }
 
+  const onCtxStateChange = () => {
+    notifyRunning()
+    if (ctx?.state === 'running' && state.playing && state.soundOn && !document.hidden && !timer) {
+      scheduleNext()
+    }
+  }
+
   const ensureCtx = (): AudioContext | null => {
     if (typeof window === 'undefined') return null
     if (!ctx) {
@@ -80,6 +99,7 @@ export function createVinylAudioEngine(): VinylAudioEngine {
       if (!Ctor) return null
       try {
         ctx = new Ctor()
+        ctx.addEventListener?.('statechange', onCtxStateChange)
         const comp = ctx.createDynamicsCompressor()
         filter = ctx.createBiquadFilter()
         filter.type = 'lowpass'
@@ -106,10 +126,12 @@ export function createVinylAudioEngine(): VinylAudioEngine {
         return null
       }
     }
+    notifyRunning()
     if (ctx.state === 'suspended') {
       void ctx
         .resume()
         .then(() => {
+          notifyRunning()
           if (state.playing && state.soundOn && !document.hidden && !timer) scheduleNext()
         })
         .catch(() => {})
@@ -122,6 +144,7 @@ export function createVinylAudioEngine(): VinylAudioEngine {
       const c = ensureCtx()
       if (c && c.state === 'running' && state.playing && state.soundOn && !timer) scheduleNext()
     },
+    isRunning: () => ctx?.state === 'running',
     playDropTonearm: () => {
       const c = ensureCtx()
       if (c && master && state.soundOn) triggerDropTonearmSfx(c, master)
@@ -143,6 +166,7 @@ export function createVinylAudioEngine(): VinylAudioEngine {
     dispose: () => {
       stopLoop()
       try {
+        ctx?.removeEventListener?.('statechange', onCtxStateChange)
         crackleSrc?.stop()
         void ctx?.close()
       } catch {
@@ -153,6 +177,7 @@ export function createVinylAudioEngine(): VinylAudioEngine {
       filter = null
       crackleGain = null
       crackleSrc = null
+      notifyRunning()
     },
   }
 }

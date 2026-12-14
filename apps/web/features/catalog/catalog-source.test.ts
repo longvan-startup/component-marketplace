@@ -46,7 +46,7 @@ describe('mock catalog source', () => {
     expect(page1.items.length).toBe(4)
     expect(page1.total).toBe(MOCK_COMPONENTS.length)
     expect(page2.items.length).toBe(Math.min(4, MOCK_COMPONENTS.length - 4))
-    expect(page3.items.length).toBe(Math.max(0, MOCK_COMPONENTS.length - 8))
+    expect(page3.items.length).toBe(Math.min(4, Math.max(0, MOCK_COMPONENTS.length - 8)))
     const page1Slugs = new Set(page1.items.map((item) => item.slug))
     expect(page2.items.every((item) => !page1Slugs.has(item.slug))).toBe(true)
     expect(
@@ -131,6 +131,7 @@ describe('http catalog source (API_MODE=live only)', () => {
       fetchImpl: async () =>
         jsonResponse(503, { code: 'DATABASE_UNCONFIGURED', message: 'Database is not configured' }),
       publicApiUrl: 'https://api.example.test',
+      retryDelaysMs: [0],
     })
     const result = await source.list({ pageSize: 4 })
     expect(result).toEqual({ items: [], page: 1, pageSize: 4, total: 0, unavailable: true })
@@ -140,21 +141,46 @@ describe('http catalog source (API_MODE=live only)', () => {
     const source = createHttpCatalogSource({
       fetchImpl: async () => jsonResponse(500, { message: 'Internal Server Error' }),
       publicApiUrl: 'https://api.example.test',
+      retryDelaysMs: [0],
     })
     const result = await source.list({ pageSize: 4 })
     expect(result).toEqual({ items: [], page: 1, pageSize: 4, total: 0, unavailable: true })
+  })
+
+  test('list recovers automatically when a transient cold-start error succeeds on retry', async () => {
+    let calls = 0
+    const source = createHttpCatalogSource({
+      fetchImpl: async () => {
+        calls += 1
+        if (calls === 1) return jsonResponse(503, { message: 'Neon waking up' })
+        return jsonResponse(200, {
+          items: [MOCK_COMPONENTS[0]],
+          page: 1,
+          pageSize: 12,
+          total: 1,
+        })
+      },
+      publicApiUrl: 'https://api.example.test',
+      retryDelaysMs: [0, 0],
+    })
+    const result = await source.list({ pageSize: 12 })
+    expect(calls).toBe(2)
+    expect(result.unavailable).toBeUndefined()
+    expect(result.items.length).toBe(1)
   })
 
   test('detail maps 404 and a missing database to null', async () => {
     const source = createHttpCatalogSource({
       fetchImpl: async () => jsonResponse(404, { error: 'not found' }),
       publicApiUrl: 'https://api.example.test',
+      retryDelaysMs: [0],
     })
     expect(await source.detail('missing-slug')).toBeNull()
 
     const unconfigured = createHttpCatalogSource({
       fetchImpl: async () => jsonResponse(503, { code: 'DATABASE_UNCONFIGURED' }),
       publicApiUrl: 'https://api.example.test',
+      retryDelaysMs: [0],
     })
     expect(await unconfigured.detail('vernier-ruler')).toBeNull()
   })
@@ -175,6 +201,7 @@ describe('http catalog source (API_MODE=live only)', () => {
     const source = createHttpCatalogSource({
       fetchImpl: async () => jsonResponse(500, {}),
       publicApiUrl: 'https://api.example.test',
+      retryDelaysMs: [0],
     })
     await source.detail('broken').then(
       () => {

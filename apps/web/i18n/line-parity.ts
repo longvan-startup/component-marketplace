@@ -16,6 +16,10 @@ import { join } from 'node:path'
 import { LOCALE_COOKIE, LOCALES, type Locale } from './config'
 
 const BASE = process.argv[2] ?? 'http://localhost:3000'
+const RUNTIME_SLUGS =
+  'glass-bubble vernier-ruler vinyl-sleeve paper-fold command-vault split-flap market-candle-chart metallic-card sand-earth-globe glyph-morph-cube still-pond-ripple fluid-ink-ribbon mono-color-curtain kinetic-otp-vault tactile-controls sculpted-buttons rotary-knob hold-to-confirm live-order-book spring-file-stack stone-skip stacked-bars'.split(
+    ' ',
+  )
 const PAGES = [
   '/',
   '/components',
@@ -23,16 +27,7 @@ const PAGES = [
   '/components?open=stone-skip',
   '/components?open=stacked-bars',
   '/components/stone-skp',
-  '/runtime/glass-bubble',
-  '/runtime/vernier-ruler',
-  '/runtime/vinyl-sleeve',
-  '/runtime/paper-fold',
-  '/runtime/command-vault',
-  '/runtime/split-flap',
-  '/runtime/market-candle-chart',
-  '/runtime/metallic-card',
-  '/runtime/stone-skip',
-  '/runtime/stacked-bars',
+  ...RUNTIME_SLUGS.map((slug) => `/runtime/${slug}`),
   '/pricing',
   '/guides',
   '/faq',
@@ -71,10 +66,23 @@ const MEASURE = `(() => {
     for (const next of tops) if (next[0] - last[0] > last[1] * 0.6) { lines += 1; last = next }
     rows.push({ tag: el.tagName.toLowerCase(), lines, text: el.textContent.trim().slice(0, 70) })
   }
-  return { rows, overflow: document.documentElement.scrollWidth - window.innerWidth }
+  const clipped = []
+  if (location.pathname.includes('/runtime/')) {
+    for (const ctrl of document.querySelectorAll('button,input')) {
+      const r = ctrl.getBoundingClientRect()
+      if (r.width > 0 && r.height > 0 && (r.right > window.innerWidth + 1 || r.left < -1)) {
+        clipped.push((ctrl.textContent || ctrl.getAttribute('aria-label') || ctrl.tagName).trim().slice(0, 30))
+      }
+    }
+  }
+  return { rows, overflow: document.documentElement.scrollWidth - window.innerWidth, clipped }
 })()`
 
-type Measure = { rows: { tag: string; lines: number; text: string }[]; overflow: number }
+type Measure = {
+  rows: { tag: string; lines: number; text: string }[]
+  overflow: number
+  clipped: string[]
+}
 
 function chromePath(): string {
   const found = [
@@ -148,8 +156,12 @@ for (const width of WIDTHS) {
     const [first, second] = [await measure(path, width, 'vi'), await measure(path, width, 'en')]
     const where = `${width}px ${path}`
     for (const [index, locale] of LOCALES.entries()) {
-      const overflow = [first, second][index]?.overflow ?? 0
+      const sample = [first, second][index]
+      const overflow = sample?.overflow ?? 0
       if (overflow > 0) failures.push(`${where} [${locale}] overflows sideways by ${overflow}px`)
+      if (sample?.clipped.length) {
+        failures.push(`${where} [${locale}] clipped controls: ${sample.clipped.join(', ')}`)
+      }
     }
     if (first.rows.length !== second.rows.length) {
       failures.push(`${where} blocks: vi ${first.rows.length}, en ${second.rows.length}`)

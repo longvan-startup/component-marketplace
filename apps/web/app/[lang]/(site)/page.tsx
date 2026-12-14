@@ -1,4 +1,3 @@
-import type { CatalogCategory } from '@marketplace/shared'
 import { SandPortraits } from '@/components/home/cinema/sand-portraits'
 import { ScrollManifesto } from '@/components/home/cinema/scroll-manifesto'
 import { VideoLoopBand } from '@/components/home/cinema/video-loop-band'
@@ -6,6 +5,7 @@ import { HeroActions } from '@/components/home/hero/hero-actions'
 import { HeroBackdrop } from '@/components/home/hero/hero-backdrop'
 import { HeroText } from '@/components/home/hero/hero-text'
 import { Words } from '@/components/home/hero/hero-words'
+import { HomeCatalogRecovery } from '@/components/home/home-catalog-recovery'
 import { CategoryCard } from '@/components/home/sections/category-card'
 import { CategoryFan } from '@/components/home/sections/category-fan'
 import { FeaturedCard } from '@/components/home/sections/featured-card'
@@ -20,33 +20,30 @@ import { getMessages } from '@/i18n/server'
 /* Home — Server Component. Layout follows the upgraded Home showcase: hero,
    VIP featured carousel, category fan, Pro ad banner, Why Luva UI, scroll-pinned
    manifesto, pure 3D studio video loop, and interactive sand portraits above
-   the footer. Every list reads the catalog data layer. */
+   the footer. Reads the catalog ONCE (instead of 4 fan-out requests). */
 export const revalidate = 60
 
 const CATEGORIES = CATEGORIES_IN_ORDER
 
 /* The featured row slides, so it carries more than the four a grid would fit. */
 const FEATURED_COUNT = 8
+const HOME_CATALOG_PAGE_SIZE = 48
 
 export default async function HomePage() {
   const m = await getMessages()
   const source = getCatalogSource()
   const sourceMode = resolveApiMode()
-  /* Any failure (not just 503 or a network error) becomes an unavailable
-     result, so a bad API response never fails the build or the render. */
-  const list = (query: { category?: CatalogCategory; pageSize: number }) =>
-    source.list(query).catch(() => ({
-      items: [],
-      page: 1,
-      pageSize: query.pageSize,
-      total: 0,
-      unavailable: true,
-    }))
-  const [featured, ...counts] = await Promise.all([
-    list({ pageSize: FEATURED_COUNT }),
-    ...CATEGORIES.map((category) => list({ category, pageSize: 1 })),
-  ])
-  const highlights = featured.items.slice(0, FEATURED_COUNT)
+  const catalog = await source.list({ pageSize: HOME_CATALOG_PAGE_SIZE }).catch(() => ({
+    items: [],
+    page: 1,
+    pageSize: HOME_CATALOG_PAGE_SIZE,
+    total: 0,
+    unavailable: true,
+  }))
+  const highlights = catalog.items.slice(0, FEATURED_COUNT)
+  const categoryCounts = CATEGORIES.map(
+    (category) => catalog.items.filter((item) => item.category === category).length,
+  )
   const featuredHeading = (
     <h2 className="text-2xl font-semibold tracking-tight">{m.home.featuredTitle}</h2>
   )
@@ -79,46 +76,39 @@ export default async function HomePage() {
         <HeroActions />
       </section>
 
-      <section className="flex flex-col gap-8">
-        {featured.unavailable ? (
-          <>
-            {featuredHeading}
-            <p className="rounded-card border border-dashed border-border bg-card p-8 text-center text-sm text-muted-foreground">
-              {m.catalog.unavailable}
-            </p>
-          </>
-        ) : (
-          <FeaturedCarousel heading={featuredHeading}>
-            {highlights.map((item) => (
-              <FeaturedCard
-                key={item.id}
-                item={item}
-                demo={getDemoManifest(item.slug)}
-                sourceMode={sourceMode}
-              />
-            ))}
-          </FeaturedCarousel>
-        )}
-      </section>
+      {catalog.unavailable ? (
+        <HomeCatalogRecovery sourceMode={sourceMode} />
+      ) : (
+        <>
+          <section className="flex flex-col gap-8">
+            <FeaturedCarousel heading={featuredHeading}>
+              {highlights.map((item) => (
+                <FeaturedCard
+                  key={item.id}
+                  item={item}
+                  demo={getDemoManifest(item.slug)}
+                  sourceMode={sourceMode}
+                />
+              ))}
+            </FeaturedCarousel>
+          </section>
 
-      <section className="flex flex-col gap-8">
-        <h2 className="text-2xl font-semibold tracking-tight">{m.home.categoriesTitle}</h2>
-        <CategoryFan label={m.home.categoriesLabel}>
-          {CATEGORIES.map((category, index) => (
-            <CategoryCard
-              key={category}
-              category={category}
-              index={index}
-              name={m.catalog.categories[category]}
-              count={
-                counts[index]?.unavailable
-                  ? m.home.updating
-                  : m.home.componentCount(counts[index]?.total ?? 0)
-              }
-            />
-          ))}
-        </CategoryFan>
-      </section>
+          <section className="flex flex-col gap-8">
+            <h2 className="text-2xl font-semibold tracking-tight">{m.home.categoriesTitle}</h2>
+            <CategoryFan label={m.home.categoriesLabel}>
+              {CATEGORIES.map((category, index) => (
+                <CategoryCard
+                  key={category}
+                  category={category}
+                  index={index}
+                  name={m.catalog.categories[category]}
+                  count={m.home.componentCount(categoryCounts[index] ?? 0)}
+                />
+              ))}
+            </CategoryFan>
+          </section>
+        </>
+      )}
 
       <ProPromoBanner />
 

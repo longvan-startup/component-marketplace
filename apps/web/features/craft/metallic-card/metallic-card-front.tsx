@@ -17,7 +17,7 @@ const BRUSH_GRAIN =
 function EmvChip({ bg }: { bg: string }) {
   return (
     <div
-      className="relative h-9 w-12 overflow-hidden rounded-[7px] border border-black/25 shadow-[inset_0_1px_1px_rgba(255,255,255,0.55)]"
+      className="relative h-7 w-10 overflow-hidden rounded-[6px] border border-black/25 shadow-[inset_0_1px_1px_rgba(255,255,255,0.55)] sm:h-9 sm:w-12 sm:rounded-[7px]"
       style={{ background: bg }}
     >
       <span className="absolute inset-y-0 left-1/3 w-px bg-black/25" />
@@ -45,7 +45,7 @@ export function MetallicCardFront({
   return (
     <div
       aria-hidden={hidden}
-      className={`absolute inset-0 flex flex-col justify-between overflow-hidden rounded-[20px] p-5 sm:p-6 [backface-visibility:hidden] ${
+      className={`absolute inset-0 flex flex-col justify-between overflow-hidden rounded-[20px] p-3.5 sm:p-6 ${
         hidden ? 'pointer-events-none' : ''
       }`}
       style={{
@@ -53,6 +53,12 @@ export function MetallicCardFront({
         border: `1px solid ${preset.border}`,
         color: preset.ink,
         boxShadow: 'inset 0 1px 0 rgba(255,255,255,0.22), 0 24px 48px rgba(0,0,0,0.42)',
+        backfaceVisibility: 'hidden',
+        WebkitBackfaceVisibility: 'hidden',
+        transform: 'rotateY(0deg) translateZ(1px)',
+        opacity: hidden ? 0 : 1,
+        visibility: hidden ? 'hidden' : 'visible',
+        transition: 'opacity 1ms linear 155ms, visibility 0s linear 155ms',
       }}
     >
       <button
@@ -73,10 +79,10 @@ export function MetallicCardFront({
         }}
       />
 
-      <div className="pointer-events-none relative z-10 flex items-center justify-between">
-        <div className="flex items-center gap-2">
-          <span className="h-3.5 w-3.5 rounded-[3px] border border-current opacity-80" />
-          <span className="font-mono text-[11px] font-semibold tracking-[0.2em]">
+      <div className="pointer-events-none relative z-10 flex items-center justify-between gap-2">
+        <div className="flex min-w-0 items-center gap-1.5 sm:gap-2">
+          <span className="h-3 w-3 shrink-0 rounded-[3px] border border-current opacity-80 sm:h-3.5 sm:w-3.5" />
+          <span className="truncate font-mono text-[10px] font-semibold tracking-[0.18em] sm:text-[11px] sm:tracking-[0.2em]">
             {preset.issuer}
           </span>
         </div>
@@ -98,20 +104,22 @@ export function MetallicCardFront({
         )}
       </div>
 
-      <div className="pointer-events-none relative z-10 flex items-center justify-between gap-4">
+      <div className="pointer-events-none relative z-10 flex items-center justify-between gap-2.5 sm:gap-4">
         {isId ? (
-          <div className="flex items-center gap-3.5">
-            <div className="grid h-12 w-12 place-items-center rounded-xl border border-black/15 bg-black/[0.06] font-mono text-sm font-semibold tracking-wider">
+          <div className="flex min-w-0 items-center gap-2.5 sm:gap-3.5">
+            <div className="grid h-9 w-9 shrink-0 place-items-center rounded-lg border border-black/15 bg-black/[0.06] font-mono text-xs font-semibold tracking-wider sm:h-12 sm:w-12 sm:rounded-xl sm:text-sm">
               ML
             </div>
-            <div>
+            <div className="min-w-0">
               <p
-                className="font-mono text-[10px] tracking-[0.16em]"
+                className="truncate font-mono text-[9px] tracking-[0.14em] sm:text-[10px] sm:tracking-[0.16em]"
                 style={{ color: preset.mutedInk }}
               >
                 {copy.department}
               </p>
-              <p className="mt-0.5 text-sm font-semibold tracking-tight">{preset.holder}</p>
+              <p className="mt-0.5 truncate text-xs font-semibold tracking-tight sm:text-sm">
+                {preset.holder}
+              </p>
             </div>
           </div>
         ) : (
@@ -119,7 +127,7 @@ export function MetallicCardFront({
         )}
         {isId ? (
           <span
-            className="h-10 w-6 rounded-md border border-black/12"
+            className="h-8 w-5 shrink-0 rounded-md border border-black/12 sm:h-10 sm:w-6"
             style={{
               background:
                 'linear-gradient(160deg, rgba(255,255,255,0.85) 0%, rgba(196,210,224,0.7) 45%, rgba(229,214,185,0.75) 100%)',
@@ -127,7 +135,7 @@ export function MetallicCardFront({
           />
         ) : (
           <span
-            className="font-mono text-[10px] tracking-[0.18em]"
+            className="truncate font-mono text-[9px] tracking-[0.16em] sm:text-[10px] sm:tracking-[0.18em]"
             style={{ color: preset.mutedInk }}
           >
             {preset.serial}
@@ -135,24 +143,32 @@ export function MetallicCardFront({
         )}
       </div>
 
-      <div className="pointer-events-none relative z-10 flex flex-col gap-2.5">
-        <p className="font-mono text-[15px] font-medium tracking-[0.14em] tabular-nums sm:text-[17px]">
+      <div className="pointer-events-none relative z-10 flex flex-col gap-1.5 sm:gap-2.5">
+        <p className="truncate font-mono text-[13px] font-medium tracking-[0.11em] tabular-nums sm:text-[17px] sm:tracking-[0.14em]">
           {preset.number}
         </p>
-        <div className="flex items-end justify-between font-mono text-[10px]">
-          <div>
-            <p className="tracking-[0.14em]" style={{ color: preset.mutedInk }}>
+        <div className="flex items-end justify-between gap-2 font-mono text-[9px] sm:text-[10px]">
+          <div className="min-w-0">
+            <p
+              className="truncate tracking-[0.12em] sm:tracking-[0.14em]"
+              style={{ color: preset.mutedInk }}
+            >
               {isId ? copy.memberId : copy.verified}
             </p>
-            <p className="mt-0.5 text-xs font-semibold tracking-wider">
+            <p className="mt-0.5 truncate text-[11px] font-semibold tracking-wider sm:text-xs">
               {isId ? preset.serial : preset.holder}
             </p>
           </div>
-          <div className="text-right">
-            <p className="tracking-[0.14em]" style={{ color: preset.mutedInk }}>
+          <div className="shrink-0 text-right">
+            <p
+              className="tracking-[0.12em] sm:tracking-[0.14em]"
+              style={{ color: preset.mutedInk }}
+            >
               {copy.validThru}
             </p>
-            <p className="mt-0.5 text-xs font-semibold tabular-nums">{preset.expiry}</p>
+            <p className="mt-0.5 text-[11px] font-semibold tabular-nums sm:text-xs">
+              {preset.expiry}
+            </p>
           </div>
         </div>
       </div>

@@ -16,7 +16,7 @@ import {
   StackedBarsCardPoster,
   StoneSkipCardPoster,
 } from '../../catalog/demo/demo-card-posters'
-import { resolveStageKind } from '../../catalog/gallery/catalog-stage'
+import { isWave1Stage, resolveStageKind } from '../../catalog/gallery/catalog-stage'
 import {
   CommandVaultPreview,
   PaperFoldPreview,
@@ -29,6 +29,7 @@ import {
   MarketCandlePreview,
   MetallicCardPreview,
 } from '../../catalog/gallery/catalog-stage-pro-previews'
+import { Wave1StagePreview } from '../../catalog/gallery/catalog-stage-wave1-previews'
 
 export function FeaturedCardStage({
   item,
@@ -100,6 +101,8 @@ export function FeaturedCardStage({
         <MarketCandlePreview />
       ) : kind === 'metallic-card' ? (
         <MetallicCardPreview />
+      ) : isWave1Stage(kind) ? (
+        <Wave1StagePreview slug={kind} />
       ) : (
         <GenericStagePreview item={item} />
       )}

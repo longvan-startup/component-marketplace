@@ -5,10 +5,14 @@ import { stackedBarsGuide } from '../i18n/messages/demo-guides/stacked-bars'
 import { stoneSkipGuide } from '../i18n/messages/demo-guides/stone-skip'
 import { CRAFT_DEMOS } from './craft-demos'
 import { GLASS_BUBBLE_DEMO } from './glass-bubble-demo'
+import { WAVE1_DEMOS } from './wave1-demos'
+import { WAVE2_DEMOS } from './wave2-demos'
 
 export const MOCK_DEMOS: DemoManifest[] = [
   GLASS_BUBBLE_DEMO,
   ...CRAFT_DEMOS,
+  ...WAVE1_DEMOS,
+  ...WAVE2_DEMOS,
   {
     slug: 'image-accordion',
     src: '/runtime/image-accordion',
