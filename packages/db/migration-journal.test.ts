@@ -31,6 +31,7 @@ const EXPECTED_MIGRATION_WHENS: ReadonlyArray<{ tag: string; when: number }> = [
   { tag: '0011_clever_lockheed', when: 1796550728699 },
   { tag: '0012_craft_catalog_seed', when: 1797147563668 },
   { tag: '0013_free_demos_1_1_seed', when: 1797158644955 },
+  { tag: '0014_robust_karma', when: 1797236926072 },
 ]
 
 describe('drizzle migration journal', () => {

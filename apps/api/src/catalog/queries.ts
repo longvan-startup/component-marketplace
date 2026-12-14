@@ -21,7 +21,7 @@
 
 import { type DatabaseHandle, schema } from '@marketplace/db'
 import type { CatalogListQuery } from '@marketplace/shared'
-import { and, arrayContains, asc, count, desc, eq, ilike, or, type SQL } from 'drizzle-orm'
+import { and, arrayContains, asc, count, desc, eq, ilike, or, type SQL, sql } from 'drizzle-orm'
 
 import type { CatalogRow } from './mapper'
 
@@ -48,6 +48,7 @@ export const rowShape = {
   priceCurrency: components.priceCurrency,
   requiresPaymentForUpdate: components.requiresPaymentForUpdate,
   accessTier: components.accessTier,
+  installCount: components.installCount,
   authorName: users.name,
 }
 
@@ -82,16 +83,23 @@ export async function listComponents(
   const order =
     request.sort === 'name'
       ? asc(components.name)
-      : // 'newest' — tie-break bằng name ASC cho ổn định trang khi nhiều row
-        // cùng mốc createdAt (defaultNow trong 1 transaction).
-        desc(components.createdAt)
+      : request.sort === 'popular'
+        ? desc(components.installCount)
+        : // 'newest' — tie-break bằng name ASC cho ổn định trang khi nhiều row
+          // cùng mốc createdAt (defaultNow trong 1 transaction).
+          desc(components.createdAt)
+
+  const orderBy =
+    request.sort === 'popular'
+      ? [order, desc(components.createdAt), asc(components.name)]
+      : [order, asc(components.name)]
 
   const rows = (await db.db
     .select(rowShape)
     .from(components)
     .leftJoin(users, eq(components.authorId, users.id))
     .where(where)
-    .orderBy(order, asc(components.name))
+    .orderBy(...orderBy)
     .limit(request.pageSize)
     .offset((request.page - 1) * request.pageSize)) as unknown as CatalogRow[]
 
@@ -113,6 +121,24 @@ export async function getComponentBySlug(
     .where(and(eq(components.slug, slug), eq(components.isPublished, true)))
     .limit(1)) as unknown as CatalogRow[]
   return rows[0] ?? null
+}
+
+/**
+ * Atomically increments `install_count` after a verified registry download.
+ * Best-effort / non-blocking: a telemetry write failure must not break `200` responses.
+ */
+export async function incrementComponentInstallCount(
+  db: DatabaseHandle,
+  componentId: string,
+): Promise<void> {
+  try {
+    await db.db
+      .update(components)
+      .set({ installCount: sql`${components.installCount} + 1` })
+      .where(eq(components.id, componentId))
+  } catch {
+    // Non-blocking telemetry: ignore transient DB write failures.
+  }
 }
 
 /** Finds the exact recorded release and file ledger for one component version.
