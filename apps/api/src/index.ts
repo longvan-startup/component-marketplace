@@ -59,6 +59,7 @@ import {
   parseCreateComponentRequest,
   parseUpdateComponentRequest,
 } from './catalog/admin-requests'
+import { parseShadcnSlugMdParam, toComponentMarkdown, toLlmsTxt } from './catalog/llms-adapter'
 import { toCatalogComponent } from './catalog/mapper'
 import {
   getComponentBySlug,
@@ -409,15 +410,59 @@ export function createServer(options: ServerOptions = {}) {
     res.status(200).json(response)
   })
 
+  // GET /llms.txt — AI-native registry index of published components.
+  apiRouter.get('/llms.txt', async (req, res) => {
+    const result = await listComponents(requireDb(), { page: 1, pageSize: 100, sort: 'name' })
+    const host = req.get('host')
+    const baseUrl = host
+      ? `${req.protocol}://${host}`
+      : (env.BETTER_AUTH_URL ?? 'https://luva-ui.dev')
+    res.status(200).type('text/plain; charset=utf-8').send(toLlmsTxt(result.rows, baseUrl))
+  })
+
   // GET /r/registry.json — shadcn-compatible registry index (published items only).
   apiRouter.get('/r/registry.json', async (_req, res) => {
     const result = await listComponents(requireDb(), { page: 1, pageSize: 100, sort: 'name' })
     res.status(200).json(toShadcnRegistryIndex(result.rows))
   })
 
-  // GET /r/:slug.json — shadcn-compatible registry-item.json endpoint (issue #335).
-  apiRouter.get('/r/:slugJson', async (req, res) => {
-    const slug = parseShadcnSlugJsonParam(req.params.slugJson)
+  // GET /r/:slug.json & /r/:slug.md — shadcn registry item + AI-native markdown docs.
+  apiRouter.get('/r/:slugFile', async (req, res) => {
+    const rawParam = req.params.slugFile
+    if (typeof rawParam === 'string' && rawParam.endsWith('.md')) {
+      const slug = parseShadcnSlugMdParam(rawParam)
+      const row = await getComponentBySlug(requireDb(), slug)
+      if (!row) {
+        throw new ApiHttpError(404, 'NOT_FOUND', 'Component not found')
+      }
+      const host = req.get('host')
+      const baseUrl = host
+        ? `${req.protocol}://${host}`
+        : (env.BETTER_AUTH_URL ?? 'https://luva-ui.dev')
+
+      let files: Awaited<ReturnType<typeof readVerifiedRegistryRelease>>['files'] | undefined
+      if (row.accessTier === 'free') {
+        const release = await getRegistryReleaseByVersion(requireDb(), row.id, row.latestVersion)
+        if (release) {
+          files = await readVerifiedRegistryRelease(
+            registryRoot,
+            row.slug,
+            row.latestVersion,
+            release.files,
+          )
+            .then((verified) => verified.files)
+            .catch(() => undefined)
+        }
+      }
+
+      res
+        .status(200)
+        .type('text/markdown; charset=utf-8')
+        .send(toComponentMarkdown({ row, baseUrl, files }))
+      return
+    }
+
+    const slug = parseShadcnSlugJsonParam(rawParam)
     const requestedVersion = parseRegistryVersionQuery(req.query)
     const { row, targetVersion, verified } = await resolveVerifiedRelease(
       req,
