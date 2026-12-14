@@ -11,6 +11,18 @@ import { stackedBarsGuide } from './stacked-bars'
 import { stoneSkipGuide } from './stone-skip'
 import { vernierRulerGuide } from './vernier-ruler'
 import { vinylSleeveGuide } from './vinyl-sleeve'
+import { fluidInkRibbonGuide } from './wave1/fluid-ink-ribbon'
+import { glyphMorphCubeGuide } from './wave1/glyph-morph-cube'
+import { holdToConfirmGuide } from './wave1/hold-to-confirm'
+import { kineticOtpVaultGuide } from './wave1/kinetic-otp-vault'
+import { monoColorCurtainGuide } from './wave1/mono-color-curtain'
+import { rotaryKnobGuide } from './wave1/rotary-knob'
+import { sandEarthGlobeGuide } from './wave1/sand-earth-globe'
+import { sculptedButtonsGuide } from './wave1/sculpted-buttons'
+import { stillPondRippleGuide } from './wave1/still-pond-ripple'
+import { tactileControlsGuide } from './wave1/tactile-controls'
+import { liveOrderBookGuide } from './wave2/live-order-book'
+import { springFileStackGuide } from './wave2/spring-file-stack'
 
 const vi: Record<string, DemoGuide> = {
   'glass-bubble': glassBubbleGuide.vi,
@@ -24,6 +36,18 @@ const vi: Record<string, DemoGuide> = {
   'split-flap': splitFlapGuide.vi,
   'market-candle-chart': marketCandleGuide.vi,
   'metallic-card': metallicCardGuide.vi,
+  'sand-earth-globe': sandEarthGlobeGuide.vi,
+  'glyph-morph-cube': glyphMorphCubeGuide.vi,
+  'still-pond-ripple': stillPondRippleGuide.vi,
+  'fluid-ink-ribbon': fluidInkRibbonGuide.vi,
+  'mono-color-curtain': monoColorCurtainGuide.vi,
+  'kinetic-otp-vault': kineticOtpVaultGuide.vi,
+  'tactile-controls': tactileControlsGuide.vi,
+  'sculpted-buttons': sculptedButtonsGuide.vi,
+  'rotary-knob': rotaryKnobGuide.vi,
+  'hold-to-confirm': holdToConfirmGuide.vi,
+  'live-order-book': liveOrderBookGuide.vi,
+  'spring-file-stack': springFileStackGuide.vi,
 }
 
 const en: Record<string, DemoGuide> = {
@@ -38,6 +62,18 @@ const en: Record<string, DemoGuide> = {
   'split-flap': splitFlapGuide.en,
   'market-candle-chart': marketCandleGuide.en,
   'metallic-card': metallicCardGuide.en,
+  'sand-earth-globe': sandEarthGlobeGuide.en,
+  'glyph-morph-cube': glyphMorphCubeGuide.en,
+  'still-pond-ripple': stillPondRippleGuide.en,
+  'fluid-ink-ribbon': fluidInkRibbonGuide.en,
+  'mono-color-curtain': monoColorCurtainGuide.en,
+  'kinetic-otp-vault': kineticOtpVaultGuide.en,
+  'tactile-controls': tactileControlsGuide.en,
+  'sculpted-buttons': sculptedButtonsGuide.en,
+  'rotary-knob': rotaryKnobGuide.en,
+  'hold-to-confirm': holdToConfirmGuide.en,
+  'live-order-book': liveOrderBookGuide.en,
+  'spring-file-stack': springFileStackGuide.en,
 }
 
 export const demoGuides = { vi, en }

@@ -1,6 +1,8 @@
 /** Mock catalog items kept compatible with the shared catalog contract. */
 
 import type { CatalogItem } from '../features/catalog/catalog-source'
+import { WAVE1_COMPONENTS } from './wave1-components'
+import { WAVE2_COMPONENTS } from './wave2-components'
 
 export const MOCK_COMPONENTS: CatalogItem[] = [
   {
@@ -160,4 +162,6 @@ export const MOCK_COMPONENTS: CatalogItem[] = [
     isPublished: true,
     accessTier: 'pro',
   },
+  ...WAVE1_COMPONENTS,
+  ...WAVE2_COMPONENTS,
 ]

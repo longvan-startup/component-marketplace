@@ -1,4 +1,6 @@
 /** Catalog list, component cards and the details shown in the card popup. */
+import { wave1CatalogCopy } from './craft/wave1-catalog'
+
 const vi = {
   title: 'Component',
   metaTitle: 'Danh mục component',
@@ -84,6 +86,7 @@ const vi = {
       description:
         'Thẻ kim loại 3D với lò xo quán tính và ánh phản chiếu theo góc nhìn. Chuyển đổi Titanium, thẻ ID Studio hoặc Private Gold, bấm lật 180 độ và giữ nút để soi CVV.',
     },
+    ...wave1CatalogCopy.vi,
   } as Record<string, { summary: string; description: string }>,
 }
 
@@ -174,6 +177,7 @@ const en: typeof vi = {
       description:
         'Physical 3D card switching between anodized Titanium, frosted Studio ID, and Private Gold. Move pointer for damped metallic sheen, click to flip 180°, and hold to inspect CVV.',
     },
+    ...wave1CatalogCopy.en,
   },
 }
 
