@@ -1,6 +1,7 @@
 import { describe, expect, test } from 'bun:test'
 import {
   assertDeclaredDependencies,
+  isPackagedReleaseFile,
   rewriteSharedImports,
   sha256Hex,
   toLf,
@@ -30,5 +31,13 @@ describe('registry-release helpers', () => {
     expect(() => assertDeclaredDependencies(valid, [], 'demo.tsx')).toThrow(
       'Undeclared dependency "gsap"',
     )
+  })
+
+  test('isPackagedReleaseFile excludes meta.json and test files', () => {
+    expect(isPackagedReleaseFile('demo.tsx')).toBe(true)
+    expect(isPackagedReleaseFile('demo.css')).toBe(true)
+    expect(isPackagedReleaseFile('meta.json')).toBe(false)
+    expect(isPackagedReleaseFile('demo.test.ts')).toBe(false)
+    expect(isPackagedReleaseFile('demo.test.tsx')).toBe(false)
   })
 })

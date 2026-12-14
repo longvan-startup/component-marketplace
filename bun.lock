@@ -53,6 +53,7 @@
       "name": "@marketplace/web",
       "version": "0.1.0",
       "dependencies": {
+        "@marketplace/registry": "workspace:*",
         "@marketplace/shared": "workspace:*",
         "@tailwindcss/postcss": "^4",
         "gsap": "^3.15.0",

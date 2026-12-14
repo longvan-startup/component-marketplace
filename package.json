@@ -30,6 +30,7 @@
     "db:seed": "bun scripts/seed-dev.ts",
     "db:push": "bun run --cwd packages/db db:push",
     "db:studio": "bun run --cwd packages/db db:studio",
+    "registry:codegen": "bun scripts/registry-codegen.ts",
     "registry:release": "bun scripts/registry-release.ts",
     "registry:sync": "bun scripts/registry-sync.ts"
   },

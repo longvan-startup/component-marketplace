@@ -55,6 +55,11 @@ export function assertDeclaredDependencies(
   }
 }
 
+/** Excludes web-only metadata and test files from immutable API release snapshots. */
+export function isPackagedReleaseFile(name: string): boolean {
+  return name !== 'meta.json' && !name.includes('.test.')
+}
+
 /** Packages a standalone release snapshot from packages/registry/src/<slug> into apps/api/registry. */
 export async function releaseComponent(slug: string, version: string, root = process.cwd()) {
   const rawManifest = JSON.parse(
@@ -68,7 +73,7 @@ export async function releaseComponent(slug: string, version: string, root = pro
   const outDir = resolve(root, 'apps/api/registry', slug, version)
   await mkdir(outDir, { recursive: true })
 
-  const names = (await readdir(srcDir)).sort()
+  const names = (await readdir(srcDir)).filter(isPackagedReleaseFile).sort()
   const releaseFiles: { path: string; checksumSha256: string }[] = []
 
   for (const name of names) {
