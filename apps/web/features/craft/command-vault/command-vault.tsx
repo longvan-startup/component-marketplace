@@ -98,15 +98,15 @@ export function KineticCommandVault({
   return (
     <section
       aria-label={m.pmLabel}
-      className="w-full rounded-[20px] border border-white/10 bg-[#111113] px-5 py-8 text-[#ececef] shadow-[0_16px_40px_rgba(0,0,0,0.45)] sm:px-7"
+      className="w-full rounded-[20px] border border-white/10 bg-[#111113] px-3 py-5 text-[#ececef] shadow-[0_16px_40px_rgba(0,0,0,0.45)] sm:px-7 sm:py-8"
     >
       <div className="mx-auto max-w-[540px] overflow-hidden rounded-[14px] border border-white/10 bg-[#17171a]">
-        <div className="flex h-11 items-center justify-between border-b border-white/8 px-3.5">
+        <div className="flex h-11 items-center justify-between gap-2 border-b border-white/8 px-2.5 sm:px-3.5">
           <div
             ref={tabsRef}
             role="tablist"
             aria-label={m.pmLabel}
-            className="relative flex h-full gap-0.5"
+            className="relative flex h-full shrink-0 gap-0.5"
           >
             {PM_LIST.map((entry) => (
               <button
@@ -116,7 +116,7 @@ export function KineticCommandVault({
                 data-pm-tab={entry}
                 aria-selected={pm === entry}
                 onClick={() => selectPm(entry)}
-                className={`cursor-pointer px-2.5 font-mono text-xs font-semibold transition-colors ${
+                className={`cursor-pointer px-2 font-mono text-xs font-semibold transition-colors sm:px-2.5 ${
                   pm === entry ? 'text-white' : 'text-[#7c7c86] hover:text-[#d4d4dc]'
                 }`}
               >
@@ -130,26 +130,26 @@ export function KineticCommandVault({
             />
           </div>
           <span
-            className={`font-mono text-[11px] ${copied ? 'text-emerald-400' : 'text-[#7c7c86]'}`}
+            className={`min-w-0 truncate font-mono text-[10.5px] sm:text-[11px] ${copied ? 'text-emerald-400' : 'text-[#7c7c86]'}`}
           >
             {copied ? m.metaCopied : m.metaReady}
           </span>
         </div>
 
-        <div className="relative flex items-center justify-between gap-3 overflow-hidden px-4 py-4">
+        <div className="relative flex items-center justify-between gap-2 overflow-hidden px-3 py-3.5 sm:gap-3 sm:px-4 sm:py-4">
           <div
             ref={glintRef}
             aria-hidden="true"
             className="pointer-events-none absolute inset-0 -translate-x-full bg-linear-to-r from-transparent via-white/8 to-transparent"
           />
-          <code className="overflow-x-auto whitespace-nowrap font-mono text-[13.5px] text-[#f4f4f6]">
+          <code className="min-w-0 flex-1 overflow-x-auto whitespace-nowrap font-mono text-xs text-[#f4f4f6] [scrollbar-width:none] [&::-webkit-scrollbar]:hidden sm:text-[13.5px]">
             <span className="text-[#8c8c98]">{prefix}</span> {SLUG_TARGET}
           </code>
           <button
             type="button"
             data-vault-copy=""
             onClick={onCopy}
-            className={`inline-flex h-8.5 shrink-0 cursor-pointer items-center gap-1.5 rounded-lg border px-3 text-xs font-semibold transition-[background-color,border-color,transform] duration-150 active:scale-[0.96] ${
+            className={`inline-flex h-8.5 shrink-0 cursor-pointer items-center gap-1.5 whitespace-nowrap rounded-lg border px-2.5 text-xs font-semibold transition-[background-color,border-color,transform] duration-150 active:scale-[0.96] sm:px-3 ${
               copied
                 ? 'border-emerald-400/50 bg-[#202024] text-emerald-400'
                 : 'border-white/15 bg-[#202024] text-[#f4f4f6] hover:border-white/25 hover:bg-[#2a2a30]'
@@ -159,8 +159,8 @@ export function KineticCommandVault({
           </button>
         </div>
 
-        <div className="flex items-center justify-between gap-3 border-t border-white/8 bg-[#131316] px-4 py-3 font-mono text-[11.5px]">
-          <div className="truncate">
+        <div className="flex items-center justify-between gap-2 border-t border-white/8 bg-[#131316] px-3 py-2.5 font-mono text-[11px] sm:gap-3 sm:px-4 sm:py-3 sm:text-[11.5px]">
+          <div className="min-w-0 flex-1 truncate">
             <span className="text-[#7c7c86]">LUVA_TOKEN=</span>
             <code
               className={`text-[#e4e4e7] transition-[filter] duration-200 ${revealed ? 'blur-0' : 'blur-[5px] select-none'}`}
@@ -179,7 +179,7 @@ export function KineticCommandVault({
               if (e.key === ' ' || e.key === 'Enter') startHold()
             }}
             onKeyUp={stopHold}
-            className="relative shrink-0 cursor-pointer overflow-hidden rounded-[7px] border border-white/15 px-3 py-1 font-sans text-[11px] font-semibold text-[#d4d4dc]"
+            className="relative shrink-0 cursor-pointer overflow-hidden whitespace-nowrap rounded-[7px] border border-white/15 px-2.5 py-1.5 font-sans text-[11px] font-semibold text-[#d4d4dc] sm:px-3 sm:py-1"
           >
             <span
               ref={fillRef}

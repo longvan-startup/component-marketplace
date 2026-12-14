@@ -55,8 +55,8 @@ export function CommandVaultRuntime() {
   }, [])
 
   return (
-    <main ref={sceneRef} className="grid min-h-screen place-items-center bg-[#0c0c0e] p-4 sm:p-8">
-      <div className="w-full max-w-2xl">
+    <main ref={sceneRef} className="grid min-h-screen place-items-center bg-[#0c0c0e] p-2.5 sm:p-8">
+      <div className="w-full min-w-0 max-w-2xl">
         <KineticCommandVault scramble={values.scramble} holdMs={values.holdMs} />
       </div>
     </main>

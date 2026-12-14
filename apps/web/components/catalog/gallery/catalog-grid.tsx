@@ -3,21 +3,23 @@
 /**
  * Interactive zero-latency Catalog Explorer for /components. Keeps header
  * count, category tab counts, tier filter, and live search 100% synchronized
- * from a single server fetch while maintaining uniform gallery card sizing.
+ * from a single server fetch while auto-recovering from transient live outages.
  */
 import type { CatalogCategory } from '@marketplace/shared'
 import { useEffect, useMemo, useRef, useState } from 'react'
 import { CATEGORIES_IN_ORDER } from '../../../features/catalog/catalog-labels'
 import type { ApiMode, CatalogItem } from '../../../features/catalog/catalog-source'
+import { useCatalogRecovery } from '../../../features/catalog/use-catalog-recovery'
 import type { DemoManifest } from '../../../features/demo/demo-manifest'
+import { getDemoManifest } from '../../../features/demo/demo-source'
 import { useMessages } from '../../../i18n/client'
-import { type GsapScopeApi, useGsapScope } from '../../../lib/gsap'
 import { CardBench, GalleryCard } from './catalog-card'
 import {
   deriveCatalogView,
   hiddenOpenItem,
   slideDirection,
   type TierFilter,
+  useCatalogCardMotion,
   useCatalogUrlSync,
 } from './catalog-filter-state'
 import { CatalogFilters } from './catalog-filters'
@@ -46,13 +48,19 @@ export function CatalogGrid({
 }) {
   const messages = useMessages()
   const m = messages.catalog
+  const recovery = useCatalogRecovery({
+    initialItems: items,
+    initialUnavailable: unavailable,
+    sourceMode,
+  })
+  const liveItems = recovery.items
+  const resolveDemo = (slug: string) => demos[slug] ?? getDemoManifest(slug)
   const [query, setQuery] = useState(initialQuery ?? '')
   const [category, setCategory] = useState<CatalogCategory | undefined>(initialCategory)
   const [tier, setTier] = useState<TierFilter>('all')
   const [openSlug, setOpenSlug] = useState(initialOpen)
   const scopeRef = useRef<HTMLDivElement>(null)
   const gridRef = useRef<HTMLUListElement>(null)
-  const gsapRef = useRef<GsapScopeApi['gsap'] | null>(null)
   const dirRef = useRef<1 | -1>(1)
   const prevCatRef = useRef<CatalogCategory | undefined>(initialCategory)
   const prevTierRef = useRef<TierFilter>('all')
@@ -65,58 +73,14 @@ export function CatalogGrid({
   useCatalogUrlSync(query, category, openSlug)
 
   const { visibleItems, counts } = useMemo(
-    () => deriveCatalogView(items, { query, category, tier }),
-    [items, query, category, tier],
+    () => deriveCatalogView(liveItems, { query, category, tier }),
+    [liveItems, query, category, tier],
   )
-
-  useGsapScope(scopeRef, ({ gsap }) => {
-    gsapRef.current = gsap
-    const cards = gridRef.current?.querySelectorAll('[data-gallery-card]')
-    if (!cards?.length) return
-    gsap.fromTo(
-      cards,
-      { y: 14, opacity: 0 },
-      {
-        y: 0,
-        opacity: 1,
-        duration: 0.34,
-        stagger: 0.032,
-        ease: 'power3.out',
-        clearProps: 'transform,opacity',
-      },
-    )
-  })
+  const filterKey = `${category ?? 'all'}|${tier}|${query.trim()}`
+  useCatalogCardMotion(scopeRef, gridRef, filterKey, dirRef)
 
   const closeBench = () => setOpenSlug(undefined)
-  const hiddenOpen = hiddenOpenItem(items, visibleItems, openSlug)
-
-  const filterKey = `${category ?? 'all'}|${tier}|${query.trim()}`
-  const lastAnimatedKeyRef = useRef(filterKey)
-
-  useEffect(() => {
-    if (lastAnimatedKeyRef.current === filterKey) return
-    lastAnimatedKeyRef.current = filterKey
-    const gsap = gsapRef.current
-    const grid = gridRef.current
-    if (!gsap || !grid) return
-    const cards = Array.from(grid.querySelectorAll<HTMLElement>('[data-gallery-card]'))
-    if (!cards.length) return
-    gsap.killTweensOf(cards)
-    gsap.fromTo(
-      cards,
-      { x: dirRef.current * 14, y: 8, scale: 0.97, opacity: 0 },
-      {
-        x: 0,
-        y: 0,
-        scale: 1,
-        opacity: 1,
-        duration: 0.28,
-        stagger: 0.03,
-        ease: 'power3.out',
-        clearProps: 'transform,opacity',
-      },
-    )
-  }, [filterKey])
+  const hiddenOpen = hiddenOpenItem(liveItems, visibleItems, openSlug)
 
   const selectCategory = (next?: CatalogCategory) => {
     dirRef.current = slideDirection(CAT_ORDER, prevCatRef.current, next)
@@ -156,11 +120,18 @@ export function CatalogGrid({
         onTierChange={selectTier}
       />
 
-      {unavailable ? (
+      {recovery.recovering ? (
+        <p
+          role="status"
+          className="rounded-[24px] border border-dashed border-border bg-card p-10 text-center text-sm text-muted-foreground"
+        >
+          {messages.common.loading}
+        </p>
+      ) : recovery.unavailable ? (
         <CatalogNotice
           message={m.unavailable}
           action={messages.common.retry}
-          onAction={() => window.location.reload()}
+          onAction={() => void recovery.retry()}
         />
       ) : visibleItems.length === 0 ? (
         <CatalogNotice
@@ -177,7 +148,7 @@ export function CatalogGrid({
             <li key={item.id} className="min-w-0">
               <GalleryCard
                 item={item}
-                demo={demos[item.slug] ?? null}
+                demo={resolveDemo(item.slug)}
                 sourceMode={sourceMode}
                 open={openSlug === item.slug}
                 onOpen={() => setOpenSlug(item.slug)}
@@ -190,7 +161,7 @@ export function CatalogGrid({
       {hiddenOpen ? (
         <CardBench
           item={hiddenOpen}
-          demo={demos[hiddenOpen.slug] ?? null}
+          demo={resolveDemo(hiddenOpen.slug)}
           sourceMode={sourceMode}
           onClose={closeBench}
         />

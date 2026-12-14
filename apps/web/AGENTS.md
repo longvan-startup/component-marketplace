@@ -137,6 +137,13 @@ Code only counts when it runs fast, light, and clean in production:
 - **Zero idle CPU/GPU burn:** every looping animation (GSAP, canvas, `<video>`) must pause when scrolled off-screen or when `document.hidden` is true — wire GSAP loops through `observeMotion()` (`lib/viewport-motion.ts`) returned from `useGsapScope` so observers and listeners clean up on unmount. Always honor `prefers-reduced-motion`.
 - **Lean compositor & bundle:** avoid stacking `backdrop-blur` across repeated cards/badges, avoid `transition-all` (animate GPU properties `transform`/`opacity` or narrow property lists only), promote moving blurred layers with `will-change-transform`, `lazy()` heavy dialogs/panels, and keep static media in `public/` compressed and lazy-loaded.
 - **Verify on production builds:** validate UI changes against `API_MODE=mock bun run build:web` + `next start` (not dev server alone) with zero console/runtime errors, zero mobile horizontal overflow, and clean `check:lines` parity.
+- **Production iframe & mobile craft guardrails (enforced by `features/craft/craft-runtime-guard.test.ts` and `check:lines`):**
+  - Never use `<form>` or `type="submit"` inside `/runtime/*` components — production `DemoBench` iframes run `sandbox="allow-scripts"` without `allow-forms`. Use `type="button"` + `onKeyDown` (`Enter`).
+  - Every CSS Grid wrapper around a runtime component (`*-runtime.tsx`) must carry `min-w-0` (`w-full min-w-0`), and every flex row with code/truncated text must put `min-w-0 flex-1` on the text container so trailing buttons never clip.
+  - Never trust `scrollWidth <= innerWidth` alone on mobile (`overflow-hidden` masks clipping) — check every interactive control's bounding box against viewport edges at narrow modal-iframe widths (`~312px`–`360px`).
+  - For 3D card flips (`preserve-3d` + `overflow-hidden`), always pair `WebkitBackfaceVisibility: 'hidden'`, `translateZ(1px)`, and a midpoint `opacity`/`visibility` swap so iOS Safari never bleeds the mirrored back/front face through.
+  - Interactive audio demos inside `DemoBench` must keep `allow="autoplay"` on the iframe, call `unlock()` on mount, attach a first-gesture fallback inside the frame for iOS, and never let the audio button mute a browser-suspended `AudioContext`.
+  - Live catalog entrypoints must minimize request fan-out (1 fetch, not per-category bursts), retry transient `0`/`5xx` cold-start failures, and recover client-side if SSR/ISR degraded to `unavailable`.
 
 <!-- BEGIN:nextjs-agent-rules -->
 

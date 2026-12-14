@@ -14,11 +14,17 @@ describe('deriveCatalogView', () => {
       'split-flap',
       'market-candle-chart',
       'metallic-card',
+      'sand-earth-globe',
+      'glyph-morph-cube',
+      'still-pond-ripple',
+      'fluid-ink-ribbon',
+      'rotary-knob',
+      'live-order-book',
     ])
     expect(view.counts).toEqual({
-      all: 7,
-      animation: 4,
-      'react-component': 2,
+      all: 13,
+      animation: 8,
+      'react-component': 4,
       tool: 1,
     })
   })
@@ -29,11 +35,17 @@ describe('deriveCatalogView', () => {
       tier: 'free',
       category: 'react-component',
     })
-    expect(view.visibleItems.map((i) => i.slug)).toEqual(['stacked-bars'])
+    expect(view.visibleItems.map((i) => i.slug)).toEqual([
+      'stacked-bars',
+      'kinetic-otp-vault',
+      'tactile-controls',
+      'sculpted-buttons',
+      'hold-to-confirm',
+    ])
     expect(view.counts).toEqual({
-      all: 4,
-      animation: 2,
-      'react-component': 1,
+      all: 10,
+      animation: 4,
+      'react-component': 5,
       tool: 1,
     })
   })

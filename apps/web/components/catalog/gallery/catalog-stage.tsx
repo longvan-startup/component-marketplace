@@ -26,6 +26,11 @@ import {
   MarketCandlePreview,
   MetallicCardPreview,
 } from './catalog-stage-pro-previews'
+import {
+  WAVE1_STAGE_SLUGS,
+  Wave1StagePreview,
+  type Wave1StageSlug,
+} from './catalog-stage-wave1-previews'
 
 const KNOWN_STAGE_SLUGS = [
   'glass-bubble',
@@ -39,11 +44,17 @@ const KNOWN_STAGE_SLUGS = [
   'split-flap',
   'market-candle-chart',
   'metallic-card',
+  ...WAVE1_STAGE_SLUGS,
 ] as const
 
 export type StageKind = (typeof KNOWN_STAGE_SLUGS)[number] | 'generic'
 
 const STAGE_SET = new Set<string>(KNOWN_STAGE_SLUGS)
+const WAVE1_SET = new Set<string>(WAVE1_STAGE_SLUGS)
+
+export function isWave1Stage(kind: StageKind): kind is Wave1StageSlug {
+  return WAVE1_SET.has(kind)
+}
 
 /** Maps a component slug to its dedicated stage poster, or `'generic'` for
  * components without a custom poster so unknown slugs never impersonate
@@ -140,6 +151,8 @@ export function CatalogStage({
           <MarketCandlePreview />
         ) : kind === 'metallic-card' ? (
           <MetallicCardPreview />
+        ) : isWave1Stage(kind) ? (
+          <Wave1StagePreview slug={kind} />
         ) : (
           <GenericStagePreview item={item} />
         )}

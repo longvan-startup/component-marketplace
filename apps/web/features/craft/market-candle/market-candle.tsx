@@ -102,7 +102,7 @@ export function MarketCandleChart({
     <section
       ref={sectionRef}
       aria-label={m.chartLabel}
-      className="flex w-full select-none flex-col gap-3 rounded-[20px] border border-white/10 bg-[#0e1013] p-4 text-[#f4f4f6] shadow-[0_18px_42px_rgba(0,0,0,0.45)] sm:p-5"
+      className="flex w-full select-none flex-col gap-3 rounded-[20px] border border-white/10 bg-[#0e1013] p-3 text-[#f4f4f6] shadow-[0_18px_42px_rgba(0,0,0,0.45)] sm:p-5"
     >
       <MarketCandleHeader
         copy={m}

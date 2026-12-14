@@ -77,8 +77,8 @@ export function MetallicCardRuntime() {
   }, [])
 
   return (
-    <main ref={sceneRef} className="grid min-h-screen place-items-center bg-[#0d0e11] p-4 sm:p-8">
-      <div className="w-full max-w-xl">
+    <main ref={sceneRef} className="grid min-h-screen place-items-center bg-[#0d0e11] p-2.5 sm:p-8">
+      <div className="w-full min-w-0 max-w-xl">
         <MetallicIdentityCard tilt={values.tilt} sheen={values.sheen} />
       </div>
     </main>

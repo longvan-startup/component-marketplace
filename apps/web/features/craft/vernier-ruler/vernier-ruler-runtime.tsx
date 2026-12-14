@@ -39,8 +39,8 @@ export function VernierRulerRuntime() {
   }, [])
 
   return (
-    <main ref={sceneRef} className="grid min-h-screen place-items-center bg-[#dfddd6] p-4 sm:p-8">
-      <div className="w-full max-w-2xl">
+    <main ref={sceneRef} className="grid min-h-screen place-items-center bg-[#dfddd6] p-2.5 sm:p-8">
+      <div className="w-full min-w-0 max-w-2xl">
         <TactileVernierRuler friction={values.friction} magnify={values.magnify} />
       </div>
     </main>

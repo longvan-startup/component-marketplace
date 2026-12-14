@@ -11,6 +11,7 @@ export function VinylDeckInfo({
   album,
   playing,
   soundOn,
+  audioRunning,
   labels,
   eqRef,
   onTogglePlay,
@@ -19,43 +20,61 @@ export function VinylDeckInfo({
   album: VinylAlbum
   playing: boolean
   soundOn: boolean
-  labels: { pauseNeedle: string; dropNeedle: string; soundOn: string; soundOff: string }
+  audioRunning: boolean
+  labels: {
+    pauseNeedle: string
+    dropNeedle: string
+    soundOn: string
+    soundOff: string
+    tapAudio: string
+  }
   eqRef: RefObject<HTMLDivElement | null>
   onTogglePlay: () => void
   onToggleSound: () => void
 }) {
+  const needsTap = soundOn && playing && !audioRunning
+  const soundLabel = !soundOn ? labels.soundOff : needsTap ? labels.tapAudio : labels.soundOn
+
   return (
-    <div className="min-w-[210px] max-w-[290px]">
-      <p className="font-mono text-[10.5px] uppercase tracking-[0.12em] text-[#78736a]">
-        {album.side}
-      </p>
-      <h2 className="mt-1 text-2xl font-bold tracking-tight text-[#161513]">{album.name}</h2>
-      <p className="mt-0.5 text-[13px] text-[#5c5850]">{album.artist}</p>
-      <div className="mt-4 flex flex-wrap items-center gap-2.5">
+    <div className="w-full min-w-0 max-w-[300px] sm:w-auto sm:min-w-[230px]">
+      <div className="flex items-center justify-between gap-2">
+        <p className="truncate font-mono text-[10px] uppercase tracking-[0.12em] text-[#78736a] sm:text-[10.5px]">
+          {album.side}
+        </p>
+        <div ref={eqRef} aria-hidden="true" className="flex h-4 shrink-0 items-end gap-[3px]">
+          {EQ_KEYS.map((key) => (
+            <span key={key} className="block h-1 w-[2.5px] rounded-full bg-[#1c1b19]" />
+          ))}
+        </div>
+      </div>
+      <h2 className="mt-1 truncate text-xl font-bold tracking-tight text-[#161513] sm:text-2xl">
+        {album.name}
+      </h2>
+      <p className="mt-0.5 truncate text-[12.5px] text-[#5c5850] sm:text-[13px]">{album.artist}</p>
+      <div className="mt-3.5 flex flex-wrap items-center gap-2 sm:mt-4 sm:gap-2.5">
         <button
           type="button"
           onClick={onTogglePlay}
-          className="inline-flex h-9 cursor-pointer items-center rounded-full bg-[#1c1b19] px-4 text-xs font-semibold text-[#f3efe6] transition-[background-color,transform] duration-150 hover:bg-[#33312d] active:scale-[0.97]"
+          className="inline-flex h-9 cursor-pointer items-center whitespace-nowrap rounded-full bg-[#1c1b19] px-3.5 text-xs font-semibold text-[#f3efe6] transition-[background-color,transform] duration-150 hover:bg-[#33312d] active:scale-[0.97] sm:px-4"
         >
           {playing ? labels.pauseNeedle : labels.dropNeedle}
         </button>
         <button
           type="button"
+          data-vinyl-audio=""
           onClick={onToggleSound}
-          aria-pressed={soundOn}
-          className={`inline-flex h-9 cursor-pointer items-center rounded-full border px-3.5 text-xs font-semibold transition-[background-color,transform] duration-150 active:scale-[0.97] ${
+          aria-pressed={soundOn && audioRunning}
+          className={`inline-flex h-9 cursor-pointer items-center gap-1.5 whitespace-nowrap rounded-full border px-3 text-xs font-semibold transition-[background-color,transform] duration-150 active:scale-[0.97] sm:px-3.5 ${
             soundOn
               ? 'border-[#1c1b19]/25 bg-[#e7e3da] text-[#1c1b19] hover:bg-[#ded9ce]'
               : 'border-black/12 bg-transparent text-[#78736a] hover:bg-black/[0.04]'
           }`}
         >
-          {soundOn ? labels.soundOn : labels.soundOff}
+          {needsTap ? (
+            <span aria-hidden="true" className="size-1.5 rounded-full bg-[#c84b31]" />
+          ) : null}
+          {soundLabel}
         </button>
-        <div ref={eqRef} aria-hidden="true" className="flex h-4 items-end gap-[3px] pl-1">
-          {EQ_KEYS.map((key) => (
-            <span key={key} className="block h-1 w-[2.5px] rounded-full bg-[#1c1b19]" />
-          ))}
-        </div>
       </div>
     </div>
   )
@@ -73,9 +92,9 @@ export function VinylPlatter({
   swapping?: boolean
 }) {
   return (
-    <div className="relative flex size-[204px] items-center justify-center rounded-[22px] border border-black/10 bg-linear-to-br from-[#e7e3da] to-[#d9d4c9] shadow-[inset_0_1px_0_rgba(255,255,255,0.85),0_14px_30px_rgba(28,27,25,0.14)]">
+    <div className="relative flex size-[156px] shrink-0 items-center justify-center rounded-[20px] border border-black/10 bg-linear-to-br from-[#e7e3da] to-[#d9d4c9] shadow-[inset_0_1px_0_rgba(255,255,255,0.85),0_14px_30px_rgba(28,27,25,0.14)] sm:size-[204px] sm:rounded-[22px]">
       <div
-        className={`relative flex size-[158px] items-center justify-center rounded-full bg-[#141414] shadow-[0_6px_18px_rgba(0,0,0,0.28),inset_0_0_0_2px_#2b2b2b] transition-[transform,opacity] duration-250 ease-out ${
+        className={`relative flex size-[120px] items-center justify-center rounded-full bg-[#141414] shadow-[0_6px_18px_rgba(0,0,0,0.28),inset_0_0_0_2px_#2b2b2b] transition-[transform,opacity] duration-250 ease-out sm:size-[158px] ${
           swapping ? 'scale-[0.93] opacity-75' : 'scale-100 opacity-100'
         }`}
       >
@@ -88,18 +107,18 @@ export function VinylPlatter({
           }}
         />
         <span
-          className="relative z-10 grid size-[52px] place-items-center rounded-full shadow-[inset_0_0_0_2px_rgba(0,0,0,0.16)] transition-colors duration-300"
+          className="relative z-10 grid size-[40px] place-items-center rounded-full shadow-[inset_0_0_0_2px_rgba(0,0,0,0.16)] transition-colors duration-300 sm:size-[52px]"
           style={{ backgroundColor: coreColor }}
         >
-          <span className="size-2.5 rounded-full bg-[#e7e3da] shadow-inner" />
+          <span className="size-2 rounded-full bg-[#e7e3da] shadow-inner sm:size-2.5" />
         </span>
       </div>
-      <div className="absolute right-4 top-4 z-20 size-6 rounded-full bg-linear-to-br from-[#c6c1b7] to-[#9c978d] shadow-md">
+      <div className="absolute right-3 top-3 z-20 size-5 rounded-full bg-linear-to-br from-[#c6c1b7] to-[#9c978d] shadow-md sm:right-4 sm:top-4 sm:size-6">
         <div
-          className="absolute left-[11px] top-3 h-[108px] w-[3px] origin-top rounded-full bg-linear-to-r from-[#b8b4ab] via-[#f4f2ec] to-[#8f8b83] transition-transform duration-500 ease-out"
+          className="absolute left-[9px] top-2.5 h-[82px] w-[2.5px] origin-top rounded-full bg-linear-to-r from-[#b8b4ab] via-[#f4f2ec] to-[#8f8b83] transition-transform duration-500 ease-out sm:left-[11px] sm:top-3 sm:h-[108px] sm:w-[3px]"
           style={{ transform: playing ? 'rotate(22deg)' : 'rotate(-16deg)' }}
         >
-          <span className="absolute -bottom-1.5 -left-1 block h-4 w-[11px] rotate-16 rounded-[2px] bg-[#1d1c1a]" />
+          <span className="absolute -bottom-1 -left-1 block h-3.5 w-[9px] rotate-16 rounded-[2px] bg-[#1d1c1a] sm:-bottom-1.5 sm:h-4 sm:w-[11px]" />
         </div>
       </div>
     </div>
@@ -116,7 +135,7 @@ export function VinylSleeveShelf({
   onSelect: (index: number) => void
 }) {
   return (
-    <div className="mx-auto grid max-w-[600px] grid-cols-2 gap-4 border-t border-black/12 pt-5 sm:grid-cols-4">
+    <div className="mx-auto grid max-w-[600px] grid-cols-2 gap-3 border-t border-black/12 pt-4 sm:grid-cols-4 sm:gap-4 sm:pt-5">
       {VINYL_ALBUMS.map((album, idx) => {
         const isCurrent = idx === selected
         return (
@@ -127,11 +146,11 @@ export function VinylSleeveShelf({
             aria-label={selectLabel(album.name)}
             aria-pressed={isCurrent}
             onClick={() => onSelect(idx)}
-            className="group relative cursor-pointer pt-5 text-left focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#1c1b19] focus-visible:ring-offset-2 focus-visible:ring-offset-[#f3efe6]"
+            className="group relative cursor-pointer pt-4 text-left focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#1c1b19] focus-visible:ring-offset-2 focus-visible:ring-offset-[#f3efe6] sm:pt-5"
           >
             <span
               aria-hidden="true"
-              className={`absolute left-1/2 top-5 aspect-square w-[78%] -translate-x-1/2 rounded-full shadow-md transition-transform duration-300 ease-out ${
+              className={`absolute left-1/2 top-4 aspect-square w-[78%] -translate-x-1/2 rounded-full shadow-md transition-transform duration-300 ease-out sm:top-5 ${
                 isCurrent
                   ? 'translate-y-[var(--sleeve-lift)]'
                   : 'translate-y-0 group-hover:translate-y-[var(--sleeve-lift)]'
@@ -147,7 +166,7 @@ export function VinylSleeveShelf({
             >
               <VinylAlbumArt art={album.art} />
             </span>
-            <span className="mt-2 block truncate text-xs font-bold text-[#1c1b19]">
+            <span className="mt-1.5 block truncate text-xs font-bold text-[#1c1b19] sm:mt-2">
               {album.name}
             </span>
             <span className="block font-mono text-[10px] text-[#78736a]">{album.year}</span>

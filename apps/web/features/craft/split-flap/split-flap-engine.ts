@@ -37,3 +37,35 @@ export function planFlapSequence(
   seq.push(target)
   return seq
 }
+
+export interface FlapTileState {
+  current: string
+  next: string
+  flipping: boolean
+}
+
+export function createEmptyFlapRow(): FlapTileState[] {
+  return Array.from({ length: FLAP_COLUMNS }, () => ({ current: ' ', next: ' ', flipping: false }))
+}
+
+export function patchFlapTile(
+  prev: [FlapTileState[], FlapTileState[]],
+  r: number,
+  c: number,
+  nextTile: (cur: FlapTileState) => FlapTileState,
+): [FlapTileState[], FlapTileState[]] {
+  const copy: [FlapTileState[], FlapTileState[]] = [[...prev[0]], [...prev[1]]]
+  const rowTarget = copy[r]
+  const prevTile = rowTarget?.[c]
+  if (!rowTarget || !prevTile) return prev
+  rowTarget[c] = nextTile(prevTile)
+  return copy
+}
+
+/** Splits custom input across both board rows so short inputs keep a status row. */
+export function splitCustomFlapRows(raw: string): [string, string] {
+  const clean = raw.trim() || 'HELLO LUVA'
+  if (clean.length <= FLAP_COLUMNS) return [clean, 'CUSTOM FLIP']
+  const row1 = clean.slice(FLAP_COLUMNS).trim()
+  return [clean.slice(0, FLAP_COLUMNS), row1 || 'CUSTOM FLIP']
+}
