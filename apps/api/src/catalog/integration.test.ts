@@ -500,6 +500,28 @@ describeIntegration('catalog endpoints (integration, requires TEST_DATABASE_URL)
     expect(apiErrorSchema.parse(body).code).toBe('UNAUTHENTICATED')
   })
 
+  test('GET /r/hero-section.json increments installCount and GET /components?sort=popular orders by it', async () => {
+    const before = await get('/components/hero-section')
+    expect(before.status).toBe(200)
+    const beforeCount = (before.body as { item: { installCount?: number } }).item.installCount ?? 0
+
+    const dl = await get('/r/hero-section.json')
+    expect(dl.status).toBe(200)
+
+    // Non-blocking increment completes quickly; verify on subsequent read
+    await new Promise((resolve) => setTimeout(resolve, 50))
+    const after = await get('/components/hero-section')
+    expect(after.status).toBe(200)
+    expect((after.body as { item: { installCount?: number } }).item.installCount).toBe(
+      beforeCount + 1,
+    )
+
+    const popular = await get('/components?sort=popular')
+    expect(popular.status).toBe(200)
+    const items = (popular.body as { items: Array<{ slug: string }> }).items
+    expect(items[0]?.slug).toBe('hero-section')
+  })
+
   test('GET /llms.txt → lists published components and excludes drafts', async () => {
     const response = await fetch(`${baseUrl}/llms.txt`)
     expect(response.status).toBe(200)

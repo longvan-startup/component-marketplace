@@ -19,6 +19,14 @@ describe('parseListRequest', () => {
     })
   })
 
+  test('accepts sort=popular', () => {
+    expect(parseListRequest({ sort: 'popular' })).toEqual({
+      sort: 'popular',
+      page: 1,
+      pageSize: 12,
+    })
+  })
+
   test('string query values are coerced per shared schema', () => {
     const request = parseListRequest({
       q: '  hero  ',

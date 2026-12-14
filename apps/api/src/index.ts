@@ -61,7 +61,12 @@ import {
 } from './catalog/admin-requests'
 import { parseShadcnSlugMdParam, toComponentMarkdown, toLlmsTxt } from './catalog/llms-adapter'
 import { toCatalogComponent } from './catalog/mapper'
-import { getComponentBySlug, getRegistryReleaseByVersion, listComponents } from './catalog/queries'
+import {
+  getComponentBySlug,
+  getRegistryReleaseByVersion,
+  incrementComponentInstallCount,
+  listComponents,
+} from './catalog/queries'
 import { RegistryReleaseIntegrityError, readVerifiedRegistryRelease } from './catalog/registry'
 import { resolveRegistryRoot } from './catalog/registry-root'
 import { parseListRequest, parseRegistryVersionQuery, parseSlugParam } from './catalog/requests'
@@ -401,6 +406,7 @@ export function createServer(options: ServerOptions = {}) {
         checksums: verified.checksums,
       },
     })
+    void incrementComponentInstallCount(requireDb(), row.id)
     res.status(200).json(response)
   })
 
@@ -463,6 +469,7 @@ export function createServer(options: ServerOptions = {}) {
       slug,
       requestedVersion,
     )
+    void incrementComponentInstallCount(requireDb(), row.id)
     res.status(200).json(
       toShadcnRegistryItem({
         slug: row.slug,
