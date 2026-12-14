@@ -41,6 +41,7 @@ describe('toCatalogComponent', () => {
       price: null,
       requiresPaymentForUpdate: false,
       accessTier: 'free',
+      installCount: 0,
     })
   })
 
@@ -97,6 +98,7 @@ describe('toCatalogComponent', () => {
         'category',
         'description',
         'id',
+        'installCount',
         'isPublished',
         'latestVersion',
         'name',
@@ -107,5 +109,10 @@ describe('toCatalogComponent', () => {
         'tags',
       ].sort(),
     )
+  })
+
+  test('maps installCount from DB row and defaults to 0 when omitted', () => {
+    expect(toCatalogComponent(BASE_ROW).installCount).toBe(0)
+    expect(toCatalogComponent({ ...BASE_ROW, installCount: 42 }).installCount).toBe(42)
   })
 })

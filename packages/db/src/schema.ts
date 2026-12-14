@@ -122,6 +122,7 @@ export const components = pgTable(
     requiresPaymentForUpdate: boolean('requires_payment_for_update').notNull().default(false),
     // Membership label. Independent of the legacy price columns.
     accessTier: componentAccessTier('access_tier').notNull().default('free'),
+    installCount: integer('install_count').notNull().default(0),
     authorId: uuid('author_id').references(() => users.id, { onDelete: 'set null' }),
     createdAt: timestamp('created_at', { withTimezone: true }).notNull().defaultNow(),
     updatedAt: timestamp('updated_at', { withTimezone: true }).notNull().defaultNow(),
@@ -162,6 +163,7 @@ export const components = pgTable(
       'components_paid_update_price_check',
       sql`NOT ${table.requiresPaymentForUpdate} OR ${table.priceAmountMinor} > 0`,
     ),
+    check('components_install_count_check', sql`${table.installCount} >= 0`),
   ],
 )
 

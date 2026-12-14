@@ -31,7 +31,7 @@ export const catalogSlugSchema = z
   .regex(/^[a-z0-9]+(?:-[a-z0-9]+)*$/, 'slug must be kebab-case')
 
 export const catalogCategorySchema = z.enum(['animation', 'react-component', 'tool'])
-export const catalogSortSchema = z.enum(['newest', 'name'])
+export const catalogSortSchema = z.enum(['newest', 'name', 'popular'])
 
 /** Public display name from the author's profile. */
 const authorDisplayNameSchema = z.string().min(1).max(100)
@@ -71,6 +71,8 @@ export const componentSchema = z
     requiresPaymentForUpdate: z.boolean().optional(),
     /** Optional during the additive rollout; the API always emits it. */
     accessTier: componentAccessTierSchema.optional(),
+    /** Total verified registry downloads; additive field. */
+    installCount: z.number().int().nonnegative().optional(),
   })
   .superRefine((component, context) => {
     if (

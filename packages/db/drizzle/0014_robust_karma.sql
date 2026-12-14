@@ -1,0 +1,2 @@
+ALTER TABLE "components" ADD COLUMN "install_count" integer DEFAULT 0 NOT NULL;--> statement-breakpoint
+ALTER TABLE "components" ADD CONSTRAINT "components_install_count_check" CHECK ("components"."install_count" >= 0);
