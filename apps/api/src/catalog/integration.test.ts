@@ -500,6 +500,41 @@ describeIntegration('catalog endpoints (integration, requires TEST_DATABASE_URL)
     expect(apiErrorSchema.parse(body).code).toBe('UNAUTHENTICATED')
   })
 
+  test('GET /llms.txt → lists published components and excludes drafts', async () => {
+    const response = await fetch(`${baseUrl}/llms.txt`)
+    expect(response.status).toBe(200)
+    expect(response.headers.get('content-type')).toContain('text/plain')
+    const text = await response.text()
+    expect(text).toContain('# Luva UI')
+    expect(text).toContain('/r/hero-section.md')
+    expect(text).toContain('/r/giant-tooltip.md')
+    expect(text).not.toContain('hidden-draft')
+  })
+
+  test('GET /r/hero-section.md → returns markdown with install command and free source', async () => {
+    const response = await fetch(`${baseUrl}/r/hero-section.md`)
+    expect(response.status).toBe(200)
+    expect(response.headers.get('content-type')).toContain('text/markdown')
+    const md = await response.text()
+    expect(md).toContain('npx shadcn@latest add')
+    expect(md).toContain('hero-section.json')
+    expect(md).toContain(HERO_SOURCE)
+  })
+
+  test('GET /r/giant-tooltip.md → returns Pro metadata without leaking source code', async () => {
+    const response = await fetch(`${baseUrl}/r/giant-tooltip.md`)
+    expect(response.status).toBe(200)
+    const md = await response.text()
+    expect(md).toContain('**Pro** component')
+    expect(md).not.toContain('PRO_SOURCE_MUST_NOT_BE_EXPOSED')
+  })
+
+  test('GET /r/hidden-draft.md → returns 404 NOT_FOUND', async () => {
+    const { status, body } = await get('/r/hidden-draft.md')
+    expect(status).toBe(404)
+    expect(apiErrorSchema.parse(body).code).toBe('NOT_FOUND')
+  })
+
   test('signup returns full user contract (role dropped, no session) while unverified; session arrives after verify+signin', async () => {
     const email = `auth-${crypto.randomUUID()}@test.local`
     const password = 'correct-horse-auth-test'
