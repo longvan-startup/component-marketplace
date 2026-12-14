@@ -526,7 +526,7 @@ describeIntegration('catalog endpoints (integration, requires TEST_DATABASE_URL)
     expect(response.status).toBe(200)
     const md = await response.text()
     expect(md).toContain('**Pro** component')
-    expect(md).not.toContain(PRO_SOURCE)
+    expect(md).not.toContain('PRO_SOURCE_MUST_NOT_BE_EXPOSED')
   })
 
   test('GET /r/hidden-draft.md → returns 404 NOT_FOUND', async () => {
