@@ -13,18 +13,19 @@ Chốt ràng buộc thiết kế và kiến trúc frontend để các trang mớ
 
 Trang và component chính trên `main`:
 
-| Khu vực | File | Ghi chú |
-|---|---|---|
-| Trang chủ | `app/(site)/page.tsx` | `FeaturedCard` định nghĩa trong file, hardcode `rounded-[16px] bg-muted` **[có trong code]** |
-| Catalog | `app/(site)/components/page.tsx` | Dùng `ComponentCard`, có filter category **[có trong code]** |
-| Chi tiết | `app/(site)/components/[slug]/page.tsx` | Badge category hiển thị raw `item.category` **[có trong code]** |
-| Card catalog | `components/catalog/component-card.tsx` | Có version, summary, badge "preview" cho bản nháp **[có trong code]** |
-| Demo trên card | `components/catalog/demo/demo-preview.tsx` | Client island: iframe lazy, tối đa 4 demo sống **[có trong code, #192]** |
-| Popup demo | `components/catalog/demo/demo-bench.tsx` | Client island, mở và đóng bằng GSAP qua `useGsapScope` **[có trong code, #194 và #223]** |
-| Primitive | `components/ui/` | `Card`, `Badge`, `Chip`, `Button`, `Input`, `Field`, `NavLink` **[có trong code]** |
-| Skeleton | `components/catalog/catalog-skeleton.tsx` | Hình dạng không khớp card nào **[có trong code]** |
+| Khu vực        | File                                       | Ghi chú                                                                                      |
+| -------------- | ------------------------------------------ | -------------------------------------------------------------------------------------------- |
+| Trang chủ      | `app/(site)/page.tsx`                      | `FeaturedCard` định nghĩa trong file, hardcode `rounded-[16px] bg-muted` **[có trong code]** |
+| Catalog        | `app/(site)/components/page.tsx`           | Dùng `ComponentCard`, có filter category **[có trong code]**                                 |
+| Chi tiết       | `app/(site)/components/[slug]/page.tsx`    | Badge category hiển thị raw `item.category` **[có trong code]**                              |
+| Card catalog   | `components/catalog/component-card.tsx`    | Có version, summary, badge "preview" cho bản nháp **[có trong code]**                        |
+| Demo trên card | `components/catalog/demo/demo-preview.tsx` | Client island: iframe lazy, tối đa 4 demo sống **[có trong code, #192]**                     |
+| Popup demo     | `components/catalog/demo/demo-bench.tsx`   | Client island, mở và đóng bằng GSAP qua `useGsapScope` **[có trong code, #194 và #223]**     |
+| Primitive      | `components/ui/`                           | `Card`, `Badge`, `Chip`, `Button`, `Input`, `Field`, `NavLink` **[có trong code]**           |
+| Skeleton       | `components/catalog/catalog-skeleton.tsx`  | Hình dạng không khớp card nào **[có trong code]**                                            |
 
 Các chỗ trùng lặp và không thống nhất, còn trên `main`:
+
 - Nhãn category và tier lặp ở ba nơi: trang chủ dùng "Animation / React component / Công cụ" viết hoa, `ComponentCard` dùng chữ thường, trang chi tiết dùng raw `item.category` **[có trong code]**.
 - Badge category: `animation` là accent ở catalog, neutral ở trang chủ **[có trong code]**.
 - `Card` có prop `interactive` nhưng không component nào dùng **[có trong code]**.
@@ -40,22 +41,22 @@ Ghi chú: một commit gom nhãn (`85af99f`, PR #196) đã đóng và chưa vào
 
 ## 4. Ràng buộc thiết kế (theo hạng mục của issue)
 
-| Hạng mục | Trạng thái | Ghi chú |
-|---|---|---|
-| Token màu, radius, border | [có trong code] | `globals.css` `@theme`. `rounded-card` = 1rem |
-| Typography | [có trong code] | Inter qua `layout.tsx` |
-| Spacing | [có một phần] | Card `p-5`, FeaturedCard `px-4 pb-4 pt-3.5`. Chưa thống nhất **[đề xuất]** |
-| Responsive | [có trong code] | Catalog 1/2/3 cột; trang chủ 1/2/4 cột |
-| Focus | [có trong code] | `focus-visible:ring-2 ring-ring` |
-| Keyboard | [có một phần] | Link và nút focus được. Popup có focus trap và Esc |
-| Touch target | [có một phần] | `ComponentCard` có `min-h-11` ở tên. FeaturedCard và nút demo chưa **[đề xuất]**: 44 px tối thiểu |
-| Contrast | [chưa đo] | `muted-foreground` trên `card` và `muted`. **[đề xuất]** kiểm WCAG AA 4.5:1 bằng công cụ |
-| Reduced motion | [có trong code] | Popup và demo. Skeleton chưa **[đề xuất]** |
-| Loading | [có một phần] | Skeleton có nhưng không khớp card |
-| Empty | [có trong code] | "0 results", "No components match this query yet" |
-| Error | [có trong code] | "Catalog tạm thời chưa tải được" |
-| Disabled | [chưa có nguồn] | Card chưa định nghĩa trạng thái này |
-| Ngôn ngữ giao diện | [có nguồn: owner] | Mọi nhãn người dùng thấy là tiếng Việt |
+| Hạng mục                  | Trạng thái        | Ghi chú                                                                                           |
+| ------------------------- | ----------------- | ------------------------------------------------------------------------------------------------- |
+| Token màu, radius, border | [có trong code]   | `globals.css` `@theme`. `rounded-card` = 1rem                                                     |
+| Typography                | [có trong code]   | Inter qua `layout.tsx`                                                                            |
+| Spacing                   | [có một phần]     | Card `p-5`, FeaturedCard `px-4 pb-4 pt-3.5`. Chưa thống nhất **[đề xuất]**                        |
+| Responsive                | [có trong code]   | Catalog 1/2/3 cột; trang chủ 1/2/4 cột                                                            |
+| Focus                     | [có trong code]   | `focus-visible:ring-2 ring-ring`                                                                  |
+| Keyboard                  | [có một phần]     | Link và nút focus được. Popup có focus trap và Esc                                                |
+| Touch target              | [có một phần]     | `ComponentCard` có `min-h-11` ở tên. FeaturedCard và nút demo chưa **[đề xuất]**: 44 px tối thiểu |
+| Contrast                  | [chưa đo]         | `muted-foreground` trên `card` và `muted`. **[đề xuất]** kiểm WCAG AA 4.5:1 bằng công cụ          |
+| Reduced motion            | [có trong code]   | Popup và demo. Skeleton chưa **[đề xuất]**                                                        |
+| Loading                   | [có một phần]     | Skeleton có nhưng không khớp card                                                                 |
+| Empty                     | [có trong code]   | "0 results", "No components match this query yet"                                                 |
+| Error                     | [có trong code]   | "Catalog tạm thời chưa tải được"                                                                  |
+| Disabled                  | [chưa có nguồn]   | Card chưa định nghĩa trạng thái này                                                               |
+| Ngôn ngữ giao diện        | [có nguồn: owner] | Mọi nhãn người dùng thấy là tiếng Việt                                                            |
 
 ## 5. Kiến trúc
 
@@ -88,28 +89,30 @@ Ghi chú: một commit gom nhãn (`85af99f`, PR #196) đã đóng và chưa vào
 
 ## 6. Phần việc và thứ tự PR
 
-| Phần | Nội dung | Trạng thái | Ai quyết |
-|---|---|---|---|
-| Phần 1 | Demo sống trên card và popup | Đã merge (#192) | Owner |
-| Phần 2 | Popup: hoạt ảnh, đóng bằng bấm ngoài, nhãn tiếng Việt, kích thước | Đã merge (#194) | Owner |
-| Phần 2b | Popup chuyển sang GSAP | Đã merge (#223) | Owner |
-| Phần 2c | Quy tắc web-conventions khớp bảng skill | Đã merge (#222) | Owner |
-| Phần 3 | Gom nhãn category, tier, trạng thái vào một module | Chưa merge. Commit `85af99f` còn trong lịch sử cục bộ | Đã chốt: viết hoa chữ cái đầu; chờ làm | Owner (đã quyết) |
-| Phần 4 | Skeleton khớp card đã chọn | Chưa làm | Chờ Phần 5 |
-| Phần 5 | Chốt card chuẩn: thumbnail, version, summary, tác giả, bản nháp | Đã chốt: card gọn, khung demo lớn hơn; chờ làm | Owner (đã quyết) |
-| Phần 6 | Contract demo manifest và knob schema trong `packages/shared` | Chưa làm | **Long** review |
-| Phần 7 | Origin riêng cho demo, pipeline bundle, CSP | Chưa làm | **Long** |
-| Phần 8 | Đo hiệu năng trên production | Chưa làm | Cần deploy từ `main` |
+| Phần    | Nội dung                                                          | Trạng thái                                            | Ai quyết                               |
+| ------- | ----------------------------------------------------------------- | ----------------------------------------------------- | -------------------------------------- |
+| Phần 1  | Demo sống trên card và popup                                      | Đã merge (#192)                                       | Owner                                  |
+| Phần 2  | Popup: hoạt ảnh, đóng bằng bấm ngoài, nhãn tiếng Việt, kích thước | Đã merge (#194)                                       | Owner                                  |
+| Phần 2b | Popup chuyển sang GSAP                                            | Đã merge (#223)                                       | Owner                                  |
+| Phần 2c | Quy tắc web-conventions khớp bảng skill                           | Đã merge (#222)                                       | Owner                                  |
+| Phần 3  | Gom nhãn category, tier, trạng thái vào một module                | Chưa merge. Commit `85af99f` còn trong lịch sử cục bộ | Đã chốt: viết hoa chữ cái đầu; chờ làm | Owner (đã quyết) |
+| Phần 4  | Skeleton khớp card đã chọn                                        | Chưa làm                                              | Chờ Phần 5                             |
+| Phần 5  | Chốt card chuẩn: thumbnail, version, summary, tác giả, bản nháp   | Đã chốt: card gọn, khung demo lớn hơn; chờ làm        | Owner (đã quyết)                       |
+| Phần 6  | Contract demo manifest và knob schema trong `packages/shared`     | Chưa làm                                              | **Long** review                        |
+| Phần 7  | Origin riêng cho demo, pipeline bundle, CSP                       | Chưa làm                                              | **Long**                               |
+| Phần 8  | Đo hiệu năng trên production                                      | Chưa làm                                              | Cần deploy từ `main`                   |
 
 ## 7. Tiêu chí hoàn thành và kiểm chứng
 
 Cho từng lát, PR phải có:
+
 - `bun run verify` PASS. Nếu chạy trên Windows có lỗi cài đặt của `apps/mobile` thì ghi rõ và xác nhận bằng CI Linux.
 - Ảnh hoặc số đo trước và sau trên cùng viewport 1280 px và 375 px cho thay đổi giao diện.
 - Kiểm tra bàn phím: Tab, Enter, Esc trên điều khiển mới.
 - Đối chiếu từng acceptance criterion với code và test. CI xanh không thay bước này.
 
 Ngân sách hiệu năng (đề xuất, chưa đo):
+
 - Không mount iframe demo nào ngoài viewport.
 - Tối đa 4 iframe sống cùng lúc.
 - CLS = 0 trên card.
@@ -152,18 +155,18 @@ Phần này bao phủ toàn bộ `apps/web`, không chỉ card. Dữ liệu lấ
 
 ### 12.1 Trang
 
-| Trang | Đường dẫn | Ghi chú |
-|---|---|---|
-| Trang chủ | `/` | Có loading, không có `error.tsx` |
-| Catalog | `/components` | Có `loading.tsx` |
-| Chi tiết component | `/components/[slug]` | Có `loading.tsx`; slug không tồn tại gọi `notFound()` |
-| Đăng nhập | `/login` | Không có loading riêng |
-| Đăng ký | `/register` | Không có loading riêng |
-| Quên mật khẩu | `/forgot-password` | Không có loading riêng |
-| Đặt lại mật khẩu | `/reset-password` | Không có loading riêng |
-| Xác minh email | `/verify-email`, `/verify-email/success` | Không có loading riêng |
-| Bảng giá | `/pricing` | Không có loading riêng |
-| Bảo mật tài khoản | `/account/security` | Không có loading riêng |
+| Trang              | Đường dẫn                                | Ghi chú                                               |
+| ------------------ | ---------------------------------------- | ----------------------------------------------------- |
+| Trang chủ          | `/`                                      | Có loading, không có `error.tsx`                      |
+| Catalog            | `/components`                            | Có `loading.tsx`                                      |
+| Chi tiết component | `/components/[slug]`                     | Có `loading.tsx`; slug không tồn tại gọi `notFound()` |
+| Đăng nhập          | `/login`                                 | Không có loading riêng                                |
+| Đăng ký            | `/register`                              | Không có loading riêng                                |
+| Quên mật khẩu      | `/forgot-password`                       | Không có loading riêng                                |
+| Đặt lại mật khẩu   | `/reset-password`                        | Không có loading riêng                                |
+| Xác minh email     | `/verify-email`, `/verify-email/success` | Không có loading riêng                                |
+| Bảng giá           | `/pricing`                               | Không có loading riêng                                |
+| Bảo mật tài khoản  | `/account/security`                      | Không có loading riêng                                |
 
 Không có `not-found.tsx` và không có `error.tsx` trong toàn bộ `app/`. Trang 404 đang dùng mặc định của Next.js.
 

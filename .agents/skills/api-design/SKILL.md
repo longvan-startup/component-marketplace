@@ -1,4 +1,5 @@
 ---
+
 name: api-design
 description: Use when designing a new public REST resource or changing its contract shape. Do not load for a bugfix inside an existing route. Do not override api-conventions.
 ---
@@ -129,10 +130,7 @@ Location: /api/v1/users/abc-123
 
 ```json
 {
-  "data": [
-    { "id": "abc-123", "name": "Alice" },
-    { "id": "def-456", "name": "Bob" }
-  ],
+  "data": [{ "id": "abc-123", "name": "Alice" }, { "id": "def-456", "name": "Bob" }],
   "meta": {
     "total": 142,
     "page": 1,
@@ -175,17 +173,17 @@ Location: /api/v1/users/abc-123
 ```typescript
 // Option A: Envelope with data wrapper (recommended for public APIs)
 interface ApiResponse<T> {
-  data: T;
-  meta?: PaginationMeta;
-  links?: PaginationLinks;
+  data: T
+  meta?: PaginationMeta
+  links?: PaginationLinks
 }
 
 interface ApiError {
   error: {
-    code: string;
-    message: string;
-    details?: FieldError[];
-  };
+    code: string
+    message: string
+    details?: FieldError[]
+  }
 }
 
 // Option B: Flat response (simpler, common for internal APIs)
@@ -308,17 +306,17 @@ X-API-Key: sk_live_abc123
 ```typescript
 // Resource-level: check ownership
 app.get('/api/v1/orders/:id', async (req, res) => {
-  const order = await Order.findById(req.params.id);
-  if (!order) return res.status(404).json({ error: { code: 'not_found' } });
-  if (order.userId !== req.user.id) return res.status(403).json({ error: { code: 'forbidden' } });
-  return res.json({ data: order });
-});
+  const order = await Order.findById(req.params.id)
+  if (!order) return res.status(404).json({ error: { code: 'not_found' } })
+  if (order.userId !== req.user.id) return res.status(403).json({ error: { code: 'forbidden' } })
+  return res.json({ data: order })
+})
 
 // Role-based: check permissions
 app.delete('/api/v1/users/:id', requireRole('admin'), async (req, res) => {
-  await User.delete(req.params.id);
-  return res.status(204).send();
-});
+  await User.delete(req.params.id)
+  return res.status(204).send()
+})
 ```
 
 ## Rate Limiting
@@ -396,17 +394,17 @@ Accept: application/vnd.myapp.v2+json
 ### TypeScript (Next.js API Route)
 
 ```typescript
-import { z } from 'zod';
-import { NextRequest, NextResponse } from 'next/server';
+import { z } from 'zod'
+import { NextRequest, NextResponse } from 'next/server'
 
 const createUserSchema = z.object({
   email: z.string().email(),
   name: z.string().min(1).max(100),
-});
+})
 
 export async function POST(req: NextRequest) {
-  const body = await req.json();
-  const parsed = createUserSchema.safeParse(body);
+  const body = await req.json()
+  const parsed = createUserSchema.safeParse(body)
 
   if (!parsed.success) {
     return NextResponse.json(
@@ -422,10 +420,10 @@ export async function POST(req: NextRequest) {
         },
       },
       { status: 422 },
-    );
+    )
   }
 
-  const user = await createUser(parsed.data);
+  const user = await createUser(parsed.data)
 
   return NextResponse.json(
     { data: user },
@@ -433,7 +431,7 @@ export async function POST(req: NextRequest) {
       status: 201,
       headers: { Location: `/api/v1/users/${user.id}` },
     },
-  );
+  )
 }
 ```
 

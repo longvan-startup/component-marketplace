@@ -1,4 +1,5 @@
 ---
+
 name: antislop
 description: 'Quality filter for UI work already requested in this repo. Apply it during the work. Do not ask whether to apply it. Do not install skills. A review or audit request stays read-only until the user picks findings.'
 allowed-tools: Read Write Edit Glob Grep
@@ -43,6 +44,7 @@ If no antislop pointer exists and this file is being read for the first time, ru
    - **3. The user skips direction for now.** Proceed without a `DESIGN.md`. Any UI built this way must be labeled _"draft without direction"_ with dials ENERGY 1 / RHYTHM 1 / MOTION 1 (R-37), and is not a shippable deliverable.
 4. **Get the chosen skill(s) in place; the user does the fetching, never the agent.** A `SKILL.md` is instructions the agent will obey, so an agent that downloads one at runtime is fetching its own next prompt: do not do it, and do not ask for network access here. The skills ship as folders in the release (`skills/<name>/SKILL.md`). If a chosen skill folder is missing next to this file, tell the user which ones are missing and that they come with the release matching this core, so a newer skill never mixes with an older one. `antislop-human` also needs `contrast-check.py` from that same folder.
 5. **Append the pointer block at the END of the project's entry file** (the file the running tool reads at session start: `CLAUDE.md` for Claude Code, `AGENTS.md` for Codex, `GEMINI.md` for Gemini CLI, and so on). If that file does not exist, create it. Never modify existing content:
+
    ```md
    <!-- antislop:start -->
 
@@ -58,6 +60,7 @@ If no antislop pointer exists and this file is being read for the first time, ru
 
    <!-- antislop:end -->
    ```
+
    The packaged installers write the same two markers, so whichever install path runs last replaces the block instead of adding a second one. If an older antislop block exists (even without the markers), replace just that block instead of appending a duplicate.
 6. **Choose the usage mode without a question** (see "Two Usage Modes"), then proceed with the work.
 
@@ -159,91 +162,91 @@ These are the most common patterns found in AI-generated designs. Use this table
 
 ### Visual & Color
 
-| Pattern | Telltale Signs |
-| --- | --- |
-| **Generic Blue-Purple Gradient** | Blue to Purple, Blue to Cyan, Purple to Pink, full-page colored glow background |
-| **Excessive Glassmorphism** | Blur on navbar, cards, modals, sidebar all at once |
-| **Excessive Border Radius** | Every element is pill-shaped: buttons, inputs, cards, badges, modals |
-| **Overly Soft Shadows** | Every component has a large shadow, the whole page feels like it's floating |
-| **Glow Everywhere** | Glow on cards, buttons, icons, badges, backgrounds, and borders all at once |
-| **AI Default Palette** | Harsh or rainbow gradients, purple-and-black schemes, neon accents, pastel blocks, radial orbs, used as the default color treatment |
-| **Background Grid** | Grid squares, blueprint lines, graph paper, dot grids, thin horizontal/vertical lines |
+| Pattern                                  | Telltale Signs                                                                                                                                                                           |
+| ---------------------------------------- | ---------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| **Generic Blue-Purple Gradient**         | Blue to Purple, Blue to Cyan, Purple to Pink, full-page colored glow background                                                                                                          |
+| **Excessive Glassmorphism**              | Blur on navbar, cards, modals, sidebar all at once                                                                                                                                       |
+| **Excessive Border Radius**              | Every element is pill-shaped: buttons, inputs, cards, badges, modals                                                                                                                     |
+| **Overly Soft Shadows**                  | Every component has a large shadow, the whole page feels like it's floating                                                                                                              |
+| **Glow Everywhere**                      | Glow on cards, buttons, icons, badges, backgrounds, and borders all at once                                                                                                              |
+| **AI Default Palette**                   | Harsh or rainbow gradients, purple-and-black schemes, neon accents, pastel blocks, radial orbs, used as the default color treatment                                                      |
+| **Background Grid**                      | Grid squares, blueprint lines, graph paper, dot grids, thin horizontal/vertical lines                                                                                                    |
 | **Too Much Decoration / Trend-Stacking** | Blob, mesh gradient, glow, noise, pattern, grid with no purpose, especially when multiple trends are stacked (e.g. Glassmorphism + Mesh Gradient + Glow + Monospace + Grid + Rounded UI) |
-| **Dark Mode Default for No Reason** | Entire page is dark just because it looks "tech", with no branding consideration |
-| **Too Many Colors in Palette** | Using 5-7 different colors on one page without a clear design system |
-| **Excessive Accent Color** | One accent color on buttons, icons, badges, links, lines, backgrounds, and glows |
-| **Sterile Default** | Flat white/near-white, thin grey borders, small radius, no texture, generic font, no identity. The "safe result" of over-filtering without direction |
-| **Skeleton Preview as Product Shot** | Grey placeholder bars / skeleton blocks used as the "product screenshot" in the hero or feature areas |
+| **Dark Mode Default for No Reason**      | Entire page is dark just because it looks "tech", with no branding consideration                                                                                                         |
+| **Too Many Colors in Palette**           | Using 5-7 different colors on one page without a clear design system                                                                                                                     |
+| **Excessive Accent Color**               | One accent color on buttons, icons, badges, links, lines, backgrounds, and glows                                                                                                         |
+| **Sterile Default**                      | Flat white/near-white, thin grey borders, small radius, no texture, generic font, no identity. The "safe result" of over-filtering without direction                                     |
+| **Skeleton Preview as Product Shot**     | Grey placeholder bars / skeleton blocks used as the "product screenshot" in the hero or feature areas                                                                                    |
 
 ### Layout & Components
 
-| Pattern | Telltale Signs |
-| --- | --- |
-| **Monotonous Layout** | Hero, Subtitle, 2 CTAs, Screenshot, Feature Grid, Testimonials, FAQ, CTA, Footer |
-| **Copy-Paste Feature Cards** | Identical size, height, icon, layout, and padding across all cards |
-| **Bento Grid** | A mosaic of differently-sized cards filling a section, the default "app-like" layout |
-| **Fake Terminal Window** | A styled terminal window with typed-out commands as the hero or feature visual |
-| **Uniform Spacing** | Padding, margin, and element gaps are identical across every section |
-| **Broken Mobile** | Horizontal overflow, cards clipping off-screen, broken navbar, colliding text |
-| **Template Animations** | Every element uses Fade Up, Fade In, Floating, Scale, Bounce |
-| **"How It Works" Always 3 Steps** | Round icon + number 1, 2, 3 + short text, always three steps, always the same |
-| **"Trusted By" Logo Bar** | Row of generic company logos placed directly below the hero |
-| **"Most Popular" Pricing Card** | Middle tier always highlighted with a capsule badge |
-| **3 Pricing Tiers** | Always three columns whatever the real pricing structure, with the middle tier highlighted |
-| **4-Column Template Footer** | Product / Company / Resources / Legal columns with no variation |
-| **Uniform Section Rhythm** | Every section is the same composition: centered title + subtitle + identical card grid, with no variation between sections |
-| **Alternating Background Only** | The only variation between sections is flipping the background color every other section |
+| Pattern                           | Telltale Signs                                                                                                             |
+| --------------------------------- | -------------------------------------------------------------------------------------------------------------------------- |
+| **Monotonous Layout**             | Hero, Subtitle, 2 CTAs, Screenshot, Feature Grid, Testimonials, FAQ, CTA, Footer                                           |
+| **Copy-Paste Feature Cards**      | Identical size, height, icon, layout, and padding across all cards                                                         |
+| **Bento Grid**                    | A mosaic of differently-sized cards filling a section, the default "app-like" layout                                       |
+| **Fake Terminal Window**          | A styled terminal window with typed-out commands as the hero or feature visual                                             |
+| **Uniform Spacing**               | Padding, margin, and element gaps are identical across every section                                                       |
+| **Broken Mobile**                 | Horizontal overflow, cards clipping off-screen, broken navbar, colliding text                                              |
+| **Template Animations**           | Every element uses Fade Up, Fade In, Floating, Scale, Bounce                                                               |
+| **"How It Works" Always 3 Steps** | Round icon + number 1, 2, 3 + short text, always three steps, always the same                                              |
+| **"Trusted By" Logo Bar**         | Row of generic company logos placed directly below the hero                                                                |
+| **"Most Popular" Pricing Card**   | Middle tier always highlighted with a capsule badge                                                                        |
+| **3 Pricing Tiers**               | Always three columns whatever the real pricing structure, with the middle tier highlighted                                 |
+| **4-Column Template Footer**      | Product / Company / Resources / Legal columns with no variation                                                            |
+| **Uniform Section Rhythm**        | Every section is the same composition: centered title + subtitle + identical card grid, with no variation between sections |
+| **Alternating Background Only**   | The only variation between sections is flipping the background color every other section                                   |
 
 ### Copywriting & Content
 
-| Pattern | Telltale Signs |
-| --- | --- |
-| **Em Dash (—)** | "Fast, secure — and built for developers." |
-| **Generic CTAs** | Get Started, Learn More, Try Now, Explore, Discover |
-| **AI Marketing Buzzwords** | AI Powered, Revolutionary, Next Generation, Seamless, Cutting Edge |
-| **Fake Statistics** | 10K+ Users, 99.9% Uptime, 500M Requests, 120+ Countries |
-| **Fake Testimonials** | AI avatars, random names, random job titles, fictional reviews |
+| Pattern                     | Telltale Signs                                                                                                 |
+| --------------------------- | -------------------------------------------------------------------------------------------------------------- |
+| **Em Dash (—)**             | "Fast, secure — and built for developers."                                                                     |
+| **Generic CTAs**            | Get Started, Learn More, Try Now, Explore, Discover                                                            |
+| **AI Marketing Buzzwords**  | AI Powered, Revolutionary, Next Generation, Seamless, Cutting Edge                                             |
+| **Fake Statistics**         | 10K+ Users, 99.9% Uptime, 500M Requests, 120+ Countries                                                        |
+| **Fake Testimonials**       | AI avatars, random names, random job titles, fictional reviews                                                 |
 | **Fabricated Trust Claims** | "SOC 2 compliant", "ISO 27001", "Enterprise-grade security", "300% faster" for a product with no such evidence |
-| **Demo Without a Product** | Sells a product that is never shown working: no real demo, no Terms of Service, no Privacy Policy |
+| **Demo Without a Product**  | Sells a product that is never shown working: no real demo, no Terms of Service, no Privacy Policy              |
 
 ### Decorative Elements
 
-| Pattern | Telltale Signs |
-| --- | --- |
-| **Generic AI Icons** | Sparkle, Star, Magic, Lightning, Diamond, Cube, Robot, AI Orb |
-| **Lucide Icons** | Every icon from the same thin-stroke rounded library (Lucide or a clone), the default icon-set look |
-| **Colored Left Stripe** | A thin colored vertical bar on the left edge of cards, rows, or section headers, as decoration |
-| **Small Arrows (→ / ↗)** | Placed on almost every button as pure decoration |
-| **AI Capsule Badges** | Pill shape, thin border, glow, small dot, uppercase, containing: "AI Powered", "Beta", "New" |
-| **Eyebrow Badge Above the Headline** | A small pill parked directly above the H1, often with a dot and a thin border, holding a category label the headline already says |
-| **Generic AI Typography** | Large monospace headings, HOW IT WORKS uppercase with wide tracking |
-| **Typeface Chosen Without Reason** | Font picked because it's the AI default, not because it fits brand character. Popular fonts like Inter are still valid if there's a reason |
-| **Generic Illustrations** | Undraw, Storyset, or 3D blob characters with no real connection to the product |
+| Pattern                              | Telltale Signs                                                                                                                             |
+| ------------------------------------ | ------------------------------------------------------------------------------------------------------------------------------------------ |
+| **Generic AI Icons**                 | Sparkle, Star, Magic, Lightning, Diamond, Cube, Robot, AI Orb                                                                              |
+| **Lucide Icons**                     | Every icon from the same thin-stroke rounded library (Lucide or a clone), the default icon-set look                                        |
+| **Colored Left Stripe**              | A thin colored vertical bar on the left edge of cards, rows, or section headers, as decoration                                             |
+| **Small Arrows (→ / ↗)**             | Placed on almost every button as pure decoration                                                                                           |
+| **AI Capsule Badges**                | Pill shape, thin border, glow, small dot, uppercase, containing: "AI Powered", "Beta", "New"                                               |
+| **Eyebrow Badge Above the Headline** | A small pill parked directly above the H1, often with a dot and a thin border, holding a category label the headline already says          |
+| **Generic AI Typography**            | Large monospace headings, HOW IT WORKS uppercase with wide tracking                                                                        |
+| **Typeface Chosen Without Reason**   | Font picked because it's the AI default, not because it fits brand character. Popular fonts like Inter are still valid if there's a reason |
+| **Generic Illustrations**            | Undraw, Storyset, or 3D blob characters with no real connection to the product                                                             |
 
 ### Functionality & Content
 
-| Pattern | Telltale Signs |
-| --- | --- |
-| **Non-Functional Interactive Elements** | Buttons do nothing, dropdowns won't open, forms can't be submitted. AI builds the visuals but forgets the logic |
-| **Happy Path Only Design** | No empty state, loading state, or error state. UI looks perfect in screenshots but isn't ready for real use |
-| **Irrelevant FAQ** | FAQ contains generic template questions ("Is my data secure?", "Can I cancel anytime?") with no real relevance to the product |
-| **Assumed Logo & Profile Photos** | Creating app logos, avatars, or profile photos without explicit instructions, generated purely on assumption |
-| **Navbar Links to Nowhere** | Navbar contains links to pages (Features, Contact, About, etc.) that have no actual section or page |
-| **File/CSS Patching via Script** | A feature (e.g. dark mode) added by an external script that rewrites source or CSS with string replacement. Signs: a `.py`/`.js` helper doing `str.replace` on `.css` files, "patch" scripts left in the repo |
+| Pattern                                 | Telltale Signs                                                                                                                                                                                                |
+| --------------------------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| **Non-Functional Interactive Elements** | Buttons do nothing, dropdowns won't open, forms can't be submitted. AI builds the visuals but forgets the logic                                                                                               |
+| **Happy Path Only Design**              | No empty state, loading state, or error state. UI looks perfect in screenshots but isn't ready for real use                                                                                                   |
+| **Irrelevant FAQ**                      | FAQ contains generic template questions ("Is my data secure?", "Can I cancel anytime?") with no real relevance to the product                                                                                 |
+| **Assumed Logo & Profile Photos**       | Creating app logos, avatars, or profile photos without explicit instructions, generated purely on assumption                                                                                                  |
+| **Navbar Links to Nowhere**             | Navbar contains links to pages (Features, Contact, About, etc.) that have no actual section or page                                                                                                           |
+| **File/CSS Patching via Script**        | A feature (e.g. dark mode) added by an external script that rewrites source or CSS with string replacement. Signs: a `.py`/`.js` helper doing `str.replace` on `.css` files, "patch" scripts left in the repo |
 
 ### Identity & Originality
 
-| Pattern | Telltale Signs |
-| --- | --- |
-| **No Visual Identity** | Swap the logo and the design still feels the same; could belong to any product |
+| Pattern                       | Telltale Signs                                                                                           |
+| ----------------------------- | -------------------------------------------------------------------------------------------------------- |
+| **No Visual Identity**        | Swap the logo and the design still feels the same; could belong to any product                           |
 | **Clone of Popular Products** | Overall visual that mimics Linear, Vercel, Stripe, Notion, or other popular products without being asked |
 
 ### Accessibility
 
-| Pattern | Telltale Signs |
-| --- | --- |
-| **Poor Color Contrast** | Grey text on grey background, white text on a gradient that's light in some areas. Looks fine visually but fails WCAG |
-| **Not Keyboard Navigable** | UI can only be used with a mouse. Interactive elements can't be reached with Tab, no visible focus state |
+| Pattern                    | Telltale Signs                                                                                                        |
+| -------------------------- | --------------------------------------------------------------------------------------------------------------------- |
+| **Poor Color Contrast**    | Grey text on grey background, white text on a gradient that's light in some areas. Looks fine visually but fails WCAG |
+| **Not Keyboard Navigable** | UI can only be used with a mouse. Interactive elements can't be reached with Tab, no visible focus state              |
 
 ---
 
@@ -570,11 +573,11 @@ A filter can remove slop, but it cannot add energy. Removing slop leaves a void,
 
 Every design must set three dials explicitly, derived from DESIGN.md or the Design Read, and hold them from the first section to the last:
 
-| Dial | 1 (Calm) | 2 (Balanced) | 3 (Bold) | What it answers |
-| --- | --- | --- | --- | --- |
-| **ENERGY** | Linear, GOV.UK | Stripe, Vercel | Awwwards, agency portfolio | How hard does this design say hello? |
+| Dial       | 1 (Calm)                  | 2 (Balanced)                 | 3 (Bold)                       | What it answers                              |
+| ---------- | ------------------------- | ---------------------------- | ------------------------------ | -------------------------------------------- |
+| **ENERGY** | Linear, GOV.UK            | Stripe, Vercel               | Awwwards, agency portfolio     | How hard does this design say hello?         |
 | **RHYTHM** | Uniform grid, predictable | Consistent with a few breaks | Asymmetric, mixed compositions | How much do sections change from each other? |
-| **MOTION** | Hover states only | Scroll-reveal, transitions | Parallax, pin, choreography | How much motion, and why? |
+| **MOTION** | Hover states only         | Scroll-reveal, transitions   | Parallax, pin, choreography    | How much motion, and why?                    |
 
 The anchors (Linear, GOV.UK, Stripe, Vercel, Awwwards) are taste references for judging a value, not things to imitate.
 

@@ -51,33 +51,33 @@ erDiagram
 
 `NN` = NOT NULL; `?` = nullable; `now()` là database default, không chứng minh timestamp tự thay đổi khi UPDATE. Tất cả timestamp bên dưới có timezone.
 
-| Bảng | Cột | Kiểu và ràng buộc | Mục đích / lưu ý |
-| --- | --- | --- | --- |
-| users | id | UUID, PK, default random UUID | Định danh ổn định |
-| users | email | text, NN, unique index | Định danh đăng nhập, dữ liệu cá nhân |
-| users | name | text, NN | Tên user |
-| users | email_verified | boolean, NN, default false | Trạng thái xác minh email |
-| users | image | text, ? | Tham chiếu ảnh |
-| users | role | enum `user`, `seller`, `admin`, NN, default `user` | Server quản lý; một role mỗi user |
-| users | created_at, updated_at | timestamptz, NN, default now() | Thời điểm tạo/cập nhật |
-| sessions | id | text, PK | ID phiên |
-| sessions | user_id | UUID, NN, FK, index | Xóa user cascade |
-| sessions | token | text, NN, unique index | Bí mật phiên; không đưa vào log |
-| sessions | expires_at | timestamptz, NN | Thời hạn phiên |
-| sessions | ip_address, user_agent | text, ? | Metadata nhạy cảm; cần policy lưu giữ |
-| sessions | created_at, updated_at | timestamptz, NN, default now() | Thời gian phiên |
-| accounts | id | text, PK | ID account |
-| accounts | user_id | UUID, NN, FK, index | Xóa user cascade |
-| accounts | account_id, provider_id | text, NN | Định danh account/provider |
-| accounts | password | text, ? | Credential dạng hash do Better Auth quản lý; không trả ra client |
-| accounts | access_token, refresh_token, id_token | text, ? | Dữ liệu nhạy cảm của provider, không suy ra đã bật OAuth |
-| accounts | access_token_expires_at, refresh_token_expires_at | timestamptz, ? | Thời hạn token provider |
-| accounts | scope | text, ? | Phạm vi provider |
-| accounts | created_at, updated_at | timestamptz, NN, default now() | Thời gian account |
-| verifications | id | text, PK | ID dữ liệu xác minh |
-| verifications | identifier, value | text, NN; index trên identifier | Dữ liệu nhạy cảm, cách sử dụng tùy Better Auth |
-| verifications | expires_at | timestamptz, NN | Thời hạn |
-| verifications | created_at, updated_at | timestamptz, NN, default now() | Thời gian |
+| Bảng          | Cột                                               | Kiểu và ràng buộc                                  | Mục đích / lưu ý                                                 |
+| ------------- | ------------------------------------------------- | -------------------------------------------------- | ---------------------------------------------------------------- |
+| users         | id                                                | UUID, PK, default random UUID                      | Định danh ổn định                                                |
+| users         | email                                             | text, NN, unique index                             | Định danh đăng nhập, dữ liệu cá nhân                             |
+| users         | name                                              | text, NN                                           | Tên user                                                         |
+| users         | email_verified                                    | boolean, NN, default false                         | Trạng thái xác minh email                                        |
+| users         | image                                             | text, ?                                            | Tham chiếu ảnh                                                   |
+| users         | role                                              | enum `user`, `seller`, `admin`, NN, default `user` | Server quản lý; một role mỗi user                                |
+| users         | created_at, updated_at                            | timestamptz, NN, default now()                     | Thời điểm tạo/cập nhật                                           |
+| sessions      | id                                                | text, PK                                           | ID phiên                                                         |
+| sessions      | user_id                                           | UUID, NN, FK, index                                | Xóa user cascade                                                 |
+| sessions      | token                                             | text, NN, unique index                             | Bí mật phiên; không đưa vào log                                  |
+| sessions      | expires_at                                        | timestamptz, NN                                    | Thời hạn phiên                                                   |
+| sessions      | ip_address, user_agent                            | text, ?                                            | Metadata nhạy cảm; cần policy lưu giữ                            |
+| sessions      | created_at, updated_at                            | timestamptz, NN, default now()                     | Thời gian phiên                                                  |
+| accounts      | id                                                | text, PK                                           | ID account                                                       |
+| accounts      | user_id                                           | UUID, NN, FK, index                                | Xóa user cascade                                                 |
+| accounts      | account_id, provider_id                           | text, NN                                           | Định danh account/provider                                       |
+| accounts      | password                                          | text, ?                                            | Credential dạng hash do Better Auth quản lý; không trả ra client |
+| accounts      | access_token, refresh_token, id_token             | text, ?                                            | Dữ liệu nhạy cảm của provider, không suy ra đã bật OAuth         |
+| accounts      | access_token_expires_at, refresh_token_expires_at | timestamptz, ?                                     | Thời hạn token provider                                          |
+| accounts      | scope                                             | text, ?                                            | Phạm vi provider                                                 |
+| accounts      | created_at, updated_at                            | timestamptz, NN, default now()                     | Thời gian account                                                |
+| verifications | id                                                | text, PK                                           | ID dữ liệu xác minh                                              |
+| verifications | identifier, value                                 | text, NN; index trên identifier                    | Dữ liệu nhạy cảm, cách sử dụng tùy Better Auth                   |
+| verifications | expires_at                                        | timestamptz, NN                                    | Thời hạn                                                         |
+| verifications | created_at, updated_at                            | timestamptz, NN, default now()                     | Thời gian                                                        |
 
 `components.author_id` là UUID nullable, FK đến `users.id`, `ON DELETE SET NULL`. `accounts` và `sessions` dùng `ON DELETE CASCADE`; các FK trong migration dùng `ON UPDATE NO ACTION`. Không thấy unique index cho cặp `(provider_id, account_id)` trong schema/migration hiện tại. Better Auth truy vấn theo cặp này và báo lỗi nếu có nhiều dòng khớp, nên DB nên bảo vệ tính duy nhất đó. Cần kiểm tra collision chỉ đọc trước khi đề xuất migration; chưa có bằng chứng production có dữ liệu trùng.
 
@@ -92,17 +92,17 @@ Migration `0000` tạo users, enum và FK tác giả; `0001` thêm email_verifie
 
 ## Luồng và quyết định cần chốt
 
-| Luồng | Actor và dữ liệu | Hiện trạng / ngoại lệ cần xử lý |
-| --- | --- | --- |
-| Đăng ký | Guest; users + account + session | Có auto sign-in; role user. Cần kiểm tra chuẩn hóa email, trùng đồng thời; #92 cân nhắc xác minh trước đăng nhập |
-| Xác minh email | Chủ email; users.email_verified và dữ liệu Better Auth | Chưa có delivery; link hết hạn/dùng lại, gửi lại và user cũ chưa xác minh thuộc #92 |
-| Đăng nhập/đăng xuất | User; account + session | Có backend; xác minh cookie, role và trạng thái phiên theo cấu hình thực tế |
-| Sửa profile | Chủ tài khoản; name/image | PR #91 còn draft tại thời điểm phân tích; không coi là đã merge |
-| Đổi email/mật khẩu, reset | Chủ tài khoản; account và dữ liệu xác minh | Reset delivery thuộc #92; đổi email và policy xác thực lại chưa chốt. Xác minh hành vi version đã pin trước khi chọn schema |
-| Quản lý session | Chủ tài khoản; sessions | Có sign-out; UI xem/thu hồi từng thiết bị và thời hạn chưa được chốt |
-| Khóa/mở khóa | Admin được cấp quyền; user + session | Chưa có policy/schema được duyệt; cột trạng thái đơn lẻ không tự thu hồi session hoặc chặn request |
-| Xóa/ẩn danh | Chủ tài khoản hoặc admin theo policy | Cần chốt xác thực lại, lưu giữ, đăng ký lại email, component đã publish và backup |
-| Cấp/thu hồi role | Admin được phép | Role input bị chặn khi signup; quy trình bootstrap, audit và hiệu lực lên session cần chốt |
+| Luồng                     | Actor và dữ liệu                                       | Hiện trạng / ngoại lệ cần xử lý                                                                                             |
+| ------------------------- | ------------------------------------------------------ | --------------------------------------------------------------------------------------------------------------------------- |
+| Đăng ký                   | Guest; users + account + session                       | Có auto sign-in; role user. Cần kiểm tra chuẩn hóa email, trùng đồng thời; #92 cân nhắc xác minh trước đăng nhập            |
+| Xác minh email            | Chủ email; users.email_verified và dữ liệu Better Auth | Chưa có delivery; link hết hạn/dùng lại, gửi lại và user cũ chưa xác minh thuộc #92                                         |
+| Đăng nhập/đăng xuất       | User; account + session                                | Có backend; xác minh cookie, role và trạng thái phiên theo cấu hình thực tế                                                 |
+| Sửa profile               | Chủ tài khoản; name/image                              | PR #91 còn draft tại thời điểm phân tích; không coi là đã merge                                                             |
+| Đổi email/mật khẩu, reset | Chủ tài khoản; account và dữ liệu xác minh             | Reset delivery thuộc #92; đổi email và policy xác thực lại chưa chốt. Xác minh hành vi version đã pin trước khi chọn schema |
+| Quản lý session           | Chủ tài khoản; sessions                                | Có sign-out; UI xem/thu hồi từng thiết bị và thời hạn chưa được chốt                                                        |
+| Khóa/mở khóa              | Admin được cấp quyền; user + session                   | Chưa có policy/schema được duyệt; cột trạng thái đơn lẻ không tự thu hồi session hoặc chặn request                          |
+| Xóa/ẩn danh               | Chủ tài khoản hoặc admin theo policy                   | Cần chốt xác thực lại, lưu giữ, đăng ký lại email, component đã publish và backup                                           |
+| Cấp/thu hồi role          | Admin được phép                                        | Role input bị chặn khi signup; quy trình bootstrap, audit và hiệu lực lên session cần chốt                                  |
 
 ## Đề xuất MVP
 
@@ -125,16 +125,16 @@ Các kết luận trên có thể thay đổi khi nâng Better Auth; cần kiể
 
 ## Rủi ro và kiểm chứng
 
-| Ưu tiên | Điều kiện / ảnh hưởng | Bằng chứng và bước tiếp theo |
-| --- | --- | --- |
-| Cao | Bật bắt buộc xác minh có thể chặn user cũ chưa xác minh | Config hiện `requireEmailVerification: false`; #92 chốt rollout và gửi lại. Số user bị ảnh hưởng **UNVERIFIED** |
-| Cao | Thiếu policy reset và delivery khiến user không tự khôi phục được | `AUTH.md` đặt email delivery ngoài scope; #92 triển khai và kiểm chứng |
-| Cao | Xóa user xóa session/account và để tác giả component null | FK trong 0000/0002; chốt policy trước khi bật xóa, không khẳng định có mất dữ liệu production |
-| Cao | Session còn hiệu lực sau thay đổi quyền/trạng thái có thể tạo quyền cũ nếu kiểm tra/caching sai | `requireAuth` lấy session và `requireRole` đọc role; xác minh vòng đời/cache trong version pin và test thu hồi; chưa xác nhận lỗ hổng |
-| Trung bình | Email viết hoa/thường hoặc đồng thời tạo có thể gây xung đột nếu policy và unique không thống nhất | Unique trên text email; kiểm tra chuẩn hóa Better Auth và DB, kiểm kê collision an toàn trước khi siết constraint |
-| Trung bình | Timestamps `updated_at` có thể không phản ánh mọi đường ghi | Schema chỉ có default; xác minh từng đường update, chưa khẳng định sai dữ liệu |
-| Trung bình | Dò email, spam email hoặc thử password hàng loạt nếu kiểm soát không đủ | Source 1.7.14 có rate limit mặc định trong production, lưu memory; rule theo route và hiệu quả thực tế qua proxy/nhiều instance **UNVERIFIED** |
-| Trung bình | Backup không thể khôi phục hoặc chứa PII quá lâu | Production **UNVERIFIED**; xác minh quyền, retention và diễn tập restore |
+| Ưu tiên    | Điều kiện / ảnh hưởng                                                                              | Bằng chứng và bước tiếp theo                                                                                                                   |
+| ---------- | -------------------------------------------------------------------------------------------------- | ---------------------------------------------------------------------------------------------------------------------------------------------- |
+| Cao        | Bật bắt buộc xác minh có thể chặn user cũ chưa xác minh                                            | Config hiện `requireEmailVerification: false`; #92 chốt rollout và gửi lại. Số user bị ảnh hưởng **UNVERIFIED**                                |
+| Cao        | Thiếu policy reset và delivery khiến user không tự khôi phục được                                  | `AUTH.md` đặt email delivery ngoài scope; #92 triển khai và kiểm chứng                                                                         |
+| Cao        | Xóa user xóa session/account và để tác giả component null                                          | FK trong 0000/0002; chốt policy trước khi bật xóa, không khẳng định có mất dữ liệu production                                                  |
+| Cao        | Session còn hiệu lực sau thay đổi quyền/trạng thái có thể tạo quyền cũ nếu kiểm tra/caching sai    | `requireAuth` lấy session và `requireRole` đọc role; xác minh vòng đời/cache trong version pin và test thu hồi; chưa xác nhận lỗ hổng          |
+| Trung bình | Email viết hoa/thường hoặc đồng thời tạo có thể gây xung đột nếu policy và unique không thống nhất | Unique trên text email; kiểm tra chuẩn hóa Better Auth và DB, kiểm kê collision an toàn trước khi siết constraint                              |
+| Trung bình | Timestamps `updated_at` có thể không phản ánh mọi đường ghi                                        | Schema chỉ có default; xác minh từng đường update, chưa khẳng định sai dữ liệu                                                                 |
+| Trung bình | Dò email, spam email hoặc thử password hàng loạt nếu kiểm soát không đủ                            | Source 1.7.14 có rate limit mặc định trong production, lưu memory; rule theo route và hiệu quả thực tế qua proxy/nhiều instance **UNVERIFIED** |
+| Trung bình | Backup không thể khôi phục hoặc chứa PII quá lâu                                                   | Production **UNVERIFIED**; xác minh quyền, retention và diễn tập restore                                                                       |
 
 ## Migration và kiểm thử đề xuất
 

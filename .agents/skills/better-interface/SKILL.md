@@ -1,4 +1,5 @@
 ---
+
 name: better-interface
 description: Use when the user asks for an interface review. Report findings. Do not edit product code unless they ask to apply them.
 source: https://www.ui-skills.com/skills/jakubkrehel/better-interface
@@ -106,15 +107,15 @@ Treat a review request as read-only. Do not edit source unless the user also ask
 
 ## Before you finish
 
-| Mistake | Fix |
-| --- | --- |
-| Six disconnected domain reports | One ranked findings table |
-| Visual claim inferred only from source | Inspect the rendered state, or mark it not verified |
-| Silent gaps in coverage | Show which domains and states were actually inspected |
-| Missing owning skill treated as covered | Mark the domain `Not reviewed` and name the skill |
-| Every legacy issue in a touched file reported | Three pre-existing findings, in their own section |
-| A pre-existing issue blocking a change review | Keep pre-existing findings out of the cap and out of the verdict |
-| Domain marked `Clear` when the change never touched it | Mark it `Not reviewed: no evidence in the change scope` |
+| Mistake                                                | Fix                                                              |
+| ------------------------------------------------------ | ---------------------------------------------------------------- |
+| Six disconnected domain reports                        | One ranked findings table                                        |
+| Visual claim inferred only from source                 | Inspect the rendered state, or mark it not verified              |
+| Silent gaps in coverage                                | Show which domains and states were actually inspected            |
+| Missing owning skill treated as covered                | Mark the domain `Not reviewed` and name the skill                |
+| Every legacy issue in a touched file reported          | Three pre-existing findings, in their own section                |
+| A pre-existing issue blocking a change review          | Keep pre-existing findings out of the cap and out of the verdict |
+| Domain marked `Clear` when the change never touched it | Mark it `Not reviewed: no evidence in the change scope`          |
 
 ## Review output format
 
@@ -134,9 +135,9 @@ Include every domain listed under **Use domain skills as the sources of truth** 
 
 One table, ordered by severity, then by reach:
 
-| Severity | Domain | Location | Before | After | Why |
-| --- | --- | --- | --- | --- | --- |
-| HIGH | Accessibility | `src/Dialog.tsx:42` | `<button><XIcon /></button>` | Add `aria-label="Close"` and hide the icon from the accessibility tree | The icon-only control has no accessible name |
+| Severity | Domain        | Location            | Before                       | After                                                                  | Why                                          |
+| -------- | ------------- | ------------------- | ---------------------------- | ---------------------------------------------------------------------- | -------------------------------------------- |
+| HIGH     | Accessibility | `src/Dialog.tsx:42` | `<button><XIcon /></button>` | Add `aria-label="Close"` and hide the icon from the accessibility tree | The icon-only control has no accessible name |
 
 - **Severity** comes from **Rank by user impact** above.
 - **Location** cites `path/to/file:line`. Cite the exact screen and component when the artifact has no source files.

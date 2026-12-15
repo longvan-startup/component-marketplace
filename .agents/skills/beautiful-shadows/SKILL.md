@@ -1,4 +1,5 @@
 ---
+
 name: beautiful-shadows
 description: Use when a UI needs better depth, elevation, and shadow treatment without looking muddy.
 source: https://www.ui-skills.com/skills/mengto/beautiful-shadows

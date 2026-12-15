@@ -1,4 +1,5 @@
 ---
+
 name: antislop-ui
 description: 'Visual filter. Load with antislop when the task changes color, layout, or components. Not a substitute for web-conventions. Not required for a non-visual edit.'
 allowed-tools: Read Write Edit Glob Grep

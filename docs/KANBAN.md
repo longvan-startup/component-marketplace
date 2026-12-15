@@ -55,12 +55,12 @@ Link grant: <https://github.com/settings/tokens>.
 
 Giữ chuẩn đơn giản, matching lifecycle bot (không overengineering):
 
-| Cột (field `Status` mặc định) | Nghĩa |
-|---|---|
-| `Todo` | issue mới (bot thêm; hoặc owner thêm tay) |
-| `In Progress` | ai đó đang code |
-| `In Review` | PR đã mở, chờ review |
-| `Done` | issue bot auto-close hoặc owner đóng |
+| Cột (field `Status` mặc định) | Nghĩa                                     |
+| ----------------------------- | ----------------------------------------- |
+| `Todo`                        | issue mới (bot thêm; hoặc owner thêm tay) |
+| `In Progress`                 | ai đó đang code                           |
+| `In Review`                   | PR đã mở, chờ review                      |
+| `Done`                        | issue bot auto-close hoặc owner đóng      |
 
 Bot **không** auto-di chuyển cột: việc chuyển `Status` bằng tay đủ cho
 team-2-people; auto-transition sẽ cần lại khi thêm Wave-2 nếu thật sự mất
