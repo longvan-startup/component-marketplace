@@ -14,13 +14,13 @@
 Thay mô hình "mỗi component có giá riêng + trả tiền để nhận bản cập nhật" bằng
 **hai gói thành viên**:
 
-| Gói | Quyền |
-|---|---|
-| **Free** (mặc định) | Xem + preview mọi component. Cài component nhóm `free`. |
+| Gói                               | Quyền                                                                            |
+| --------------------------------- | -------------------------------------------------------------------------------- |
+| **Free** (mặc định)               | Xem + preview mọi component. Cài component nhóm `free`.                          |
 | **Pro** (trả theo tháng hoặc năm) | Cài mọi component, kể cả nhóm `pro`; luôn lấy bản mới nhất khi gói còn hiệu lực. |
 
-Hệ quả: hệ thống chỉ cần trả lời **một** câu hỏi khi cài — *người này có gói
-Pro còn hiệu lực không* — thay vì theo dõi ai đã mua component nào ở phiên bản
+Hệ quả: hệ thống chỉ cần trả lời **một** câu hỏi khi cài — _người này có gói
+Pro còn hiệu lực không_ — thay vì theo dõi ai đã mua component nào ở phiên bản
 nào.
 
 **Ngoài phạm vi RFC này:** chọn nhà cung cấp thanh toán thật, giá bán, mã giảm
@@ -29,14 +29,14 @@ của component (xem mục 8).
 
 ## 2. Hiện trạng (EXISTING)
 
-| Thành phần | Chi tiết | Nơi định nghĩa |
-|---|---|---|
-| Cột giá trên `components` | `price_amount_minor`, `price_currency`, `requires_payment_for_update` + 4 check (`components_price_amount_check`, `components_price_currency_check`, `components_price_pair_check`, `components_paid_update_price_check`) | `packages/db/src/schema.ts`, migration `0005` |
-| Contract | `catalogPriceSchema`, `componentSchema.price` + `.requiresPaymentForUpdate` (tuỳ chọn), `isValidPriceFlagCombo`, hai field đó trong `createComponentRequestSchema` / `updateComponentRequestSchema` | `packages/shared/src/contracts/catalog.ts` |
-| API đọc/ghi giá | mapper + admin create/patch | `apps/api/src/catalog/{queries,mapper,admin-queries}.ts` |
-| Web | **Không hiển thị giá ở đâu cả**; DTO catalog phía web còn là bản tự khai, chưa có field giá | `apps/web/features/catalog/catalog-source.ts` |
-| Thanh toán, đơn mua, quyền truy cập, đăng ký gói | **Không có** bảng, contract hay route nào | — |
-| Vai trò | `users.role`: `user` \| `seller` \| `admin`; guard `requireAuth` + `requireRole` | `packages/db/src/schema.ts`, `apps/api/src/auth/guards.ts` |
+| Thành phần                                       | Chi tiết                                                                                                                                                                                                                  | Nơi định nghĩa                                             |
+| ------------------------------------------------ | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- | ---------------------------------------------------------- |
+| Cột giá trên `components`                        | `price_amount_minor`, `price_currency`, `requires_payment_for_update` + 4 check (`components_price_amount_check`, `components_price_currency_check`, `components_price_pair_check`, `components_paid_update_price_check`) | `packages/db/src/schema.ts`, migration `0005`              |
+| Contract                                         | `catalogPriceSchema`, `componentSchema.price` + `.requiresPaymentForUpdate` (tuỳ chọn), `isValidPriceFlagCombo`, hai field đó trong `createComponentRequestSchema` / `updateComponentRequestSchema`                       | `packages/shared/src/contracts/catalog.ts`                 |
+| API đọc/ghi giá                                  | mapper + admin create/patch                                                                                                                                                                                               | `apps/api/src/catalog/{queries,mapper,admin-queries}.ts`   |
+| Web                                              | **Không hiển thị giá ở đâu cả**; DTO catalog phía web còn là bản tự khai, chưa có field giá                                                                                                                               | `apps/web/features/catalog/catalog-source.ts`              |
+| Thanh toán, đơn mua, quyền truy cập, đăng ký gói | **Không có** bảng, contract hay route nào                                                                                                                                                                                 | —                                                          |
+| Vai trò                                          | `users.role`: `user` \| `seller` \| `admin`; guard `requireAuth` + `requireRole`                                                                                                                                          | `packages/db/src/schema.ts`, `apps/api/src/auth/guards.ts` |
 
 Vì web chưa hiển thị giá và chưa có bản ghi mua hàng nào, đổi hướng lúc này
 không làm mất dữ liệu người dùng.
@@ -78,17 +78,17 @@ theo** của component `pro`. Không có thao tác thu hồi nào phía người
 
 **`subscriptions`** — bảng mới:
 
-| Cột | Kiểu | Ghi chú |
-|---|---|---|
-| `id` | uuid PK | |
-| `user_id` | uuid FK → `users.id`, cascade | |
-| `plan` | enum `membership_plan` (`pro`) | Free không cần bản ghi |
-| `billing_interval` | enum (`month`, `year`) | |
-| `status` | enum (`active`, `canceled`, `expired`) | |
-| `current_period_end` | timestamptz | mốc quyết định quyền |
-| `provider` | text | `mock` cho giai đoạn đồ án |
-| `provider_ref` | text | mã phía nhà cung cấp, unique theo `provider` |
-| `created_at`, `updated_at` | timestamptz | |
+| Cột                        | Kiểu                                   | Ghi chú                                      |
+| -------------------------- | -------------------------------------- | -------------------------------------------- |
+| `id`                       | uuid PK                                |                                              |
+| `user_id`                  | uuid FK → `users.id`, cascade          |                                              |
+| `plan`                     | enum `membership_plan` (`pro`)         | Free không cần bản ghi                       |
+| `billing_interval`         | enum (`month`, `year`)                 |                                              |
+| `status`                   | enum (`active`, `canceled`, `expired`) |                                              |
+| `current_period_end`       | timestamptz                            | mốc quyết định quyền                         |
+| `provider`                 | text                                   | `mock` cho giai đoạn đồ án                   |
+| `provider_ref`             | text                                   | mã phía nhà cung cấp, unique theo `provider` |
+| `created_at`, `updated_at` | timestamptz                            |                                              |
 
 Ràng buộc đề xuất: mỗi user tối đa **một** bản ghi chưa `expired` (unique
 index có điều kiện), để câu hỏi "còn hiệu lực không" luôn đọc đúng một dòng.
@@ -109,14 +109,14 @@ phải bảng — chỉ có hai gói và giá chưa chốt.
 
 ## 6. API đề xuất (PROPOSED)
 
-| Method + path | Ai gọi | Kết quả |
-|---|---|---|
-| `GET /plans` | công khai | danh sách gói tĩnh |
-| `GET /me/membership` | `requireAuth` | gói hiện tại của người gọi (`free` nếu không có subscription còn hiệu lực) |
-| `POST /membership/checkout` | `requireAuth` | tạo phiên thanh toán, trả `checkoutUrl` |
-| `POST /membership/webhook` | nhà cung cấp (xác thực chữ ký) | kích hoạt / gia hạn / hết hạn subscription |
-| `POST /membership/cancel` | `requireAuth` | tắt gia hạn (`status = canceled`) |
-| `GET /components/:slug/install` | công khai với `free`; `requireAuth` + quyền ở 3.2 với `pro` | dữ liệu cài đặt; thiếu quyền ⇒ `403 MEMBERSHIP_REQUIRED` qua `sendError` |
+| Method + path                   | Ai gọi                                                      | Kết quả                                                                    |
+| ------------------------------- | ----------------------------------------------------------- | -------------------------------------------------------------------------- |
+| `GET /plans`                    | công khai                                                   | danh sách gói tĩnh                                                         |
+| `GET /me/membership`            | `requireAuth`                                               | gói hiện tại của người gọi (`free` nếu không có subscription còn hiệu lực) |
+| `POST /membership/checkout`     | `requireAuth`                                               | tạo phiên thanh toán, trả `checkoutUrl`                                    |
+| `POST /membership/webhook`      | nhà cung cấp (xác thực chữ ký)                              | kích hoạt / gia hạn / hết hạn subscription                                 |
+| `POST /membership/cancel`       | `requireAuth`                                               | tắt gia hạn (`status = canceled`)                                          |
+| `GET /components/:slug/install` | công khai với `free`; `requireAuth` + quyền ở 3.2 với `pro` | dữ liệu cài đặt; thiếu quyền ⇒ `403 MEMBERSHIP_REQUIRED` qua `sendError`   |
 
 Lỗi đi qua envelope hiện có (`apiErrorSchema`); `MEMBERSHIP_REQUIRED` là mã
 mới duy nhất. Admin create/patch nhận thêm `accessTier`.

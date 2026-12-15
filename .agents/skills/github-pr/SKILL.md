@@ -1,4 +1,5 @@
 ---
+
 name: github-pr
 description: Create and update pull requests via gh (GitHub CLI) for component-marketplace, including the labels every PR must carry — GitHub never auto-labels a PR, so an agent opening one has to assign labels itself. Use when opening a PR after `.agents/skills/git-commit`, or when editing an existing PR's title/body/labels.
 allowed-tools: Bash
@@ -37,13 +38,13 @@ rm -f /tmp/pr-body.md
 
 Required at minimum — one type label mapped from the dominant Conventional Commit type(s) in the PR:
 
-| Commit type | Label |
-| ----------- | ----- |
-| `feat` | `enhancement` |
-| `fix` | `bug` |
-| `docs` | `documentation` |
+| Commit type                                               | Label                                                                                       |
+| --------------------------------------------------------- | ------------------------------------------------------------------------------------------- |
+| `feat`                                                    | `enhancement`                                                                               |
+| `fix`                                                     | `bug`                                                                                       |
+| `docs`                                                    | `documentation`                                                                             |
 | `chore`/`refactor`/`test`/`perf`/`style`/`build`/`revert` | `task` (or `devops` when the change is CI/tooling/infra, `ci` when it is a workflow change) |
-| `ci` | `ci` (or `github_actions` for pure workflow-file edits) |
+| `ci`                                                      | `ci` (or `github_actions` for pure workflow-file edits)                                     |
 
 Notes:
 
@@ -51,14 +52,14 @@ Notes:
 - PRs may touch both `apps/web/**` and backend (`apps/api/**`, `packages/db/**`) without a special label. The path-summary workflow reports changed domains but never blocks a PR; keep any label such as `cross-domain` optional.
 - No `area:*` / `priority:*` / `size:*` label sets exist in this repo; do not invent them. Areas are communicated through the PR title scope and the affected-paths table below instead:
 
-| Changed path(s) | Scope hint in title |
-| --------------- | ------------------- |
-| `apps/web/**` | `web` |
-| `apps/api/**` | `api` |
-| `packages/db/**` | `db` (or `auth` for Better Auth work) |
-| `packages/shared/**` | `shared` |
-| `.github/**`, `scripts/**`, `deploy/**`, compose | `cd` / `ci` |
-| `.agents/**`, `AGENTS.md`, `docs/**` | `agents` / `docs` |
+| Changed path(s)                                  | Scope hint in title                   |
+| ------------------------------------------------ | ------------------------------------- |
+| `apps/web/**`                                    | `web`                                 |
+| `apps/api/**`                                    | `api`                                 |
+| `packages/db/**`                                 | `db` (or `auth` for Better Auth work) |
+| `packages/shared/**`                             | `shared`                              |
+| `.github/**`, `scripts/**`, `deploy/**`, compose | `cd` / `ci`                           |
+| `.agents/**`, `AGENTS.md`, `docs/**`             | `agents` / `docs`                     |
 
 Prefer setting labels at creation time:
 

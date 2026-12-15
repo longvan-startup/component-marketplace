@@ -1,4 +1,5 @@
 ---
+
 name: autoreview
 description: Run as an automated closeout code review before committing, opening a PR, or finishing a task in component-marketplace, or when conducting multi-axis code analysis.
 ---
@@ -19,12 +20,12 @@ A structured closeout gate: review the change bundle against the codebase's real
 
 ## Severity levels
 
-| Level | Meaning | Default action |
-| --- | --- | --- |
-| P0 | Breaks runtime behavior, violates an architectural/security invariant, leaks drafts, fails a quality gate | Fix before closeout, always |
-| P1 | Real bug, but doesn't block the current change from being correct in its own scope | Fix if in-scope; else record |
-| P2 | Correctness/robustness improvement, not a bug today | Record as follow-up |
-| P3 | Style/nit, no behavioral effect | Record only; never block on this |
+| Level | Meaning                                                                                                   | Default action                   |
+| ----- | --------------------------------------------------------------------------------------------------------- | -------------------------------- |
+| P0    | Breaks runtime behavior, violates an architectural/security invariant, leaks drafts, fails a quality gate | Fix before closeout, always      |
+| P1    | Real bug, but doesn't block the current change from being correct in its own scope                        | Fix if in-scope; else record     |
+| P2    | Correctness/robustness improvement, not a bug today                                                       | Record as follow-up              |
+| P3    | Style/nit, no behavioral effect                                                                           | Record only; never block on this |
 
 ## Workflow
 
@@ -34,12 +35,12 @@ A structured closeout gate: review the change bundle against the codebase's real
    .agents/skills/autoreview/scripts/autoreview.sh --mode local
    ```
 
-   | Mode | Scope |
-   | --- | --- |
-   | `local` | (default) Uncommitted work: HEAD → index → working tree, plus untracked files. Pass `--base <ref>` to also include commits ahead of `<ref>` (full PR-candidate scope, including dirty rewrites). |
-   | `branch` | Committed range only: `merge-base(HEAD, --base) → HEAD`. Excludes dirty work — use to review a pushed branch/PR as it stands on the remote. |
-   | `commit` | One commit's own diff (`--commit <ref>`'s parent → `<ref>`). |
-   | `auto` | `local` when the working tree is dirty, otherwise `branch`. |
+   | Mode     | Scope                                                                                                                                                                                            |
+   | -------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------ |
+   | `local`  | (default) Uncommitted work: HEAD → index → working tree, plus untracked files. Pass `--base <ref>` to also include commits ahead of `<ref>` (full PR-candidate scope, including dirty rewrites). |
+   | `branch` | Committed range only: `merge-base(HEAD, --base) → HEAD`. Excludes dirty work — use to review a pushed branch/PR as it stands on the remote.                                                      |
+   | `commit` | One commit's own diff (`--commit <ref>`'s parent → `<ref>`).                                                                                                                                     |
+   | `auto`   | `local` when the working tree is dirty, otherwise `branch`.                                                                                                                                      |
 
    Use `--skip-proof` to print only the resolved diff/scope without running the pipeline (`bun run verify` — lint + boundary + typecheck + test + build). Fix any proof-command failure before moving on — a review is meaningless against a red build.
 

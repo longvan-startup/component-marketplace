@@ -1,4 +1,5 @@
 ---
+
 name: interaction-design
 description: Use when the task asks for motion, transitions, or microinteractions. Do not load for a static control change. Web animation still follows apps/web GSAP rules.
 source: https://www.ui-skills.com/skills/wshobson/interaction-design
@@ -52,7 +53,7 @@ Motion should communicate, not decorate:
 ## Quick Start: Button Microinteraction
 
 ```tsx
-import { motion } from 'framer-motion';
+import { motion } from 'framer-motion'
 
 export function InteractiveButton({ children, onClick }) {
   return (
@@ -65,7 +66,7 @@ export function InteractiveButton({ children, onClick }) {
     >
       {children}
     </motion.button>
-  );
+  )
 }
 ```
 
@@ -83,7 +84,7 @@ function CardSkeleton() {
       <div className="mt-4 h-4 bg-gray-200 rounded w-3/4" />
       <div className="mt-2 h-4 bg-gray-200 rounded w-1/2" />
     </div>
-  );
+  )
 }
 ```
 
@@ -100,7 +101,7 @@ function ProgressBar({ progress }: { progress: number }) {
         transition={{ ease: 'easeOut' }}
       />
     </div>
-  );
+  )
 }
 ```
 
@@ -126,7 +127,7 @@ function Toggle({ checked, onChange }) {
         transition={{ type: 'spring', stiffness: 500, damping: 30 }}
       />
     </button>
-  );
+  )
 }
 ```
 
@@ -135,7 +136,7 @@ function Toggle({ checked, onChange }) {
 **Framer Motion layout animations**:
 
 ```tsx
-import { AnimatePresence, motion } from 'framer-motion';
+import { AnimatePresence, motion } from 'framer-motion'
 
 function PageTransition({ children, key }) {
   return (
@@ -150,7 +151,7 @@ function PageTransition({ children, key }) {
         {children}
       </motion.div>
     </AnimatePresence>
-  );
+  )
 }
 ```
 
@@ -160,21 +161,21 @@ function PageTransition({ children, key }) {
 
 ```tsx
 function RippleButton({ children, onClick }) {
-  const [ripples, setRipples] = useState([]);
+  const [ripples, setRipples] = useState([])
 
   const handleClick = (e) => {
-    const rect = e.currentTarget.getBoundingClientRect();
+    const rect = e.currentTarget.getBoundingClientRect()
     const ripple = {
       x: e.clientX - rect.left,
       y: e.clientY - rect.top,
       id: Date.now(),
-    };
-    setRipples((prev) => [...prev, ripple]);
+    }
+    setRipples((prev) => [...prev, ripple])
     setTimeout(() => {
-      setRipples((prev) => prev.filter((r) => r.id !== ripple.id));
-    }, 600);
-    onClick?.(e);
-  };
+      setRipples((prev) => prev.filter((r) => r.id !== ripple.id))
+    }, 600)
+    onClick?.(e)
+  }
 
   return (
     <button onClick={handleClick} className="relative overflow-hidden">
@@ -187,7 +188,7 @@ function RippleButton({ children, onClick }) {
         />
       ))}
     </button>
-  );
+  )
 }
 ```
 
@@ -203,14 +204,14 @@ function SwipeCard({ children, onDismiss }) {
       dragConstraints={{ left: 0, right: 0 }}
       onDragEnd={(_, info) => {
         if (Math.abs(info.offset.x) > 100) {
-          onDismiss();
+          onDismiss()
         }
       }}
       className="cursor-grab active:cursor-grabbing"
     >
       {children}
     </motion.div>
-  );
+  )
 }
 ```
 
@@ -289,14 +290,14 @@ function SwipeCard({ children, onDismiss }) {
 
 ```tsx
 function AnimatedComponent() {
-  const prefersReducedMotion = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+  const prefersReducedMotion = window.matchMedia('(prefers-reduced-motion: reduce)').matches
 
   return (
     <motion.div
       animate={{ opacity: 1 }}
       transition={{ duration: prefersReducedMotion ? 0 : 0.3 }}
     />
-  );
+  )
 }
 ```
 

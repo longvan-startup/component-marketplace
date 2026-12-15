@@ -14,24 +14,24 @@ năng chưa có code thì bám theo tài liệu thiết kế và ghi rõ **DỰ 
 
 ## Bảng tổng hợp
 
-| Mã | Chức năng | Trạng thái | File nguồn |
-|---|---|---|---|
-| AU-01 | Đăng ký + xác minh email | Backend đã chạy · UI web đang làm | [`seq-au-01-register.mmd`](assets/seq-au-01-register.mmd) |
-| AU-02 | Đăng nhập | Backend đã chạy · UI web đang làm | [`seq-au-02-login.mmd`](assets/seq-au-02-login.mmd) |
-| AU-03 | Đăng xuất | Backend đã chạy · UI web đang làm | [`seq-au-03-logout.mmd`](assets/seq-au-03-logout.mmd) |
-| AU-04 | Xem tài khoản | Backend đã chạy · chưa có trang | [`seq-au-04-view-account.mmd`](assets/seq-au-04-view-account.mmd) |
-| AU-05 | Quên / đặt lại mật khẩu | Đã chạy đủ | [`seq-au-05-reset-password.mmd`](assets/seq-au-05-reset-password.mmd) |
-| CT-07 | Xem chi tiết component | Đã chạy (có 1 lỗi đã biết ở chế độ live) | [`seq-ct-07-component-detail.mmd`](assets/seq-ct-07-component-detail.mmd) |
-| SE-01 | Tạo listing (bản nháp) | API đã chạy, chỉ admin · chưa có màn Admin | [`seq-se-01-create-listing.mmd`](assets/seq-se-01-create-listing.mmd) |
+| Mã    | Chức năng                        | Trạng thái                                 | File nguồn                                                                          |
+| ----- | -------------------------------- | ------------------------------------------ | ----------------------------------------------------------------------------------- |
+| AU-01 | Đăng ký + xác minh email         | Backend đã chạy · UI web đang làm          | [`seq-au-01-register.mmd`](assets/seq-au-01-register.mmd)                           |
+| AU-02 | Đăng nhập                        | Backend đã chạy · UI web đang làm          | [`seq-au-02-login.mmd`](assets/seq-au-02-login.mmd)                                 |
+| AU-03 | Đăng xuất                        | Backend đã chạy · UI web đang làm          | [`seq-au-03-logout.mmd`](assets/seq-au-03-logout.mmd)                               |
+| AU-04 | Xem tài khoản                    | Backend đã chạy · chưa có trang            | [`seq-au-04-view-account.mmd`](assets/seq-au-04-view-account.mmd)                   |
+| AU-05 | Quên / đặt lại mật khẩu          | Đã chạy đủ                                 | [`seq-au-05-reset-password.mmd`](assets/seq-au-05-reset-password.mmd)               |
+| CT-07 | Xem chi tiết component           | Đã chạy (có 1 lỗi đã biết ở chế độ live)   | [`seq-ct-07-component-detail.mmd`](assets/seq-ct-07-component-detail.mmd)           |
+| SE-01 | Tạo listing (bản nháp)           | API đã chạy, chỉ admin · chưa có màn Admin | [`seq-se-01-create-listing.mmd`](assets/seq-se-01-create-listing.mmd)               |
 | SE-03 | Admin liệt kê component và draft | API đã chạy, chỉ admin · chưa có màn Admin | [`seq-se-03-admin-list-components.mmd`](assets/seq-se-03-admin-list-components.mmd) |
-| CM-01 | Đăng ký gói Pro | DỰ KIẾN (RFC-02) | [`seq-cm-01-subscribe-pro.mmd`](assets/seq-cm-01-subscribe-pro.mmd) |
-| CM-02 | Xem trạng thái gói | DỰ KIẾN (RFC-02) | [`seq-cm-02-membership-status.mmd`](assets/seq-cm-02-membership-status.mmd) |
-| CM-03 | Cài component Pro | DỰ KIẾN (RFC-02) | [`seq-cm-03-install-pro-component.mmd`](assets/seq-cm-03-install-pro-component.mmd) |
-| FR-06 | Xem thread + trả lời | DỰ KIẾN (RFC-01) | [`seq-fr-06-view-thread.mmd`](assets/seq-fr-06-view-thread.mmd) |
-| FR-07 | Tạo thread | DỰ KIẾN (RFC-01) | [`seq-fr-07-create-thread.mmd`](assets/seq-fr-07-create-thread.mmd) |
-| FR-09 | Trả lời lồng nhau (tối đa 4 cấp) | DỰ KIẾN (RFC-01) | [`seq-fr-09-nested-reply.mmd`](assets/seq-fr-09-nested-reply.mmd) |
-| CH-03 | Gửi / nhận tin nhắn realtime | DỰ KIẾN (RFC-01) | [`seq-ch-03-realtime-message.mmd`](assets/seq-ch-03-realtime-message.mmd) |
-| CH-05 | Kết nối lại và tiếp tục | DỰ KIẾN (RFC-01) | [`seq-ch-05-reconnect-resume.mmd`](assets/seq-ch-05-reconnect-resume.mmd) |
+| CM-01 | Đăng ký gói Pro                  | DỰ KIẾN (RFC-02)                           | [`seq-cm-01-subscribe-pro.mmd`](assets/seq-cm-01-subscribe-pro.mmd)                 |
+| CM-02 | Xem trạng thái gói               | DỰ KIẾN (RFC-02)                           | [`seq-cm-02-membership-status.mmd`](assets/seq-cm-02-membership-status.mmd)         |
+| CM-03 | Cài component Pro                | DỰ KIẾN (RFC-02)                           | [`seq-cm-03-install-pro-component.mmd`](assets/seq-cm-03-install-pro-component.mmd) |
+| FR-06 | Xem thread + trả lời             | DỰ KIẾN (RFC-01)                           | [`seq-fr-06-view-thread.mmd`](assets/seq-fr-06-view-thread.mmd)                     |
+| FR-07 | Tạo thread                       | DỰ KIẾN (RFC-01)                           | [`seq-fr-07-create-thread.mmd`](assets/seq-fr-07-create-thread.mmd)                 |
+| FR-09 | Trả lời lồng nhau (tối đa 4 cấp) | DỰ KIẾN (RFC-01)                           | [`seq-fr-09-nested-reply.mmd`](assets/seq-fr-09-nested-reply.mmd)                   |
+| CH-03 | Gửi / nhận tin nhắn realtime     | DỰ KIẾN (RFC-01)                           | [`seq-ch-03-realtime-message.mmd`](assets/seq-ch-03-realtime-message.mmd)           |
+| CH-05 | Kết nối lại và tiếp tục          | DỰ KIẾN (RFC-01)                           | [`seq-ch-05-reconnect-resume.mmd`](assets/seq-ch-05-reconnect-resume.mmd)           |
 
 Thành phần dùng chung trong các sơ đồ: **Web** = `apps/web` (Next.js), **API**
 = `apps/api` (Express), **Better Auth** = thư viện xử lý toàn bộ
@@ -666,14 +666,14 @@ sequenceDiagram
 Phát hiện khi đối chiếu để vẽ — cần cập nhật trong Google Sheet "Danh sách
 functions":
 
-| Dòng trong bảng | Bảng đang ghi | Hệ thống thực tế / quyết định hiện hành | Đề xuất sửa |
-|---|---|---|---|
-| SE-00, SE-01, SE-02 | Entity = **Member** tự tạo và sửa listing | Chỉ **admin** đăng (`docs/PRODUCT.md` mục 1; `POST /admin/components` sau `requireRole('admin')`) | Đổi Entity thành Admin, hoặc gộp vào AD-03 |
-| CM-01 | Checkout & Purchase — mua 1 component | Chuyển sang membership (`docs/PRODUCT.md` mục 2, RFC-02) | Đổi thành "Subscribe to Pro (Đăng ký gói Pro)" |
-| CM-02 | Confirm Purchase/License | Không còn đơn mua theo component | Đổi thành "View Membership Status (Xem trạng thái gói)" |
-| CM-03 | Access/Download After Purchase | Quyền cài dựa trên gói Pro còn hiệu lực | Đổi thành "Install Pro Component (Cài component Pro)" |
-| AU-01 | "Hệ thống tạo tài khoản" | Còn bước **xác minh email bắt buộc** trước khi đăng nhập được | Thêm bước 3: xác minh email qua link |
-| CT-05 | Chưa có tuỳ chọn sort | Contract đã có `sort` = `newest` \| `name` (`listRequestSchema`) | Ghi rõ đã có ở contract, còn thiếu ở UI |
+| Dòng trong bảng     | Bảng đang ghi                             | Hệ thống thực tế / quyết định hiện hành                                                           | Đề xuất sửa                                             |
+| ------------------- | ----------------------------------------- | ------------------------------------------------------------------------------------------------- | ------------------------------------------------------- |
+| SE-00, SE-01, SE-02 | Entity = **Member** tự tạo và sửa listing | Chỉ **admin** đăng (`docs/PRODUCT.md` mục 1; `POST /admin/components` sau `requireRole('admin')`) | Đổi Entity thành Admin, hoặc gộp vào AD-03              |
+| CM-01               | Checkout & Purchase — mua 1 component     | Chuyển sang membership (`docs/PRODUCT.md` mục 2, RFC-02)                                          | Đổi thành "Subscribe to Pro (Đăng ký gói Pro)"          |
+| CM-02               | Confirm Purchase/License                  | Không còn đơn mua theo component                                                                  | Đổi thành "View Membership Status (Xem trạng thái gói)" |
+| CM-03               | Access/Download After Purchase            | Quyền cài dựa trên gói Pro còn hiệu lực                                                           | Đổi thành "Install Pro Component (Cài component Pro)"   |
+| AU-01               | "Hệ thống tạo tài khoản"                  | Còn bước **xác minh email bắt buộc** trước khi đăng nhập được                                     | Thêm bước 3: xác minh email qua link                    |
+| CT-05               | Chưa có tuỳ chọn sort                     | Contract đã có `sort` = `newest` \| `name` (`listRequestSchema`)                                  | Ghi rõ đã có ở contract, còn thiếu ở UI                 |
 
 ## Lỗi và khoảng trống ghi nhận khi vẽ
 

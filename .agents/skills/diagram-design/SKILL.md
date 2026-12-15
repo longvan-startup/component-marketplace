@@ -1,4 +1,5 @@
 ---
+
 name: diagram-design
 description: Design and style clear, high-contrast Mermaid architecture diagrams, sequence flows, and ERDs. Component-marketplace has no diagram render pipeline yet — author/fix `.mmd` sources and inline mermaid blocks only; do not attempt PNG rendering.
 
@@ -12,6 +13,7 @@ Standardized methodology for authoring professional, high-contrast, beautiful Me
 
 1. Create or edit the raw diagram source file as `docs/assets/<diagram-name>.mmd`.
 2. Apply standard semantic color classes via `classDef` at the top of the file:
+
    ```mermaid
    flowchart TD
        classDef user fill:#f0f9ff,stroke:#0284c7,stroke-width:2px,color:#0369a1;
@@ -26,6 +28,7 @@ Standardized methodology for authoring professional, high-contrast, beautiful Me
        API --> DB[("PostgreSQL")]:::db
    ```
 3. Render the diagram to 2x crisp PNG using the project script:
+
    ```sh
    NOTE: no render pipeline in this repo — hand off the .mmd to the owner or run a mermaid CLI locally if one is installed
    ```

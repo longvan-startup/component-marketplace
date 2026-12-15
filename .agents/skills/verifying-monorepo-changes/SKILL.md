@@ -1,4 +1,5 @@
 ---
+
 name: verifying-monorepo-changes
 description: Use before a commit, a PR, or when local and CI disagree. The gate list is docs/ENGINEERING.md. This skill does not replace that file and does not change CI.
 ---

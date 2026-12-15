@@ -27,13 +27,14 @@ lệch nhau giữa hai phía: Long xây REST/WS + migrations, Văn xây UI + moc
 fixtures dùng **cùng một hình dạng API (single source of truth)** — không tự
 khai báo lại type ở phía người kia (anti-drift, đúng tinh thần #30).
 
-| Module | Nội dung | Milestone |
-|---|---|---|
+| Module                   | Nội dung                                                                | Milestone             |
+| ------------------------ | ----------------------------------------------------------------------- | --------------------- |
 | `contracts/community.ts` | Forum: categories, threads, replies (+ M2: reactions, follows, reports) | M1 core, M2 extension |
-| `contracts/chat.ts` | Chat REST: channels, messages, read state | M3 |
-| `contracts/realtime.ts` | WS event/command envelopes cho chat | M3 |
+| `contracts/chat.ts`      | Chat REST: channels, messages, read state                               | M3                    |
+| `contracts/realtime.ts`  | WS event/command envelopes cho chat                                     | M3                    |
 
 **Out of scope của RFC này (cấm):**
+
 - Bất kỳ file `.ts` nào của contracts (sau approved mới implement).
 - Migrations/db schema, routes/WS transport, UI — RFC chỉ đề xuất đồng bộ
   (hình dạng) hợp đồng — schema (database) Thams da có (arch doc §6).
@@ -48,18 +49,18 @@ Read/GET endpoints public không cần auth.
 
 ## 2. Hiện trạng — EXISTING vs PLANNED vs PROPOSED
 
-| Thành phần | Trạng thái | Bằng chứng |
-|---|---|---|
-| `users` (Better-Auth-ready: `email_verified`, `image`, `role` enum user/seller/admin) | EXISTING | `schema.ts` migration 0000 |
-| `components` | EXISTING | như trên |
-| `PAGINATION_LIMITS`, `pageNumberSchema`, `pageSizeNumberSchema`, `apiErrorSchema` | EXISTING | `contracts/common.ts` (#39) |
-| `componentSchema` + list/detail envelopes, kebab slug | EXISTING | `contracts/catalog.ts` (#39) |
-| Error middleware + CORS + logging (#29→#58) | EXISTING | `apps/api/src/index.ts` |
-| Catalog endpoints (GET /components list+detail) | EXISTING | #58 |
-| Better Auth (#17) | PLANNED | issue mở, 0 dòng code |
-| Forum/Chat bảng + routes + WS + UI | PROPOSED | arch doc §5–7, RFC này |
-| `forum_*`/`chat_*` tables | PROPOSED | arch doc §6 (đề xuất, CHƯA migration) |
-| `publicAuthorSchema`, các GAP/idempotency mới | PROPOSED | RFC này (RFC-01/05/07/08) |
+| Thành phần                                                                            | Trạng thái | Bằng chứng                            |
+| ------------------------------------------------------------------------------------- | ---------- | ------------------------------------- |
+| `users` (Better-Auth-ready: `email_verified`, `image`, `role` enum user/seller/admin) | EXISTING   | `schema.ts` migration 0000            |
+| `components`                                                                          | EXISTING   | như trên                              |
+| `PAGINATION_LIMITS`, `pageNumberSchema`, `pageSizeNumberSchema`, `apiErrorSchema`     | EXISTING   | `contracts/common.ts` (#39)           |
+| `componentSchema` + list/detail envelopes, kebab slug                                 | EXISTING   | `contracts/catalog.ts` (#39)          |
+| Error middleware + CORS + logging (#29→#58)                                           | EXISTING   | `apps/api/src/index.ts`               |
+| Catalog endpoints (GET /components list+detail)                                       | EXISTING   | #58                                   |
+| Better Auth (#17)                                                                     | PLANNED    | issue mở, 0 dòng code                 |
+| Forum/Chat bảng + routes + WS + UI                                                    | PROPOSED   | arch doc §5–7, RFC này                |
+| `forum_*`/`chat_*` tables                                                             | PROPOSED   | arch doc §6 (đề xuất, CHƯA migration) |
+| `publicAuthorSchema`, các GAP/idempotency mới                                         | PROPOSED   | RFC này (RFC-01/05/07/08)             |
 
 **Chú ý bảo mật sản phẩm:** `isPublished` của catalog + `thread ẩn` là domain
 khác — Forum/Chat PUBLISHED rồi tức là tất cả user thấy (không có draft mode
@@ -69,18 +70,18 @@ MVP) — giữ đúng nguyên state của arch doc.
 
 ## 3. Naming conventions (đồng bộ với catalog #39)
 
-| Quy tắc | Chi tiết | Ví dụ |
-|---|---|---|
-| JSON field | camelCase | `threadType`, `lastReadSeq` |
-| Slug / URL identifier | kebab-case | `help`, `frontend-help` |
-| Error code | UPPER_SNAKE | `VALIDATION_ERROR`, `RATE_LIMITED` |
-| Tên schema | `<noun>Schema`; response envelope dạng `xxxResponseSchema`; request GET queries dạng `xxxQuerySchema` | `threadSchema`, `threadListResponseSchema`, `threadListQuerySchema` |
-| Zod version | zod ^4 (đã pin duy nhất bun.lock) | `z.uuid()`, `z.int()` |
-| TS types | luôn derived `z.infer`, KHÔNG redeclare dạng tay | `type CatalogThread = z.infer<typeof threadSchema>` |
-| Framework-free | không import express/next/drizzle vào `packages/shared` (boundary CI) | — |
-| Reuse primitives | `PAGINATION_LIMITS` + `pageNumberSchema` + `pageSizeNumberSchema` + `apiErrorSchema` từ `common.ts` | không duplicate `common.ts` |
-| Event/Command | `x.y` kebab event names; `discriminatedUnion('type')` bắt buộc | `message.created` |
-| Enum values | kebab-case string | `'react-component'`, `'in_progress'` (idea status giữ snake_case vì backward mô phỏng database enum) |
+| Quy tắc               | Chi tiết                                                                                              | Ví dụ                                                                                                |
+| --------------------- | ----------------------------------------------------------------------------------------------------- | ---------------------------------------------------------------------------------------------------- |
+| JSON field            | camelCase                                                                                             | `threadType`, `lastReadSeq`                                                                          |
+| Slug / URL identifier | kebab-case                                                                                            | `help`, `frontend-help`                                                                              |
+| Error code            | UPPER_SNAKE                                                                                           | `VALIDATION_ERROR`, `RATE_LIMITED`                                                                   |
+| Tên schema            | `<noun>Schema`; response envelope dạng `xxxResponseSchema`; request GET queries dạng `xxxQuerySchema` | `threadSchema`, `threadListResponseSchema`, `threadListQuerySchema`                                  |
+| Zod version           | zod ^4 (đã pin duy nhất bun.lock)                                                                     | `z.uuid()`, `z.int()`                                                                                |
+| TS types              | luôn derived `z.infer`, KHÔNG redeclare dạng tay                                                      | `type CatalogThread = z.infer<typeof threadSchema>`                                                  |
+| Framework-free        | không import express/next/drizzle vào `packages/shared` (boundary CI)                                 | —                                                                                                    |
+| Reuse primitives      | `PAGINATION_LIMITS` + `pageNumberSchema` + `pageSizeNumberSchema` + `apiErrorSchema` từ `common.ts`   | không duplicate `common.ts`                                                                          |
+| Event/Command         | `x.y` kebab event names; `discriminatedUnion('type')` bắt buộc                                        | `message.created`                                                                                    |
+| Enum values           | kebab-case string                                                                                     | `'react-component'`, `'in_progress'` (idea status giữ snake_case vì backward mô phỏng database enum) |
 
 ---
 
@@ -90,12 +91,12 @@ MVP) — giữ đúng nguyên state của arch doc.
 
 Nhất quán mọi nơi (thread author, reply author, chat message author):
 
-| Field | Kiểu | Nguồn DB | Ghi chú |
-|---|---|---|---|
-| `id` | uuid | `users.id` | dùng để link profile sau này |
-| `name` | string 1..80 | `users.name` | hiển thị trực tiếp |
-| `handle` | string kebab-handle 2..80 | PROPOSED — chưa có cột; GTT: sinh từ `name` (như catalog `author` đang dùng `users.name`) | nếu chưa có cột riêng: dùng `name`; có handle riêng coi là M4 |
-| `image` | `.string().url().nullable()` hoặc absent | `users.image` | optional trong frame JSON |
+| Field    | Kiểu                                     | Nguồn DB                                                                                  | Ghi chú                                                       |
+| -------- | ---------------------------------------- | ----------------------------------------------------------------------------------------- | ------------------------------------------------------------- |
+| `id`     | uuid                                     | `users.id`                                                                                | dùng để link profile sau này                                  |
+| `name`   | string 1..80                             | `users.name`                                                                              | hiển thị trực tiếp                                            |
+| `handle` | string kebab-handle 2..80                | PROPOSED — chưa có cột; GTT: sinh từ `name` (như catalog `author` đang dùng `users.name`) | nếu chưa có cột riêng: dùng `name`; có handle riêng coi là M4 |
+| `image`  | `.string().url().nullable()` hoặc absent | `users.image`                                                                             | optional trong frame JSON                                     |
 
 **KHÔNG có**: `email`, `emailVerified`, `role`, session/token, mọi field nội bộ.
 `role` là dữ liệu authorization — mỗi lần cần phải phân quyền, server-side
@@ -103,6 +104,7 @@ check, KHÔNG đưa vào DTO public (tránh client tự render theo role để r
 become a bypass vector). Xem RFC-02 về quy định moderator role.
 
 Snippets (illustration, không implement):
+
 ```ts
 export const publicAuthorSchema = z.object({
   id: z.uuid(),
@@ -113,13 +115,13 @@ export const publicAuthorSchema = z.object({
 
 ### 4.2 `forumCategorySchema`
 
-| Field | Kiểu | Nguồn | Ghi chú |
-|---|---|---|---|
-| `id` | uuid | `forum_categories.id` (PROPOSED bảng) | — |
-| `slug` | kebab-case | — | 5 khởi đầu bên dưới |
-| `name` | string 1..80 | — | — |
-| `description` | string optional | — | render trong badge/feed |
-| `defaultThreadType` | `forumThreadTypeSchema` | — | PROPOSED — arch doc §4 định default khi UI pre-select |
+| Field               | Kiểu                    | Nguồn                                 | Ghi chú                                               |
+| ------------------- | ----------------------- | ------------------------------------- | ----------------------------------------------------- |
+| `id`                | uuid                    | `forum_categories.id` (PROPOSED bảng) | —                                                     |
+| `slug`              | kebab-case              | —                                     | 5 khởi đầu bên dưới                                   |
+| `name`              | string 1..80            | —                                     | —                                                     |
+| `description`       | string optional         | —                                     | render trong badge/feed                               |
+| `defaultThreadType` | `forumThreadTypeSchema` | —                                     | PROPOSED — arch doc §4 định default khi UI pre-select |
 
 5 category khởi đầu (PROPOSED seed, arch doc §4/D8):
 `help(question)` · `showcase(showcase)` · `ideas(idea)` ·
@@ -128,37 +130,41 @@ export const publicAuthorSchema = z.object({
 ### 4.3 Enums
 
 ```ts
-export const forumThreadTypeSchema =
-  z.enum(['question', 'showcase', 'idea', 'feedback', 'announcement'])
-export const forumIdeaStatusSchema =
-  z.enum(['planned', 'in_progress', 'released', 'rejected'])
+export const forumThreadTypeSchema = z.enum([
+  'question',
+  'showcase',
+  'idea',
+  'feedback',
+  'announcement',
+])
+export const forumIdeaStatusSchema = z.enum(['planned', 'in_progress', 'released', 'rejected'])
 // nullable khi mới submit (idea_status NULL = submitted)
 export const forumSortSchema = z.enum(['active', 'newest', 'top'])
 ```
 
 ### 4.4 `threadSchema` (detail) vs `threadSummarySchema` (feed)
 
-| Field | detail | summary | Nguồn DB / ghi chú |
-|---|---|---|---|
-| `id` | ✅ | ✅ | uuid |
-| `slug` | ✅ | ✅ | unique kebab (app-sinh) |
-| `title` | ✅ | ✅ | 8..160 chars (anti-spam ≥ 8) |
-| `body` | ✅ | ❌ | markdown ≤ 20k chars — feed KHÔNG vận chuyển (băng thông) |
-| `excerpt` | ❌ | ✅ (PROPOSED) | server derive 200 chars đầu — tránh hidden copying body nhiều lần |
-| `categorySlug` | ✅ | ✅ | đọc từ join → không leak category_id nội bộ |
-| `threadType` | ✅ | ✅ | enum |
-| `author` | `publicAuthorSchema` | ✅ | author deleted → `null`? Chuẩn archive: SET NULL DB ⇒ có thể `author: null` (RFC-09 tombstone consistency) |
-| `componentSlug` | ✅ | ✅ | nullable — Discussions tab link |
-| `tags` | ✅ | ✅ | array string ≤ 12, mỗi tag 1..40 |
-| `ideaStatus` | optional (null = submitted) | ✅ optional | chỉ ý nghĩa khi threadType=idea — validate ở request, response vẫn pass-through được null |
-| `releasedComponentSlug` | optional | ❌ | chỉ ý nghĩa idea released; slug tránh leak uuid nội bộ |
-| `acceptedReplyId` | optional | ❌ | chỉ question; uuid trả về client để highlight |
-| `isLocked` / `isPinned` | ✅ | ✅ | moderation flags — feed cần icon lock + ordering pinned |
-| `replyCount` | ✅ | ✅ | cache counters (denormalized) |
-| `upvoteCount` | ✅ | ✅ | cache counters |
-| `lastActivityAt` | ✅ | ✅ | timestamptz ISO; sort `active` input |
-| `createdAt` | ✅ | ✅ | — |
-| `updatedAt` | ✅ | ✅ | — |
+| Field                   | detail                      | summary       | Nguồn DB / ghi chú                                                                                         |
+| ----------------------- | --------------------------- | ------------- | ---------------------------------------------------------------------------------------------------------- |
+| `id`                    | ✅                          | ✅            | uuid                                                                                                       |
+| `slug`                  | ✅                          | ✅            | unique kebab (app-sinh)                                                                                    |
+| `title`                 | ✅                          | ✅            | 8..160 chars (anti-spam ≥ 8)                                                                               |
+| `body`                  | ✅                          | ❌            | markdown ≤ 20k chars — feed KHÔNG vận chuyển (băng thông)                                                  |
+| `excerpt`               | ❌                          | ✅ (PROPOSED) | server derive 200 chars đầu — tránh hidden copying body nhiều lần                                          |
+| `categorySlug`          | ✅                          | ✅            | đọc từ join → không leak category_id nội bộ                                                                |
+| `threadType`            | ✅                          | ✅            | enum                                                                                                       |
+| `author`                | `publicAuthorSchema`        | ✅            | author deleted → `null`? Chuẩn archive: SET NULL DB ⇒ có thể `author: null` (RFC-09 tombstone consistency) |
+| `componentSlug`         | ✅                          | ✅            | nullable — Discussions tab link                                                                            |
+| `tags`                  | ✅                          | ✅            | array string ≤ 12, mỗi tag 1..40                                                                           |
+| `ideaStatus`            | optional (null = submitted) | ✅ optional   | chỉ ý nghĩa khi threadType=idea — validate ở request, response vẫn pass-through được null                  |
+| `releasedComponentSlug` | optional                    | ❌            | chỉ ý nghĩa idea released; slug tránh leak uuid nội bộ                                                     |
+| `acceptedReplyId`       | optional                    | ❌            | chỉ question; uuid trả về client để highlight                                                              |
+| `isLocked` / `isPinned` | ✅                          | ✅            | moderation flags — feed cần icon lock + ordering pinned                                                    |
+| `replyCount`            | ✅                          | ✅            | cache counters (denormalized)                                                                              |
+| `upvoteCount`           | ✅                          | ✅            | cache counters                                                                                             |
+| `lastActivityAt`        | ✅                          | ✅            | timestamptz ISO; sort `active` input                                                                       |
+| `createdAt`             | ✅                          | ✅            | —                                                                                                          |
+| `updatedAt`             | ✅                          | ✅            | —                                                                                                          |
 
 KHÔNG đưa vào DTO công khai (nội bộ DB): `category_id`, `component_id`,
 `released_component_id` (uuid), `author_id`, `deleted_at`, `deleted_by`,
@@ -173,16 +179,16 @@ như role-upgrade vector (xác định trong RFC-05/#7).
 
 ### 4.5 `replySchema`
 
-| Field | Kiểu | Ghi chú |
-|---|---|---|
-| `id` | uuid | — |
-| `threadId` | uuid | thuộc thread nào |
-| `parentReplyId` | uuid nullable | null = reply root |
-| `author` | `publicAuthorSchema` | có thể null khi author bị xóa (SET NULL) |
-| `body` | string ≤ 10k | — |
-| `depth` | int 0..4 | cap 4 — enforce server; client chỉ render |
-| `createdAt` / `updatedAt` | ISO string | — |
-| `isDeleted` | boolean | tombstone — body vẫn có thể non-empty? KHÔNG: tombstone body = `''` |
+| Field                     | Kiểu                 | Ghi chú                                                             |
+| ------------------------- | -------------------- | ------------------------------------------------------------------- |
+| `id`                      | uuid                 | —                                                                   |
+| `threadId`                | uuid                 | thuộc thread nào                                                    |
+| `parentReplyId`           | uuid nullable        | null = reply root                                                   |
+| `author`                  | `publicAuthorSchema` | có thể null khi author bị xóa (SET NULL)                            |
+| `body`                    | string ≤ 10k         | —                                                                   |
+| `depth`                   | int 0..4             | cap 4 — enforce server; client chỉ render                           |
+| `createdAt` / `updatedAt` | ISO string           | —                                                                   |
+| `isDeleted`               | boolean              | tombstone — body vẫn có thể non-empty? KHÔNG: tombstone body = `''` |
 
 **Tombstone tree consistency (RFC-09-like cho forum):** reply bị xóa vẫn
 giữ row (depth/parent intact) với `body=''`, `isDeleted=true` — node giữ
@@ -197,15 +203,15 @@ không cho reply author tự set chính mình.
 
 ### 4.6 Requests — community.ts
 
-| Schema | Fields | Validations | Notes |
-|---|---|---|---|
-| `threadListQuerySchema` | `category?` kebab-slug · `threadType?` enum · `componentSlug?` kebab · `author?` **uuid** (page người viết, RFC-01 note) · `sort` = `active\|newest\|top`, default `active` · `q?` trim ≤ 80 (ILIKE title/body) · `page`/`pageSize` từ `common.ts` | GET string coercion; không enum sai | — |
-| `threadIdParamSchema` | uuid | tham số URL | arch doc dùng uuid cho URI `/community/threads/[threadId]` (D4 arch-doc) |
-| `replyListQuerySchema` | `sort: oldest\|newest` default `oldest` · `page`/`pageSize` | phân trang replies độc lập | dùng khi detail nhúng page-1 |
-| `createThreadSchema` | `title` 8..160 · `body` 20..20000 · `categorySlug` kebab · `threadType` enum · `componentSlug?` kebab · `tags?` ≤ 12 tag | **cross-check server:** threadType PHẢI khớp category (`help→question`, `showcase→showcase`, `ideas→idea`, `feedback→feedback`, `announcements→announcement`) — sai → `400 VALIDATION_ERROR` (client không tự tin sóng bằng dto) | anti-spam: tối đa 2 links/post · chỉ email_verified-user write |
-| `updateThreadSchema` | union phân theo quyền (server decided): author → `title?/body?/tags?` · author Q&A → `acceptedReplyId?: uuid \| null` · author idea → `ideaStatus?` transition theo lifecycle (`planned ↔ in_progress → released\|rejected`) · moderator → `isLocked?/isPinned?/ideaStatus?/releasedComponentSlug?` | **KHÔNG cho client field-modify self-authorize**: server ignore toàn bộ trường không thuộc permission của requester (PROPOSED: trả 403 rõ ràng thay vì silent-drop — reviewer chọn) | lifecycle luôn validate theo transition hợp lệ, không cho client skip state | 
-| `createReplySchema` | `body` 1..10000 · `parentReplyId?` uuid · `clientMessageId` string 16..64 | parent reply phải cùng thread + depth cha ≤ 3 (nghĩa depth con ≤ 4) — server check; **GAP clientMessageId** (RFC-05) | — |
-| `threadIdParamSchema` trên tạo reply | — | parent phải chưa tombstone | — |
+| Schema                               | Fields                                                                                                                                                                                                                                                                                              | Validations                                                                                                                                                                                                                      | Notes                                                                       |
+| ------------------------------------ | --------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- | -------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- | --------------------------------------------------------------------------- |
+| `threadListQuerySchema`              | `category?` kebab-slug · `threadType?` enum · `componentSlug?` kebab · `author?` **uuid** (page người viết, RFC-01 note) · `sort` = `active\|newest\|top`, default `active` · `q?` trim ≤ 80 (ILIKE title/body) · `page`/`pageSize` từ `common.ts`                                                  | GET string coercion; không enum sai                                                                                                                                                                                              | —                                                                           |
+| `threadIdParamSchema`                | uuid                                                                                                                                                                                                                                                                                                | tham số URL                                                                                                                                                                                                                      | arch doc dùng uuid cho URI `/community/threads/[threadId]` (D4 arch-doc)    |
+| `replyListQuerySchema`               | `sort: oldest\|newest` default `oldest` · `page`/`pageSize`                                                                                                                                                                                                                                         | phân trang replies độc lập                                                                                                                                                                                                       | dùng khi detail nhúng page-1                                                |
+| `createThreadSchema`                 | `title` 8..160 · `body` 20..20000 · `categorySlug` kebab · `threadType` enum · `componentSlug?` kebab · `tags?` ≤ 12 tag                                                                                                                                                                            | **cross-check server:** threadType PHẢI khớp category (`help→question`, `showcase→showcase`, `ideas→idea`, `feedback→feedback`, `announcements→announcement`) — sai → `400 VALIDATION_ERROR` (client không tự tin sóng bằng dto) | anti-spam: tối đa 2 links/post · chỉ email_verified-user write              |
+| `updateThreadSchema`                 | union phân theo quyền (server decided): author → `title?/body?/tags?` · author Q&A → `acceptedReplyId?: uuid \| null` · author idea → `ideaStatus?` transition theo lifecycle (`planned ↔ in_progress → released\|rejected`) · moderator → `isLocked?/isPinned?/ideaStatus?/releasedComponentSlug?` | **KHÔNG cho client field-modify self-authorize**: server ignore toàn bộ trường không thuộc permission của requester (PROPOSED: trả 403 rõ ràng thay vì silent-drop — reviewer chọn)                                              | lifecycle luôn validate theo transition hợp lệ, không cho client skip state |
+| `createReplySchema`                  | `body` 1..10000 · `parentReplyId?` uuid · `clientMessageId` string 16..64                                                                                                                                                                                                                           | parent reply phải cùng thread + depth cha ≤ 3 (nghĩa depth con ≤ 4) — server check; **GAP clientMessageId** (RFC-05)                                                                                                             | —                                                                           |
+| `threadIdParamSchema` trên tạo reply | —                                                                                                                                                                                                                                                                                                   | parent phải chưa tombstone                                                                                                                                                                                                       | —                                                                           |
 
 **Quy chế phân quyền field-cá-nhân (tổng hợp):** mọi request parse xong,
 controller phân quyền role tương ứng rồi mới chấp nhận dữ liệu — đượcifact
@@ -243,26 +249,26 @@ thread có thể 10k replies).
 
 ### 4.8 Endpoint → schema mapping (community, M1)
 
-| Method + path | Request | Response | Auth |
-|---|---|---|---|
-| `GET /community/threads` | `threadListQuerySchema` | `threadListResponseSchema` (200) | public |
-| `GET /community/threads/:id` | `threadIdParamSchema` | `threadResponseSchema` (200) | public |
-| `GET /community/threads/:id/replies` | `threadIdParamSchema` + `replyListQuerySchema` | `replyListResponseSchema` | public |
-| `POST /community/threads` | `createThreadSchema` | `createThreadResponseSchema` (201) | auth + rate-limit |
-| `PATCH /community/threads/:id` | `updateThreadSchema` | `createThreadResponseSchema` (200) | owner / moderator |
-| `DELETE /community/threads/:id` | — | `204` | owner self-soft-delete / moderator |
-| `POST /community/threads/:id/replies` | `createReplySchema` | `createReplyResponseSchema` (201) | auth + rate-limit |
+| Method + path                         | Request                                        | Response                           | Auth                               |
+| ------------------------------------- | ---------------------------------------------- | ---------------------------------- | ---------------------------------- |
+| `GET /community/threads`              | `threadListQuerySchema`                        | `threadListResponseSchema` (200)   | public                             |
+| `GET /community/threads/:id`          | `threadIdParamSchema`                          | `threadResponseSchema` (200)       | public                             |
+| `GET /community/threads/:id/replies`  | `threadIdParamSchema` + `replyListQuerySchema` | `replyListResponseSchema`          | public                             |
+| `POST /community/threads`             | `createThreadSchema`                           | `createThreadResponseSchema` (201) | auth + rate-limit                  |
+| `PATCH /community/threads/:id`        | `updateThreadSchema`                           | `createThreadResponseSchema` (200) | owner / moderator                  |
+| `DELETE /community/threads/:id`       | —                                              | `204`                              | owner self-soft-delete / moderator |
+| `POST /community/threads/:id/replies` | `createReplySchema`                            | `createReplyResponseSchema` (201)  | auth + rate-limit                  |
 
 M2 extension (CHỈ mô tả, không code trong M1):
 
-| Method + path | Request | Response | Auth | Milestone |
-|---|---|---|---|---|
-| `POST /community/threads/:id/reactions` | `createReactionSchema` `{targetKind:'thread', targetId, kind:'upvote'}` idempotent | `201 {reaction}` | auth | M2 |
-| `DELETE /community/threads/:id/reactions` | same | `204` | auth | M2 |
-| `GET /community/threads/:id/replies/:replyId/reactions` | — | `{count, viewerReacted}` | public | M2 |
-| `GET /community/threads/:id/follows` | `threadFollowSchema` shape | — | auth | M2 |
-| `POST /community/reports` | `createReportSchema` `{targetKind, targetId, reason, details?}` | `201 {report}` | auth | M2 |
-| `GET /community/reports` | `{status?}` | `reportListResponseSchema` | moderator/admin | M2 |
+| Method + path                                           | Request                                                                            | Response                   | Auth            | Milestone |
+| ------------------------------------------------------- | ---------------------------------------------------------------------------------- | -------------------------- | --------------- | --------- |
+| `POST /community/threads/:id/reactions`                 | `createReactionSchema` `{targetKind:'thread', targetId, kind:'upvote'}` idempotent | `201 {reaction}`           | auth            | M2        |
+| `DELETE /community/threads/:id/reactions`               | same                                                                               | `204`                      | auth            | M2        |
+| `GET /community/threads/:id/replies/:replyId/reactions` | —                                                                                  | `{count, viewerReacted}`   | public          | M2        |
+| `GET /community/threads/:id/follows`                    | `threadFollowSchema` shape                                                         | —                          | auth            | M2        |
+| `POST /community/reports`                               | `createReportSchema` `{targetKind, targetId, reason, details?}`                    | `201 {report}`             | auth            | M2        |
+| `GET /community/reports`                                | `{status?}`                                                                        | `reportListResponseSchema` | moderator/admin | M2        |
 
 `reactionSchema` (proposal): `{id, kind:'upvote', targetKind:'thread'\|'reply', createdAt}` — không gắn user id vào payload tránh mọi viewer đề xuất
 điểm chặn duplicate (partial unique index chặn duplicate ở DB).
@@ -286,7 +292,7 @@ feed. Report reasons: `spam\|offensive\|off_topic\|copyright\|other`; statuses:
    `RATE_LIMITED`.
 6. Auth=None → 401 `UNAUTHENTICATED`; thiếu quyền → 403 `FORBIDDEN`; không
    có → 404 `NOT_FOUND` (tombstone threads cũng 404 cho guest, sadece author
-   + moderator thấy).
+   - moderator thấy).
 
 ---
 
@@ -294,16 +300,16 @@ feed. Report reasons: `spam\|offensive\|off_topic\|copyright\|other`; statuses:
 
 ### 5.1 `chatChannelSchema`
 
-| Field | Kiểu | Nguồn | Ghi chú |
-|---|---|---|---|
-| `id` | uuid | `chat_channels.id` (PROPOSED) | — |
-| `slug` | kebab | — | `general`, `frontend-help`, `showcase`, `feedback` (seed 4 theo D8) |
-| `displayName` | string 1..80 | — | hiển thị rail |
-| `description` | ? | optional | — |
-| `sortOrder` | int | — | render ordering |
-| `isActive` | boolean | — | inactive → ẩn khỏi rail |
-| `createdAt` / `updatedAt` | ISO | — | — |
-| `unreadCount` | **optional, int ≥ 0** | **derived** từ `chat_read_states` khi session tồn tại | **viewer-specific** — KHÔNG phải dữ liệu channel chung. Đặt optional + nullable-ish với anonymous → absent |
+| Field                     | Kiểu                  | Nguồn                                                 | Ghi chú                                                                                                    |
+| ------------------------- | --------------------- | ----------------------------------------------------- | ---------------------------------------------------------------------------------------------------------- |
+| `id`                      | uuid                  | `chat_channels.id` (PROPOSED)                         | —                                                                                                          |
+| `slug`                    | kebab                 | —                                                     | `general`, `frontend-help`, `showcase`, `feedback` (seed 4 theo D8)                                        |
+| `displayName`             | string 1..80          | —                                                     | hiển thị rail                                                                                              |
+| `description`             | ?                     | optional                                              | —                                                                                                          |
+| `sortOrder`               | int                   | —                                                     | render ordering                                                                                            |
+| `isActive`                | boolean               | —                                                     | inactive → ẩn khỏi rail                                                                                    |
+| `createdAt` / `updatedAt` | ISO                   | —                                                     | —                                                                                                          |
+| `unreadCount`             | **optional, int ≥ 0** | **derived** từ `chat_read_states` khi session tồn tại | **viewer-specific** — KHÔNG phải dữ liệu channel chung. Đặt optional + nullable-ish với anonymous → absent |
 
 **Quan trọng:** `unreadCount` chỉ tính khi request kèm session; anonymous
 response không có trường (`.optional()` — runtime strip ở server, không emit
@@ -318,16 +324,16 @@ cần paginate — additive, không breaking.)
 
 ### 5.2 `chatMessageSchema`
 
-| Field | Kiểu | Ghi chú |
-|---|---|---|
-| `id` | uuid | PK (dedupe key 1) |
-| `channelId` | uuid | — |
-| `seq` | **decimal string** (`/^\d+$/`), e.g. `"123456"` | **không dùng number**: PG BIGINT vượt `Number.MAX_SAFE_INTEGER` (đạt khả năng ở scale lớn hơn mức MVP, nhưng quy chuẩn ngành — serialize int64 là decimal-string EVERYWHERE bao gồm WS envelopes) |
-| `author` | `publicAuthorSchema \| null` | null khi author bị xóa (SET NULL) |
-| `body` | string ≤ 2000 | — |
-| `createdAt` | ISO | created time — sort trong message **PHỤ theo seq, KHÔNG theo time** (D7) |
-| `deletedAt` | ISO nullable | tombstone |
-| `isDeleted` | boolean | tombstone |
+| Field       | Kiểu                                            | Ghi chú                                                                                                                                                                                           |
+| ----------- | ----------------------------------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| `id`        | uuid                                            | PK (dedupe key 1)                                                                                                                                                                                 |
+| `channelId` | uuid                                            | —                                                                                                                                                                                                 |
+| `seq`       | **decimal string** (`/^\d+$/`), e.g. `"123456"` | **không dùng number**: PG BIGINT vượt `Number.MAX_SAFE_INTEGER` (đạt khả năng ở scale lớn hơn mức MVP, nhưng quy chuẩn ngành — serialize int64 là decimal-string EVERYWHERE bao gồm WS envelopes) |
+| `author`    | `publicAuthorSchema \| null`                    | null khi author bị xóa (SET NULL)                                                                                                                                                                 |
+| `body`      | string ≤ 2000                                   | —                                                                                                                                                                                                 |
+| `createdAt` | ISO                                             | created time — sort trong message **PHỤ theo seq, KHÔNG theo time** (D7)                                                                                                                          |
+| `deletedAt` | ISO nullable                                    | tombstone                                                                                                                                                                                         |
+| `isDeleted` | boolean                                         | tombstone                                                                                                                                                                                         |
 
 **Tombstone anti-leak (RFC-09):** khi `isDeleted=true` server luôn serialize
 `body=''` (empty) — KHÔNG bao giờ kèm raw message gốc trong bất kỳ replay/
@@ -337,18 +343,20 @@ beyond có thể mọi serialized payload kể cả admin API phải chưa chứ
 
 ### 5.3 Chat REST contracts
 
-| Method + path | Request schema | Response schema | Auth | Notes |
-|---|---|---|---|---|
-| `GET /chat/channels` | — | `chatChannelListSchema` (200) | public read (D2) | kèm `unreadCount` khi session |
-| `GET /chat/channels/:id/messages` | `chatMessageListQuerySchema` | `chatMessageListResponseSchema` (200) | public read (D2) | ASC theo `seq` |
-| `POST /chat/channels/:id/messages` | `createChatMessageSchema` | `201 chatMessageSchema`; **200 same retry** | auth + rate-limit | idempotency RFC-05 |
+| Method + path                      | Request schema               | Response schema                             | Auth              | Notes                         |
+| ---------------------------------- | ---------------------------- | ------------------------------------------- | ----------------- | ----------------------------- |
+| `GET /chat/channels`               | —                            | `chatChannelListSchema` (200)               | public read (D2)  | kèm `unreadCount` khi session |
+| `GET /chat/channels/:id/messages`  | `chatMessageListQuerySchema` | `chatMessageListResponseSchema` (200)       | public read (D2)  | ASC theo `seq`                |
+| `POST /chat/channels/:id/messages` | `createChatMessageSchema`    | `201 chatMessageSchema`; **200 same retry** | auth + rate-limit | idempotency RFC-05            |
 
 ```ts
-export const chatMessageListQuerySchema = z.object({
-  beforeSeq: seqStringSchema.optional(), // exclusive upper bound (older-than)
-  afterSeq:  seqStringSchema.optional(), // exclusive lower bound (newer-than)
-  limit: z.coerce.number().int().min(1).max(100).default(50),
-}).check((q) => !(q.beforeSeq && q.afterSeq)) // hoặc refine — chỉ chọn 1 hướng mỗi query
+export const chatMessageListQuerySchema = z
+  .object({
+    beforeSeq: seqStringSchema.optional(), // exclusive upper bound (older-than)
+    afterSeq: seqStringSchema.optional(), // exclusive lower bound (newer-than)
+    limit: z.coerce.number().int().min(1).max(100).default(50),
+  })
+  .check((q) => !(q.beforeSeq && q.afterSeq)) // hoặc refine — chỉ chọn 1 hướng mỗi query
 export const chatMessageListResponseSchema = z.object({
   messages: z.array(chatMessageSchema), // ASC theo seq
   hasMore: z.boolean(),
@@ -366,7 +374,7 @@ export const chatReadStateSchema = z.object({
 
 **`beforeSeq`/`afterSeq` semantics (PROPOSED, RFC-11):** KHÔNG cho phép cả
 hai cùng lúc nếu không có definition rõ ràng (MVP: cấm — **400
-VALIDATION_ERROR**). Omit cả hai = trả 50 message MỚI NHẤT (tail) ASC + 
+VALIDATION_ERROR**). Omit cả hai = trả 50 message MỚI NHẤT (tail) ASC +
 `hasMore = older tồn tại`. `beforeSeq=` dừng từ từ lịch sử (history paginate);
 `afterSeq=` tìm live-catch-up sau resume.
 
@@ -384,25 +392,25 @@ validate bằng schema thật, không `unknown`.
 
 ### 6.1 Server → Client events
 
-| type | data schema | nghĩa / auth | error / idempotency |
-|---|---|---|---|
-| `message.created` | `chatMessageSchema` | broadcast mọi connection subscribe channel; không cần auth (D2 read) | client dedupe theo `message.id` |
-| `message.deleted` | `{channelId, id, seq, deletedAt}` | sau REST/WS delete | apply tombstone theo `id` |
-| `ack` | `{refClientMessageId, message: chatMessageSchema}` | confirm `send` đã persist | correlate theo `refClientMessageId` |
-| `error` | `apiErrorSchema` | mọi lỗi rénewable tái dùng envelope REST (mã `JOB VALIDATION_ERROR`, `UNAUTHENTICATED`, `FORBIDDEN`, `RATE_LIMITED`, `INTERNAL_ERROR`) | client hiển thị đúng error state |
-| **`channel.subscribed`** (PROPOSED) | `{channelId}` | confirm subscribe xảy ra thành công — client không được giả định success trước ack | idempotent subscribe (re-subscribe không error) |
-| **`channel.unsubscribed`** (PROPOSED) | `{channelId}` | confirm | idempotent |
-| **`resume.completed`** (PROPOSED) | `{channelId?, afterSeq, replayedCount}` | signal hết replay gate → sau đó live stream; giúp client đặt trạng thái "reconnected ✓" | replay không dup gate theo `seq` |
+| type                                  | data schema                                        | nghĩa / auth                                                                                                                           | error / idempotency                             |
+| ------------------------------------- | -------------------------------------------------- | -------------------------------------------------------------------------------------------------------------------------------------- | ----------------------------------------------- |
+| `message.created`                     | `chatMessageSchema`                                | broadcast mọi connection subscribe channel; không cần auth (D2 read)                                                                   | client dedupe theo `message.id`                 |
+| `message.deleted`                     | `{channelId, id, seq, deletedAt}`                  | sau REST/WS delete                                                                                                                     | apply tombstone theo `id`                       |
+| `ack`                                 | `{refClientMessageId, message: chatMessageSchema}` | confirm `send` đã persist                                                                                                              | correlate theo `refClientMessageId`             |
+| `error`                               | `apiErrorSchema`                                   | mọi lỗi rénewable tái dùng envelope REST (mã `JOB VALIDATION_ERROR`, `UNAUTHENTICATED`, `FORBIDDEN`, `RATE_LIMITED`, `INTERNAL_ERROR`) | client hiển thị đúng error state                |
+| **`channel.subscribed`** (PROPOSED)   | `{channelId}`                                      | confirm subscribe xảy ra thành công — client không được giả định success trước ack                                                     | idempotent subscribe (re-subscribe không error) |
+| **`channel.unsubscribed`** (PROPOSED) | `{channelId}`                                      | confirm                                                                                                                                | idempotent                                      |
+| **`resume.completed`** (PROPOSED)     | `{channelId?, afterSeq, replayedCount}`            | signal hết replay gate → sau đó live stream; giúp client đặt trạng thái "reconnected ✓"                                                | replay không dup gate theo `seq`                |
 
 ### 6.2 Client → Server commands
 
-| type | data schema | auth / condition | error behavior | idempotency |
-|---|---|---|---|---|
-| `send` | `{channelId, body, clientMessageId}` | **authenticated** (+ rate limit + email_verified nếu áp D-heuristics) | guest/no-auth → `error` `UNAUTHENTICATED`; rate → `RATE_LIMITED` | server-side persistence reuse `clientMessageId` (RFC-05) |
-| `resume` | `{afterSeq: seqString}` | bất kỳ subscription channel nào; **detailDecision** nếu có nhiều channels: `resume.afterSeq` áp dụng per-channel — cần multi-channel. **PROPOSED**: `resume` array-nested dạng `{channels: Array<{channelId, afterSeq}>}` | invalid seq → `error` VALIDATION_ERROR | replay theo seq; server replay hướng one-way`
-| `read.advance` | `{channelId, lastReadSeq}` | authenticated (chỉ own watermark) | lastReadSeq không được lùi — server GREATEST | idempotent |
-| **`channel.subscribe`** (PROPOSED) | `{channelId}` | guest OK khi D2 read-only (chỉ nhận events, không gửi) | invalid/inactive channel → `error` NOT_FOUND | idempotent: subscribe/duplicate subscription trên cùng connection không tạo lỗi |
-| **`channel.unsubscribe`** (PROPOSED) | `{channelId}` | — | no-op nếu chưa subscribe | idempotent |
+| type                                 | data schema                          | auth / condition                                                                                                                                                                                                          | error behavior                                                   | idempotency                                                                     |
+| ------------------------------------ | ------------------------------------ | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- | ---------------------------------------------------------------- | ------------------------------------------------------------------------------- |
+| `send`                               | `{channelId, body, clientMessageId}` | **authenticated** (+ rate limit + email_verified nếu áp D-heuristics)                                                                                                                                                     | guest/no-auth → `error` `UNAUTHENTICATED`; rate → `RATE_LIMITED` | server-side persistence reuse `clientMessageId` (RFC-05)                        |
+| `resume`                             | `{afterSeq: seqString}`              | bất kỳ subscription channel nào; **detailDecision** nếu có nhiều channels: `resume.afterSeq` áp dụng per-channel — cần multi-channel. **PROPOSED**: `resume` array-nested dạng `{channels: Array<{channelId, afterSeq}>}` | invalid seq → `error` VALIDATION_ERROR                           | replay theo seq; server replay hướng one-way`                                   |
+| `read.advance`                       | `{channelId, lastReadSeq}`           | authenticated (chỉ own watermark)                                                                                                                                                                                         | lastReadSeq không được lùi — server GREATEST                     | idempotent                                                                      |
+| **`channel.subscribe`** (PROPOSED)   | `{channelId}`                        | guest OK khi D2 read-only (chỉ nhận events, không gửi)                                                                                                                                                                    | invalid/inactive channel → `error` NOT_FOUND                     | idempotent: subscribe/duplicate subscription trên cùng connection không tạo lỗi |
+| **`channel.unsubscribe`** (PROPOSED) | `{channelId}`                        | —                                                                                                                                                                                                                         | no-op nếu chưa subscribe                                         | idempotent                                                                      |
 
 ### 6.3 Ordering & reconnect cursor — P0 analysis (RFC-08)
 
@@ -434,6 +442,7 @@ load). Reducing bộ (không tự chốt — Long review, status PENDING):
   mỗi reconnect (chi phí chấp nhận được cho MVP).
 
 **Đô مع soát các tình huống (Option A):**
+
 1. **Concurrent sends** — row lock sẽ serialize; throughput bounded bởi
    latency Postgres (vâng cho MVP quy mô 1 channel sống).
 2. **Crash/reconnect** — transaction rollback = seq không consume (counter
@@ -462,14 +471,14 @@ và Web phải degrade xuống polling khi WS not available). Khối work này
 
 ## 7. Idempotency & dedup matrix (RFC-05)
 
-| Trường hợp | Behavior (PROPOSED) |
-|---|---|
-| POST chat message, key mới | 201 + message mới + broadcast `message.created` |
-| Retry cùng (channel_id, author_id, client_message_id) | **200** + cùng payload (SELECT row hiện có) — không broadcast lại |
-| Cùng key + **body khác nhau** | **200** + payload đã LƯU (server wins) — client nhận mismatch tự log; KHÔNG update row (idempotency semantically pure); KHÔNG 409 vì sẽ force retry loop |
-| Cùng key từ **2 users khác nhau** | không collide — unique key scope gồm `author_id` ⇒ mỗi user một idempotency space (PROPOSED scope 3-cột; arch doc hiện ghi `UNIQUE(channel_id, client_message_id)` — cần Long confirm đổi) |
-| Client mất ACK rồi WS resume | retry cùng key → 200 row cũ — zero-duplicate |
-| Forum reply tạo (cùng pattern) | apply same key — **GAP**: arch doc §6 không ghi cột `client_message_id` trên `forum_replies` — PHẢI thêm: cột + unique key để cơ chế hoạt động (RFC-05, M1) |
+| Trường hợp                                            | Behavior (PROPOSED)                                                                                                                                                                        |
+| ----------------------------------------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------ |
+| POST chat message, key mới                            | 201 + message mới + broadcast `message.created`                                                                                                                                            |
+| Retry cùng (channel_id, author_id, client_message_id) | **200** + cùng payload (SELECT row hiện có) — không broadcast lại                                                                                                                          |
+| Cùng key + **body khác nhau**                         | **200** + payload đã LƯU (server wins) — client nhận mismatch tự log; KHÔNG update row (idempotency semantically pure); KHÔNG 409 vì sẽ force retry loop                                   |
+| Cùng key từ **2 users khác nhau**                     | không collide — unique key scope gồm `author_id` ⇒ mỗi user một idempotency space (PROPOSED scope 3-cột; arch doc hiện ghi `UNIQUE(channel_id, client_message_id)` — cần Long confirm đổi) |
+| Client mất ACK rồi WS resume                          | retry cùng key → 200 row cũ — zero-duplicate                                                                                                                                               |
+| Forum reply tạo (cùng pattern)                        | apply same key — **GAP**: arch doc §6 không ghi cột `client_message_id` trên `forum_replies` — PHẢI thêm: cột + unique key để cơ chế hoạt động (RFC-05, M1)                                |
 
 **Notes:** key TRẢ VỀ client-generated (thêm `client_message_id` cột +
 partial-unique index là đủ d): các cột scope đi kèm unique index định nghĩa
@@ -484,24 +493,24 @@ nguyên văn (không định nghĩa lại)** — RFC dùng mã riêng `RFC-nn` �
 đè số cũ. Mọi dòng khởi đầu **PENDING** trừ khi có quyết định trải nghiệm
 thật từ owner (đánh vào cột Status khi moderate review).
 
-| Decision ID | Current Design (arch doc / #39) | Proposed (RFC này) | Alternatives | Consequences | Owner | Status |
-|---|---|---|---|---|---|---|
-| RFC-01 (`publicAuthorSchema`) | Catalog dùng `author: string` (name), không profile công dụng chung | Thêm `publicAuthorSchema {id, name, image?}` dùng DUY NHẤT ở Forum/Chat; không email/session/role; author bị xóa ⇒ `null` | (a) chỉ dùng `name` string như catalog (nhét pérdida id/profile URL) · (b) full user DTO | Forums/chat cần link-profile; (b) leak role/email risk | L+V | PENDING |
-| RFC-02 ↔ arch D1 (moderator role) | `user_role` = `user/seller/admin` | Approve thêm `'moderator'` (forward-only migration, M2); `seller` không tự mod | giữ admin-only đến M2 | mod tools (lock/pin/reports) cần actor rõ ràng | L+V | PENDING (D1) |
-| RFC-03 ↔ arch D2 (guest read-only) | Guest đọc chat + forum nếu policy | Confirm D2 đúng như arch doc; guest được `channel.subscribe` nhưng không `send` | (a) login-only chat | đơn giản hơn nhưng mất funnel | cả hai | PENDING (D2) |
-| RFC-04 acceptedReplyId integrity | Enforce ở middleware/validation (arch §6.1) | Service-level check trong transaction: cùng thread + đã chưa tombstone + thread.question; set/change/cancel chỉ thread author hoặc moderator | PG CHECK cross-row (không dùng — arch đã chốt) | integrity bug → accepted answernych kịch | Long | PENDING |
-| RFC-05 reply/message idempotency | chat_messages có `UNIQUE(channel_id, client_message_id)`; **forum_replies NO key** (GAP) | Thêm `client_message_id` cột + unique `UNIQUE(thread_id, author_id, client_message_id)` trên forum_replies; scope chat chuyển 3-cột `(channel_id, author_id, client_message_id)` (tách không user-collision) | giữ 2-cột scope (collision risk giữa users) | retry-safe; migration nhỏ khi M1 | Long | PENDING |
-| RFC-06 ↔ arch D5 (read state) | `chat_read_states` + WS `read.advance` primary, REST fallback; upsert GREATEST | Confirm; chú field `unreadCount` optional viewer-derived trên `chatChannelSchema`; anonymous = field absent | always include `unreadCount: null` | JSON shape cleaner; FE đỡ bridging | Long | PENDING (D5) |
-| RFC-07 WS subscribe/unsubscribe protocol | arch: subscription là internal set, không protocol confirmation | Thêm `channel.subscribe`/`channel.unsubscribed`/`resume.completed` vào union (client không fake success) | không thêm (client tự track từ broadcast đầu tiên — khó debug khi empty-channel) | protocol rõ ràng, debug đơn giản | L+V | PENDING |
-| RFC-08 ↔ arch D7 (seq ordering + cursor) | `seq BIGSERIAL` như cursor | **PHẢI review lại**: bigserial có commit-order race (§6.3); Option A (next_seq counter column serialized per-channel) — hoặc Option C (overlap + id dedupe) nếu Long từ chối Option A | giữ bigserial + tracking committed-watermark (Option B) | bug miss-message chặn mọi resume logic | Long | PENDING (D7 cần rethink) |
-| RFC-09 tombstone serialization | tombstone giữ row + seq (arch §6.3) | API/WS luôn serialize `body=''` + `isDeleted=true`; author `null` nếu user xóa | trả text "[deleted]" hardcode | client render chủ động; audit DB vẫn giữ nguyên | Long | PENDING |
-| RFC-10 ↔ arch D3 (markdown) | Sanitizer: strip HTML; stack = D3 Văn PoC | RFC chỉ chốt **CONTRACT**: field `body` là raw markdown; sanitization chỉ diễn ra ở render; `excerpt` là plain-text 200 chars derive server-side | render raw (KHÔNG — XSS) | CSP + sanitizer trách nhiệm Văn; contract không đổi | Văn (stack) | PENDING (D3) |
-| RFC-11 API response envelopes | catalog `{items,page,pageSize,total}` + `{item}` | forum same + mới: `{thread, replies}` (replies bound ≤ 50); chat: `{items}` + `{messages, hasMore}`; lỗi: duy nhất `apiErrorSchema` | per-domain envelope mới (loại) | giữ consistency; client ánh xạ lỗi theo một schema duy nhất | L+V | PENDING |
-| RFC-12 M1/M2/M3 scope boundary | arch §12 milestones | Confirm khớp: M1 = community.ts core; M2 = reactions/follows/reports extension; M3 = chat.ts + realtime.ts | clumping tất cả trong 1 PR (từ chối — review khó) | timeline + ownership run parallel đúng | L+V | PENDING |
-| **RFC-13** edit reply + chat message (từ review Văn ở #67, 2026-10-28) | Không có edit flow (arch doc + RFC §4.8/§5.3 — chỉ thread PATCH) | Thêm `PATCH /community/threads/:id/replies/:replyId` (author-only) + `PATCH /chat/channels/:id/messages/:messageId` (author-only); field `editedAt?: ISO` trên `replySchema`/`chatMessageSchema` (server-managed); event `message.edited` | (a) không cho sửa bao giờ (chỉ delete/repost) — nghèo UX · (b) edit không giới hạn thời gian | cần chốt edit-window policy; envelope vẫn additive | Long | PENDING |
-| **RFC-14** delete chat message khởi phát (từ review Văn #67) | **GAP THẬT**: arch doc định nghĩa sẵn tombstone + `message.deleted` event nhưng **thiếu hàm khởi phát xóa** — không endpoint, không WS command ⇒ FE không có nút "Xóa" | Thêm `DELETE /chat/channels/:id/messages/:messageId` (self-delete + moderator, `deleted_by` ghi audit) → tái dùng nguyên tombstone + `message.deleted` đã thiết kế; DB không đổi | WS command `message.delete` thay REST delete | FE cần API xóa thật sự; tombstone/`seq` trơn giữ nguyên | Long | PENDING |
-| **RFC-15** quoted reply trong chat (Messenger-style) (từ review Văn #67) | Không có khái niệm repliedTo | `chatMessageSchema.repliedTo?: { id, author, bodyPreview: string(≤120), deletedAt? }` + nullable `replied_to_id` cột; tombstone tương thích (bị xóa ⇒ "Tin nhắn đã được xóa") | chỉ `repliedToId` (client tự fetch preview — n+1) | 1 cột nullable + mapping server; không bảng mới; **scope-add ⇒ chờ Long quyết có cho M3 không hay để sau** | L+V | PENDING |
-| **RFC-16** pin message trong chat channel (từ review Văn #67) | Forum thread có `is_pinned`; **chat message không có** concept ghim | Cần `chat_messages.pinned_at + pinned_by` (nullable), `GET /chat/channels/:id/pins`, events `message.pinned/unpinned`, policy ai được ghim | giữ một message ghim per-channel hơn là many ghim (nếu chỉnh) | cost lớn nhất trong 4 đề xuất (list-pin + moderation). Đề xuất **M4 / M2-chat extension**, không nhét M3 | Long | PENDING |
+| Decision ID                                                              | Current Design (arch doc / #39)                                                                                                                                        | Proposed (RFC này)                                                                                                                                                                                                                        | Alternatives                                                                                 | Consequences                                                                                               | Owner       | Status                   |
+| ------------------------------------------------------------------------ | ---------------------------------------------------------------------------------------------------------------------------------------------------------------------- | ----------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- | -------------------------------------------------------------------------------------------- | ---------------------------------------------------------------------------------------------------------- | ----------- | ------------------------ |
+| RFC-01 (`publicAuthorSchema`)                                            | Catalog dùng `author: string` (name), không profile công dụng chung                                                                                                    | Thêm `publicAuthorSchema {id, name, image?}` dùng DUY NHẤT ở Forum/Chat; không email/session/role; author bị xóa ⇒ `null`                                                                                                                 | (a) chỉ dùng `name` string như catalog (nhét pérdida id/profile URL) · (b) full user DTO     | Forums/chat cần link-profile; (b) leak role/email risk                                                     | L+V         | PENDING                  |
+| RFC-02 ↔ arch D1 (moderator role)                                        | `user_role` = `user/seller/admin`                                                                                                                                      | Approve thêm `'moderator'` (forward-only migration, M2); `seller` không tự mod                                                                                                                                                            | giữ admin-only đến M2                                                                        | mod tools (lock/pin/reports) cần actor rõ ràng                                                             | L+V         | PENDING (D1)             |
+| RFC-03 ↔ arch D2 (guest read-only)                                       | Guest đọc chat + forum nếu policy                                                                                                                                      | Confirm D2 đúng như arch doc; guest được `channel.subscribe` nhưng không `send`                                                                                                                                                           | (a) login-only chat                                                                          | đơn giản hơn nhưng mất funnel                                                                              | cả hai      | PENDING (D2)             |
+| RFC-04 acceptedReplyId integrity                                         | Enforce ở middleware/validation (arch §6.1)                                                                                                                            | Service-level check trong transaction: cùng thread + đã chưa tombstone + thread.question; set/change/cancel chỉ thread author hoặc moderator                                                                                              | PG CHECK cross-row (không dùng — arch đã chốt)                                               | integrity bug → accepted answernych kịch                                                                   | Long        | PENDING                  |
+| RFC-05 reply/message idempotency                                         | chat_messages có `UNIQUE(channel_id, client_message_id)`; **forum_replies NO key** (GAP)                                                                               | Thêm `client_message_id` cột + unique `UNIQUE(thread_id, author_id, client_message_id)` trên forum_replies; scope chat chuyển 3-cột `(channel_id, author_id, client_message_id)` (tách không user-collision)                              | giữ 2-cột scope (collision risk giữa users)                                                  | retry-safe; migration nhỏ khi M1                                                                           | Long        | PENDING                  |
+| RFC-06 ↔ arch D5 (read state)                                            | `chat_read_states` + WS `read.advance` primary, REST fallback; upsert GREATEST                                                                                         | Confirm; chú field `unreadCount` optional viewer-derived trên `chatChannelSchema`; anonymous = field absent                                                                                                                               | always include `unreadCount: null`                                                           | JSON shape cleaner; FE đỡ bridging                                                                         | Long        | PENDING (D5)             |
+| RFC-07 WS subscribe/unsubscribe protocol                                 | arch: subscription là internal set, không protocol confirmation                                                                                                        | Thêm `channel.subscribe`/`channel.unsubscribed`/`resume.completed` vào union (client không fake success)                                                                                                                                  | không thêm (client tự track từ broadcast đầu tiên — khó debug khi empty-channel)             | protocol rõ ràng, debug đơn giản                                                                           | L+V         | PENDING                  |
+| RFC-08 ↔ arch D7 (seq ordering + cursor)                                 | `seq BIGSERIAL` như cursor                                                                                                                                             | **PHẢI review lại**: bigserial có commit-order race (§6.3); Option A (next_seq counter column serialized per-channel) — hoặc Option C (overlap + id dedupe) nếu Long từ chối Option A                                                     | giữ bigserial + tracking committed-watermark (Option B)                                      | bug miss-message chặn mọi resume logic                                                                     | Long        | PENDING (D7 cần rethink) |
+| RFC-09 tombstone serialization                                           | tombstone giữ row + seq (arch §6.3)                                                                                                                                    | API/WS luôn serialize `body=''` + `isDeleted=true`; author `null` nếu user xóa                                                                                                                                                            | trả text "[deleted]" hardcode                                                                | client render chủ động; audit DB vẫn giữ nguyên                                                            | Long        | PENDING                  |
+| RFC-10 ↔ arch D3 (markdown)                                              | Sanitizer: strip HTML; stack = D3 Văn PoC                                                                                                                              | RFC chỉ chốt **CONTRACT**: field `body` là raw markdown; sanitization chỉ diễn ra ở render; `excerpt` là plain-text 200 chars derive server-side                                                                                          | render raw (KHÔNG — XSS)                                                                     | CSP + sanitizer trách nhiệm Văn; contract không đổi                                                        | Văn (stack) | PENDING (D3)             |
+| RFC-11 API response envelopes                                            | catalog `{items,page,pageSize,total}` + `{item}`                                                                                                                       | forum same + mới: `{thread, replies}` (replies bound ≤ 50); chat: `{items}` + `{messages, hasMore}`; lỗi: duy nhất `apiErrorSchema`                                                                                                       | per-domain envelope mới (loại)                                                               | giữ consistency; client ánh xạ lỗi theo một schema duy nhất                                                | L+V         | PENDING                  |
+| RFC-12 M1/M2/M3 scope boundary                                           | arch §12 milestones                                                                                                                                                    | Confirm khớp: M1 = community.ts core; M2 = reactions/follows/reports extension; M3 = chat.ts + realtime.ts                                                                                                                                | clumping tất cả trong 1 PR (từ chối — review khó)                                            | timeline + ownership run parallel đúng                                                                     | L+V         | PENDING                  |
+| **RFC-13** edit reply + chat message (từ review Văn ở #67, 2026-10-28)   | Không có edit flow (arch doc + RFC §4.8/§5.3 — chỉ thread PATCH)                                                                                                       | Thêm `PATCH /community/threads/:id/replies/:replyId` (author-only) + `PATCH /chat/channels/:id/messages/:messageId` (author-only); field `editedAt?: ISO` trên `replySchema`/`chatMessageSchema` (server-managed); event `message.edited` | (a) không cho sửa bao giờ (chỉ delete/repost) — nghèo UX · (b) edit không giới hạn thời gian | cần chốt edit-window policy; envelope vẫn additive                                                         | Long        | PENDING                  |
+| **RFC-14** delete chat message khởi phát (từ review Văn #67)             | **GAP THẬT**: arch doc định nghĩa sẵn tombstone + `message.deleted` event nhưng **thiếu hàm khởi phát xóa** — không endpoint, không WS command ⇒ FE không có nút "Xóa" | Thêm `DELETE /chat/channels/:id/messages/:messageId` (self-delete + moderator, `deleted_by` ghi audit) → tái dùng nguyên tombstone + `message.deleted` đã thiết kế; DB không đổi                                                          | WS command `message.delete` thay REST delete                                                 | FE cần API xóa thật sự; tombstone/`seq` trơn giữ nguyên                                                    | Long        | PENDING                  |
+| **RFC-15** quoted reply trong chat (Messenger-style) (từ review Văn #67) | Không có khái niệm repliedTo                                                                                                                                           | `chatMessageSchema.repliedTo?: { id, author, bodyPreview: string(≤120), deletedAt? }` + nullable `replied_to_id` cột; tombstone tương thích (bị xóa ⇒ "Tin nhắn đã được xóa")                                                             | chỉ `repliedToId` (client tự fetch preview — n+1)                                            | 1 cột nullable + mapping server; không bảng mới; **scope-add ⇒ chờ Long quyết có cho M3 không hay để sau** | L+V         | PENDING                  |
+| **RFC-16** pin message trong chat channel (từ review Văn #67)            | Forum thread có `is_pinned`; **chat message không có** concept ghim                                                                                                    | Cần `chat_messages.pinned_at + pinned_by` (nullable), `GET /chat/channels/:id/pins`, events `message.pinned/unpinned`, policy ai được ghim                                                                                                | giữ một message ghim per-channel hơn là many ghim (nếu chỉnh)                                | cost lớn nhất trong 4 đề xuất (list-pin + moderation). Đề xuất **M4 / M2-chat extension**, không nhét M3   | Long        | PENDING                  |
 
 ### 8.1 Ghi chú sau review Văn (#67, 2026-10-28)
 
@@ -511,20 +520,20 @@ Amend **RFC-01** (public author): Văn cần badge "Quản trị viên" cạnh t
 
 ### Mapping đầy đủ endpoint ↔ schema (overview, đã chi tiết ở §4.8/§5.3)
 
-| Domain | Endpoint | Request | Response |
-|---|---|---|---|
-| Forum | `GET /community/threads` | `threadListQuerySchema` | `threadListResponseSchema` |
-| Forum | `GET /community/threads/:id` | `threadIdParamSchema` | `threadResponseSchema` (bounded) |
-| Forum | `GET /community/threads/:id/replies` | `replyListQuerySchema` | `replyListResponseSchema` |
-| Forum | `POST /community/threads` | `createThreadSchema` | `createThreadResponseSchema` |
-| Forum | `PATCH /community/threads/:id` | `updateThreadSchema` | `createThreadResponseSchema` |
-| Forum | `DELETE /community/threads/:id` | — | `204` |
-| Forum | `POST /community/threads/:id/replies` | `createReplySchema` | `createReplyResponseSchema` |
-| Forum M2 | reactions + reports | `createReactionSchema` etc | các schema M2 |
-| Chat | `GET /chat/channels` | — | `chatChannelListSchema` |
-| Chat | `GET /chat/channels/:id/messages` | `chatMessageListQuerySchema` | `chatMessageListResponseSchema` |
-| Chat | `POST /chat/channels/:id/messages` | `createChatMessageSchema` | `201 chatMessageSchema` / `200 retry` |
-| Realtime | WS `/ws/chat` | `chatCommandSchema` (union) | `chatEventSchema` (union) |
+| Domain   | Endpoint                              | Request                      | Response                              |
+| -------- | ------------------------------------- | ---------------------------- | ------------------------------------- |
+| Forum    | `GET /community/threads`              | `threadListQuerySchema`      | `threadListResponseSchema`            |
+| Forum    | `GET /community/threads/:id`          | `threadIdParamSchema`        | `threadResponseSchema` (bounded)      |
+| Forum    | `GET /community/threads/:id/replies`  | `replyListQuerySchema`       | `replyListResponseSchema`             |
+| Forum    | `POST /community/threads`             | `createThreadSchema`         | `createThreadResponseSchema`          |
+| Forum    | `PATCH /community/threads/:id`        | `updateThreadSchema`         | `createThreadResponseSchema`          |
+| Forum    | `DELETE /community/threads/:id`       | —                            | `204`                                 |
+| Forum    | `POST /community/threads/:id/replies` | `createReplySchema`          | `createReplyResponseSchema`           |
+| Forum M2 | reactions + reports                   | `createReactionSchema` etc   | các schema M2                         |
+| Chat     | `GET /chat/channels`                  | —                            | `chatChannelListSchema`               |
+| Chat     | `GET /chat/channels/:id/messages`     | `chatMessageListQuerySchema` | `chatMessageListResponseSchema`       |
+| Chat     | `POST /chat/channels/:id/messages`    | `createChatMessageSchema`    | `201 chatMessageSchema` / `200 retry` |
+| Realtime | WS `/ws/chat`                         | `chatCommandSchema` (union)  | `chatEventSchema` (union)             |
 
 ### Dependencies Forum ↔ Auth ↔ Chat
 
@@ -551,11 +560,11 @@ users (EXISTING) ── Better Auth #17 (PLANNED, M1-GATE tạo nội dung)
 
 ### 9.1 Unit / contract tests (packages/shared, colocated `<module>.test.ts`)
 
-| Contract | Test cases |
-|---|---|
+| Contract       | Test cases                                                                                                                                                                                                                                                                                                                                                                                                                                               |
+| -------------- | -------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
 | `community.ts` | valid thread full-parse; úrs min/max boundaries (title 8, body 20k, tags 12, excerpt 200); invalid: threadType sai cặp category (cross-check schema field server-side test với fixture map), slug sai kebab, internal-field leak (parse một row GÁN THỊ có `author_id` → bị strip); patch updateThreadSchema phân observed quyền (author fields vs mod fields theo union); acceptedReplyId constraint tại service (fixture transaction ở tích hợp tests) |
-| `chat.ts` | message valid; 2000-char boundary; BIGINT seq decimal-string parse (`"123456"`, reject `123456` number + overflow `"9223372036854775808"` thật); beforeSeq X-OR afterSeq (cả hai = invalid); tombstone shape; unreadCount optional; lastReadSeq không lùi (GREATEST — integration) |
-| `realtime.ts` | mỗi event/command parse đúng; unknown `type` → reject (union); malformed data → reject; ack correlate refClientMessageId; resume arrays per-channel; subscribe/unsubscribe idempotent |
+| `chat.ts`      | message valid; 2000-char boundary; BIGINT seq decimal-string parse (`"123456"`, reject `123456` number + overflow `"9223372036854775808"` thật); beforeSeq X-OR afterSeq (cả hai = invalid); tombstone shape; unreadCount optional; lastReadSeq không lùi (GREATEST — integration)                                                                                                                                                                       |
+| `realtime.ts`  | mỗi event/command parse đúng; unknown `type` → reject (union); malformed data → reject; ack correlate refClientMessageId; resume arrays per-channel; subscribe/unsubscribe idempotent                                                                                                                                                                                                                                                                    |
 
 ### 9.2 Integration tests (API + DB — phase implementation, KHÔNG trong contracts PR)
 

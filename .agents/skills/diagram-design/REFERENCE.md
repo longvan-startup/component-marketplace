@@ -8,18 +8,18 @@ Detailed technical specifications, color palettes, and copy-paste templates for 
 
 All nodes must belong to one of these semantic classes to ensure project-wide visual consistency:
 
-| Class Name | Role / Layer | Fill | Stroke (2px) | Text Color | Usage Example |
-| :-- | :-- | :-: | :-: | :-: | :-- |
-| `user` | User Personas | `#f0f9ff` | `#0284c7` | `#0369a1` | Public Visitor, Editor, CMS Admin |
-| `app` | Frontend Applications | `#eef2ff` | `#6366f1` | `#312e81` | Next.js Web, Next.js Admin |
-| `api` | Backend API & Services | `#ecfdf5` | `#10b981` | `#064e3b` | API controllers, services |
-| `db` | Databases & Storage | `#fffbeb` | `#f59e0b` | `#78350f` | PostgreSQL 16, MinIO S3 Storage |
-| `auth` | Identity & Security | `#fff1f2` | `#f43f5e` | `#881337` | Identity providers, session guards, JWT verify |
-| `ext` | External Systems | `#faf5ff` | `#a855f7` | `#581c87` | Faculty Platform, Sibling APIs |
-| `state` | Draft & Intermediate States | `#f8fafc` | `#64748b` | `#0f172a` | Working Draft, Preview Mode |
-| `publish` | Published Snapshots | `#fef3c7` | `#d97706` | `#78350f` | Immutable Revision, Pointer Update |
-| `live` | Live Public Serving | `#ecfdf5` | `#059669` | `#064e3b` | Public Website, ISR Revalidation |
-| `rollback` | Rollback & Audit | `#fff1f2` | `#e11d48` | `#881337` | Historical Snapshot Recovery |
+| Class Name | Role / Layer                |   Fill    | Stroke (2px) | Text Color | Usage Example                                  |
+| :--------- | :-------------------------- | :-------: | :----------: | :--------: | :--------------------------------------------- |
+| `user`     | User Personas               | `#f0f9ff` |  `#0284c7`   | `#0369a1`  | Public Visitor, Editor, CMS Admin              |
+| `app`      | Frontend Applications       | `#eef2ff` |  `#6366f1`   | `#312e81`  | Next.js Web, Next.js Admin                     |
+| `api`      | Backend API & Services      | `#ecfdf5` |  `#10b981`   | `#064e3b`  | API controllers, services                      |
+| `db`       | Databases & Storage         | `#fffbeb` |  `#f59e0b`   | `#78350f`  | PostgreSQL 16, MinIO S3 Storage                |
+| `auth`     | Identity & Security         | `#fff1f2` |  `#f43f5e`   | `#881337`  | Identity providers, session guards, JWT verify |
+| `ext`      | External Systems            | `#faf5ff` |  `#a855f7`   | `#581c87`  | Faculty Platform, Sibling APIs                 |
+| `state`    | Draft & Intermediate States | `#f8fafc` |  `#64748b`   | `#0f172a`  | Working Draft, Preview Mode                    |
+| `publish`  | Published Snapshots         | `#fef3c7` |  `#d97706`   | `#78350f`  | Immutable Revision, Pointer Update             |
+| `live`     | Live Public Serving         | `#ecfdf5` |  `#059669`   | `#064e3b`  | Public Website, ISR Revalidation               |
+| `rollback` | Rollback & Audit            | `#fff1f2` |  `#e11d48`   | `#881337`  | Historical Snapshot Recovery                   |
 
 ### Reusable `classDef` Block
 
