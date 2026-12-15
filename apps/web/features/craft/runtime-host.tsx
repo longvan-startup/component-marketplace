@@ -1,16 +1,37 @@
 'use client'
 
 import { type ComponentType, useEffect, useState } from 'react'
+import { useLocale } from '../../i18n/client'
 import { DEMO_CHANNEL, DEMO_PROTOCOL_VERSION, parseDemoMessage } from '../demo/demo-bridge'
+import { useDemoAutoplay } from '../demo/use-demo-autoplay'
 import { GENERATED_CRAFT_RUNTIME } from './generated/registry-index'
+
+const MAX_WIDTH_CLASS = {
+  lg: 'max-w-lg',
+  xl: 'max-w-xl',
+  '2xl': 'max-w-2xl',
+} as const
 
 /** Generic DemoBench iframe host for components registered via `packages/registry`. */
 export function CraftRuntimeHost({ slug }: { slug: string }) {
+  const locale = useLocale()
   const entry = GENERATED_CRAFT_RUNTIME[slug]
   const [values, setValues] = useState<Record<string, number | string>>(
     () => entry?.defaultProps ?? {},
   )
+  const [autoplayTick, setAutoplayTick] = useState(0)
   const [Loaded, setLoaded] = useState<ComponentType<Record<string, unknown>> | null>(null)
+
+  useDemoAutoplay({
+    everyMs: entry?.autoplay?.everyMs ?? 60_000,
+    step: (count) => {
+      if (!entry?.autoplay) return
+      setAutoplayTick(count + 1)
+    },
+    stop: () => {
+      setAutoplayTick(0)
+    },
+  })
 
   useEffect(() => {
     if (!entry) return
@@ -40,9 +61,20 @@ export function CraftRuntimeHost({ slug }: { slug: string }) {
     return () => window.removeEventListener('message', onMessage)
   }, [])
 
+  const widthClass = MAX_WIDTH_CLASS[entry?.frame?.maxWidth ?? '2xl']
+  const labels = entry?.labels?.[locale]
+
   return (
-    <main className="grid min-h-screen w-full min-w-0 place-items-center bg-[#0c0c0e] p-4 sm:p-8">
-      <div className="w-full min-w-0 max-w-2xl">{Loaded ? <Loaded {...values} /> : null}</div>
+    <main className="grid min-h-screen w-full min-w-0 place-items-center bg-[#09090b] p-2.5 sm:p-6">
+      <div className={`w-full min-w-0 ${widthClass}`}>
+        {Loaded ? (
+          <Loaded
+            {...values}
+            {...(labels ? { labels } : {})}
+            {...(entry?.autoplay ? { autoplayTick } : {})}
+          />
+        ) : null}
+      </div>
     </main>
   )
 }

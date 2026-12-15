@@ -152,5 +152,57 @@
     "migration": "0012_craft_catalog_seed.sql",
     "dependencies": [],
     "registryDependencies": []
+  },
+  {
+    "slug": "rotary-knob",
+    "name": "Rotary Detent Knob",
+    "description": "Núm vặn cơ học có khấc dừng, lò xo đàn hồi mượt, lưu 3 kênh và âm thanh khấc.",
+    "category": "react-component",
+    "tags": ["dial", "audio", "knob", "spring"],
+    "accessTier": "pro",
+    "latestVersion": "1.0.0",
+    "entry": "rotary-knob.tsx",
+    "exportName": "RotaryDetentKnob",
+    "dependencies": [],
+    "registryDependencies": ["@luva/frame-loop"]
+  },
+  {
+    "slug": "hold-to-confirm",
+    "name": "Hold-to-Confirm Detent",
+    "description": "Nút giữ xác nhận với vòng tiến trình SVG, quét màu clip-path và âm thanh nạp chốt.",
+    "category": "react-component",
+    "tags": ["button", "safety", "audio", "confirm"],
+    "accessTier": "free",
+    "latestVersion": "1.0.0",
+    "entry": "hold-to-confirm.tsx",
+    "exportName": "HoldToConfirm",
+    "dependencies": [],
+    "registryDependencies": ["@luva/frame-loop"]
+  },
+  {
+    "slug": "live-order-book",
+    "name": "Live Order Book",
+    "description": "Bảng độ sâu thị trường chuẩn sàn giao dịch cho các cặp LUVA/USD, BTC/USD, ETH/USD: thanh thanh khoản Bid/Ask tự giãn mượt, đo tỷ lệ mua bán, đổi bước giá 1x/5x/10x và tự ngủ khi ẩn tab.",
+    "category": "react-component",
+    "tags": ["stocks", "orderbook", "finance", "trading"],
+    "accessTier": "pro",
+    "latestVersion": "1.0.0",
+    "entry": "live-order-book.tsx",
+    "exportName": "LiveOrderBook",
+    "dependencies": [],
+    "registryDependencies": ["@luva/frame-loop"]
+  },
+  {
+    "slug": "spring-file-stack",
+    "name": "Spring File Stack",
+    "description": "Xếp lớp 4 bộ hồ sơ chất liệu khác nhau với tai đánh dấu thực tế. Rê chuột để bung quạt theo cung lò xo, bấm bất kỳ thẻ nào để nhảy lên đầu hoặc kéo ngang lật vòng mượt mà trên cả desktop và mobile.",
+    "category": "animation",
+    "tags": ["stack", "cards", "spring", "folder"],
+    "accessTier": "free",
+    "latestVersion": "1.0.0",
+    "entry": "spring-file-stack.tsx",
+    "exportName": "SpringFileStack",
+    "dependencies": [],
+    "registryDependencies": ["@luva/tactile-click"]
   }
 ]

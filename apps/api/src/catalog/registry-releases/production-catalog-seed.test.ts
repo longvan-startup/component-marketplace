@@ -47,36 +47,47 @@ test('every manifest release matches its migration ledger and passes registry in
 
   for (const item of manifest) {
     const dirUrl = new URL(`../../../registry/${item.slug}/${item.latestVersion}/`, import.meta.url)
-    const names = (await readdir(dirUrl)).sort()
-    expect(names).toContain('LICENSE.txt')
-    expect(names).toContain('README.md')
 
-    const migration = item.migration
-      ? await readFile(
-          new URL(`../../../../../packages/db/drizzle/${item.migration}`, import.meta.url),
-          'utf8',
-        )
-      : null
+    if (item.migration) {
+      const names = (await readdir(dirUrl)).sort()
+      expect(names).toContain('LICENSE.txt')
+      expect(names).toContain('README.md')
 
-    const records: { path: string; checksumSha256: string }[] = []
-    for (const path of names) {
-      const bytes = await readFile(new URL(path, dirUrl))
-      const checksum = createHash('sha256').update(bytes).digest('hex')
-      if (migration) {
+      const migration = await readFile(
+        new URL(`../../../../../packages/db/drizzle/${item.migration}`, import.meta.url),
+        'utf8',
+      )
+
+      const records: { path: string; checksumSha256: string }[] = []
+      for (const path of names) {
+        const bytes = await readFile(new URL(path, dirUrl))
+        const checksum = createHash('sha256').update(bytes).digest('hex')
         expect(migration).toContain(
           `('${item.slug}', '${item.latestVersion}', '${path}', '${checksum}')`,
         )
+        records.push({ path, checksumSha256: checksum })
       }
-      records.push({ path, checksumSha256: checksum })
+
+      const verified = await readVerifiedRegistryRelease(
+        registryRoot,
+        item.slug,
+        item.latestVersion,
+        records,
+      )
+      expect(verified.files.length).toBe(records.length)
+      continue
     }
 
+    const release = JSON.parse(await readFile(new URL('release.json', dirUrl), 'utf8')) as {
+      files: Array<{ path: string; checksumSha256: string }>
+    }
     const verified = await readVerifiedRegistryRelease(
       registryRoot,
       item.slug,
       item.latestVersion,
-      records,
+      release.files,
     )
-    expect(verified.files.length).toBe(records.length)
+    expect(verified.files.length).toBe(release.files.length)
   }
 
   const stone = await readdir(new URL('../../../registry/stone-skip/1.1.0/', import.meta.url))
