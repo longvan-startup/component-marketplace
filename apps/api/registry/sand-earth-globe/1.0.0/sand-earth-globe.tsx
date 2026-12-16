@@ -4,24 +4,46 @@
  * 3D Sand Earth Globe — Over 1,800 sand grains sampled onto true continental
  * coastlines on a rotatable 3D sphere with inertial orbit and 3D scatter reform.
  */
-import { type PointerEvent, useCallback, useEffect, useRef, useState } from 'react'
-import { useMessages } from '../../../i18n/client'
-import { createFrameLoop, prefersReducedMotion } from '../../../lib/gsap'
+import {
+  type PointerEvent,
+  type ReactElement,
+  useCallback,
+  useEffect,
+  useRef,
+  useState,
+} from 'react'
+import { createFrameLoop, prefersReducedMotion } from '@/lib/luva/frame-loop'
 import { applyGlobeDrag, buildEarthSandParticles, type SandEarthGrain } from './earth-landmass'
 import { drawSandEarthFrame, type EarthPalette, scatterEarthGrains } from './sand-earth-draw'
+import { DEFAULT_SAND_EARTH_LABELS, type SandEarthLabels } from './sand-earth-labels'
 
 /** Initial rotation putting East Asia / Vietnam / India / Australia centered in view. */
 const SE_ASIA_ROT_Y = 1.78
 const SE_ASIA_ROT_X = 0.22
+const AUTOPLAY_PALETTES: readonly EarthPalette[] = ['gold', 'earth', 'violet']
+const CHIP_BASE =
+  'cursor-pointer whitespace-nowrap rounded-full border px-3 py-1.5 text-xs font-medium transition-[background-color,transform] duration-150 active:scale-[0.96]'
+const chip = (active: boolean) =>
+  `${CHIP_BASE} ${
+    active
+      ? 'border-[#f4f4f6] bg-[#f4f4f6] text-[#0c0d12]'
+      : 'border-white/15 bg-white/[0.04] text-[#c2c6d1] hover:bg-white/[0.1] hover:text-white'
+  }`
+
+export interface SandEarthGlobeProps {
+  spinSpeed?: number
+  grainSize?: number
+  autoplayTick?: number
+  labels?: Partial<SandEarthLabels>
+}
 
 export function SandEarthGlobe({
   spinSpeed = 18,
   grainSize = 18,
-}: {
-  spinSpeed?: number
-  grainSize?: number
-}) {
-  const m = useMessages().craft.sandGlobe
+  autoplayTick = 0,
+  labels,
+}: SandEarthGlobeProps): ReactElement {
+  const m: SandEarthLabels = { ...DEFAULT_SAND_EARTH_LABELS, ...labels }
   const [palette, setPalette] = useState<EarthPalette>('gold')
   const sectionRef = useRef<HTMLElement>(null)
   const canvasRef = useRef<HTMLCanvasElement>(null)
@@ -43,6 +65,12 @@ export function SandEarthGlobe({
     if (!grainsRef.current) grainsRef.current = buildEarthSandParticles()
     return grainsRef.current
   }, [])
+
+  useEffect(() => {
+    if (!autoplayTick) return
+    if (autoplayTick % 3 === 0) scatterEarthGrains(getGrains())
+    else setPalette(AUTOPLAY_PALETTES[autoplayTick % AUTOPLAY_PALETTES.length] ?? 'gold')
+  }, [autoplayTick, getGrains])
 
   useEffect(() => {
     const canvas = canvasRef.current
@@ -118,37 +146,32 @@ export function SandEarthGlobe({
 
   const onDown = (event: PointerEvent<HTMLCanvasElement>) => {
     const o = orbitRef.current
-    o.dragging = true
-    o.targetY = null
-    o.targetX = null
-    o.lastX = event.clientX
-    o.lastY = event.clientY
+    Object.assign(o, {
+      dragging: true,
+      targetY: null,
+      targetX: null,
+      lastX: event.clientX,
+      lastY: event.clientY,
+    })
     event.currentTarget.setPointerCapture(event.pointerId)
   }
 
   const onMove = (event: PointerEvent<HTMLCanvasElement>) => {
     const o = orbitRef.current
     if (!o.dragging) return
-    const dx = event.clientX - o.lastX
-    const dy = event.clientY - o.lastY
-    o.lastX = event.clientX
-    o.lastY = event.clientY
-    const next = applyGlobeDrag(o.rotY, o.rotX, dx, dy)
-    o.rotY = next.rotY
-    o.velY = next.velY
-    o.rotX = next.rotX
+    const next = applyGlobeDrag(o.rotY, o.rotX, event.clientX - o.lastX, event.clientY - o.lastY)
+    Object.assign(o, {
+      lastX: event.clientX,
+      lastY: event.clientY,
+      rotY: next.rotY,
+      velY: next.velY,
+      rotX: next.rotX,
+    })
   }
 
   const stopDrag = () => {
     orbitRef.current.dragging = false
   }
-
-  const chip = (active: boolean) =>
-    `cursor-pointer whitespace-nowrap rounded-full border px-3 py-1.5 text-xs font-medium transition-[background-color,transform] duration-150 active:scale-[0.96] ${
-      active
-        ? 'border-[#f4f4f6] bg-[#f4f4f6] text-[#0c0d12]'
-        : 'border-white/15 bg-white/[0.04] text-[#c2c6d1] hover:bg-white/[0.1] hover:text-white'
-    }`
 
   return (
     <section

@@ -32,6 +32,10 @@ export const GENERATED_REGISTRY_SLUGS = [
   'hold-to-confirm',
   'live-order-book',
   'spring-file-stack',
+  'sand-earth-globe',
+  'glyph-morph-cube',
+  'still-pond-ripple',
+  'fluid-ink-ribbon',
 ] as const
 
 export const GENERATED_CRAFT_RUNTIME: Record<string, GeneratedRuntimeEntry> = {
@@ -74,5 +78,45 @@ export const GENERATED_CRAFT_RUNTIME: Record<string, GeneratedRuntimeEntry> = {
     autoplay: { everyMs: 1750 },
     frame: { maxWidth: '2xl' },
     labels: GENERATED_CRAFT_LABELS['spring-file-stack'],
+  },
+  'sand-earth-globe': {
+    loader: () =>
+      import('@marketplace/registry/components/sand-earth-globe/sand-earth-globe').then(
+        (mod) => mod.SandEarthGlobe as ComponentType<Record<string, unknown>>,
+      ),
+    defaultProps: { spinSpeed: 18, grainSize: 18 },
+    autoplay: { everyMs: 2600 },
+    frame: { maxWidth: '2xl' },
+    labels: GENERATED_CRAFT_LABELS['sand-earth-globe'],
+  },
+  'glyph-morph-cube': {
+    loader: () =>
+      import('@marketplace/registry/components/glyph-morph-cube/glyph-morph-cube').then(
+        (mod) => mod.GlyphMorphCube as ComponentType<Record<string, unknown>>,
+      ),
+    defaultProps: { morphRadius: 86, density: 11 },
+    autoplay: { everyMs: 110 },
+    frame: { maxWidth: '2xl' },
+    labels: GENERATED_CRAFT_LABELS['glyph-morph-cube'],
+  },
+  'still-pond-ripple': {
+    loader: () =>
+      import('@marketplace/registry/components/still-pond-ripple/still-pond-ripple').then(
+        (mod) => mod.StillPondRipple as ComponentType<Record<string, unknown>>,
+      ),
+    defaultProps: { damping: 97, refraction: 18 },
+    autoplay: { everyMs: 1250 },
+    frame: { maxWidth: '2xl' },
+    labels: GENERATED_CRAFT_LABELS['still-pond-ripple'],
+  },
+  'fluid-ink-ribbon': {
+    loader: () =>
+      import('@marketplace/registry/components/fluid-ink-ribbon/fluid-ink-ribbon').then(
+        (mod) => mod.FluidInkRibbon as ComponentType<Record<string, unknown>>,
+      ),
+    defaultProps: { flowSpeed: 42, swirl: 62 },
+    autoplay: { everyMs: 2400 },
+    frame: { maxWidth: '2xl' },
+    labels: GENERATED_CRAFT_LABELS['fluid-ink-ribbon'],
   },
 }

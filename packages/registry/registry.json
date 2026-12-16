@@ -204,5 +204,57 @@
     "exportName": "SpringFileStack",
     "dependencies": [],
     "registryDependencies": ["@luva/tactile-click"]
+  },
+  {
+    "slug": "sand-earth-globe",
+    "name": "3D Sand Earth Globe",
+    "description": "Dựng bản đồ các châu lục thật trên mặt cầu 3D từ hơn 1.800 hạt cát sáng trên nền không gian sâu. Kéo xoay 360 độ theo quán tính, đổi bảng màu hoặc thổi cát bung ra rồi tụ lại đúng đường bờ biển.",
+    "category": "animation",
+    "tags": ["earth", "globe", "sand", "3d"],
+    "accessTier": "pro",
+    "latestVersion": "1.0.0",
+    "entry": "sand-earth-globe.tsx",
+    "exportName": "SandEarthGlobe",
+    "dependencies": [],
+    "registryDependencies": ["@luva/frame-loop"]
+  },
+  {
+    "slug": "glyph-morph-cube",
+    "name": "Glyph Morph 3D Cube",
+    "description": "Khối lập phương isometric dựng từ lưới chấm chính xác trên cả 3 mặt sáng tối. Rê trỏ chuột để tạo vùng biến hình mượt từ hạt dot sang ký tự đặc biệt (#@%*), chữ số (0-9) hoặc nhị phân (01).",
+    "category": "animation",
+    "tags": ["cube", "matrix", "glyph", "hover"],
+    "accessTier": "pro",
+    "latestVersion": "1.0.0",
+    "entry": "glyph-morph-cube.tsx",
+    "exportName": "GlyphMorphCube",
+    "dependencies": [],
+    "registryDependencies": ["@luva/frame-loop"]
+  },
+  {
+    "slug": "still-pond-ripple",
+    "name": "Still Pond Water Ripple",
+    "description": "Mô phỏng vật lý chiều cao mặt nước thời gian thực trên nền đáy sỏi tối giản. Chạm hoặc vuốt tay tạo giọt nước và sóng giao thoa khúc xạ ánh sáng chân thực, tự ngủ về 0% CPU khi mặt hồ phẳng lặng.",
+    "category": "animation",
+    "tags": ["water", "ripple", "physics", "refraction"],
+    "accessTier": "pro",
+    "latestVersion": "1.0.0",
+    "entry": "still-pond-ripple.tsx",
+    "exportName": "StillPondRipple",
+    "dependencies": [],
+    "registryDependencies": ["@luva/frame-loop"]
+  },
+  {
+    "slug": "fluid-ink-ribbon",
+    "name": "Fluid Ink Ribbon",
+    "description": "Hiệu ứng nền mực lỏng chuyển động kiểu lụa xanh Cobalt trong nước tối bằng GLSL domain-warped shader (kèm fallback Canvas2D). Rê chuột hoặc bơm áp suất để khuấy các dải mực uốn lượn tự nhiên.",
+    "category": "animation",
+    "tags": ["shader", "fluid", "ink", "webgl"],
+    "accessTier": "pro",
+    "latestVersion": "1.0.0",
+    "entry": "fluid-ink-ribbon.tsx",
+    "exportName": "FluidInkRibbon",
+    "dependencies": [],
+    "registryDependencies": ["@luva/frame-loop"]
   }
 ]

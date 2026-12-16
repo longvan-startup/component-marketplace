@@ -1,0 +1,26 @@
+{
+  "slug": "glyph-morph-cube",
+  "version": "1.0.0",
+  "dependencies": [],
+  "registryDependencies": [
+    "@luva/frame-loop"
+  ],
+  "files": [
+    {
+      "path": "glyph-cube-draw.ts",
+      "checksumSha256": "16398e7225130d033911ecfa3bf8a54ec0e94cc73e0dcbbb78f497cd9b59757f"
+    },
+    {
+      "path": "glyph-cube-geometry.ts",
+      "checksumSha256": "55cb1aafbce325f023139e50428e4584d349ce029add1ee12c85bc5ee683648a"
+    },
+    {
+      "path": "glyph-cube-labels.ts",
+      "checksumSha256": "389690cc3e39a16a73ec7ee9b784b65334c7da59220a4bd4201bac347a712e4e"
+    },
+    {
+      "path": "glyph-morph-cube.tsx",
+      "checksumSha256": "b7bdb25ffcdc402f04c193f3c0652a0b9953398cdfc57bfe95b8c12fb841e18b"
+    }
+  ]
+}

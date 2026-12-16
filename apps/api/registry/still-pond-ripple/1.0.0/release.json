@@ -1,0 +1,22 @@
+{
+  "slug": "still-pond-ripple",
+  "version": "1.0.0",
+  "dependencies": [],
+  "registryDependencies": [
+    "@luva/frame-loop"
+  ],
+  "files": [
+    {
+      "path": "pond-ripple-labels.ts",
+      "checksumSha256": "13e6ec32950161af922d76f0f679f27601b3f8f47a92ba7c61fd39d91bd8029b"
+    },
+    {
+      "path": "pond-wave-engine.ts",
+      "checksumSha256": "e4442721e93f256b6a390b1cf9af3198f9910ec4efebfeb9d47546c10e3c68f0"
+    },
+    {
+      "path": "still-pond-ripple.tsx",
+      "checksumSha256": "7e2428e381352bd7b6c2e94ac596db89aea6ae9894d2948bb05281f7c57d4f71"
+    }
+  ]
+}

@@ -181,6 +181,80 @@ export const GENERATED_CRAFT_LABELS: Record<
       hint: 'Hover the deck to fan open, flick horizontally, or click any folder',
     },
   },
+  'sand-earth-globe': {
+    vi: {
+      stageLabel: 'Quả địa cầu Trái Đất 3D bằng hạt cát tương tác',
+      disperse: 'Thổi tan cát',
+      paletteGold: 'Cát vàng',
+      paletteViolet: 'Cát tím',
+      paletteEarth: 'Lục địa thật',
+      focusVn: 'Tâm Đông Nam Á',
+      hint: 'Kéo xoay 360° theo quán tính · bấm thổi cát để bung 3D rồi tụ lại bản đồ',
+    },
+    en: {
+      stageLabel: 'Interactive 3D sand particle Earth globe',
+      disperse: 'Scatter sand',
+      paletteGold: 'Gold sand',
+      paletteViolet: 'Violet sand',
+      paletteEarth: 'True Earth',
+      focusVn: 'Focus SE Asia',
+      hint: 'Drag to orbit 360° with inertia · scatter grains in 3D and watch Earth reform',
+    },
+  },
+  'glyph-morph-cube': {
+    vi: {
+      stageLabel: 'Khối lập phương 3D chấm ma trận biến đổi ký tự khi rê chuột',
+      modeSymbols: 'Ký tự (#@%*)',
+      modeNumbers: 'Chữ số (0-9)',
+      modeBinary: 'Nhị phân (01)',
+      pulse: 'Xung quét',
+      hint: 'Rê chuột trên 3 mặt lập phương để biến hạt dot thành ký tự hoặc chữ số',
+    },
+    en: {
+      stageLabel: 'Isometric 3D dot cube morphing into glyphs and digits on hover',
+      modeSymbols: 'Symbols (#@%*)',
+      modeNumbers: 'Digits (0-9)',
+      modeBinary: 'Binary (01)',
+      pulse: 'Sweep pulse',
+      hint: 'Move across all three isometric faces to morph dots into symbols or digits',
+    },
+  },
+  'still-pond-ripple': {
+    vi: {
+      stageLabel: 'Mặt hồ nước tĩnh lặng mô phỏng sóng giao thoa khi thả giọt nước',
+      dropBtn: 'Thả giọt nước',
+      rainOn: 'Mưa phùn: Bật',
+      rainOff: 'Mưa phùn: Tắt',
+      clearBtn: 'Làm phẳng mặt hồ',
+      hint: 'Chạm hoặc kéo trên mặt hồ để tạo sóng khúc xạ và ánh sáng giao thoa',
+    },
+    en: {
+      stageLabel: 'Realistic still pond water surface with physical wave refraction',
+      dropBtn: 'Drop water',
+      rainOn: 'Light rain: On',
+      rainOff: 'Light rain: Off',
+      clearBtn: 'Calm surface',
+      hint: 'Tap or drag across the pond to cast refracted ripples and specular caustics',
+    },
+  },
+  'fluid-ink-ribbon': {
+    vi: {
+      stageLabel: 'Nền mực lỏng chảy mượt trong nước tối tương tác bằng chuột',
+      injectBtn: 'Bơm luồng mực',
+      paletteCobalt: 'Xanh Cobalt',
+      paletteObsidian: 'Tím Indigo',
+      paletteEmerald: 'Lục Thủy',
+      hint: 'Rê hoặc vuốt chuột để khuấy dải mực màu trôi nổi trong làn nước sâu',
+    },
+    en: {
+      stageLabel: 'Interactive floating silk fluid ink ribbon in deep water',
+      injectBtn: 'Inject ink',
+      paletteCobalt: 'Cobalt Blue',
+      paletteObsidian: 'Deep Indigo',
+      paletteEmerald: 'Abyss Teal',
+      hint: 'Glide or drag across the dark liquid to swirl floating ribbons of silk ink',
+    },
+  },
 }
 
 export const GENERATED_WEB_META: Record<string, GeneratedWebMetaEntry> = {
@@ -339,6 +413,194 @@ export const GENERATED_WEB_META: Record<string, GeneratedWebMetaEntry> = {
     ],
     autoplay: {
       everyMs: 1750,
+    },
+    frame: {
+      maxWidth: '2xl',
+    },
+  },
+  'sand-earth-globe': {
+    name: '3D Sand Earth Globe',
+    category: 'animation',
+    accessTier: 'pro',
+    tags: ['earth', 'globe', 'sand', '3d'],
+    latestVersion: '1.0.0',
+    summary: {
+      vi: 'Quả địa cầu Trái Đất 3D bằng hạt cát thật, xoay quán tính và thổi cát bung 3D.',
+      en: 'Interactive 3D sand particle Earth globe with inertial orbit and 3D scatter reform.',
+    },
+    description: {
+      vi: 'Dựng bản đồ các châu lục thật trên mặt cầu 3D từ hơn 1.800 hạt cát sáng trên nền không gian sâu. Kéo xoay 360 độ theo quán tính, đổi bảng màu hoặc thổi cát bung ra rồi tụ lại đúng đường bờ biển.',
+      en: 'Plots true continental coastlines on a 3D sphere using over 1,800 glowing sand particles with inertial orbit, palette switching, and 3D scatter reform.',
+    },
+    knobs: [
+      {
+        key: 'spinSpeed',
+        label: {
+          vi: 'Tốc độ tự xoay',
+          en: 'Auto-spin speed',
+        },
+        type: 'range',
+        min: 0,
+        max: 60,
+        step: 2,
+        default: 18,
+      },
+      {
+        key: 'grainSize',
+        label: {
+          vi: 'Kích thước hạt cát',
+          en: 'Sand grain size',
+        },
+        type: 'range',
+        min: 10,
+        max: 30,
+        step: 1,
+        default: 18,
+      },
+    ],
+    autoplay: {
+      everyMs: 2600,
+    },
+    frame: {
+      maxWidth: '2xl',
+    },
+  },
+  'glyph-morph-cube': {
+    name: 'Glyph Morph 3D Cube',
+    category: 'animation',
+    accessTier: 'pro',
+    tags: ['cube', 'matrix', 'glyph', 'hover'],
+    latestVersion: '1.0.0',
+    summary: {
+      vi: 'Khối lập phương 3D ma trận dot đứng tĩnh, rê chuột biến thành ký tự đặc biệt hoặc chữ số.',
+      en: 'Stationary isometric 3D dot-matrix cube that morphs into glyphs and digits on hover.',
+    },
+    description: {
+      vi: 'Khối lập phương isometric dựng từ lưới chấm chính xác trên cả 3 mặt sáng tối. Rê trỏ chuột để tạo vùng biến hình mượt từ hạt dot sang ký tự đặc biệt (#@%*), chữ số (0-9) hoặc nhị phân (01).',
+      en: 'Isometric 3D cube built from a calibrated dot lattice across three shaded faces. Hovering morphs dots into symbols (#@%*), digits (0-9), or binary (01) with damped spring decay.',
+    },
+    knobs: [
+      {
+        key: 'morphRadius',
+        label: {
+          vi: 'Bán kính biến hình (px)',
+          en: 'Morph radius (px)',
+        },
+        type: 'range',
+        min: 40,
+        max: 140,
+        step: 4,
+        default: 86,
+      },
+      {
+        key: 'density',
+        label: {
+          vi: 'Mật độ chấm ma trận',
+          en: 'Matrix dot density',
+        },
+        type: 'range',
+        min: 7,
+        max: 15,
+        step: 1,
+        default: 11,
+      },
+    ],
+    autoplay: {
+      everyMs: 110,
+    },
+    frame: {
+      maxWidth: '2xl',
+    },
+  },
+  'still-pond-ripple': {
+    name: 'Still Pond Water Ripple',
+    category: 'animation',
+    accessTier: 'pro',
+    tags: ['water', 'ripple', 'physics', 'refraction'],
+    latestVersion: '1.0.0',
+    summary: {
+      vi: 'Mặt hồ nước tĩnh chân thực mô phỏng phương trình sóng 2D, khúc xạ đáy sỏi và ánh sáng.',
+      en: 'Realistic still pond water surface with 2D wave-equation refraction and Fresnel glints.',
+    },
+    description: {
+      vi: 'Mô phỏng vật lý chiều cao mặt nước thời gian thực trên nền đáy sỏi tối giản. Chạm hoặc vuốt tay tạo giọt nước và sóng giao thoa khúc xạ ánh sáng chân thực, tự ngủ về 0% CPU khi mặt hồ phẳng lặng.',
+      en: 'Real-time 2D height-field water physics over a dark pebbled riverbed. Tap or drag to cast refracted ripples and specular caustics with 0% idle CPU when calm.',
+    },
+    knobs: [
+      {
+        key: 'damping',
+        label: {
+          vi: 'Độ dịu sóng nước',
+          en: 'Wave damping',
+        },
+        type: 'range',
+        min: 90,
+        max: 99,
+        step: 1,
+        default: 97,
+      },
+      {
+        key: 'refraction',
+        label: {
+          vi: 'Độ khúc xạ đáy hồ',
+          en: 'Riverbed refraction',
+        },
+        type: 'range',
+        min: 8,
+        max: 32,
+        step: 2,
+        default: 18,
+      },
+    ],
+    autoplay: {
+      everyMs: 1250,
+    },
+    frame: {
+      maxWidth: '2xl',
+    },
+  },
+  'fluid-ink-ribbon': {
+    name: 'Fluid Ink Ribbon',
+    category: 'animation',
+    accessTier: 'pro',
+    tags: ['shader', 'fluid', 'ink', 'webgl'],
+    latestVersion: '1.0.0',
+    summary: {
+      vi: 'Dải mực màu lụa trôi nổi trong nước sâu bằng shader WebGL2 tương tác mượt theo trỏ chuột.',
+      en: 'Interactive floating silk fluid ink ribbon in deep water via GPU GLSL shader.',
+    },
+    description: {
+      vi: 'Hiệu ứng nền mực lỏng chuyển động kiểu lụa xanh Cobalt trong nước tối bằng GLSL domain-warped shader (kèm fallback Canvas2D). Rê chuột hoặc bơm áp suất để khuấy các dải mực uốn lượn tự nhiên.',
+      en: 'GPU GLSL domain-warped shader (with Canvas2D fallback) rendering floating cobalt silk ink suspended in dark water. Glide or inject pressure to swirl organic ink ribbons.',
+    },
+    knobs: [
+      {
+        key: 'flowSpeed',
+        label: {
+          vi: 'Tốc độ dòng mực',
+          en: 'Ink flow speed',
+        },
+        type: 'range',
+        min: 10,
+        max: 100,
+        step: 2,
+        default: 42,
+      },
+      {
+        key: 'swirl',
+        label: {
+          vi: 'Độ xoáy lụa mực',
+          en: 'Ribbon swirl',
+        },
+        type: 'range',
+        min: 20,
+        max: 100,
+        step: 2,
+        default: 62,
+      },
+    ],
+    autoplay: {
+      everyMs: 2400,
     },
     frame: {
       maxWidth: '2xl',
