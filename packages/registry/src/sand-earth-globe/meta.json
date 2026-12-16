@@ -1,0 +1,52 @@
+{
+  "summary": {
+    "vi": "Quả địa cầu Trái Đất 3D bằng hạt cát thật, xoay quán tính và thổi cát bung 3D.",
+    "en": "Interactive 3D sand particle Earth globe with inertial orbit and 3D scatter reform."
+  },
+  "description": {
+    "vi": "Dựng bản đồ các châu lục thật trên mặt cầu 3D từ hơn 1.800 hạt cát sáng trên nền không gian sâu. Kéo xoay 360 độ theo quán tính, đổi bảng màu hoặc thổi cát bung ra rồi tụ lại đúng đường bờ biển.",
+    "en": "Plots true continental coastlines on a 3D sphere using over 1,800 glowing sand particles with inertial orbit, palette switching, and 3D scatter reform."
+  },
+  "knobs": [
+    {
+      "key": "spinSpeed",
+      "label": { "vi": "Tốc độ tự xoay", "en": "Auto-spin speed" },
+      "type": "range",
+      "min": 0,
+      "max": 60,
+      "step": 2,
+      "default": 18
+    },
+    {
+      "key": "grainSize",
+      "label": { "vi": "Kích thước hạt cát", "en": "Sand grain size" },
+      "type": "range",
+      "min": 10,
+      "max": 30,
+      "step": 1,
+      "default": 18
+    }
+  ],
+  "autoplay": { "everyMs": 2600 },
+  "frame": { "maxWidth": "2xl" },
+  "labels": {
+    "vi": {
+      "stageLabel": "Quả địa cầu Trái Đất 3D bằng hạt cát tương tác",
+      "disperse": "Thổi tan cát",
+      "paletteGold": "Cát vàng",
+      "paletteViolet": "Cát tím",
+      "paletteEarth": "Lục địa thật",
+      "focusVn": "Tâm Đông Nam Á",
+      "hint": "Kéo xoay 360° theo quán tính · bấm thổi cát để bung 3D rồi tụ lại bản đồ"
+    },
+    "en": {
+      "stageLabel": "Interactive 3D sand particle Earth globe",
+      "disperse": "Scatter sand",
+      "paletteGold": "Gold sand",
+      "paletteViolet": "Violet sand",
+      "paletteEarth": "True Earth",
+      "focusVn": "Focus SE Asia",
+      "hint": "Drag to orbit 360° with inertia · scatter grains in 3D and watch Earth reform"
+    }
+  }
+}

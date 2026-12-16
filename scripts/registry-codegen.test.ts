@@ -32,7 +32,16 @@ describe('registry-codegen', () => {
     expect(norm(actualLabels).length).toBeGreaterThan(0)
     expect(expectedIndex).toContain('GENERATED_CRAFT_RUNTIME')
     expect(expectedLabels).toContain('GENERATED_CRAFT_LABELS')
-    for (const slug of ['rotary-knob', 'hold-to-confirm', 'live-order-book', 'spring-file-stack']) {
+    for (const slug of [
+      'rotary-knob',
+      'hold-to-confirm',
+      'live-order-book',
+      'spring-file-stack',
+      'sand-earth-globe',
+      'glyph-morph-cube',
+      'still-pond-ripple',
+      'fluid-ink-ribbon',
+    ]) {
       expect(actualIndex).toContain(`'${slug}'`)
       expect(actualLabels).toContain(`'${slug}'`)
     }

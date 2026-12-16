@@ -1,0 +1,50 @@
+{
+  "summary": {
+    "vi": "Dải mực màu lụa trôi nổi trong nước sâu bằng shader WebGL2 tương tác mượt theo trỏ chuột.",
+    "en": "Interactive floating silk fluid ink ribbon in deep water via GPU GLSL shader."
+  },
+  "description": {
+    "vi": "Hiệu ứng nền mực lỏng chuyển động kiểu lụa xanh Cobalt trong nước tối bằng GLSL domain-warped shader (kèm fallback Canvas2D). Rê chuột hoặc bơm áp suất để khuấy các dải mực uốn lượn tự nhiên.",
+    "en": "GPU GLSL domain-warped shader (with Canvas2D fallback) rendering floating cobalt silk ink suspended in dark water. Glide or inject pressure to swirl organic ink ribbons."
+  },
+  "knobs": [
+    {
+      "key": "flowSpeed",
+      "label": { "vi": "Tốc độ dòng mực", "en": "Ink flow speed" },
+      "type": "range",
+      "min": 10,
+      "max": 100,
+      "step": 2,
+      "default": 42
+    },
+    {
+      "key": "swirl",
+      "label": { "vi": "Độ xoáy lụa mực", "en": "Ribbon swirl" },
+      "type": "range",
+      "min": 20,
+      "max": 100,
+      "step": 2,
+      "default": 62
+    }
+  ],
+  "autoplay": { "everyMs": 2400 },
+  "frame": { "maxWidth": "2xl" },
+  "labels": {
+    "vi": {
+      "stageLabel": "Nền mực lỏng chảy mượt trong nước tối tương tác bằng chuột",
+      "injectBtn": "Bơm luồng mực",
+      "paletteCobalt": "Xanh Cobalt",
+      "paletteObsidian": "Tím Indigo",
+      "paletteEmerald": "Lục Thủy",
+      "hint": "Rê hoặc vuốt chuột để khuấy dải mực màu trôi nổi trong làn nước sâu"
+    },
+    "en": {
+      "stageLabel": "Interactive floating silk fluid ink ribbon in deep water",
+      "injectBtn": "Inject ink",
+      "paletteCobalt": "Cobalt Blue",
+      "paletteObsidian": "Deep Indigo",
+      "paletteEmerald": "Abyss Teal",
+      "hint": "Glide or drag across the dark liquid to swirl floating ribbons of silk ink"
+    }
+  }
+}

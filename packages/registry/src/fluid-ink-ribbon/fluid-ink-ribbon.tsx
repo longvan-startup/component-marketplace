@@ -4,19 +4,34 @@
  * Fluid Ink Ribbon — Interactive floating cobalt silk ink suspended in dark
  * water via GPU GLSL domain-warped shader (with zero-dep Canvas2D fallback).
  */
-import { type PointerEvent, useEffect, useRef, useState } from 'react'
-import { useMessages } from '../../../i18n/client'
-import { createFrameLoop, prefersReducedMotion } from '../../../lib/gsap'
+import {
+  type PointerEvent,
+  type ReactElement,
+  useCallback,
+  useEffect,
+  useRef,
+  useState,
+} from 'react'
+import { createFrameLoop, prefersReducedMotion } from '../_shared/frame-loop'
+import { DEFAULT_FLUID_INK_LABELS, type FluidInkLabels } from './fluid-ink-labels'
 import { createFluidInkRenderer, type InkPaletteId } from './fluid-ink-shader'
+
+const AUTOPLAY_PALETTES: readonly InkPaletteId[] = ['cobalt', 'indigo', 'teal']
+
+export interface FluidInkRibbonProps {
+  flowSpeed?: number
+  swirl?: number
+  autoplayTick?: number
+  labels?: Partial<FluidInkLabels>
+}
 
 export function FluidInkRibbon({
   flowSpeed = 42,
   swirl = 62,
-}: {
-  flowSpeed?: number
-  swirl?: number
-}) {
-  const m = useMessages().craft.fluidInk
+  autoplayTick = 0,
+  labels,
+}: FluidInkRibbonProps): ReactElement {
+  const m: FluidInkLabels = { ...DEFAULT_FLUID_INK_LABELS, ...labels }
   const [palette, setPalette] = useState<InkPaletteId>('cobalt')
   const sectionRef = useRef<HTMLElement>(null)
   const canvasRef = useRef<HTMLCanvasElement>(null)
@@ -30,6 +45,18 @@ export function FluidInkRibbon({
   })
   const cfgRef = useRef({ flowSpeed, swirl, palette })
   cfgRef.current = { flowSpeed, swirl, palette }
+
+  const injectPulse = useCallback(() => {
+    stateRef.current.tx = 0.25 + Math.random() * 0.5
+    stateRef.current.ty = 0.25 + Math.random() * 0.5
+    stateRef.current.impulse = 1.45
+  }, [])
+
+  useEffect(() => {
+    if (!autoplayTick) return
+    setPalette(AUTOPLAY_PALETTES[autoplayTick % AUTOPLAY_PALETTES.length] ?? 'cobalt')
+    injectPulse()
+  }, [autoplayTick, injectPulse])
 
   useEffect(() => {
     const canvas = canvasRef.current
@@ -106,12 +133,6 @@ export function FluidInkRibbon({
       Math.min(1, (event.clientY - rect.top) / Math.max(1, rect.height)),
     )
     stateRef.current.impulse = Math.min(1.35, stateRef.current.impulse + 0.14)
-  }
-
-  const injectPulse = () => {
-    stateRef.current.tx = 0.25 + Math.random() * 0.5
-    stateRef.current.ty = 0.25 + Math.random() * 0.5
-    stateRef.current.impulse = 1.45
   }
 
   const chip = (active: boolean) =>

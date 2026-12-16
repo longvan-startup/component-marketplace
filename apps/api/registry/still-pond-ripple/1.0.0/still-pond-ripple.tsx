@@ -4,9 +4,20 @@
  * Still Pond Water Ripple — Photorealistic 2D wave-equation surface over a
  * dark pebbled riverbed with live optical refraction and Fresnel specular glints.
  */
-import { type PointerEvent, useCallback, useEffect, useRef, useState } from 'react'
-import { useMessages } from '../../../i18n/client'
-import { createFrameLoop, prefersReducedMotion } from '../../../lib/gsap'
+import {
+  type PointerEvent,
+  type ReactElement,
+  useCallback,
+  useEffect,
+  useRef,
+  useState,
+} from 'react'
+import { createFrameLoop, prefersReducedMotion } from '@/lib/luva/frame-loop'
+import {
+  DEFAULT_POND_RIPPLE_LABELS,
+  type PondRippleLabels,
+  pondChipClass,
+} from './pond-ripple-labels'
 import {
   castPondDrop,
   createPondSim,
@@ -15,14 +26,20 @@ import {
   stepPondWave,
 } from './pond-wave-engine'
 
+export interface StillPondRippleProps {
+  damping?: number
+  refraction?: number
+  autoplayTick?: number
+  labels?: Partial<PondRippleLabels>
+}
+
 export function StillPondRipple({
   damping = 97,
   refraction = 18,
-}: {
-  damping?: number
-  refraction?: number
-}) {
-  const m = useMessages().craft.pondRipple
+  autoplayTick = 0,
+  labels,
+}: StillPondRippleProps): ReactElement {
+  const m: PondRippleLabels = { ...DEFAULT_POND_RIPPLE_LABELS, ...labels }
   const [rainOn, setRainOn] = useState(false)
   const sectionRef = useRef<HTMLElement>(null)
   const canvasRef = useRef<HTMLCanvasElement>(null)
@@ -99,6 +116,22 @@ export function StillPondRipple({
     return () => window.clearInterval(id)
   }, [rainOn])
 
+  const dropCenter = useCallback(() => {
+    if (!simRef.current) return
+    castPondDrop(simRef.current, 0.25 + Math.random() * 0.5, 0.28 + Math.random() * 0.44, 175, 5)
+    if (prefersReducedMotion()) {
+      stepPondWave(simRef.current, cfgRef.current.damping)
+      paint()
+    } else {
+      loopRef.current?.wake()
+    }
+  }, [paint])
+
+  useEffect(() => {
+    if (!autoplayTick) return
+    dropCenter()
+  }, [autoplayTick, dropCenter])
+
   const dropAtPointer = (
     event: PointerEvent<HTMLCanvasElement>,
     strength: number,
@@ -118,12 +151,6 @@ export function StillPondRipple({
     }
   }
 
-  const dropCenter = () => {
-    if (!simRef.current) return
-    castPondDrop(simRef.current, 0.25 + Math.random() * 0.5, 0.28 + Math.random() * 0.44, 175, 5)
-    loopRef.current?.wake()
-  }
-
   const calmPond = () => {
     const sim = simRef.current
     if (!sim) return
@@ -133,12 +160,9 @@ export function StillPondRipple({
     paint()
   }
 
-  const chip = (active: boolean) =>
-    `cursor-pointer whitespace-nowrap rounded-full border px-3 py-1.5 text-xs font-medium transition-[background-color,transform] duration-150 active:scale-[0.96] ${
-      active
-        ? 'border-[#bae6fd] bg-[#bae6fd] text-[#08131b]'
-        : 'border-white/15 bg-white/[0.05] text-[#c7d5df] hover:bg-white/[0.11] hover:text-white'
-    }`
+  const stopDrag = () => {
+    draggingRef.current = false
+  }
 
   return (
     <section
@@ -155,16 +179,9 @@ export function StillPondRipple({
             e.currentTarget.setPointerCapture(e.pointerId)
             dropAtPointer(e, 185, 5)
           }}
-          onPointerMove={(e) => {
-            if (!draggingRef.current) return
-            dropAtPointer(e, 95, 3)
-          }}
-          onPointerUp={() => {
-            draggingRef.current = false
-          }}
-          onPointerCancel={() => {
-            draggingRef.current = false
-          }}
+          onPointerMove={(e) => draggingRef.current && dropAtPointer(e, 95, 3)}
+          onPointerUp={stopDrag}
+          onPointerCancel={stopDrag}
           className="block h-full w-full cursor-pointer touch-none"
         />
         <div
@@ -173,7 +190,12 @@ export function StillPondRipple({
         />
       </div>
       <div className="flex flex-wrap items-center justify-center gap-2">
-        <button type="button" data-pond-drop="" onClick={dropCenter} className={chip(false)}>
+        <button
+          type="button"
+          data-pond-drop=""
+          onClick={dropCenter}
+          className={pondChipClass(false)}
+        >
           {m.dropBtn}
         </button>
         <button
@@ -181,11 +203,11 @@ export function StillPondRipple({
           data-pond-rain=""
           aria-pressed={rainOn}
           onClick={() => setRainOn((r) => !r)}
-          className={chip(rainOn)}
+          className={pondChipClass(rainOn)}
         >
           {rainOn ? m.rainOn : m.rainOff}
         </button>
-        <button type="button" onClick={calmPond} className={chip(false)}>
+        <button type="button" onClick={calmPond} className={pondChipClass(false)}>
           {m.clearBtn}
         </button>
       </div>

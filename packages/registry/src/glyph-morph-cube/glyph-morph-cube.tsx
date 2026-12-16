@@ -5,30 +5,46 @@
  * shaded faces. Hovering morphs dots into crisp special characters, digits, or
  * binary glyphs with damped spring decay and 0% idle CPU at rest.
  */
-import { type PointerEvent, useCallback, useEffect, useRef, useState } from 'react'
-import { useMessages } from '../../../i18n/client'
-import { createFrameLoop, prefersReducedMotion } from '../../../lib/gsap'
+import {
+  type PointerEvent,
+  type ReactElement,
+  useCallback,
+  useEffect,
+  useRef,
+  useState,
+} from 'react'
+import { createFrameLoop, prefersReducedMotion } from '../_shared/frame-loop'
 import { drawGlyphCubeFrame } from './glyph-cube-draw'
 import {
   buildIsometricCubeDots,
   type CubeLatticeDot,
   type GlyphSetMode,
 } from './glyph-cube-geometry'
+import { DEFAULT_GLYPH_CUBE_LABELS, type GlyphCubeLabels } from './glyph-cube-labels'
+
+const AUTOPLAY_MODES: readonly GlyphSetMode[] = ['symbols', 'numbers', 'binary']
+
+export interface GlyphMorphCubeProps {
+  morphRadius?: number
+  density?: number
+  autoplayTick?: number
+  labels?: Partial<GlyphCubeLabels>
+}
 
 export function GlyphMorphCube({
   morphRadius = 86,
   density = 11,
-}: {
-  morphRadius?: number
-  density?: number
-}) {
-  const m = useMessages().craft.glyphCube
+  autoplayTick = 0,
+  labels,
+}: GlyphMorphCubeProps): ReactElement {
+  const m: GlyphCubeLabels = { ...DEFAULT_GLYPH_CUBE_LABELS, ...labels }
   const [mode, setMode] = useState<GlyphSetMode>('symbols')
   const canvasRef = useRef<HTMLCanvasElement>(null)
   const dotsRef = useRef<CubeLatticeDot[]>([])
   const pointerRef = useRef({ x: -999, y: -999, active: false })
   const pulseRef = useRef(-1)
   const clockRef = useRef(0)
+  const wasAutoplayingRef = useRef(false)
   const cfgRef = useRef({ morphRadius, mode })
   cfgRef.current = { morphRadius, mode }
   const loopRef = useRef<{ wake: () => void; sleep: () => void } | null>(null)
@@ -58,6 +74,32 @@ export function GlyphMorphCube({
     dotsRef.current = buildIsometricCubeDots(density)
     renderFrame(false)
   }, [density, renderFrame])
+
+  useEffect(() => {
+    if (!autoplayTick) {
+      if (wasAutoplayingRef.current) {
+        wasAutoplayingRef.current = false
+        pointerRef.current.active = false
+        loopRef.current?.wake()
+      }
+      return
+    }
+    wasAutoplayingRef.current = true
+    if (autoplayTick % 26 === 0) {
+      setMode(AUTOPLAY_MODES[Math.floor(autoplayTick / 26) % AUTOPLAY_MODES.length] ?? 'symbols')
+    }
+    const canvas = canvasRef.current
+    if (!canvas) return
+    const rect = canvas.getBoundingClientRect()
+    const angle = autoplayTick * 0.14
+    pointerRef.current = {
+      x: rect.width * (0.5 + Math.cos(angle) * 0.27),
+      y: rect.height * (0.5 + Math.sin(angle * 1.4) * 0.24),
+      active: true,
+    }
+    if (prefersReducedMotion()) renderFrame(true, 0.05)
+    else loopRef.current?.wake()
+  }, [autoplayTick, renderFrame])
 
   useEffect(() => {
     const loop = createFrameLoop((dt) => {

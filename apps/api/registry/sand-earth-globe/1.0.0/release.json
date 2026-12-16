@@ -1,0 +1,26 @@
+{
+  "slug": "sand-earth-globe",
+  "version": "1.0.0",
+  "dependencies": [],
+  "registryDependencies": [
+    "@luva/frame-loop"
+  ],
+  "files": [
+    {
+      "path": "earth-landmass.ts",
+      "checksumSha256": "2c338fa70f7131b53b016c782975c7b9dcd85ff11cd74b827b86c2cc40131ba7"
+    },
+    {
+      "path": "sand-earth-draw.ts",
+      "checksumSha256": "e1545835fb62ef9b91ea6a405f38eb805121d54683235f4ff0de9f6fbfc70aec"
+    },
+    {
+      "path": "sand-earth-globe.tsx",
+      "checksumSha256": "f96e59cce6f4e1dcaa37ea92234ac71c3370a4c0ff5e5b266b42c7fc8deec7d1"
+    },
+    {
+      "path": "sand-earth-labels.ts",
+      "checksumSha256": "9def348421f120add4eaa70c26d1859f6d3e9b7d19e7446bb1ca58568ed9e5db"
+    }
+  ]
+}
