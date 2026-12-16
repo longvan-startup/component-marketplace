@@ -145,7 +145,8 @@ function collectMatches(re, source, specs) {
  */
 function classifySpecifier(spec) {
   if (spec.startsWith('@marketplace/')) {
-    return { kind: 'internal-pkg', name: spec, spec }
+    const pkgRoot = spec.split('/').slice(0, 2).join('/')
+    return { kind: 'internal-pkg', name: pkgRoot, spec }
   }
   return { kind: 'path', spec, isRelative: spec.startsWith('.') }
 }

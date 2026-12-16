@@ -1,0 +1,79 @@
+{
+  "summary": {
+    "vi": "Nút giữ xác nhận với vòng tiến trình SVG, quét màu clip-path và âm thanh nạp chốt.",
+    "en": "Safety-interlock hold-to-confirm button with SVG radial gauge, inverted clip-path ink sweep, and spring recoil."
+  },
+  "knobs": [
+    {
+      "key": "holdDuration",
+      "label": { "vi": "Thời gian giữ xác nhận (ms)", "en": "Hold duration (ms)" },
+      "type": "range",
+      "min": 600,
+      "max": 2400,
+      "step": 100,
+      "default": 1200
+    }
+  ],
+  "autoplay": { "everyMs": 2200 },
+  "frame": { "maxWidth": "xl" },
+  "labels": {
+    "vi": {
+      "stageLabel": "Nút giữ để xác nhận hành động quan trọng",
+      "heading": "KHÓA AN TOÀN · GIỮ ĐỂ XÁC NHẬN",
+      "soundOn": "Âm phản hồi: Bật",
+      "soundOff": "Âm phản hồi: Tắt",
+      "tabDelete": "Xóa dự án",
+      "tabDeploy": "Đẩy bản thật",
+      "tabTransfer": "Chuyển khoản",
+      "delTitle": "Xóa vĩnh viễn workspace",
+      "delDesc": "Xóa toàn bộ phiên bản và khóa API đang liên kết với dự án này.",
+      "delIdle": "Giữ để xóa workspace",
+      "delDone": "Đã xóa workspace",
+      "depTitle": "Phát hành lên Production",
+      "depDesc": "Chuyển toàn bộ lưu lượng người dùng sang bản dựng v2.8 ngay lập tức.",
+      "depIdle": "Giữ để đẩy bản thật",
+      "depDone": "Đã phát hành v2.8",
+      "payTitle": "Xác nhận chuyển 24.500.000đ",
+      "payDesc": "Ủy quyền giải ngân tức thì tới tài khoản nhà cung cấp đã xác minh.",
+      "payIdle": "Giữ để xác nhận chuyển",
+      "payDone": "Đã duyệt giao dịch",
+      "holding": "Đang nạp chốt...",
+      "holdCue": "GIỮ",
+      "lockedCue": "ĐÃ CHỐT",
+      "statusReady": "Nhấn giữ nút hoặc phím Space cho tới khi đầy vòng khóa.",
+      "statusEarly": "Nhả sớm quá. Giữ lâu hơn một chút để chốt lệnh.",
+      "statusConfirmed": "Lệnh đã được xác nhận an toàn (#LV-842).",
+      "reset": "Thử lại",
+      "hint": "Giữ chuột, chạm tay hoặc giữ Space; nhả sớm vòng sẽ bật hồi về 0"
+    },
+    "en": {
+      "stageLabel": "Hold-to-confirm safety interlock button",
+      "heading": "SAFETY LOCK · HOLD TO CONFIRM",
+      "soundOn": "Haptic sfx: On",
+      "soundOff": "Haptic sfx: Off",
+      "tabDelete": "Delete app",
+      "tabDeploy": "Deploy prod",
+      "tabTransfer": "Wire funds",
+      "delTitle": "Permanently delete workspace",
+      "delDesc": "Removes all published builds and active API keys tied to this space.",
+      "delIdle": "Hold to delete workspace",
+      "delDone": "Workspace deleted",
+      "depTitle": "Promote release to Production",
+      "depDesc": "Routes live customer traffic to verified build v2.8 right away.",
+      "depIdle": "Hold to deploy release",
+      "depDone": "Release v2.8 live",
+      "payTitle": "Authorize $1,250.00 transfer",
+      "payDesc": "Signs an immediate payout to the verified studio vendor account.",
+      "payIdle": "Hold to authorize wire",
+      "payDone": "Transfer authorized",
+      "holding": "Arming latch...",
+      "holdCue": "HOLD",
+      "lockedCue": "LOCKED",
+      "statusReady": "Press and hold pointer or Space until the ring locks.",
+      "statusEarly": "Released early. Keep holding slightly longer to lock.",
+      "statusConfirmed": "Action confirmed safely with receipt (#LV-842).",
+      "reset": "Reset",
+      "hint": "Hold pointer, touch, or Space key; early release recoils to 0"
+    }
+  }
+}

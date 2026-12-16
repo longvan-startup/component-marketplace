@@ -1,0 +1,54 @@
+{
+  "summary": {
+    "vi": "Núm vặn cơ học có khấc dừng, lò xo đàn hồi mượt, lưu 3 kênh và âm thanh khấc.",
+    "en": "Studio mechanical rotary encoder with discrete detents, spring settle, multi-channel memory, and Web Audio ticks."
+  },
+  "knobs": [
+    {
+      "key": "detents",
+      "label": { "vi": "Số khấc dừng cơ học", "en": "Mechanical detents" },
+      "type": "range",
+      "min": 12,
+      "max": 36,
+      "step": 2,
+      "default": 24
+    },
+    {
+      "key": "knobSpring",
+      "label": { "vi": "Độ nảy lò xo núm", "en": "Knob spring stiffness" },
+      "type": "range",
+      "min": 8,
+      "max": 24,
+      "step": 1,
+      "default": 16
+    }
+  ],
+  "autoplay": { "everyMs": 1850 },
+  "frame": { "maxWidth": "2xl" },
+  "labels": {
+    "vi": {
+      "stageLabel": "Núm vặn cơ học có khấc dừng",
+      "heading": "LV-01 · NÚM VẶN KHẤC CƠ HỌC",
+      "dialLabel": "Núm xoay điều chỉnh thông số",
+      "soundOn": "Tiếng khấc: Bật",
+      "soundOff": "Tiếng khấc: Tắt",
+      "chGain": "Gain (dB)",
+      "chFilter": "Filter (Hz)",
+      "chTempo": "Tempo (BPM)",
+      "stepLabel": "KHẤC DỪNG",
+      "hint": "Xoay vòng quanh núm, lăn chuột hoặc dùng phím mũi tên"
+    },
+    "en": {
+      "stageLabel": "Mechanical rotary detent knob",
+      "heading": "LV-01 · ROTARY DETENT KNOB",
+      "dialLabel": "Rotary parameter dial",
+      "soundOn": "Detent tick: On",
+      "soundOff": "Detent tick: Off",
+      "chGain": "Gain (dB)",
+      "chFilter": "Filter (Hz)",
+      "chTempo": "Tempo (BPM)",
+      "stepLabel": "DETENT STEP",
+      "hint": "Twist around the dial, scroll wheel, or press arrow keys"
+    }
+  }
+}

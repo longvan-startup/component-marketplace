@@ -1,0 +1,54 @@
+{
+  "summary": {
+    "vi": "Sổ lệnh chứng khoán và crypto realtime với thanh độ sâu thanh khoản, chênh lệch spread và nhấp nháy khớp lệnh.",
+    "en": "Institutional Bid/Ask order book depth ladder with proportional liquidity bars, spread telemetry, and tab-idle sleep."
+  },
+  "knobs": [
+    {
+      "key": "tickMs",
+      "label": { "vi": "Nhịp khớp lệnh (ms)", "en": "Tick interval (ms)" },
+      "type": "range",
+      "min": 250,
+      "max": 1200,
+      "step": 50,
+      "default": 550
+    },
+    {
+      "key": "levels",
+      "label": { "vi": "Số mức giá hiển thị", "en": "Visible depth levels" },
+      "type": "range",
+      "min": 4,
+      "max": 8,
+      "step": 1,
+      "default": 6
+    }
+  ],
+  "autoplay": { "everyMs": 2800 },
+  "frame": { "maxWidth": "lg" },
+  "labels": {
+    "vi": {
+      "stageLabel": "Sổ lệnh thị trường trực tiếp theo chiều sâu thanh khoản",
+      "colPrice": "GIÁ (USD)",
+      "colSize": "KHỐI LƯỢNG",
+      "colTotal": "TỔNG LŨY KẾ",
+      "spread": "Chênh lệch",
+      "pause": "Tạm dừng",
+      "resume": "Tiếp tục",
+      "bidPicked": "Đã chọn lệnh Mua",
+      "askPicked": "Đã chọn lệnh Bán",
+      "hint": "Bấm một mức giá bất kỳ để chọn mức đặt lệnh hoặc đổi bước giá"
+    },
+    "en": {
+      "stageLabel": "Live market order book depth ladder",
+      "colPrice": "PRICE (USD)",
+      "colSize": "SIZE",
+      "colTotal": "CUMULATIVE",
+      "spread": "Spread",
+      "pause": "Pause",
+      "resume": "Resume",
+      "bidPicked": "Selected Bid",
+      "askPicked": "Selected Ask",
+      "hint": "Click any price row to pick a limit level or switch tick grouping"
+    }
+  }
+}

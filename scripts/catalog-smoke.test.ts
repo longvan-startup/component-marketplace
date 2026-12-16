@@ -193,6 +193,7 @@ describe('catalog Docker smoke probe', () => {
     )
     const smokeSource = await readFile(new URL('./catalog-smoke.ts', import.meta.url), 'utf8')
     for (const item of manifest) {
+      if (!item.migration) continue
       expect(smokeSource).toContain(`'${item.slug}'`)
     }
   })

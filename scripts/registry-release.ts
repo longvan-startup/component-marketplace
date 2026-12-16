@@ -3,7 +3,12 @@ import { mkdir, readdir, readFile, rm, writeFile } from 'node:fs/promises'
 import { join, resolve } from 'node:path'
 import { registryManifestSchema, releaseSnapshotSchema } from '@marketplace/registry'
 
-const ALLOWED_BUILTINS = new Set(['react', 'react-dom', 'react/jsx-runtime'])
+const ALLOWED_BUILTINS = new Set([
+  'react',
+  'react-dom',
+  'react/jsx-runtime',
+  'react/jsx-dev-runtime',
+])
 const transpiler = new Bun.Transpiler({ loader: 'tsx' })
 
 /** Normalizes CRLF line endings to LF so SHA-256 checksums match across OSes. */
