@@ -27,6 +27,9 @@ import { dirname } from 'node:path'
 import { fileURLToPath } from 'node:url'
 import { createDbHandle, type DatabaseHandle, EXPECTED_MIGRATION_WHENS } from '@marketplace/db'
 import {
+  adminComponentDetailResponseSchema,
+  adminStatsResponseSchema,
+  adminUsersListResponseSchema,
   checkoutRequestSchema,
   createPatRequestSchema,
   createPatResponseSchema,
@@ -39,6 +42,7 @@ import { fromNodeHeaders, toNodeHandler } from 'better-auth/node'
 import { sql } from 'drizzle-orm'
 import express from 'express'
 import { z } from 'zod'
+import { getAdminStats, listAdminUsers } from './admin/queries'
 import { configuredSocialProviderIds, createAuth } from './auth/config'
 import { requireAuth, requireRole } from './auth/guards'
 import {
@@ -56,12 +60,14 @@ import {
 } from './catalog/admin-queries'
 import {
   parseAdminComponentsListRequest,
+  parseAdminUsersListRequest,
   parseCreateComponentRequest,
   parseUpdateComponentRequest,
 } from './catalog/admin-requests'
 import { parseShadcnSlugMdParam, toComponentMarkdown, toLlmsTxt } from './catalog/llms-adapter'
 import { toCatalogComponent } from './catalog/mapper'
 import {
+  getComponentAnyStatus,
   getComponentBySlug,
   getRegistryReleaseByVersion,
   incrementComponentInstallCount,
@@ -507,6 +513,38 @@ export function createServer(options: ServerOptions = {}) {
       pageSize: request.pageSize,
       total,
     })
+  })
+
+  // GET /admin/components/:slug — chi tiết đầy đủ cho form sửa admin (gồm cả bản nháp).
+  apiRouter.get('/admin/components/:slug', ...adminGuard, async (req, res) => {
+    const slug = parseSlugParam(req.params.slug)
+    const row = await getComponentAnyStatus(requireDb(), slug)
+    if (!row) {
+      throw new ApiHttpError(404, 'NOT_FOUND', 'Component not found')
+    }
+    res
+      .status(200)
+      .json(adminComponentDetailResponseSchema.parse({ item: toCatalogComponent(row) }))
+  })
+
+  // GET /admin/stats — thống kê tổng quan cho trang quản trị.
+  apiRouter.get('/admin/stats', ...adminGuard, async (_req, res) => {
+    const stats = await getAdminStats(requireDb(), new Date())
+    res.status(200).json(adminStatsResponseSchema.parse(stats))
+  })
+
+  // GET /admin/users — danh sách người dùng có phân trang, tìm theo email/tên, role, plan.
+  apiRouter.get('/admin/users', ...adminGuard, async (req, res) => {
+    const request = parseAdminUsersListRequest(req.query as unknown as Record<string, unknown>)
+    const { rows, total } = await listAdminUsers(requireDb(), request, new Date())
+    res.status(200).json(
+      adminUsersListResponseSchema.parse({
+        items: rows,
+        page: request.page,
+        pageSize: request.pageSize,
+        total,
+      }),
+    )
   })
 
   // POST /admin/components — tạo draft; isPublished luôn false bất kể body.
