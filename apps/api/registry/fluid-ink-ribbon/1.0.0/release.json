@@ -1,0 +1,26 @@
+{
+  "slug": "fluid-ink-ribbon",
+  "version": "1.0.0",
+  "dependencies": [],
+  "registryDependencies": [
+    "@luva/frame-loop"
+  ],
+  "files": [
+    {
+      "path": "fluid-ink-glsl.ts",
+      "checksumSha256": "e619c6c0ff1d2dd19110d4ba7c7cb65a107126fd01d58901e260ee2dfcbbfb90"
+    },
+    {
+      "path": "fluid-ink-labels.ts",
+      "checksumSha256": "deaad839be2324f851f58c225d489e8563c562c21f145d7956ea1469c9458ac0"
+    },
+    {
+      "path": "fluid-ink-ribbon.tsx",
+      "checksumSha256": "59552f92c9d9de159d80254e10186a0f53b58641b78064eca9ec96102696a7fb"
+    },
+    {
+      "path": "fluid-ink-shader.ts",
+      "checksumSha256": "17bf4f3ade841f57a0304443db9af1d4284d805cbe4377ef7e1d7dfc3edabedf"
+    }
+  ]
+}

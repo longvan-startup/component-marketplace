@@ -1,0 +1,50 @@
+{
+  "summary": {
+    "vi": "Mặt hồ nước tĩnh chân thực mô phỏng phương trình sóng 2D, khúc xạ đáy sỏi và ánh sáng.",
+    "en": "Realistic still pond water surface with 2D wave-equation refraction and Fresnel glints."
+  },
+  "description": {
+    "vi": "Mô phỏng vật lý chiều cao mặt nước thời gian thực trên nền đáy sỏi tối giản. Chạm hoặc vuốt tay tạo giọt nước và sóng giao thoa khúc xạ ánh sáng chân thực, tự ngủ về 0% CPU khi mặt hồ phẳng lặng.",
+    "en": "Real-time 2D height-field water physics over a dark pebbled riverbed. Tap or drag to cast refracted ripples and specular caustics with 0% idle CPU when calm."
+  },
+  "knobs": [
+    {
+      "key": "damping",
+      "label": { "vi": "Độ dịu sóng nước", "en": "Wave damping" },
+      "type": "range",
+      "min": 90,
+      "max": 99,
+      "step": 1,
+      "default": 97
+    },
+    {
+      "key": "refraction",
+      "label": { "vi": "Độ khúc xạ đáy hồ", "en": "Riverbed refraction" },
+      "type": "range",
+      "min": 8,
+      "max": 32,
+      "step": 2,
+      "default": 18
+    }
+  ],
+  "autoplay": { "everyMs": 1250 },
+  "frame": { "maxWidth": "2xl" },
+  "labels": {
+    "vi": {
+      "stageLabel": "Mặt hồ nước tĩnh lặng mô phỏng sóng giao thoa khi thả giọt nước",
+      "dropBtn": "Thả giọt nước",
+      "rainOn": "Mưa phùn: Bật",
+      "rainOff": "Mưa phùn: Tắt",
+      "clearBtn": "Làm phẳng mặt hồ",
+      "hint": "Chạm hoặc kéo trên mặt hồ để tạo sóng khúc xạ và ánh sáng giao thoa"
+    },
+    "en": {
+      "stageLabel": "Realistic still pond water surface with physical wave refraction",
+      "dropBtn": "Drop water",
+      "rainOn": "Light rain: On",
+      "rainOff": "Light rain: Off",
+      "clearBtn": "Calm surface",
+      "hint": "Tap or drag across the pond to cast refracted ripples and specular caustics"
+    }
+  }
+}

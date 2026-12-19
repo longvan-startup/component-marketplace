@@ -8,11 +8,13 @@
 
 import type {
   AdminComponentsListQuery,
+  AdminUsersListQuery,
   CreateComponentRequest,
   UpdateComponentRequest,
 } from '@marketplace/shared'
 import {
   adminComponentsListRequestSchema,
+  adminUsersListRequestSchema,
   createComponentRequestSchema,
   updateComponentRequestSchema,
 } from '@marketplace/shared'
@@ -44,9 +46,21 @@ export function parseUpdateComponentRequest(body: unknown): UpdateComponentReque
 }
 
 export function parseAdminComponentsListRequest(query: unknown): AdminComponentsListQuery {
-  const parsed = adminComponentsListRequestSchema.safeParse(query)
+  return parseQueryWithSchema(adminComponentsListRequestSchema, query)
+}
+
+export function parseAdminUsersListRequest(query: unknown): AdminUsersListQuery {
+  return parseQueryWithSchema(adminUsersListRequestSchema, query)
+}
+
+function parseQueryWithSchema<T>(
+  schema: { safeParse: (input: unknown) => { success: boolean; data?: T; error?: unknown } },
+  query: unknown,
+): T {
+  const parsed = schema.safeParse(query)
   if (!parsed.success) {
-    const details = parsed.error.issues.map((issue) => {
+    const issues = (parsed.error as { issues: { path: PropertyKey[]; message: string }[] }).issues
+    const details = issues.map((issue) => {
       const path = issue.path.length > 0 ? issue.path.map(String).join('.') : '(root)'
       return `${path}: ${issue.message}`
     })
@@ -57,7 +71,7 @@ export function parseAdminComponentsListRequest(query: unknown): AdminComponents
       details.slice(0, 20),
     )
   }
-  return parsed.data
+  return parsed.data as T
 }
 
 /**

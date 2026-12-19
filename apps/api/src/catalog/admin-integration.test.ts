@@ -8,7 +8,10 @@
 import { afterAll, beforeAll, describe, expect, test } from 'bun:test'
 import { createDbHandle, type DatabaseHandle, schema } from '@marketplace/db'
 import {
+  adminComponentDetailResponseSchema,
   adminComponentsListResponseSchema,
+  adminStatsResponseSchema,
+  adminUsersListResponseSchema,
   apiErrorSchema,
   componentSchema,
   detailResponseSchema,
@@ -436,5 +439,57 @@ describeIntegration('admin catalog CRUD (integration, requires TEST_DATABASE_URL
     const second = await createDraft({ name: longName }) // 201, not 500
     expect(second.slug.length).toBeLessThanOrEqual(80)
     expect(second.slug).toBe(`${'a'.repeat(78)}-2`)
+  })
+
+  test('GET /admin/components/:slug returns draft details and rejects non-admin/missing', async () => {
+    const draft = await createDraft({
+      name: 'Admin Detail Draft',
+      description: 'Full draft description for edit form.',
+      tags: ['admin', 'draft'],
+    })
+    const slug = draft.slug as string
+
+    const forbidden = await get(`/admin/components/${slug}`, userCookie)
+    expect(forbidden.status).toBe(403)
+    expect(apiErrorSchema.parse(forbidden.body).code).toBe('FORBIDDEN')
+
+    const missing = await get('/admin/components/nonexistent-slug-384', adminCookie)
+    expect(missing.status).toBe(404)
+    expect(apiErrorSchema.parse(missing.body).code).toBe('NOT_FOUND')
+
+    const ok = await get(`/admin/components/${slug}`, adminCookie)
+    expect(ok.status).toBe(200)
+    const parsed = adminComponentDetailResponseSchema.parse(ok.body)
+    expect(parsed.item.slug).toBe(slug)
+    expect(parsed.item.isPublished).toBe(false)
+    expect(parsed.item.description).toBe('Full draft description for edit form.')
+    expect(parsed.item.tags).toEqual(['admin', 'draft'])
+  })
+
+  test('GET /admin/stats returns component and user aggregates (admin only)', async () => {
+    const forbidden = await get('/admin/stats', userCookie)
+    expect(forbidden.status).toBe(403)
+
+    const ok = await get('/admin/stats', adminCookie)
+    expect(ok.status).toBe(200)
+    const stats = adminStatsResponseSchema.parse(ok.body)
+    expect(stats.components.total).toBe(stats.components.published + stats.components.draft)
+    expect(stats.users.total).toBeGreaterThanOrEqual(2)
+  })
+
+  test('GET /admin/users supports pagination and role/q/plan filters (admin only)', async () => {
+    const forbidden = await get('/admin/users', userCookie)
+    expect(forbidden.status).toBe(403)
+
+    const admins = await get('/admin/users?role=admin', adminCookie)
+    expect(admins.status).toBe(200)
+    const parsedAdmins = adminUsersListResponseSchema.parse(admins.body)
+    expect(parsedAdmins.items.length).toBeGreaterThanOrEqual(1)
+    expect(parsedAdmins.items.every((u) => u.role === 'admin')).toBe(true)
+
+    const proOnly = await get('/admin/users?plan=pro', adminCookie)
+    expect(proOnly.status).toBe(200)
+    const parsedPro = adminUsersListResponseSchema.parse(proOnly.body)
+    expect(parsedPro.items.every((u) => u.plan === 'pro')).toBe(true)
   })
 })

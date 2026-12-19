@@ -54,6 +54,22 @@ export const registryWebMetaSchema = z.object({
   summary: localizedTextSchema,
   description: localizedTextSchema.optional(),
   knobs: z.array(webKnobSchema).default([]),
+  autoplay: z
+    .object({
+      everyMs: z.number().int().positive(),
+    })
+    .optional(),
+  frame: z
+    .object({
+      maxWidth: z.enum(['lg', 'xl', '2xl']).default('2xl'),
+    })
+    .optional(),
+  labels: z
+    .object({
+      vi: z.record(z.string(), z.string()),
+      en: z.record(z.string(), z.string()),
+    })
+    .optional(),
   guide: z
     .object({
       vi: webGuideLocaleSchema,

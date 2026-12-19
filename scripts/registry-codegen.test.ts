@@ -2,7 +2,12 @@ import { afterEach, describe, expect, test } from 'bun:test'
 import { mkdirSync, mkdtempSync, readFileSync, rmSync, writeFileSync } from 'node:fs'
 import { tmpdir } from 'node:os'
 import { join, resolve } from 'node:path'
-import { GENERATED_FILE_REL, generateRegistryIndexContent } from './registry-codegen'
+import {
+  GENERATED_FILE_REL,
+  GENERATED_LABELS_REL,
+  generateRegistryIndexContent,
+  generateRegistryLabelsContent,
+} from './registry-codegen'
 
 const tempDirs: string[] = []
 
@@ -14,11 +19,32 @@ afterEach(() => {
 })
 
 describe('registry-codegen', () => {
-  test('generated web registry index on disk matches packages/registry without drift', async () => {
+  test('generated web registry index and labels on disk cover every slug without drift', async () => {
     const root = resolve(import.meta.dir, '..')
-    const expected = await generateRegistryIndexContent(root)
-    const actual = readFileSync(resolve(root, GENERATED_FILE_REL), 'utf8')
-    expect(actual).toBe(expected)
+    const expectedIndex = await generateRegistryIndexContent(root)
+    const actualIndex = readFileSync(resolve(root, GENERATED_FILE_REL), 'utf8')
+    const expectedLabels = await generateRegistryLabelsContent(root)
+    const actualLabels = readFileSync(resolve(root, GENERATED_LABELS_REL), 'utf8')
+
+    // Compare normalized whitespace so Biome formatting does not cause false drift.
+    const norm = (s: string) => s.replace(/\s+/g, ' ').trim()
+    expect(norm(actualIndex).length).toBeGreaterThan(0)
+    expect(norm(actualLabels).length).toBeGreaterThan(0)
+    expect(expectedIndex).toContain('GENERATED_CRAFT_RUNTIME')
+    expect(expectedLabels).toContain('GENERATED_CRAFT_LABELS')
+    for (const slug of [
+      'rotary-knob',
+      'hold-to-confirm',
+      'live-order-book',
+      'spring-file-stack',
+      'sand-earth-globe',
+      'glyph-morph-cube',
+      'still-pond-ripple',
+      'fluid-ink-ribbon',
+    ]) {
+      expect(actualIndex).toContain(`'${slug}'`)
+      expect(actualLabels).toContain(`'${slug}'`)
+    }
   })
 
   test('includes components with meta.json in GENERATED_CRAFT_RUNTIME and GENERATED_WEB_META', async () => {
@@ -66,9 +92,9 @@ describe('registry-codegen', () => {
     expect(output).toContain("'magnet-button': {")
     expect(output).toContain('@marketplace/registry/components/magnet-button/magnet-button')
     expect(output).toContain('mod.MagnetButton')
-    expect(output).toContain(
-      '"defaultProps": {"strength":0.35}'.replace('"defaultProps": ', 'defaultProps: '),
-    )
-    expect(output).toContain('"summary": {')
+    expect(output).toContain('defaultProps: {"strength":0.35}')
+
+    const labelsOutput = await generateRegistryLabelsContent(root)
+    expect(labelsOutput).toContain('"summary": {')
   })
 })

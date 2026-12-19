@@ -1,0 +1,30 @@
+{
+  "slug": "rotary-knob",
+  "version": "1.0.0",
+  "dependencies": [],
+  "registryDependencies": [
+    "@luva/frame-loop"
+  ],
+  "files": [
+    {
+      "path": "rotary-knob-dial.tsx",
+      "checksumSha256": "81215309ac16211a69816920f995dac775228609a82d70fda581625a2b7ef660"
+    },
+    {
+      "path": "rotary-knob-labels.ts",
+      "checksumSha256": "51ebb77ec7a026a2253fb39c8776a44c9e1033d98064494afd16e8c33b55cede"
+    },
+    {
+      "path": "rotary-knob-math.ts",
+      "checksumSha256": "cbe154facca0e8a72df2927804331515e39e4d59f33102c687bf4c0f8a97877d"
+    },
+    {
+      "path": "rotary-knob-panel.tsx",
+      "checksumSha256": "e7f4a92af787ef1e7417e1a4bd85b98999b3a6d587a029f8e0e1a046d1e1f4e8"
+    },
+    {
+      "path": "rotary-knob.tsx",
+      "checksumSha256": "4a4ef59cb27b7ab33173d07dee488b4f124b14f53a5e9139bd70dbd8385f23d3"
+    }
+  ]
+}
