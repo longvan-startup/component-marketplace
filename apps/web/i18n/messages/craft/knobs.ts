@@ -2,7 +2,7 @@
 const vi = {
   rpm: 'Tốc độ đĩa (RPM)',
   lift: 'Độ nhô đĩa (px)',
-  friction: 'Độ trớn quán tính',
+  friction: 'Độ mượt quán tính',
   magnify: 'Độ phóng kim đo',
   shade: 'Độ sâu bóng gập',
   stiffness: 'Độ đàn hồi giấy',
@@ -28,7 +28,7 @@ const vi = {
   holdConfirmMs: 'Thời gian giữ chốt (ms)',
   magnetic: 'Lực hút từ tính (px)',
   travel: 'Độ lún phím CNC (px)',
-  detents: 'Số khấc dừng cơ học',
+  detents: 'Số nấc chia vòng xoay',
   knobSpring: 'Độ nảy lò xo núm',
   holdDuration: 'Thời gian giữ xác nhận (ms)',
   switchBounce: 'Độ nảy công tắc (%)',

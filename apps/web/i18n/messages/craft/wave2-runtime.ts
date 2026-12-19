@@ -23,7 +23,7 @@ const vi = {
     collapse: 'Thu gọn',
     specTab: 'ĐẶC TẢ UI',
     specTitle: 'Luva Motion Spec v2.8',
-    specBody: 'Đường cong lò xo 60fps, quy chuẩn độ trớn và tương tác xúc giác.',
+    specBody: 'Đường cong lò xo 60fps, chuyển động mượt và phản hồi tự nhiên.',
     specFoot: 'Cập nhật · Hôm nay',
     recTab: 'HÓA ĐƠN',
     recTitle: 'Biên nhận Luva Studio Pro',

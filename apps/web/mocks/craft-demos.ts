@@ -40,7 +40,7 @@ export const CRAFT_DEMOS: DemoManifest[] = [
     knobs: [
       {
         key: 'friction',
-        label: 'Độ trớn quán tính',
+        label: 'Độ mượt quán tính',
         type: 'range',
         min: 80,
         max: 96,

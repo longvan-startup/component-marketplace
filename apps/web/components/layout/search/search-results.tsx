@@ -14,7 +14,17 @@ import { Button } from '../../ui/button'
 function HighlightMatch({ text, query }: { text: string; query: string }) {
   const rawNeedle = query.trim().toLowerCase()
   if (!rawNeedle) return <>{text}</>
-  const idx = text.toLowerCase().indexOf(rawNeedle)
+  const lower = text.toLowerCase()
+  // Prefer highlighting a word-start match (e.g. "Hold-to-Confirm [D]etent" for "d")
+  let idx = -1
+  for (let i = 0; i <= lower.length - rawNeedle.length; i += 1) {
+    const atBoundary = i === 0 || !/[a-z0-9]/.test(lower[i - 1] ?? '')
+    if (atBoundary && lower.startsWith(rawNeedle, i)) {
+      idx = i
+      break
+    }
+  }
+  if (idx === -1) idx = lower.indexOf(rawNeedle)
   if (idx === -1) return <>{text}</>
   const end = idx + rawNeedle.length
   return (

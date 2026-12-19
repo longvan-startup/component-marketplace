@@ -133,6 +133,7 @@ Issue theo dõi: #286, **luôn mở**.
 
 Code only counts when it runs fast, light, and clean in production:
 
+- **No Unicode text arrows in UI:** never put raw Unicode arrow glyphs (`→`, `←`, `↗`, `‹`, `›`) inside buttons, links, or badges — omit decorative arrows or use clean stroke SVG icons from `components/ui/icons.tsx`.
 - **Minimize network fan-out:** fetch a screen's data in the fewest requests possible. When the active slice is already loaded (e.g., `/components`), run filtering, tab switching, and live search client-side with zero page reloads and silent URL sync (`history.replaceState`).
 - **Zero idle CPU/GPU burn:** every looping animation (GSAP, canvas, `<video>`) must pause when scrolled off-screen or when `document.hidden` is true — wire GSAP loops through `observeMotion()` (`lib/viewport-motion.ts`) returned from `useGsapScope` so observers and listeners clean up on unmount. Always honor `prefers-reduced-motion`.
 - **Lean compositor & bundle:** avoid stacking `backdrop-blur` across repeated cards/badges, avoid `transition-all` (animate GPU properties `transform`/`opacity` or narrow property lists only), promote moving blurred layers with `will-change-transform`, `lazy()` heavy dialogs/panels, and keep static media in `public/` compressed and lazy-loaded.

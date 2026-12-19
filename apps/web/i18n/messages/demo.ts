@@ -26,6 +26,10 @@ const vi = {
     resetKnobs: 'Đặt lại',
     community: 'Cộng đồng',
     communityLabel: (name: string) => `Thảo luận ${name} cùng cộng đồng`,
+    stageThemeLight: 'Nền sáng',
+    stageThemeDark: 'Nền tối',
+    stageThemeToggle: (next: 'light' | 'dark'): string =>
+      next === 'light' ? 'Chuyển bản xem trước sang nền sáng' : 'Chuyển bản xem trước sang nền tối',
     knobLabels: {
       size: 'Kích thước',
       bend: 'Độ khúc xạ',
@@ -119,6 +123,10 @@ const en: typeof vi = {
     resetKnobs: 'Reset',
     community: 'Community',
     communityLabel: (name: string) => `Discuss ${name} with the community`,
+    stageThemeLight: 'Light stage',
+    stageThemeDark: 'Dark stage',
+    stageThemeToggle: (next: 'light' | 'dark') =>
+      next === 'light' ? 'Switch preview to light mode' : 'Switch preview to dark mode',
     knobLabels: {
       size: 'Size',
       bend: 'Refraction',

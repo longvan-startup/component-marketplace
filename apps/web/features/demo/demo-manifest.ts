@@ -50,3 +50,19 @@ export type DemoValues = Record<string, number | string>
 export function defaultValues(knobs: readonly DemoKnob[]): DemoValues {
   return Object.fromEntries(knobs.map((knob) => [knob.key, knob.default]))
 }
+
+export function localizeKnobs(
+  knobs: readonly DemoKnob[],
+  labels: Record<string, string>,
+  options: Record<string, string>,
+): DemoKnob[] {
+  return knobs.map((knob) =>
+    knob.type === 'range'
+      ? { ...knob, label: labels[knob.key] ?? knob.label }
+      : {
+          ...knob,
+          label: labels[knob.key] ?? knob.label,
+          options: knob.options.map((o) => ({ ...o, label: options[o.value] ?? o.label })),
+        },
+  )
+}

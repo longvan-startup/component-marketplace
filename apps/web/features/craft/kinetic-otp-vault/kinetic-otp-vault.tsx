@@ -11,6 +11,7 @@ import {
 } from 'react'
 import { useMessages } from '../../../i18n/client'
 import { prefersReducedMotion } from '../../../lib/gsap'
+import { useRuntimeTheme } from '../../demo/runtime-theme'
 import {
   playOtpErrorMotion,
   playOtpKeyTick,
@@ -19,10 +20,15 @@ import {
   playOtpUnlockChime,
   sanitizeOtpPaste,
 } from './otp-vault-audio'
-import { OtpVaultActions, OtpVaultHeader, otpSlotClass } from './otp-vault-parts'
-
-const SLOTS = [0, 1, 2, 3, 4, 5] as const
-const ERR_GLYPHS = ['#', '×', '!', '?', '*', '/'] as const
+import {
+  OTP_ERR_GLYPHS,
+  OTP_SLOTS,
+  OtpVaultActions,
+  OtpVaultHeader,
+  otpShellClass,
+  otpSlotClass,
+  otpStatusClass,
+} from './otp-vault-parts'
 
 export function KineticOtpVault({
   expectedCode = '123456',
@@ -32,6 +38,7 @@ export function KineticOtpVault({
   vaultSpeed?: number
 }) {
   const m = useMessages().craft.otpVault
+  const light = useRuntimeTheme() === 'light'
   const [digits, setDigits] = useState<string[]>(['', '', '', '', '', ''])
   const [activeSlot, setActiveSlot] = useState(0)
   const [phase, setPhase] = useState<'idle' | 'ok' | 'err'>('idle')
@@ -66,7 +73,7 @@ export function KineticOtpVault({
     if (soundOn) playOtpRejectThud(audioRef)
     if (!prefersReducedMotion()) playOtpErrorMotion(railRef.current, beamRef.current, scaleMs)
     timersRef.current.push(
-      setTimeout(() => setDigits(SLOTS.map((i) => ERR_GLYPHS[i] ?? '×')), scaleMs(210)),
+      setTimeout(() => setDigits(OTP_SLOTS.map((i) => OTP_ERR_GLYPHS[i] ?? '×')), scaleMs(210)),
       setTimeout(() => {
         setDigits(['', '', '', '', '', ''])
         focusSlot(0)
@@ -77,10 +84,7 @@ export function KineticOtpVault({
   const evaluate = (nextDigits: string[]) => {
     clearTimers()
     const joined = nextDigits.join('')
-    if (joined.length < 6) {
-      setPhase('idle')
-      return
-    }
+    if (joined.length < 6) return setPhase('idle')
     if (joined === expectedCode) animateSuccess()
     else animateError()
   }
@@ -102,11 +106,9 @@ export function KineticOtpVault({
   }
 
   const onKeyDown = (idx: number, e: KeyboardEvent<HTMLInputElement>) => {
-    if ((e.key === 'Backspace' && !digits[idx] && idx > 0) || (e.key === 'ArrowLeft' && idx > 0)) {
+    if ((e.key === 'Backspace' && !digits[idx] && idx > 0) || (e.key === 'ArrowLeft' && idx > 0))
       focusSlot(idx - 1)
-    } else if (e.key === 'ArrowRight' && idx < 5) {
-      focusSlot(idx + 1)
-    }
+    else if (e.key === 'ArrowRight' && idx < 5) focusSlot(idx + 1)
   }
 
   const onPaste = (e: ClipboardEvent<HTMLInputElement>) => {
@@ -135,13 +137,13 @@ export function KineticOtpVault({
   return (
     <section
       aria-label={m.stageLabel}
-      className="flex w-full flex-col items-center gap-4 rounded-[22px] border border-white/10 bg-[#111218] px-3.5 py-6 text-[#f4f4f6] shadow-[0_20px_48px_rgba(0,0,0,0.48)] sm:px-6 sm:py-7"
+      className={`flex w-full flex-col items-center gap-4 rounded-[22px] border px-3.5 py-6 transition-colors duration-200 sm:px-6 sm:py-7 ${otpShellClass(light)}`}
     >
-      <OtpVaultHeader phase={phase} kicker={m.kicker} title={m.title} />
+      <OtpVaultHeader phase={phase} kicker={m.kicker} title={m.title} light={light} />
 
       <div
         ref={railRef}
-        className="relative w-full max-w-[336px] overflow-hidden rounded-2xl border border-white/10 bg-[#171821] p-2.5 sm:p-3"
+        className={`relative w-full max-w-[336px] overflow-hidden rounded-2xl border p-2.5 sm:p-3 ${light ? 'border-zinc-200 bg-zinc-50' : 'border-white/10 bg-[#171821]'}`}
       >
         <div
           ref={beamRef}
@@ -153,7 +155,7 @@ export function KineticOtpVault({
           }`}
         />
         <div className="grid grid-cols-6 gap-1.5 sm:gap-2">
-          {SLOTS.map((slot) => (
+          {OTP_SLOTS.map((slot) => (
             <input
               key={slot}
               ref={(el) => {
@@ -169,7 +171,7 @@ export function KineticOtpVault({
               onChange={(e) => setSlotDigit(slot, e.target.value)}
               onKeyDown={(e) => onKeyDown(slot, e)}
               onPaste={onPaste}
-              className={otpSlotClass(phase, activeSlot === slot)}
+              className={otpSlotClass(phase, activeSlot === slot, light)}
             />
           ))}
         </div>
@@ -177,15 +179,14 @@ export function KineticOtpVault({
 
       <p
         role="status"
-        className={`text-center font-mono text-[11px] ${
-          phase === 'ok' ? 'text-emerald-300' : phase === 'err' ? 'text-rose-300' : 'text-[#848a9c]'
-        }`}
+        className={`text-center font-mono text-[11px] ${otpStatusClass(phase, light)}`}
       >
         {phase === 'ok' ? m.statusOk : phase === 'err' ? m.statusErr : m.statusIdle}
       </p>
 
       <OtpVaultActions
         soundOn={soundOn}
+        light={light}
         labels={m}
         onTryOk={() => runPreset(expectedCode)}
         onTryErr={() => runPreset('948201')}

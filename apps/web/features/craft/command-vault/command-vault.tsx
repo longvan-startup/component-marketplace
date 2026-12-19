@@ -1,19 +1,17 @@
 'use client'
 
-/**
- * Kinetic Command Vault — Precision graphite developer CLI bar with sliding
- * hairline tab underline, mechanical prefix cipher morph, clipboard copy, and
- * hold-to-reveal token mask.
- */
+/** Precision CLI bar with sliding tab underline, cipher morph, copy, and hold-to-reveal token. */
 import { useEffect, useRef, useState } from 'react'
 import { useMessages } from '../../../i18n/client'
 import { prefersReducedMotion, tweenTo } from '../../../lib/gsap'
+import { useRuntimeTheme } from '../../demo/runtime-theme'
 import {
   type PackageManager,
   PM_LIST,
   PM_PREFIX,
   SLUG_TARGET,
   scrambleFrame,
+  vaultTheme,
 } from './command-vault-data'
 
 export function KineticCommandVault({
@@ -24,6 +22,7 @@ export function KineticCommandVault({
   holdMs?: number
 }) {
   const m = useMessages().craft.vault
+  const t = vaultTheme(useRuntimeTheme() === 'light')
   const [pm, setPm] = useState<PackageManager>('bun')
   const [prefix, setPrefix] = useState<string>(PM_PREFIX.bun)
   const [copied, setCopied] = useState(false)
@@ -46,12 +45,13 @@ export function KineticCommandVault({
     })
   }, [pm])
 
-  useEffect(() => {
-    return () => {
+  useEffect(
+    () => () => {
       if (timerRef.current) clearInterval(timerRef.current)
       if (copyResetRef.current) clearTimeout(copyResetRef.current)
-    }
-  }, [])
+    },
+    [],
+  )
 
   const selectPm = (nextPm: PackageManager) => {
     setPm(nextPm)
@@ -73,9 +73,7 @@ export function KineticCommandVault({
   const onCopy = async () => {
     try {
       await navigator.clipboard?.writeText(`${PM_PREFIX[pm]} ${SLUG_TARGET}`)
-    } catch {
-      /* Sandboxed iframe may block clipboard */
-    }
+    } catch {}
     if (glintRef.current && !prefersReducedMotion()) {
       glintRef.current.style.transform = 'translateX(-120%)'
       tweenTo(glintRef.current, { xPercent: 240, duration: 0.42, ease: 'power3.out' })
@@ -98,10 +96,12 @@ export function KineticCommandVault({
   return (
     <section
       aria-label={m.pmLabel}
-      className="w-full rounded-[20px] border border-white/10 bg-[#111113] px-3 py-5 text-[#ececef] shadow-[0_16px_40px_rgba(0,0,0,0.45)] sm:px-7 sm:py-8"
+      className={`w-full rounded-[20px] border px-3 py-5 transition-colors duration-200 sm:px-7 sm:py-8 ${t.shell}`}
     >
-      <div className="mx-auto max-w-[540px] overflow-hidden rounded-[14px] border border-white/10 bg-[#17171a]">
-        <div className="flex h-11 items-center justify-between gap-2 border-b border-white/8 px-2.5 sm:px-3.5">
+      <div className={`mx-auto max-w-[540px] overflow-hidden rounded-[14px] border ${t.card}`}>
+        <div
+          className={`flex h-11 items-center justify-between gap-2 border-b px-2.5 sm:px-3.5 ${t.divider}`}
+        >
           <div
             ref={tabsRef}
             role="tablist"
@@ -117,7 +117,7 @@ export function KineticCommandVault({
                 aria-selected={pm === entry}
                 onClick={() => selectPm(entry)}
                 className={`cursor-pointer px-2 font-mono text-xs font-semibold transition-colors sm:px-2.5 ${
-                  pm === entry ? 'text-white' : 'text-[#7c7c86] hover:text-[#d4d4dc]'
+                  pm === entry ? t.tabActive : t.tabIdle
                 }`}
               >
                 {entry}
@@ -126,11 +126,13 @@ export function KineticCommandVault({
             <span
               ref={lineRef}
               aria-hidden="true"
-              className="pointer-events-none absolute bottom-0 left-0 h-0.5 bg-white"
+              className={`pointer-events-none absolute bottom-0 left-0 h-0.5 ${t.line}`}
             />
           </div>
           <span
-            className={`min-w-0 truncate font-mono text-[10.5px] sm:text-[11px] ${copied ? 'text-emerald-400' : 'text-[#7c7c86]'}`}
+            className={`min-w-0 truncate font-mono text-[10.5px] sm:text-[11px] ${
+              copied ? t.metaOk : t.metaIdle
+            }`}
           >
             {copied ? m.metaCopied : m.metaReady}
           </span>
@@ -140,30 +142,32 @@ export function KineticCommandVault({
           <div
             ref={glintRef}
             aria-hidden="true"
-            className="pointer-events-none absolute inset-0 -translate-x-full bg-linear-to-r from-transparent via-white/8 to-transparent"
+            className={`pointer-events-none absolute inset-0 -translate-x-full bg-linear-to-r from-transparent to-transparent ${t.glint}`}
           />
-          <code className="min-w-0 flex-1 overflow-x-auto whitespace-nowrap font-mono text-xs text-[#f4f4f6] [scrollbar-width:none] [&::-webkit-scrollbar]:hidden sm:text-[13.5px]">
-            <span className="text-[#8c8c98]">{prefix}</span> {SLUG_TARGET}
+          <code
+            className={`min-w-0 flex-1 overflow-x-auto whitespace-nowrap font-mono text-xs [scrollbar-width:none] [&::-webkit-scrollbar]:hidden sm:text-[13.5px] ${t.code}`}
+          >
+            <span className={t.prefix}>{prefix}</span> {SLUG_TARGET}
           </code>
           <button
             type="button"
             data-vault-copy=""
             onClick={onCopy}
             className={`inline-flex h-8.5 shrink-0 cursor-pointer items-center gap-1.5 whitespace-nowrap rounded-lg border px-2.5 text-xs font-semibold transition-[background-color,border-color,transform] duration-150 active:scale-[0.96] sm:px-3 ${
-              copied
-                ? 'border-emerald-400/50 bg-[#202024] text-emerald-400'
-                : 'border-white/15 bg-[#202024] text-[#f4f4f6] hover:border-white/25 hover:bg-[#2a2a30]'
+              copied ? t.copyOk : t.copyIdle
             }`}
           >
             {copied ? '✓' : '⧉'} {copied ? m.copied : m.copy}
           </button>
         </div>
 
-        <div className="flex items-center justify-between gap-2 border-t border-white/8 bg-[#131316] px-3 py-2.5 font-mono text-[11px] sm:gap-3 sm:px-4 sm:py-3 sm:text-[11.5px]">
+        <div
+          className={`flex items-center justify-between gap-2 border-t px-3 py-2.5 font-mono text-[11px] sm:gap-3 sm:px-4 sm:py-3 sm:text-[11.5px] ${t.footer}`}
+        >
           <div className="min-w-0 flex-1 truncate">
-            <span className="text-[#7c7c86]">LUVA_TOKEN=</span>
+            <span className={t.metaIdle}>LUVA_TOKEN=</span>
             <code
-              className={`text-[#e4e4e7] transition-[filter] duration-200 ${revealed ? 'blur-0' : 'blur-[5px] select-none'}`}
+              className={`transition-[filter] duration-200 ${t.token} ${revealed ? 'blur-0' : 'blur-[5px] select-none'}`}
             >
               lv_live_98a4c2f71e0b39d1
             </code>
@@ -175,17 +179,15 @@ export function KineticCommandVault({
             onPointerUp={stopHold}
             onPointerLeave={stopHold}
             onPointerCancel={stopHold}
-            onKeyDown={(e) => {
-              if (e.key === ' ' || e.key === 'Enter') startHold()
-            }}
+            onKeyDown={(e) => (e.key === ' ' || e.key === 'Enter') && startHold()}
             onKeyUp={stopHold}
-            className="relative shrink-0 cursor-pointer overflow-hidden whitespace-nowrap rounded-[7px] border border-white/15 px-2.5 py-1.5 font-sans text-[11px] font-semibold text-[#d4d4dc] sm:px-3 sm:py-1"
+            className={`relative shrink-0 cursor-pointer overflow-hidden whitespace-nowrap rounded-[7px] border px-2.5 py-1.5 font-sans text-[11px] font-semibold sm:px-3 sm:py-1 ${t.hold}`}
           >
             <span
               ref={fillRef}
               aria-hidden="true"
               style={{ transform: 'scaleX(0)' }}
-              className="pointer-events-none absolute inset-0 origin-left bg-white/15"
+              className={`pointer-events-none absolute inset-0 origin-left ${t.fill}`}
             />
             <span className="relative z-10">{m.holdReveal}</span>
           </button>

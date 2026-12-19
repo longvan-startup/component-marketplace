@@ -8,13 +8,11 @@ import { Words } from '@/components/home/hero/hero-words'
 import { HomeCatalogRecovery } from '@/components/home/home-catalog-recovery'
 import { CategoryCard } from '@/components/home/sections/category-card'
 import { CategoryFan } from '@/components/home/sections/category-fan'
-import { FeaturedCard } from '@/components/home/sections/featured-card'
-import { FeaturedCarousel } from '@/components/home/sections/featured-carousel'
+import { FeaturedShowcase } from '@/components/home/sections/featured/featured-showcase'
 import { ProPromoBanner } from '@/components/home/sections/pro-promo-banner'
 import { WhyGrid } from '@/components/home/sections/why-grid'
 import { CATEGORIES_IN_ORDER } from '@/features/catalog/catalog-labels'
 import { getCatalogSource, resolveApiMode } from '@/features/catalog/catalog-source'
-import { getDemoManifest } from '@/features/demo/demo-source'
 import { getMessages } from '@/i18n/server'
 
 /* Home — Server Component. Layout follows the upgraded Home showcase: hero,
@@ -56,20 +54,25 @@ export default async function HomePage() {
       <section className="relative left-1/2 isolate -mt-26 flex w-screen -translate-x-1/2 flex-col items-center gap-6 overflow-hidden pb-24 pt-50 text-center">
         <HeroBackdrop />
         <HeroText>
-          <h1 className="max-w-[800px] text-[clamp(1.5rem,7.2vw,2.25rem)] font-bold leading-[1.125] md:text-[56px] lg:text-[64px] lg:leading-[72px]">
+          <h1 className="max-w-[820px] text-[clamp(2rem,8.4vw,3rem)] font-bold leading-[1.08] tracking-[-0.035em] md:text-[64px] lg:text-[76px] lg:leading-[1.04]">
             {/* Two lines in every language (see i18n/line-parity.ts). */}
             <span className="block whitespace-nowrap">
               <Words>{m.home.heroStart}</Words>{' '}
               <span className="text-primary">
                 <Words>{m.home.heroHighlight}</Words>
-              </span>{' '}
-              <Words>{m.home.heroEnd}</Words>
+              </span>
+              {m.home.heroEnd ? (
+                <>
+                  {' '}
+                  <Words>{m.home.heroEnd}</Words>
+                </>
+              ) : null}
             </span>{' '}
             <span className="block whitespace-nowrap">
               <Words>{m.home.heroSecond}</Words>
             </span>
           </h1>
-          <p className="max-w-[19rem] text-balance text-base leading-6 text-muted-foreground sm:max-w-[640px]">
+          <p className="max-w-[20rem] text-balance text-base leading-6 text-muted-foreground sm:max-w-[560px]">
             <Words>{m.home.heroSubtitle}</Words>
           </p>
         </HeroText>
@@ -80,18 +83,7 @@ export default async function HomePage() {
         <HomeCatalogRecovery sourceMode={sourceMode} />
       ) : (
         <>
-          <section className="flex flex-col gap-8">
-            <FeaturedCarousel heading={featuredHeading}>
-              {highlights.map((item) => (
-                <FeaturedCard
-                  key={item.id}
-                  item={item}
-                  demo={getDemoManifest(item.slug)}
-                  sourceMode={sourceMode}
-                />
-              ))}
-            </FeaturedCarousel>
-          </section>
+          <FeaturedShowcase heading={featuredHeading} items={highlights} sourceMode={sourceMode} />
 
           <section className="flex flex-col gap-8">
             <h2 className="text-2xl font-semibold tracking-tight">{m.home.categoriesTitle}</h2>

@@ -8,13 +8,11 @@
 import { CATEGORIES_IN_ORDER } from '../../features/catalog/catalog-labels'
 import type { ApiMode } from '../../features/catalog/catalog-source'
 import { useCatalogRecovery } from '../../features/catalog/use-catalog-recovery'
-import { getDemoManifest } from '../../features/demo/demo-source'
 import { useMessages } from '../../i18n/client'
 import { CatalogNotice } from '../catalog/gallery/catalog-header'
 import { CategoryCard } from './sections/category-card'
 import { CategoryFan } from './sections/category-fan'
-import { FeaturedCard } from './sections/featured-card'
-import { FeaturedCarousel } from './sections/featured-carousel'
+import { FeaturedShowcase } from './sections/featured/featured-showcase'
 
 const FEATURED_COUNT = 8
 
@@ -53,16 +51,7 @@ export function HomeCatalogRecovery({ sourceMode }: { sourceMode: ApiMode }) {
             />
           </>
         ) : (
-          <FeaturedCarousel heading={featuredHeading}>
-            {highlights.map((item) => (
-              <FeaturedCard
-                key={item.id}
-                item={item}
-                demo={getDemoManifest(item.slug)}
-                sourceMode={sourceMode}
-              />
-            ))}
-          </FeaturedCarousel>
+          <FeaturedShowcase heading={featuredHeading} items={highlights} sourceMode={sourceMode} />
         )}
       </section>
 

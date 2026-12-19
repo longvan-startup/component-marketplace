@@ -4,8 +4,9 @@
  * Sculpted Button Studio — Six tactile production button specimens inside a
  * switchable Obsidian / Paper tray with optional micro-switch audio feedback.
  */
-import { type ReactNode, useRef, useState } from 'react'
+import { type ReactNode, useEffect, useRef, useState } from 'react'
 import { useMessages } from '../../../i18n/client'
+import { useRuntimeTheme } from '../../demo/runtime-theme'
 import { playTactileClick } from '../tactile-controls/tactile-click'
 import {
   type ButtonFinish,
@@ -49,9 +50,13 @@ export function SculptedButtons({
   travel?: number
 }) {
   const m = useMessages().craft.buttons
-  const [finish, setFinish] = useState<ButtonFinish>('dark')
+  const runtimeTheme = useRuntimeTheme()
+  const [finish, setFinish] = useState<ButtonFinish>(runtimeTheme)
   const [soundOn, setSoundOn] = useState(true)
   const audioRef = useRef<AudioContext | null>(null)
+  useEffect(() => {
+    setFinish(runtimeTheme)
+  }, [runtimeTheme])
   const dark = finish === 'dark'
 
   const clickSfx = (kind: 'on' | 'latch' = 'on') => {
