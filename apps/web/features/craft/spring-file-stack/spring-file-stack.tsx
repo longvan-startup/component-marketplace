@@ -1,11 +1,9 @@
 'use client'
 
-/**
- * Spring File Stack — Tactile editorial dossier stack with hover fan arc,
- * horizontal drag-to-flick cycling, click-to-front spring lift, and subtle clicks.
- */
+/** Dossier stack with hover fan arc, horizontal drag-to-flick cycling, and click-to-front lift. */
 import { type PointerEvent, useEffect, useRef, useState } from 'react'
 import { useMessages } from '../../../i18n/client'
+import { useRuntimeTheme } from '../../demo/runtime-theme'
 import { playTactileClick } from '../tactile-controls/tactile-click'
 import { cardCopyFor, FileStackCard } from './file-stack-card'
 import {
@@ -27,6 +25,7 @@ export function SpringFileStack({
   autoplayTick?: number
 }) {
   const m = useMessages().craft.springStack
+  const light = useRuntimeTheme() === 'light'
   const [order, setOrder] = useState<FileCardId[]>(INITIAL_ORDER)
   const [hovered, setHovered] = useState(false)
   const [pinnedFan, setPinnedFan] = useState(false)
@@ -44,12 +43,8 @@ export function SpringFileStack({
 
   useEffect(() => {
     if (!autoplayTick) return
-    if (autoplayTick % 3 === 1) {
-      setPinnedFan(true)
-    } else {
-      setPinnedFan(false)
-      setOrder((prev) => cycleStackOrder(prev, 'next'))
-    }
+    setPinnedFan(autoplayTick % 3 === 1)
+    if (autoplayTick % 3 !== 1) setOrder((prev) => cycleStackOrder(prev, 'next'))
   }, [autoplayTick])
 
   const onStep = (dir: 'next' | 'prev') => {
@@ -62,10 +57,7 @@ export function SpringFileStack({
       dragRef.current.moved = false
       return
     }
-    if (order[0] === id) {
-      onStep('next')
-      return
-    }
+    if (order[0] === id) return onStep('next')
     setOrder((prev) => bringCardToFront(prev, id))
     tickSfx('on')
   }
@@ -87,28 +79,33 @@ export function SpringFileStack({
     if (!dragRef.current.active) return
     dragRef.current.active = false
     setDragging(false)
-    if (Math.abs(dragX) > 62) {
-      onStep(dragX < 0 ? 'next' : 'prev')
-    }
+    if (Math.abs(dragX) > 62) onStep(dragX < 0 ? 'next' : 'prev')
     setDragX(0)
   }
 
   const activeIdx = INITIAL_ORDER.indexOf(order[0] ?? 'spec') + 1
 
+  const pillActive = light
+    ? 'border-[#181714] bg-[#181714] text-[#faf9f5]'
+    : 'border-white bg-white text-[#101116]'
+  const pillIdle = light
+    ? 'border-black/14 bg-black/[0.04] text-[#4b4842] hover:bg-black/[0.08]'
+    : 'border-white/14 bg-white/[0.04] text-[#b4b9c8] hover:bg-white/[0.1] hover:text-white'
   const pill = (active: boolean) =>
-    `cursor-pointer whitespace-nowrap rounded-full border px-3 py-1 font-mono text-[11px] font-medium transition-colors ${
-      active
-        ? 'border-white bg-white text-[#101116]'
-        : 'border-white/14 bg-white/[0.04] text-[#b4b9c8] hover:bg-white/[0.1] hover:text-white'
-    }`
+    `cursor-pointer whitespace-nowrap rounded-full border px-3 py-1 font-mono text-[11px] font-medium transition-colors ${active ? pillActive : pillIdle}`
+  const shell = light
+    ? 'border-black/12 bg-[#ebe8e0] text-[#181714] shadow-[0_18px_42px_rgba(0,0,0,0.08)]'
+    : 'border-white/10 bg-[#101117] text-[#f4f4f6] shadow-[0_20px_48px_rgba(0,0,0,0.48)]'
 
   return (
     <section
       aria-label={m.stageLabel}
-      className="flex w-full select-none flex-col items-center gap-5 overflow-hidden rounded-[22px] border border-white/10 bg-[#101117] px-3.5 py-5 text-[#f4f4f6] shadow-[0_20px_48px_rgba(0,0,0,0.48)] sm:px-6 sm:py-6"
+      className={`flex w-full select-none flex-col items-center gap-5 overflow-hidden rounded-[22px] border px-3.5 py-5 transition-colors duration-200 sm:px-6 sm:py-6 ${shell}`}
     >
       <div className="flex w-full flex-wrap items-center justify-between gap-2">
-        <p className="font-mono text-[10.5px] tracking-[0.14em] text-[#848a9c]">
+        <p
+          className={`font-mono text-[10.5px] tracking-[0.14em] ${light ? 'text-[#666159]' : 'text-[#848a9c]'}`}
+        >
           {m.heading} · 0{activeIdx}/0{order.length}
         </p>
         <button
@@ -168,7 +165,7 @@ export function SpringFileStack({
           onClick={() => onStep('prev')}
           className={pill(false)}
         >
-          ← {m.prev}
+          {m.prev}
         </button>
         <button
           type="button"
@@ -188,7 +185,7 @@ export function SpringFileStack({
           onClick={() => onStep('next')}
           className={pill(false)}
         >
-          {m.next} →
+          {m.next}
         </button>
       </div>
 

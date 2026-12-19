@@ -13,7 +13,7 @@ export function DangerAction() {
       name: 'holdDuration',
       type: 'number',
       defaultValue: '1200',
-      description: 'Thời gian cần giữ liên tục (ms) để chốt lệnh an toàn.',
+      description: 'Thời gian cần giữ liên tục (ms) để xác nhận thao tác an toàn.',
     },
   ],
   behavior: [

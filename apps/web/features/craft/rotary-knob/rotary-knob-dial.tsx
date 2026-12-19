@@ -13,6 +13,7 @@ interface DialProps {
   detents: number
   label: string
   valueText: string
+  light?: boolean
   onChangeNorm: (nextNorm: number) => void
 }
 
@@ -28,6 +29,7 @@ export function RotaryKnobDial({
   detents,
   label,
   valueText,
+  light = false,
   onChangeNorm,
 }: DialProps) {
   const dialRef = useRef<HTMLDivElement>(null)
@@ -132,7 +134,17 @@ export function RotaryKnobDial({
             y1={t.y1}
             x2={t.x2}
             y2={t.y2}
-            stroke={t.lit ? (t.major ? '#fbbf24' : '#f59e0b') : '#383b48'}
+            stroke={
+              t.lit
+                ? light
+                  ? '#d97706'
+                  : t.major
+                    ? '#fbbf24'
+                    : '#f59e0b'
+                : light
+                  ? '#c6c2b8'
+                  : '#383b48'
+            }
             strokeWidth={t.major ? 2.4 : 1.5}
             strokeLinecap="round"
           />
@@ -140,22 +152,41 @@ export function RotaryKnobDial({
       </svg>
 
       {/* Recessed bezel collar */}
-      <div className="relative grid size-[138px] place-items-center rounded-full border border-white/10 bg-[#0d0e13] shadow-[inset_0_4px_12px_rgba(0,0,0,0.85),0_12px_28px_rgba(0,0,0,0.55)] sm:size-[148px]">
+      <div
+        className={`relative grid size-[138px] place-items-center rounded-full border sm:size-[148px] ${
+          light
+            ? 'border-black/12 bg-[#ddd9ce] shadow-[inset_0_3px_10px_rgba(0,0,0,0.14),0_10px_22px_rgba(0,0,0,0.1)]'
+            : 'border-white/10 bg-[#0d0e13] shadow-[inset_0_4px_12px_rgba(0,0,0,0.85),0_12px_28px_rgba(0,0,0,0.55)]'
+        }`}
+      >
         {/* Rotating machined cap */}
         <div
           style={{
             transform: `rotate(${angleDeg}deg)`,
-            backgroundImage:
-              'conic-gradient(from 210deg, #323542, #1e2028 24%, #444859 48%, #1d1f27 72%, #323542)',
+            backgroundImage: light
+              ? 'conic-gradient(from 210deg, #f3f1eb, #d7d3c8 24%, #ffffff 48%, #d2cec2 72%, #f3f1eb)'
+              : 'conic-gradient(from 210deg, #323542, #1e2028 24%, #444859 48%, #1d1f27 72%, #323542)',
           }}
-          className="relative grid size-[118px] place-items-center rounded-full border border-white/18 shadow-[inset_0_2px_3px_rgba(255,255,255,0.22),0_8px_18px_rgba(0,0,0,0.65)] sm:size-[126px]"
+          className={`relative grid size-[118px] place-items-center rounded-full border sm:size-[126px] ${
+            light
+              ? 'border-black/15 shadow-[inset_0_2px_3px_rgba(255,255,255,0.85),0_6px_14px_rgba(0,0,0,0.14)]'
+              : 'border-white/18 shadow-[inset_0_2px_3px_rgba(255,255,255,0.22),0_8px_18px_rgba(0,0,0,0.65)]'
+          }`}
         >
           {/* Inner matte finger dish */}
-          <div className="size-[84px] rounded-full border border-black/55 bg-linear-to-b from-[#23252f] to-[#171820] shadow-[inset_0_3px_8px_rgba(0,0,0,0.65)] sm:size-[90px]" />
+          <div
+            className={`size-[84px] rounded-full border sm:size-[90px] ${
+              light
+                ? 'border-black/10 bg-linear-to-b from-[#ebe8df] to-[#dfdbd0] shadow-[inset_0_2px_6px_rgba(0,0,0,0.08)]'
+                : 'border-black/55 bg-linear-to-b from-[#23252f] to-[#171820] shadow-[inset_0_3px_8px_rgba(0,0,0,0.65)]'
+            }`}
+          />
           {/* Precision engraved amber marker */}
           <span
             aria-hidden="true"
-            className="absolute top-[10px] h-5 w-1.5 rounded-full bg-amber-400 shadow-[0_0_0_1px_rgba(0,0,0,0.45)]"
+            className={`absolute top-[10px] h-5 w-1.5 rounded-full ${
+              light ? 'bg-[#d97706]' : 'bg-amber-400 shadow-[0_0_0_1px_rgba(0,0,0,0.45)]'
+            }`}
           />
         </div>
       </div>

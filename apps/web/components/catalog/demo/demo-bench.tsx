@@ -7,7 +7,10 @@
  * focus return to the opener.
  */
 import { type MouseEvent, type RefObject, useCallback, useEffect, useRef, useState } from 'react'
+import { isAudioDemoSlug } from '../../../features/audio/ambient-engine'
+import { useSuspendAmbient } from '../../../features/audio/ambient-provider'
 import type { ApiMode, CatalogItem } from '../../../features/catalog/catalog-source'
+import type { DemoTheme } from '../../../features/demo/demo-bridge'
 import {
   type DemoManifest,
   type DemoValues,
@@ -58,7 +61,13 @@ export function DemoBench({
   const [values, setValues] = useState<DemoValues>(() => defaultValues(demo?.knobs ?? []))
   const [showFrame, setShowFrame] = useState(false)
   const [view, setView] = useState<BenchView>('preview')
-  useBenchFrame(frameRef, values, view === 'animate')
+  const [stageTheme, setStageTheme] = useState<DemoTheme>(() =>
+    typeof document !== 'undefined' && document.documentElement.dataset.theme === 'light'
+      ? 'light'
+      : 'dark',
+  )
+  useBenchFrame(frameRef, values, view === 'animate', stageTheme)
+  useSuspendAmbient(Boolean(demo) && isAudioDemoSlug(item.slug) && view !== 'code', item.slug)
 
   /* Declared before the GSAP hook, so the dialog is open when the hook runs. */
   useEffect(() => {
@@ -175,6 +184,8 @@ export function DemoBench({
       onChange={handleChange}
       onReset={handleReset}
       isDirty={isDirty}
+      stageTheme={stageTheme}
+      onToggleTheme={() => setStageTheme((t) => (t === 'dark' ? 'light' : 'dark'))}
       onClose={requestClose}
       onBackdropClick={handleBackdropClick}
     />

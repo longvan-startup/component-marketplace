@@ -1,9 +1,26 @@
 import { describe, expect, test } from 'bun:test'
 import { parseOpenSlug } from '../../../features/catalog/catalog-open'
 import { MOCK_COMPONENTS } from '../../../mocks/components'
-import { buildCatalogUrl, componentShareUrl, deriveCatalogView } from './catalog-filter-state'
+import {
+  buildCatalogUrl,
+  componentShareUrl,
+  deriveCatalogView,
+  initialCatalogLimit,
+} from './catalog-filter-state'
 
 describe('deriveCatalogView', () => {
+  test('orders Free components before Pro and starts the reveal veil right before Pro', () => {
+    const view = deriveCatalogView(MOCK_COMPONENTS, { query: '', tier: 'all' })
+    const firstProIndex = view.visibleItems.findIndex((i) => i.accessTier === 'pro')
+    expect(firstProIndex).toBe(10)
+    expect(view.visibleItems.slice(0, firstProIndex).every((i) => i.accessTier === 'free')).toBe(
+      true,
+    )
+    expect(view.visibleItems.slice(firstProIndex).every((i) => i.accessTier === 'pro')).toBe(true)
+    expect(initialCatalogLimit(view.visibleItems, 'all', '')).toBe(10)
+    expect(initialCatalogLimit(view.visibleItems, 'pro', '')).toBe(8)
+  })
+
   test('keeps category counts and visible items synchronized when filtering by Pro tier', () => {
     const view = deriveCatalogView(MOCK_COMPONENTS, { query: '', tier: 'pro' })
     expect(view.visibleItems.map((i) => i.slug)).toEqual([

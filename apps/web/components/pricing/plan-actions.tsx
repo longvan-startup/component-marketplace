@@ -16,11 +16,11 @@ import { useMembership } from '../membership/membership-provider'
 import { buttonClasses } from '../ui/button'
 
 const FREE_BOX =
-  'flex h-12 items-center justify-center rounded-badge border border-border text-sm font-medium'
+  'flex h-12 items-center justify-center rounded-full border border-border bg-muted/40 text-sm font-medium text-foreground'
 const PRO_BOX =
-  'flex h-12 items-center justify-center rounded-badge border border-dashed border-white/50 px-3 text-center text-sm font-medium'
+  'flex h-12 items-center justify-center rounded-full border border-dashed border-white/40 bg-white/[0.04] px-4 text-center text-sm font-medium text-white'
 const PRO_BUTTON =
-  'inline-flex h-12 w-full items-center justify-center rounded-badge bg-white px-6 text-base font-medium text-violet-800 transition-colors hover:bg-white/90 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-white disabled:cursor-wait disabled:opacity-70'
+  'inline-flex h-12 w-full cursor-pointer items-center justify-center rounded-full bg-white px-6 text-sm font-semibold text-zinc-950 shadow-[0_8px_24px_rgba(0,0,0,0.28)] transition-[background-color,transform] duration-150 hover:bg-violet-100 active:scale-[0.98] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-white disabled:cursor-wait disabled:opacity-70 sm:text-base'
 
 export function FreeAction() {
   const m = useMessages().pricing
@@ -33,7 +33,10 @@ export function FreeAction() {
     )
   }
   return (
-    <Link href="/register" className={buttonClasses({ size: 'lg', className: 'w-full' })}>
+    <Link
+      href="/register"
+      className={buttonClasses({ size: 'lg', className: 'w-full rounded-full' })}
+    >
       {m.createFree}
     </Link>
   )

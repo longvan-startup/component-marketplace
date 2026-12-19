@@ -7,13 +7,14 @@
 import { useEffect, useRef, useState } from 'react'
 import { useMessages } from '../../../i18n/client'
 import { prefersReducedMotion } from '../../../lib/gsap'
+import { useRuntimeTheme } from '../../demo/runtime-theme'
 import {
   buildInitialBook,
   formatBookPrice,
   type MarketPair,
   stepOrderBook,
 } from './order-book-engine'
-import { OrderBookSide, type SelectedQuote } from './order-book-rows'
+import { bookGroupClass, bookPillClass, OrderBookSide, type SelectedQuote } from './order-book-rows'
 
 const PAIRS: readonly MarketPair[] = ['LUVA', 'BTC', 'ETH']
 const GROUPS = [1, 5, 10] as const
@@ -28,6 +29,7 @@ export function LiveOrderBook({
   externalPair?: MarketPair | null
 }) {
   const m = useMessages().craft.orderBook
+  const light = useRuntimeTheme() === 'light'
   const [pair, setPair] = useState<MarketPair>('LUVA')
   const [group, setGroup] = useState<number>(1)
   const [paused, setPaused] = useState(false)
@@ -81,18 +83,24 @@ export function LiveOrderBook({
     }
   }, [paused, tickMs, group])
 
-  const pill = (active: boolean) =>
-    `cursor-pointer whitespace-nowrap rounded-full border px-2.5 py-1 font-mono text-[10.5px] font-medium transition-colors ${
-      active
-        ? 'border-white bg-white text-[#0e1016]'
-        : 'border-white/14 bg-white/[0.04] text-[#aeb4c4] hover:bg-white/[0.1] hover:text-white'
-    }`
+  const midTone =
+    book.dir === 'up'
+      ? light
+        ? 'text-emerald-700'
+        : 'text-emerald-400'
+      : light
+        ? 'text-rose-700'
+        : 'text-rose-400'
 
   return (
     <section
       ref={sectionRef}
       aria-label={m.stageLabel}
-      className="flex w-full select-none flex-col gap-3.5 rounded-[22px] border border-white/10 bg-[#0e1016] px-3.5 py-4 text-[#f4f4f6] shadow-[0_20px_48px_rgba(0,0,0,0.48)] sm:px-5 sm:py-5"
+      className={`flex w-full select-none flex-col gap-3.5 rounded-[22px] border px-3.5 py-4 transition-colors duration-200 sm:px-5 sm:py-5 ${
+        light
+          ? 'border-black/12 bg-white text-[#18181b] shadow-[0_18px_42px_rgba(0,0,0,0.08)]'
+          : 'border-white/10 bg-[#0e1016] text-[#f4f4f6] shadow-[0_20px_48px_rgba(0,0,0,0.48)]'
+      }`}
     >
       <div className="flex flex-wrap items-center justify-between gap-2">
         <div className="flex flex-wrap items-center gap-1.5">
@@ -102,7 +110,7 @@ export function LiveOrderBook({
               type="button"
               data-book-pair={p}
               onClick={() => setPair(p)}
-              className={pill(pair === p)}
+              className={bookPillClass(pair === p, light)}
             >
               {p}/USD
             </button>
@@ -114,11 +122,7 @@ export function LiveOrderBook({
               key={g}
               type="button"
               onClick={() => setGroup(g)}
-              className={`cursor-pointer rounded-md border px-1.5 py-0.5 font-mono text-[10px] transition-colors ${
-                group === g
-                  ? 'border-emerald-400/60 bg-emerald-500/15 text-emerald-200'
-                  : 'border-white/12 bg-white/[0.03] text-[#8d93a6] hover:text-white'
-              }`}
+              className={bookGroupClass(group === g, light)}
             >
               {g}x
             </button>
@@ -127,14 +131,13 @@ export function LiveOrderBook({
             type="button"
             aria-pressed={paused}
             onClick={() => setPaused((v) => !v)}
-            className={pill(false)}
+            className={bookPillClass(false, light)}
           >
             {paused ? m.resume : m.pause}
           </button>
         </div>
       </div>
 
-      {/* Column header */}
       <div className="grid grid-cols-3 px-2.5 text-right font-mono text-[10px] tracking-[0.08em] text-[#707688]">
         <span className="text-left">{m.colPrice}</span>
         <span>{m.colSize}</span>
@@ -146,21 +149,20 @@ export function LiveOrderBook({
         side="ask"
         rows={book.asks}
         selectedPrice={selected?.side === 'ask' ? selected.price : null}
+        light={light}
         onSelect={setSelected}
       />
 
-      {/* Mid-price & spread bar */}
-      <div className="flex flex-col gap-1.5 rounded-xl border border-white/8 bg-[#151822] px-3 py-2">
+      <div
+        className={`flex flex-col gap-1.5 rounded-xl border px-3 py-2 ${light ? 'border-black/10 bg-[#f4f4f6]' : 'border-white/8 bg-[#151822]'}`}
+      >
         <div className="flex flex-wrap items-center justify-between gap-2 font-mono">
-          <span
-            data-book-mid=""
-            className={`text-sm font-bold tabular-nums ${
-              book.dir === 'up' ? 'text-emerald-400' : 'text-rose-400'
-            }`}
-          >
+          <span data-book-mid="" className={`text-sm font-bold tabular-nums ${midTone}`}>
             {book.dir === 'up' ? '▲' : '▼'} {formatBookPrice(pair, book.midPrice)}
           </span>
-          <span className="text-[11px] tabular-nums text-[#969cb0]">
+          <span
+            className={`text-[11px] tabular-nums ${light ? 'text-[#52525b]' : 'text-[#969cb0]'}`}
+          >
             {m.spread}: {book.spreadBps.toFixed(1)} bps
           </span>
         </div>
@@ -169,7 +171,7 @@ export function LiveOrderBook({
           aria-hidden="true"
         >
           <span
-            className="h-full bg-emerald-400 transition-[width] duration-300"
+            className="h-full bg-emerald-500 transition-[width] duration-300"
             style={{ width: `${book.bidRatio}%` }}
           />
         </div>
@@ -180,6 +182,7 @@ export function LiveOrderBook({
         side="bid"
         rows={book.bids}
         selectedPrice={selected?.side === 'bid' ? selected.price : null}
+        light={light}
         onSelect={setSelected}
       />
 

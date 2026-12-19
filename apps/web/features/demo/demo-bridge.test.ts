@@ -2,6 +2,7 @@ import { describe, expect, test } from 'bun:test'
 import {
   createAutoplayMessage,
   createKnobsMessage,
+  createThemeMessage,
   DEMO_CHANNEL,
   demoFrameSandbox,
   parseDemoMessage,
@@ -27,6 +28,16 @@ describe('demo bridge', () => {
     expect(parseDemoMessage(message)).toEqual(message)
     expect(
       parseDemoMessage({ source: DEMO_CHANNEL, version: 1, type: 'autoplay', on: 'yes' }),
+    ).toBeNull()
+  })
+
+  test('round-trips the stage theme message and rejects unknown themes', () => {
+    const light = createThemeMessage('light')
+    const dark = createThemeMessage('dark')
+    expect(parseDemoMessage(light)).toEqual(light)
+    expect(parseDemoMessage(dark)).toEqual(dark)
+    expect(
+      parseDemoMessage({ source: DEMO_CHANNEL, version: 1, type: 'theme', theme: 'sepia' }),
     ).toBeNull()
   })
 

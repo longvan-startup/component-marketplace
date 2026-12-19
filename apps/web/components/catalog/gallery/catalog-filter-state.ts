@@ -13,6 +13,32 @@ import { type GsapScopeApi, useGsapScope } from '../../../lib/gsap'
 export type TierFilter = 'all' | 'free' | 'pro'
 export type CategoryCounts = { all: number } & Record<CatalogCategory, number>
 
+/** Places Free items before Pro items while preserving relative order inside each tier. */
+export function orderFreeBeforePro(items: readonly CatalogItem[]): CatalogItem[] {
+  const free: CatalogItem[] = []
+  const pro: CatalogItem[] = []
+  for (const item of items) {
+    if (item.accessTier === 'pro') pro.push(item)
+    else free.push(item)
+  }
+  return [...free, ...pro]
+}
+
+/** Shows all Free items first so Pro items sit cleanly behind the blurred reveal veil. */
+export function initialCatalogLimit(
+  visibleItems: readonly CatalogItem[],
+  tier: TierFilter,
+  query: string,
+  fallback = 8,
+): number {
+  if (tier === 'all' && !query.trim()) {
+    const freeCount = visibleItems.filter((item) => item.accessTier !== 'pro').length
+    const proCount = visibleItems.length - freeCount
+    if (freeCount > 0 && proCount > 0) return freeCount
+  }
+  return fallback
+}
+
 export function deriveCatalogView(
   items: readonly CatalogItem[],
   filters: {
@@ -25,7 +51,7 @@ export function deriveCatalogView(
   counts: CategoryCounts
 } {
   const needle = filters.query.trim()
-  const byQuery = needle ? searchCatalogItems(items, needle) : [...items]
+  const byQuery = needle ? searchCatalogItems(items, needle) : orderFreeBeforePro(items)
   const byTier =
     filters.tier === 'all' ? byQuery : byQuery.filter((item) => item.accessTier === filters.tier)
 
