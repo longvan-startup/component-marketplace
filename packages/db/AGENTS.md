@@ -69,6 +69,13 @@ API/domain contract). Backend owner: @NguyenTuMinhLong.
   to the versioned release directory; SHA-256 checksums are lowercase hex.
   Payment gating must not be inferred from `latest_version` or the legacy
   price columns.
+- `device_authorization_codes` tracks OAuth 2.0 Device Authorization Flow
+  (#319): `device_code_hash` stores only the lowercase 64-hex SHA-256 digest of
+  `device_code` (never plaintext), `user_code` stores the normalized 8-char
+  unambiguous uppercase code without hyphens
+  (`^[BCDFGHJKLMNPQRSTVWXYZ23456789]{8}$`), `status` uses the
+  `device_authorization_status` `pgEnum` (`pending`, `approved`, `denied`,
+  `consumed`), and `interval_seconds` is bounded to `1..60`.
 - CI runs on a blank volume and does not apply migrations automatically; the
   `/health/db` check only pings `select 1` (see issue #15).
 

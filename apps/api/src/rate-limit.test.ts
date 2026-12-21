@@ -13,6 +13,8 @@ async function withTestServer(
   app.get('/health/db', (_req, res) => res.status(200).json({ status: 'ok' }))
   app.get('/registry/hero-section', (_req, res) => res.status(200).json({ ok: true }))
   app.post('/api/auth/sign-in/email', (_req, res) => res.status(200).json({ ok: true }))
+  app.post('/device/code', (_req, res) => res.status(200).json({ ok: true }))
+  app.get('/api/device/verify', (_req, res) => res.status(200).json({ ok: true }))
   app.get('/components', (_req, res) => res.status(200).json({ ok: true }))
 
   const server = app.listen(0)
@@ -84,6 +86,25 @@ describe('createRateLimiter', () => {
       const blocked = await fetch(`${baseUrl}/api/auth/sign-in/email`, { method: 'POST' })
       expect(blocked.status).toBe(429)
       expect(apiErrorSchema.parse(await blocked.json()).code).toBe('RATE_LIMITED')
+    })
+  })
+
+  test('applies dedicated device bucket to /device/* and /api/device/* routes', async () => {
+    const limiter = createRateLimiter({
+      now: () => 5_000,
+      rules: {
+        device: { bucket: 'device', windowMs: 60_000, maxRequests: 2 },
+      },
+    })
+
+    await withTestServer(limiter, async (baseUrl) => {
+      expect((await fetch(`${baseUrl}/device/code`, { method: 'POST' })).status).toBe(200)
+      expect((await fetch(`${baseUrl}/api/device/verify`)).status).toBe(200)
+      const blocked = await fetch(`${baseUrl}/device/code`, { method: 'POST' })
+      expect(blocked.status).toBe(429)
+      expect(apiErrorSchema.parse(await blocked.json()).code).toBe('RATE_LIMITED')
+      // Other buckets stay unaffected.
+      expect((await fetch(`${baseUrl}/components`)).status).toBe(200)
     })
   })
 })
