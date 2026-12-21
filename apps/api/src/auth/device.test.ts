@@ -22,7 +22,7 @@ import {
   USER_CODE_LENGTH,
 } from './device'
 import { authenticatePersonalAccessToken } from './pat'
-import { registerVerifiedUser } from './test-helpers'
+import { captureConsoleLogs, registerVerifiedUser } from './test-helpers'
 
 const TEST_DB_URL = process.env.TEST_DATABASE_URL
 const describeIntegration = TEST_DB_URL ? describe : describe.skip
@@ -151,7 +151,9 @@ describeIntegration(
         now: () => currentTime,
         rateLimit: {
           rules: {
-            device: { bucket: 'device', windowMs: 60_000, maxRequests: 200 },
+            deviceCode: { bucket: 'device-code', windowMs: 60_000, maxRequests: 200 },
+            deviceVerify: { bucket: 'device-verify-ip', windowMs: 60_000, maxRequests: 200 },
+            deviceToken: { bucket: 'device-token', windowMs: 60_000, maxRequests: 200 },
             default: { bucket: 'default', windowMs: 60_000, maxRequests: 200 },
           },
         },
@@ -189,6 +191,8 @@ describeIntegration(
         body: JSON.stringify({ client_name: 'Dev Laptop' }),
       })
       expect(startRes.status).toBe(200)
+      expect(startRes.headers.get('cache-control')).toBe('no-store')
+      expect(startRes.headers.get('pragma')).toBe('no-cache')
       const start = (await startRes.json()) as {
         device_code: string
         user_code: string
@@ -212,6 +216,8 @@ describeIntegration(
         body: JSON.stringify({ device_code: start.device_code }),
       })
       expect(pendingRes.status).toBe(400)
+      expect(pendingRes.headers.get('cache-control')).toBe('no-store')
+      expect(pendingRes.headers.get('pragma')).toBe('no-cache')
       const pendingBody = (await pendingRes.json()) as { error: string; code: string }
       expect(pendingBody.error).toBe('authorization_pending')
       expect(apiErrorSchema.parse(pendingBody).code).toBe('AUTHORIZATION_PENDING')
@@ -227,6 +233,8 @@ describeIntegration(
         { headers: { cookie: userCookie } },
       )
       expect(lookupRes.status).toBe(200)
+      expect(lookupRes.headers.get('cache-control')).toBe('no-store')
+      expect(lookupRes.headers.get('pragma')).toBe('no-cache')
       const lookup = (await lookupRes.json()) as {
         client_name: string
         created_at: string
@@ -403,20 +411,137 @@ describeIntegration(
       expect(((await expPoll.json()) as { error: string }).error).toBe('expired_token')
     })
 
-    test('rate-limits /device/verify per authenticated user', async () => {
+    test('locks out account after 5 failed user_code attempts and blocks valid code during cooldown', async () => {
       currentTime = new Date('2026-12-21T12:00:00.000Z')
-      let hitRateLimit = false
-      for (let i = 0; i < 12; i += 1) {
-        const res = await fetch(`${baseUrl}/device/verify?user_code=BCDF-GHJK`, {
-          headers: { cookie: userCookie },
+      const fresh = await registerVerifiedUser(baseUrl, createdEmails)
+      const validStart = (await (
+        await fetch(`${baseUrl}/device/code`, {
+          method: 'POST',
+          headers: { 'content-type': 'application/json' },
+          body: JSON.stringify({ client_name: 'Lockout Test CLI' }),
         })
-        if (res.status === 429) {
-          expect(apiErrorSchema.parse(await res.json()).code).toBe('RATE_LIMITED')
-          hitRateLimit = true
-          break
-        }
+      ).json()) as { device_code: string; user_code: string }
+
+      // Invalid format returns the same uniform 404 NOT_FOUND (no oracle).
+      const malformedRes = await fetch(`${baseUrl}/device/verify?user_code=0000-IIII`, {
+        headers: { cookie: fresh.cookie },
+      })
+      expect(malformedRes.status).toBe(404)
+      expect(apiErrorSchema.parse(await malformedRes.json()).code).toBe('NOT_FOUND')
+
+      for (let i = 0; i < 3; i += 1) {
+        const miss = await fetch(`${baseUrl}/device/verify?user_code=BCDF-GHJK`, {
+          headers: { cookie: fresh.cookie },
+        })
+        expect(miss.status).toBe(404)
       }
-      expect(hitRateLimit).toBe(true)
+
+      // 5th failure locks the account for 15 minutes.
+      const fifth = await fetch(`${baseUrl}/device/verify`, {
+        method: 'POST',
+        headers: { 'content-type': 'application/json', cookie: fresh.cookie },
+        body: JSON.stringify({ user_code: 'BCDF-GHJK', decision: 'approve' }),
+      })
+      expect(fifth.status).toBe(429)
+      expect(Number(fifth.headers.get('retry-after'))).toBeGreaterThanOrEqual(899)
+      expect(apiErrorSchema.parse(await fifth.json()).code).toBe('RATE_LIMITED')
+
+      // Even a valid user_code is blocked while locked and must NOT approve the device.
+      const blockedValid = await fetch(`${baseUrl}/device/verify`, {
+        method: 'POST',
+        headers: { 'content-type': 'application/json', cookie: fresh.cookie },
+        body: JSON.stringify({ user_code: validStart.user_code, decision: 'approve' }),
+      })
+      expect(blockedValid.status).toBe(429)
+      expect(apiErrorSchema.parse(await blockedValid.json()).code).toBe('RATE_LIMITED')
+
+      const stillPending = await fetch(`${baseUrl}/device/token`, {
+        method: 'POST',
+        headers: { 'content-type': 'application/json' },
+        body: JSON.stringify({ device_code: validStart.device_code }),
+      })
+      expect(stillPending.status).toBe(400)
+      expect(((await stillPending.json()) as { error: string }).error).toBe('authorization_pending')
+
+      // After cooldown expires, approving the valid user_code works (re-create so TTL stays valid).
+      currentTime = new Date(currentTime.getTime() + 15 * 60 * 1000 + 1_000)
+      const recoveredStart = (await (
+        await fetch(`${baseUrl}/device/code`, {
+          method: 'POST',
+          headers: { 'content-type': 'application/json' },
+          body: JSON.stringify({ client_name: 'Recovered CLI' }),
+        })
+      ).json()) as { device_code: string; user_code: string }
+      const recoveredApprove = await fetch(`${baseUrl}/device/verify`, {
+        method: 'POST',
+        headers: { 'content-type': 'application/json', cookie: fresh.cookie },
+        body: JSON.stringify({ user_code: recoveredStart.user_code, decision: 'approve' }),
+      })
+      expect(recoveredApprove.status).toBe(200)
+      const recoveredToken = await fetch(`${baseUrl}/device/token`, {
+        method: 'POST',
+        headers: { 'content-type': 'application/json' },
+        body: JSON.stringify({ device_code: recoveredStart.device_code }),
+      })
+      expect(recoveredToken.status).toBe(200)
+    })
+
+    test('never logs device_code, user_code, or access_token during device flow', async () => {
+      currentTime = new Date('2026-12-21T13:00:00.000Z')
+      const fresh = await registerVerifiedUser(baseUrl, createdEmails)
+      const errorLines: string[] = []
+      const originalError = console.error
+      console.error = (...args: unknown[]) => {
+        errorLines.push(args.map(String).join(' '))
+      }
+
+      let deviceCode = ''
+      let userCode = ''
+      let accessToken = ''
+      try {
+        const infoLines = await captureConsoleLogs(async () => {
+          const start = (await (
+            await fetch(`${baseUrl}/device/code`, {
+              method: 'POST',
+              headers: { 'content-type': 'application/json' },
+              body: JSON.stringify({ client_name: 'Log Safety CLI' }),
+            })
+          ).json()) as { device_code: string; user_code: string }
+          deviceCode = start.device_code
+          userCode = start.user_code
+
+          await fetch(`${baseUrl}/device/verify?user_code=${encodeURIComponent(userCode)}`, {
+            headers: { cookie: fresh.cookie },
+          })
+          await fetch(`${baseUrl}/device/verify`, {
+            method: 'POST',
+            headers: { 'content-type': 'application/json', cookie: fresh.cookie },
+            body: JSON.stringify({ user_code: userCode, decision: 'approve' }),
+          })
+          await fetch(`${baseUrl}/device/token`, {
+            method: 'POST',
+            headers: { 'content-type': 'application/json' },
+            body: JSON.stringify({ device_code: 'bad-code' }),
+          })
+          const tokenRes = (await (
+            await fetch(`${baseUrl}/device/token`, {
+              method: 'POST',
+              headers: { 'content-type': 'application/json' },
+              body: JSON.stringify({ device_code: deviceCode }),
+            })
+          ).json()) as { access_token: string }
+          accessToken = tokenRes.access_token
+        })
+
+        const combined = [...infoLines, ...errorLines].join('\n')
+        expect(deviceCode).toMatch(/^[0-9a-f]{64}$/)
+        expect(accessToken).toMatch(/^cmp_pat_[0-9a-f]{48}$/)
+        expect(combined).not.toContain(deviceCode)
+        expect(combined).not.toContain(userCode)
+        expect(combined).not.toContain(accessToken)
+      } finally {
+        console.error = originalError
+      }
     })
   },
 )

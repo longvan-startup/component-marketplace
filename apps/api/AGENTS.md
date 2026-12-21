@@ -34,22 +34,23 @@ are ignored (Vercel/compose inject plenty). Invalid values ⇒ `ApiConfigError`
 
 - exit 1 — message names the variable, NEVER its value.
 
-| Var                    | Meaning                                             | Invalid/missing behavior                                                                                   |
-| ---------------------- | --------------------------------------------------- | ---------------------------------------------------------------------------------------------------------- |
-| `PORT`                 | listen port                                         | default `4000`; non-numeric/out-of-range ⇒ boot fails                                                      |
-| `NODE_ENV`             | `development` / `test` / `production`               | default `development`; other values ⇒ boot fails                                                           |
-| `DATABASE_URL`         | postgres connection (postgres.js)                   | optional; empty/missing ⇒ degraded (`/health` OK, `/health/db` 503); non-postgres scheme ⇒ boot fails      |
-| `CORS_ORIGINS`         | CSV exact-match origin allowlist (dev cross-origin) | optional; prod same-origin `/api/*` (Vercel Services) needs none                                           |
-| `BETTER_AUTH_SECRET`   | Better Auth signing/encryption secret               | required with `DATABASE_URL` in production; at least 32 characters; never log                              |
-| `BETTER_AUTH_URL`      | Better Auth public API base URL                     | required with `DATABASE_URL` in production; absolute `http(s)` URL                                         |
-| `RESEND_API_KEY`       | Resend API credential for verification/reset email  | optional; set or omit together with `AUTH_EMAIL_FROM`; never log                                           |
-| `AUTH_EMAIL_FROM`      | Verified sender email address used by Resend        | optional; set or omit together with `RESEND_API_KEY`                                                       |
-| `GOOGLE_CLIENT_ID`     | Google OAuth client id                              | optional; set or omit together with `GOOGLE_CLIENT_SECRET`; never log the secret                           |
-| `GOOGLE_CLIENT_SECRET` | Google OAuth client secret                          | optional; pair with `GOOGLE_CLIENT_ID`                                                                     |
-| `GITHUB_CLIENT_ID`     | GitHub OAuth client id                              | optional; set or omit together with `GITHUB_CLIENT_SECRET`; never log the secret                           |
-| `GITHUB_CLIENT_SECRET` | GitHub OAuth client secret                          | optional; pair with `GITHUB_CLIENT_ID`                                                                     |
-| `DB_POOL_MAX`          | postgres.js pool size for a long-running host       | optional integer 1–20; empty/missing keeps the driver default; invalid ⇒ boot fails; Vercel still forces 1 |
-| `DB_POOL_IDLE_TIMEOUT` | seconds before an idle pool connection closes       | optional integer 1–600; empty/missing keeps the driver default; invalid ⇒ boot fails; ignored on Vercel    |
+| Var                    | Meaning                                             | Invalid/missing behavior                                                                                                  |
+| ---------------------- | --------------------------------------------------- | ------------------------------------------------------------------------------------------------------------------------- |
+| `PORT`                 | listen port                                         | default `4000`; non-numeric/out-of-range ⇒ boot fails                                                                     |
+| `NODE_ENV`             | `development` / `test` / `production`               | default `development`; other values ⇒ boot fails                                                                          |
+| `DATABASE_URL`         | postgres connection (postgres.js)                   | optional; empty/missing ⇒ degraded (`/health` OK, `/health/db` 503); non-postgres scheme ⇒ boot fails                     |
+| `CORS_ORIGINS`         | CSV exact-match origin allowlist (dev cross-origin) | optional; prod same-origin `/api/*` (Vercel Services) needs none                                                          |
+| `BETTER_AUTH_SECRET`   | Better Auth signing/encryption secret               | required with `DATABASE_URL` in production; at least 32 characters; never log                                             |
+| `BETTER_AUTH_URL`      | Better Auth public API base URL                     | required with `DATABASE_URL` in production; absolute `http(s)` URL                                                        |
+| `RESEND_API_KEY`       | Resend API credential for verification/reset email  | optional; set or omit together with `AUTH_EMAIL_FROM`; never log                                                          |
+| `AUTH_EMAIL_FROM`      | Verified sender email address used by Resend        | optional; set or omit together with `RESEND_API_KEY`                                                                      |
+| `GOOGLE_CLIENT_ID`     | Google OAuth client id                              | optional; set or omit together with `GOOGLE_CLIENT_SECRET`; never log the secret                                          |
+| `GOOGLE_CLIENT_SECRET` | Google OAuth client secret                          | optional; pair with `GOOGLE_CLIENT_ID`                                                                                    |
+| `GITHUB_CLIENT_ID`     | GitHub OAuth client id                              | optional; set or omit together with `GITHUB_CLIENT_SECRET`; never log the secret                                          |
+| `GITHUB_CLIENT_SECRET` | GitHub OAuth client secret                          | optional; pair with `GITHUB_CLIENT_ID`                                                                                    |
+| `DB_POOL_MAX`          | postgres.js pool size for a long-running host       | optional integer 1–20; empty/missing keeps the driver default; invalid ⇒ boot fails; Vercel still forces 1                |
+| `DB_POOL_IDLE_TIMEOUT` | seconds before an idle pool connection closes       | optional integer 1–600; empty/missing keeps the driver default; invalid ⇒ boot fails; ignored on Vercel                   |
+| `TRUST_PROXY_HOPS`     | reverse-proxy hop count for Express `trust proxy`   | optional integer 0–5; unset/0 disables `trust proxy` so `X-Forwarded-For` is ignored; set to `1` behind nginx/Caddy on VM |
 
 Never log the values of these variables (secrets live inside `DATABASE_URL`).
 
@@ -86,6 +87,22 @@ Rules: tables with inline styles; pictures are inline attachments referenced by
 `cid:`; hex colours are allowed here because mail clients ignore CSS variables;
 escape every user value; no links to pages that do not exist, no invented postal
 address, no photos or marks that are not ours.
+
+## Device flow hardening (issue #358)
+
+| Layer                                                   | Scope              | Limit                                   | Window / Lockout               | Response                                                                        |
+| ------------------------------------------------------- | ------------------ | --------------------------------------- | ------------------------------ | ------------------------------------------------------------------------------- |
+| Code creation (`POST /device/code`)                     | IP                 | 5 req                                   | 60s                            | `429 RATE_LIMITED` + `Retry-After`                                              |
+| Verify endpoints (`GET/POST /device/verify`)            | IP / Account       | 15 req (IP) · 10 req (Account)          | 60s                            | `429 RATE_LIMITED` + `Retry-After`                                              |
+| Failed `user_code` attempts (`GET/POST /device/verify`) | Account / IP       | 5 failures (Account) · 15 failures (IP) | 15 min window · 15 min lockout | `429 RATE_LIMITED` + `Retry-After` (blocks even valid `user_code` while locked) |
+| Token polling (`POST /device/token`)                    | IP                 | 90 req                                  | 60s                            | `429 RATE_LIMITED` + `Retry-After`                                              |
+| Per-device poll cadence (`POST /device/token`)          | `device_code` (DB) | `>= interval` (default 5s)              | `+5s` per violation (max 60s)  | `400 slow_down` + `interval`                                                    |
+
+Operational tradeoffs:
+
+- **Shared NAT**: IP-based lockout (15 failures / 15 min) can lock out legitimate users behind the same office/mobile NAT IP if enough failed guesses originate from that IP. On a VM behind nginx/Caddy, configure `TRUST_PROXY_HOPS=1` so all users are not collapsed into the proxy loopback IP.
+- **In-memory state**: Rate-limit and failed-attempt lockout counters live in process RAM (reset on restart, not shared across replicas). Acceptable for the current single-VM deployment (#308); move to PostgreSQL or Redis before horizontal multi-instance scaling.
+- All `/device/*` responses include `Cache-Control: no-store` and `Pragma: no-cache`, and `GET`/`POST /device/verify` return a uniform `404 NOT_FOUND` for invalid-format, unknown, or expired `user_code` values.
 
 ## Quality gates (all required before declaring "done")
 

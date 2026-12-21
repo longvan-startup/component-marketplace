@@ -108,6 +108,23 @@ describe('parseApiEnv', () => {
     }
   })
 
+  test('TRUST_PROXY_HOPS chấp nhận 0..5 và từ chối giá trị ngoài ngưỡng không lộ giá trị', () => {
+    expect(parseApiEnv({}).TRUST_PROXY_HOPS).toBeUndefined()
+    expect(parseApiEnv({ TRUST_PROXY_HOPS: '0' }).TRUST_PROXY_HOPS).toBe(0)
+    expect(parseApiEnv({ TRUST_PROXY_HOPS: '1' }).TRUST_PROXY_HOPS).toBe(1)
+
+    for (const invalid of ['6', '-1', 'abc']) {
+      try {
+        parseApiEnv({ TRUST_PROXY_HOPS: invalid })
+        expect.unreachable()
+      } catch (error) {
+        expect(error).toBeInstanceOf(ApiConfigError)
+        expect((error as ApiConfigError).message).toContain('TRUST_PROXY_HOPS')
+        expect((error as ApiConfigError).message).not.toContain(invalid)
+      }
+    }
+  })
+
   test('production có database thì bắt buộc BETTER_AUTH_SECRET và BETTER_AUTH_URL', () => {
     expect(() =>
       parseApiEnv({

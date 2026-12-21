@@ -145,6 +145,8 @@ const envConfigSchema = z
     DB_POOL_MAX: optionalBoundedInt('DB_POOL_MAX', 1, 20),
     /** Seconds. Unset keeps the driver default. Ignored on Vercel. */
     DB_POOL_IDLE_TIMEOUT: optionalBoundedInt('DB_POOL_IDLE_TIMEOUT', 1, 600),
+    /** Trusted reverse-proxy hops (0..5). Unset or 0 disables Express trust proxy. */
+    TRUST_PROXY_HOPS: optionalBoundedInt('TRUST_PROXY_HOPS', 0, 5),
   })
   .superRefine((env, ctx) => {
     if (Boolean(env.RESEND_API_KEY) !== Boolean(env.AUTH_EMAIL_FROM)) {
