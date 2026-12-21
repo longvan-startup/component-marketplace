@@ -4,7 +4,10 @@ import { mkdir, mkdtemp, rm, symlink, writeFile } from 'node:fs/promises'
 import { tmpdir } from 'node:os'
 import { join } from 'node:path'
 import {
+  isValidNpmDependency,
+  isValidRegistryDependency,
   RegistryReleaseIntegrityError,
+  readRegistryReleaseDependencies,
   readRegistryReleaseFiles,
   readVerifiedRegistryRelease,
 } from './registry'
@@ -173,6 +176,88 @@ describe('readVerifiedRegistryRelease', () => {
       readVerifiedRegistryRelease(registryRoot, 'hero-section', '1.2.3', [
         { path: 'index.tsx', checksumSha256: checksum(source).toUpperCase() },
       ]),
+    ).rejects.toBeInstanceOf(RegistryReleaseIntegrityError)
+  })
+})
+
+describe('readRegistryReleaseDependencies', () => {
+  test('returns empty dependency lists when release.json is absent', async () => {
+    const { registryRoot } = await makeRelease()
+    await expect(
+      readRegistryReleaseDependencies(registryRoot, 'hero-section', '1.2.3'),
+    ).resolves.toEqual({
+      dependencies: [],
+      registryDependencies: [],
+    })
+  })
+
+  test('reads and deduplicates valid npm and registry dependencies from release.json', async () => {
+    const { registryRoot, releaseDir } = await makeRelease()
+    await writeFile(
+      join(releaseDir, 'release.json'),
+      JSON.stringify({
+        slug: 'hero-section',
+        version: '1.2.3',
+        dependencies: ['lucide-react', '@gsap/react@^2.1.0', 'lucide-react'],
+        registryDependencies: ['@luva/frame-loop', 'button'],
+      }),
+    )
+
+    await expect(
+      readRegistryReleaseDependencies(registryRoot, 'hero-section', '1.2.3'),
+    ).resolves.toEqual({
+      dependencies: ['lucide-react', '@gsap/react@^2.1.0'],
+      registryDependencies: ['@luva/frame-loop', 'button'],
+    })
+  })
+
+  test('rejects invalid manifests, symlinks, and unsafe dependency specifiers', async () => {
+    const { registryRoot, releaseDir } = await makeRelease()
+
+    await writeFile(
+      join(releaseDir, 'release.json'),
+      JSON.stringify({
+        slug: 'other-slug',
+        version: '1.2.3',
+        dependencies: ['lucide-react'],
+      }),
+    )
+    await expect(
+      readRegistryReleaseDependencies(registryRoot, 'hero-section', '1.2.3'),
+    ).rejects.toBeInstanceOf(RegistryReleaseIntegrityError)
+
+    for (const badDep of [
+      '--registry=https://evil.test',
+      'lucide-react; rm -rf /',
+      'lucide-react && whoami',
+      'pkg with spaces',
+      '../traversal',
+      'lucide\u0000react',
+      '',
+    ]) {
+      expect(isValidNpmDependency(badDep)).toBe(false)
+      await writeFile(join(releaseDir, 'release.json'), JSON.stringify({ dependencies: [badDep] }))
+      await expect(
+        readRegistryReleaseDependencies(registryRoot, 'hero-section', '1.2.3'),
+      ).rejects.toBeInstanceOf(RegistryReleaseIntegrityError)
+    }
+
+    expect(isValidRegistryDependency('http://insecure.example/item.json')).toBe(false)
+    expect(isValidRegistryDependency('--flag')).toBe(false)
+    await writeFile(
+      join(releaseDir, 'release.json'),
+      JSON.stringify({ registryDependencies: ['http://insecure.example/item.json'] }),
+    )
+    await expect(
+      readRegistryReleaseDependencies(registryRoot, 'hero-section', '1.2.3'),
+    ).rejects.toBeInstanceOf(RegistryReleaseIntegrityError)
+
+    await rm(join(releaseDir, 'release.json'))
+    const outsideManifest = join(registryRoot, 'outside.json')
+    await writeFile(outsideManifest, JSON.stringify({ dependencies: ['lucide-react'] }))
+    await symlink(outsideManifest, join(releaseDir, 'release.json'))
+    await expect(
+      readRegistryReleaseDependencies(registryRoot, 'hero-section', '1.2.3'),
     ).rejects.toBeInstanceOf(RegistryReleaseIntegrityError)
   })
 })

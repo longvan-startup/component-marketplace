@@ -73,7 +73,11 @@ import {
   incrementComponentInstallCount,
   listComponents,
 } from './catalog/queries'
-import { RegistryReleaseIntegrityError, readVerifiedRegistryRelease } from './catalog/registry'
+import {
+  RegistryReleaseIntegrityError,
+  readRegistryReleaseDependencies,
+  readVerifiedRegistryRelease,
+} from './catalog/registry'
 import { resolveRegistryRoot } from './catalog/registry-root'
 import { parseListRequest, parseRegistryVersionQuery, parseSlugParam } from './catalog/requests'
 import {
@@ -378,13 +382,17 @@ export function createServer(options: ServerOptions = {}) {
     }
 
     try {
-      const verified = await readVerifiedRegistryRelease(
-        registryRoot,
-        row.slug,
+      const [verified, releaseDeps] = await Promise.all([
+        readVerifiedRegistryRelease(registryRoot, row.slug, targetVersion, release.files),
+        readRegistryReleaseDependencies(registryRoot, row.slug, targetVersion),
+      ])
+      return {
+        row,
         targetVersion,
-        release.files,
-      )
-      return { row, targetVersion, verified }
+        verified,
+        dependencies: releaseDeps.dependencies,
+        registryDependencies: releaseDeps.registryDependencies,
+      }
     } catch (error) {
       if (error instanceof RegistryReleaseIntegrityError) {
         throw new ApiHttpError(500, 'REGISTRY_RELEASE_INVALID', 'Component release is invalid')
@@ -470,11 +478,8 @@ export function createServer(options: ServerOptions = {}) {
 
     const slug = parseShadcnSlugJsonParam(rawParam)
     const requestedVersion = parseRegistryVersionQuery(req.query)
-    const { row, targetVersion, verified } = await resolveVerifiedRelease(
-      req,
-      slug,
-      requestedVersion,
-    )
+    const { row, targetVersion, verified, dependencies, registryDependencies } =
+      await resolveVerifiedRelease(req, slug, requestedVersion)
     void incrementComponentInstallCount(requireDb(), row.id)
     res.status(200).json(
       toShadcnRegistryItem({
@@ -482,6 +487,8 @@ export function createServer(options: ServerOptions = {}) {
         name: row.name,
         description: row.description,
         version: targetVersion,
+        dependencies,
+        registryDependencies,
         files: verified.files,
       }),
     )

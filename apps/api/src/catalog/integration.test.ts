@@ -484,14 +484,58 @@ describeIntegration('catalog endpoints (integration, requires TEST_DATABASE_URL)
     const item = body as {
       name: string
       version: string
+      dependencies?: string[]
+      registryDependencies?: string[]
       files: Array<{ path: string; type: string }>
     }
     expect(item.name).toBe('hero-section')
     expect(item.version).toBe('1.2.3')
+    expect(item.dependencies).toBeUndefined()
+    expect(item.registryDependencies).toBeUndefined()
     expect(item.files).toEqual([
       { path: 'index.tsx', content: HERO_SOURCE, type: 'registry:component' },
       { path: 'styles.css', content: HERO_STYLES, type: 'registry:style' },
     ])
+  })
+
+  test('GET /r/hero-section.json → exposes validated dependencies from release.json and rejects invalid ones', async () => {
+    if (!registryRoot) throw new Error('registryRoot not initialized')
+    const manifestPath = join(registryRoot, 'hero-section', '1.2.3', 'release.json')
+    try {
+      await writeFile(
+        manifestPath,
+        JSON.stringify({
+          slug: 'hero-section',
+          version: '1.2.3',
+          dependencies: ['gsap@^3.12.0', 'lucide-react'],
+          registryDependencies: ['@luva/frame-loop'],
+        }),
+      )
+      const validRes = await get('/r/hero-section.json')
+      expect(validRes.status).toBe(200)
+      const item = validRes.body as {
+        dependencies?: string[]
+        registryDependencies?: string[]
+        files: Array<{ path: string }>
+      }
+      expect(item.dependencies).toEqual(['gsap@^3.12.0', 'lucide-react'])
+      expect(item.registryDependencies).toEqual(['@luva/frame-loop'])
+      expect(item.files.map((f) => f.path)).not.toContain('release.json')
+
+      await writeFile(
+        manifestPath,
+        JSON.stringify({
+          slug: 'hero-section',
+          version: '1.2.3',
+          dependencies: ['--registry=https://evil.test'],
+        }),
+      )
+      const invalidRes = await get('/r/hero-section.json')
+      expect(invalidRes.status).toBe(500)
+      expect(apiErrorSchema.parse(invalidRes.body).code).toBe('REGISTRY_RELEASE_INVALID')
+    } finally {
+      await rm(manifestPath, { force: true })
+    }
   })
 
   test('GET /r/giant-tooltip.json → Pro requires auth', async () => {
