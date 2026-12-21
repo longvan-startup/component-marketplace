@@ -3,7 +3,7 @@ import { createDbHandle, type DatabaseHandle, schema } from '@marketplace/db'
 import { apiErrorSchema } from '@marketplace/shared'
 import { inArray } from 'drizzle-orm'
 import { parseApiEnv } from '../env'
-import { createServer, shutdown } from '../index'
+import { createServer } from '../index'
 import { redactSecrets } from '../log-redact'
 import {
   buildDevicePatName,
@@ -177,7 +177,7 @@ describeIntegration(
       if (createdEmails.length > 0) {
         await dbHandle.db.delete(schema.users).where(inArray(schema.users.email, createdEmails))
       }
-      await shutdown(dbHandle)
+      await dbHandle.close()
     })
 
     test('happy path (JSON + form-encoded), single-use exchange, and PAT integration', async () => {
