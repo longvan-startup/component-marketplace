@@ -16,6 +16,7 @@ export interface RateLimiterOptions {
   maxKeys?: number
   rules?: {
     auth?: RateLimitRule
+    device?: RateLimitRule
     registry?: RateLimitRule
     default?: RateLimitRule
   }
@@ -30,6 +31,7 @@ const DEFAULT_MAX_KEYS = 10_000
 
 const DEFAULT_RULES: Required<NonNullable<RateLimiterOptions['rules']>> = {
   auth: { bucket: 'auth', windowMs: 60_000, maxRequests: 30 },
+  device: { bucket: 'device', windowMs: 60_000, maxRequests: 20 },
   registry: { bucket: 'registry', windowMs: 60_000, maxRequests: 60 },
   default: { bucket: 'default', windowMs: 60_000, maxRequests: 120 },
 }
@@ -48,6 +50,7 @@ function selectRule(
   rules: Required<NonNullable<RateLimiterOptions['rules']>>,
 ): RateLimitRule {
   if (path.startsWith('/api/auth')) return rules.auth
+  if (path.startsWith('/device/') || path.startsWith('/api/device/')) return rules.device
   if (path.startsWith('/registry/') || path.startsWith('/api/registry/')) return rules.registry
   return rules.default
 }
@@ -69,6 +72,7 @@ export function createRateLimiter(options: RateLimiterOptions = {}): RequestHand
   const maxKeys = options.maxKeys ?? DEFAULT_MAX_KEYS
   const rules: Required<NonNullable<RateLimiterOptions['rules']>> = {
     auth: options.rules?.auth ?? DEFAULT_RULES.auth,
+    device: options.rules?.device ?? DEFAULT_RULES.device,
     registry: options.rules?.registry ?? DEFAULT_RULES.registry,
     default: options.rules?.default ?? DEFAULT_RULES.default,
   }

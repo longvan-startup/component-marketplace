@@ -26,6 +26,12 @@ export const componentAccessTier = pgEnum('component_access_tier', ['free', 'pro
 export const membershipPlan = pgEnum('membership_plan', ['pro'])
 export const membershipBillingInterval = pgEnum('membership_billing_interval', ['month', 'year'])
 export const membershipStatus = pgEnum('membership_status', ['active', 'canceled', 'expired'])
+export const deviceAuthorizationStatus = pgEnum('device_authorization_status', [
+  'pending',
+  'approved',
+  'denied',
+  'consumed',
+])
 
 export const users = pgTable(
   'users',
@@ -259,6 +265,39 @@ export const personalAccessTokens = pgTable(
   ],
 )
 
+export const deviceAuthorizationCodes = pgTable(
+  'device_authorization_codes',
+  {
+    id: uuid('id').defaultRandom().primaryKey(),
+    deviceCodeHash: varchar('device_code_hash', { length: 64 }).notNull(),
+    userCode: varchar('user_code', { length: 8 }).notNull(),
+    status: deviceAuthorizationStatus('status').notNull().default('pending'),
+    userId: uuid('user_id').references(() => users.id, { onDelete: 'cascade' }),
+    clientName: varchar('client_name', { length: 80 }).notNull().default('luva-cli'),
+    intervalSeconds: integer('interval_seconds').notNull().default(5),
+    lastPolledAt: timestamp('last_polled_at', { withTimezone: true }),
+    expiresAt: timestamp('expires_at', { withTimezone: true }).notNull(),
+    approvedAt: timestamp('approved_at', { withTimezone: true }),
+    consumedAt: timestamp('consumed_at', { withTimezone: true }),
+    createdAt: timestamp('created_at', { withTimezone: true }).notNull().defaultNow(),
+  },
+  (table) => [
+    uniqueIndex('device_authorization_codes_device_code_hash_unique').on(table.deviceCodeHash),
+    uniqueIndex('device_authorization_codes_user_code_unique').on(table.userCode),
+    index('device_authorization_codes_expires_at_idx').on(table.expiresAt),
+    index('device_authorization_codes_user_id_idx').on(table.userId),
+    check('device_authorization_codes_hash_check', sql`${table.deviceCodeHash} ~ '^[0-9a-f]{64}$'`),
+    check(
+      'device_authorization_codes_user_code_check',
+      sql`${table.userCode} ~ '^[BCDFGHJKLMNPQRSTVWXYZ23456789]{8}$'`,
+    ),
+    check(
+      'device_authorization_codes_interval_check',
+      sql`${table.intervalSeconds} >= 1 AND ${table.intervalSeconds} <= 60`,
+    ),
+  ],
+)
+
 export type User = typeof users.$inferSelect
 export type NewUser = typeof users.$inferInsert
 export type Component = typeof components.$inferSelect
@@ -271,3 +310,5 @@ export type Subscription = typeof subscriptions.$inferSelect
 export type NewSubscription = typeof subscriptions.$inferInsert
 export type PersonalAccessToken = typeof personalAccessTokens.$inferSelect
 export type NewPersonalAccessToken = typeof personalAccessTokens.$inferInsert
+export type DeviceAuthorizationCode = typeof deviceAuthorizationCodes.$inferSelect
+export type NewDeviceAuthorizationCode = typeof deviceAuthorizationCodes.$inferInsert

@@ -60,15 +60,15 @@ export function redactSecrets(input: string, maxLength: number = MAX_LOG_MESSAGE
     .replace(/\bcmp_pat_[0-9a-fA-F]+\b/g, 'cmp_pat_[REDACTED]')
     .replace(/\bre_[A-Za-z0-9_]{8,}\b/g, 're_[REDACTED]')
     .replace(
-      /([?&](?:token|secret|password|passwd|api_key|apiKey|code)=)[^&\s"']+/gi,
+      /([?&](?:token|secret|password|passwd|api_key|apiKey|code|device_code|user_code|access_token)=)[^&\s"']+/gi,
       '$1[REDACTED]',
     )
     .replace(
-      /("(?:token|secret|password|passwd|api_key|apiKey|authorization|cookie|set-cookie)"\s*:\s*")[^"]*(")/gi,
+      /("(?:token|secret|password|passwd|api_key|apiKey|authorization|cookie|set-cookie|device_code|user_code|access_token)"\s*:\s*")[^"]*(")/gi,
       '$1[REDACTED]$2',
     )
     .replace(
-      /(\b(?:password|passwd|secret|api_key|apiKey|authorization|token)\s*[:=]\s*)([^\s,;}"']+)/gi,
+      /(\b(?:password|passwd|secret|api_key|apiKey|authorization|token|device_code|user_code|access_token)\s*[:=]\s*)([^\s,;}"']+)/gi,
       '$1[REDACTED]',
     )
 
