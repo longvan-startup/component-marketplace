@@ -7,8 +7,11 @@
 export * from './contracts/admin'
 export * from './contracts/auth'
 export * from './contracts/catalog'
+export * from './contracts/chat'
 export * from './contracts/common'
+export * from './contracts/community'
 export * from './contracts/membership'
+export * from './contracts/realtime'
 export * from './contracts/tokens'
 
 export const APP_NAME = 'component-marketplace'

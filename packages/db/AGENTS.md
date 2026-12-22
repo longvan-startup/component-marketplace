@@ -76,6 +76,24 @@ API/domain contract). Backend owner: @NguyenTuMinhLong.
   (`^[BCDFGHJKLMNPQRSTVWXYZ23456789]{8}$`), `status` uses the
   `device_authorization_status` `pgEnum` (`pending`, `approved`, `denied`,
   `consumed`), and `interval_seconds` is bounded to `1..60`.
+- Community Forum & Live Chat tables (`#430`, RFC-01):
+  - `forum_categories` (5 seeded slugs) & `chat_channels` (4 seeded slugs) are
+    seeded idempotently in migration `0017_community_chat_seed.sql`.
+  - `forum_threads` enforces `idea_status IS NULL OR thread_type = 'idea'` and
+    `accepted_reply_id IS NULL OR thread_type = 'question'`. Pagination indexes
+    include `id` as the final tie-breaker.
+  - `forum_replies` uses a `UNIQUE (thread_id, id)` constraint plus composite
+    foreign key `(thread_id, parent_reply_id) -> (thread_id, id)`
+    (`ON DELETE RESTRICT`) so replies can never reference a parent from another
+    thread, plus `depth` `0..4` and tombstone check (`NOT is_deleted OR body = ''`).
+  - `chat_channels.last_seq` (`BIGINT >= 0`) drives atomic per-channel sequence
+    allocation (`UPDATE ... SET last_seq = last_seq + 1 RETURNING` in the same
+    transaction as message insert); `chat_messages.seq` and
+    `chat_read_states.last_read_seq` use `bigint({ mode: 'bigint' })` and
+    serialize as decimal strings in JSON DTOs.
+  - Deleting a user sets `author_id` to `NULL` on threads/replies/messages
+    (preserving discussion history) and cascades `forum_reactions` and
+    `chat_read_states`.
 - CI runs on a blank volume and does not apply migrations automatically; the
   `/health/db` check only pings `select 1` (see issue #15).
 

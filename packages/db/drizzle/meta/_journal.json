@@ -113,6 +113,20 @@
       "when": 1797844483231,
       "tag": "0015_steady_spencer_smythe",
       "breakpoints": true
+    },
+    {
+      "idx": 16,
+      "version": "7",
+      "when": 1797907414046,
+      "tag": "0016_dazzling_klaw",
+      "breakpoints": true
+    },
+    {
+      "idx": 17,
+      "version": "7",
+      "when": 1797907421436,
+      "tag": "0017_community_chat_seed",
+      "breakpoints": true
     }
   ]
 }

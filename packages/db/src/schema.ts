@@ -6,14 +6,18 @@
 
 import { sql } from 'drizzle-orm'
 import {
+  bigint,
   boolean,
   check,
+  foreignKey,
   index,
   integer,
   pgEnum,
   pgTable,
+  primaryKey,
   text,
   timestamp,
+  unique,
   uniqueIndex,
   uuid,
   varchar,
@@ -31,6 +35,19 @@ export const deviceAuthorizationStatus = pgEnum('device_authorization_status', [
   'approved',
   'denied',
   'consumed',
+])
+export const forumThreadType = pgEnum('forum_thread_type', [
+  'question',
+  'showcase',
+  'idea',
+  'feedback',
+  'announcement',
+])
+export const forumIdeaStatus = pgEnum('forum_idea_status', [
+  'planned',
+  'in_progress',
+  'released',
+  'rejected',
 ])
 
 export const users = pgTable(
@@ -298,6 +315,194 @@ export const deviceAuthorizationCodes = pgTable(
   ],
 )
 
+export const forumCategories = pgTable(
+  'forum_categories',
+  {
+    id: uuid('id').defaultRandom().primaryKey(),
+    slug: varchar('slug', { length: 40 }).notNull(),
+    name: varchar('name', { length: 80 }).notNull(),
+    description: varchar('description', { length: 240 }).notNull().default(''),
+    defaultThreadType: forumThreadType('default_thread_type').notNull(),
+    modOnly: boolean('mod_only').notNull().default(false),
+    sortOrder: integer('sort_order').notNull().default(0),
+    createdAt: timestamp('created_at', { withTimezone: true }).notNull().defaultNow(),
+  },
+  (table) => [uniqueIndex('forum_categories_slug_unique').on(table.slug)],
+)
+
+export const forumThreads = pgTable(
+  'forum_threads',
+  {
+    id: uuid('id').defaultRandom().primaryKey(),
+    slug: varchar('slug', { length: 120 }).notNull(),
+    title: varchar('title', { length: 140 }).notNull(),
+    body: text('body').notNull(),
+    excerpt: varchar('excerpt', { length: 240 }).notNull(),
+    categoryId: uuid('category_id')
+      .notNull()
+      .references(() => forumCategories.id, { onDelete: 'restrict' }),
+    threadType: forumThreadType('thread_type').notNull(),
+    authorId: uuid('author_id').references(() => users.id, { onDelete: 'set null' }),
+    componentId: uuid('component_id').references(() => components.id, { onDelete: 'set null' }),
+    tags: varchar('tags', { length: 32 }).array().notNull().default(sql`'{}'::varchar[]`),
+    ideaStatus: forumIdeaStatus('idea_status'),
+    releasedComponentSlug: varchar('released_component_slug', { length: 80 }),
+    acceptedReplyId: uuid('accepted_reply_id'),
+    isLocked: boolean('is_locked').notNull().default(false),
+    isPinned: boolean('is_pinned').notNull().default(false),
+    isDeleted: boolean('is_deleted').notNull().default(false),
+    replyCount: integer('reply_count').notNull().default(0),
+    upvoteCount: integer('upvote_count').notNull().default(0),
+    lastActivityAt: timestamp('last_activity_at', { withTimezone: true }).notNull().defaultNow(),
+    createdAt: timestamp('created_at', { withTimezone: true }).notNull().defaultNow(),
+    updatedAt: timestamp('updated_at', { withTimezone: true }).notNull().defaultNow(),
+  },
+  (table) => [
+    uniqueIndex('forum_threads_slug_unique').on(table.slug),
+    index('forum_threads_category_active_idx').on(
+      table.categoryId,
+      table.isPinned.desc(),
+      table.lastActivityAt.desc(),
+      table.id.desc(),
+    ),
+    index('forum_threads_category_newest_idx').on(
+      table.categoryId,
+      table.isPinned.desc(),
+      table.createdAt.desc(),
+      table.id.desc(),
+    ),
+    index('forum_threads_category_top_idx').on(
+      table.categoryId,
+      table.isPinned.desc(),
+      table.upvoteCount.desc(),
+      table.id.desc(),
+    ),
+    index('forum_threads_component_active_idx').on(
+      table.componentId,
+      table.lastActivityAt.desc(),
+      table.id.desc(),
+    ),
+    check(
+      'forum_threads_idea_status_type_check',
+      sql`${table.ideaStatus} IS NULL OR ${table.threadType} = 'idea'`,
+    ),
+    check(
+      'forum_threads_accepted_reply_type_check',
+      sql`${table.acceptedReplyId} IS NULL OR ${table.threadType} = 'question'`,
+    ),
+    check(
+      'forum_threads_counts_check',
+      sql`${table.replyCount} >= 0 AND ${table.upvoteCount} >= 0`,
+    ),
+    check(
+      'forum_threads_tags_count_check',
+      sql`array_length(${table.tags}, 1) IS NULL OR array_length(${table.tags}, 1) <= 8`,
+    ),
+  ],
+)
+
+export const forumReplies = pgTable(
+  'forum_replies',
+  {
+    id: uuid('id').defaultRandom().primaryKey(),
+    threadId: uuid('thread_id')
+      .notNull()
+      .references(() => forumThreads.id, { onDelete: 'cascade' }),
+    parentReplyId: uuid('parent_reply_id'),
+    authorId: uuid('author_id').references(() => users.id, { onDelete: 'set null' }),
+    body: text('body').notNull(),
+    depth: integer('depth').notNull().default(0),
+    isDeleted: boolean('is_deleted').notNull().default(false),
+    createdAt: timestamp('created_at', { withTimezone: true }).notNull().defaultNow(),
+    updatedAt: timestamp('updated_at', { withTimezone: true }).notNull().defaultNow(),
+  },
+  (table) => [
+    unique('forum_replies_thread_id_id_unique').on(table.threadId, table.id),
+    foreignKey({
+      columns: [table.threadId, table.parentReplyId],
+      foreignColumns: [table.threadId, table.id],
+      name: 'forum_replies_parent_same_thread_fk',
+    }).onDelete('restrict'),
+    index('forum_replies_thread_created_idx').on(table.threadId, table.createdAt, table.id),
+    check('forum_replies_depth_check', sql`${table.depth} >= 0 AND ${table.depth} <= 4`),
+    check('forum_replies_tombstone_body_check', sql`NOT ${table.isDeleted} OR ${table.body} = ''`),
+  ],
+)
+
+export const forumReactions = pgTable(
+  'forum_reactions',
+  {
+    threadId: uuid('thread_id')
+      .notNull()
+      .references(() => forumThreads.id, { onDelete: 'cascade' }),
+    userId: uuid('user_id')
+      .notNull()
+      .references(() => users.id, { onDelete: 'cascade' }),
+    createdAt: timestamp('created_at', { withTimezone: true }).notNull().defaultNow(),
+  },
+  (table) => [primaryKey({ columns: [table.threadId, table.userId] })],
+)
+
+export const chatChannels = pgTable(
+  'chat_channels',
+  {
+    id: uuid('id').defaultRandom().primaryKey(),
+    slug: varchar('slug', { length: 40 }).notNull(),
+    displayName: varchar('display_name', { length: 80 }).notNull(),
+    description: varchar('description', { length: 240 }).notNull().default(''),
+    sortOrder: integer('sort_order').notNull().default(0),
+    isActive: boolean('is_active').notNull().default(true),
+    lastSeq: bigint('last_seq', { mode: 'bigint' }).notNull().default(sql`0`),
+    createdAt: timestamp('created_at', { withTimezone: true }).notNull().defaultNow(),
+  },
+  (table) => [
+    uniqueIndex('chat_channels_slug_unique').on(table.slug),
+    check('chat_channels_last_seq_check', sql`${table.lastSeq} >= 0`),
+  ],
+)
+
+export const chatMessages = pgTable(
+  'chat_messages',
+  {
+    id: uuid('id').defaultRandom().primaryKey(),
+    channelId: uuid('channel_id')
+      .notNull()
+      .references(() => chatChannels.id, { onDelete: 'cascade' }),
+    seq: bigint('seq', { mode: 'bigint' }).notNull(),
+    authorId: uuid('author_id').references(() => users.id, { onDelete: 'set null' }),
+    body: text('body').notNull(),
+    linkedThreadId: uuid('linked_thread_id').references(() => forumThreads.id, {
+      onDelete: 'set null',
+    }),
+    linkedComponentSlug: varchar('linked_component_slug', { length: 80 }),
+    isDeleted: boolean('is_deleted').notNull().default(false),
+    createdAt: timestamp('created_at', { withTimezone: true }).notNull().defaultNow(),
+  },
+  (table) => [
+    uniqueIndex('chat_messages_channel_seq_unique').on(table.channelId, table.seq),
+    check('chat_messages_seq_check', sql`${table.seq} >= 1`),
+    check('chat_messages_tombstone_body_check', sql`NOT ${table.isDeleted} OR ${table.body} = ''`),
+  ],
+)
+
+export const chatReadStates = pgTable(
+  'chat_read_states',
+  {
+    channelId: uuid('channel_id')
+      .notNull()
+      .references(() => chatChannels.id, { onDelete: 'cascade' }),
+    userId: uuid('user_id')
+      .notNull()
+      .references(() => users.id, { onDelete: 'cascade' }),
+    lastReadSeq: bigint('last_read_seq', { mode: 'bigint' }).notNull().default(sql`0`),
+    updatedAt: timestamp('updated_at', { withTimezone: true }).notNull().defaultNow(),
+  },
+  (table) => [
+    primaryKey({ columns: [table.channelId, table.userId] }),
+    check('chat_read_states_last_read_seq_check', sql`${table.lastReadSeq} >= 0`),
+  ],
+)
+
 export type User = typeof users.$inferSelect
 export type NewUser = typeof users.$inferInsert
 export type Component = typeof components.$inferSelect
@@ -312,3 +517,17 @@ export type PersonalAccessToken = typeof personalAccessTokens.$inferSelect
 export type NewPersonalAccessToken = typeof personalAccessTokens.$inferInsert
 export type DeviceAuthorizationCode = typeof deviceAuthorizationCodes.$inferSelect
 export type NewDeviceAuthorizationCode = typeof deviceAuthorizationCodes.$inferInsert
+export type ForumCategory = typeof forumCategories.$inferSelect
+export type NewForumCategory = typeof forumCategories.$inferInsert
+export type ForumThread = typeof forumThreads.$inferSelect
+export type NewForumThread = typeof forumThreads.$inferInsert
+export type ForumReply = typeof forumReplies.$inferSelect
+export type NewForumReply = typeof forumReplies.$inferInsert
+export type ForumReaction = typeof forumReactions.$inferSelect
+export type NewForumReaction = typeof forumReactions.$inferInsert
+export type ChatChannel = typeof chatChannels.$inferSelect
+export type NewChatChannel = typeof chatChannels.$inferInsert
+export type ChatMessage = typeof chatMessages.$inferSelect
+export type NewChatMessage = typeof chatMessages.$inferInsert
+export type ChatReadState = typeof chatReadStates.$inferSelect
+export type NewChatReadState = typeof chatReadStates.$inferInsert
