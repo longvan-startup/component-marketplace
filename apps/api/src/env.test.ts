@@ -125,6 +125,51 @@ describe('parseApiEnv', () => {
     }
   })
 
+  test('STORAGE_MODE defaults to local and requires core S3_* vars when set to s3', () => {
+    expect(parseApiEnv({}).STORAGE_MODE).toBe('local')
+
+    try {
+      parseApiEnv({ STORAGE_MODE: 's3' })
+      expect.unreachable()
+    } catch (error) {
+      expect(error).toBeInstanceOf(ApiConfigError)
+      const message = (error as ApiConfigError).message
+      expect(message).toContain('S3_ENDPOINT')
+      expect(message).toContain('S3_REGION')
+      expect(message).toContain('S3_ACCESS_KEY_ID')
+      expect(message).toContain('S3_SECRET_ACCESS_KEY')
+    }
+
+    const s3Env = parseApiEnv({
+      STORAGE_MODE: 's3',
+      S3_ENDPOINT: 'https://example.r2.cloudflarestorage.com',
+      S3_REGION: 'auto',
+      S3_ACCESS_KEY_ID: 'key-id',
+      S3_SECRET_ACCESS_KEY: 'super-secret-value',
+      S3_FORCE_PATH_STYLE: 'false',
+      S3_BUCKET_MEDIA: 'luva-media',
+      MEDIA_PUBLIC_BASE_URL: 'https://media.luva-ui.dev',
+    })
+    expect(s3Env.STORAGE_MODE).toBe('s3')
+    expect(s3Env.S3_FORCE_PATH_STYLE).toBe(false)
+    expect(s3Env.MEDIA_PUBLIC_BASE_URL).toBe('https://media.luva-ui.dev')
+
+    try {
+      parseApiEnv({
+        STORAGE_MODE: 's3',
+        S3_ENDPOINT: 'https://user:pass@example.r2.cloudflarestorage.com',
+        S3_REGION: 'auto',
+        S3_ACCESS_KEY_ID: 'k',
+        S3_SECRET_ACCESS_KEY: 's',
+      })
+      expect.unreachable()
+    } catch (error) {
+      expect(error).toBeInstanceOf(ApiConfigError)
+      expect((error as ApiConfigError).message).not.toContain('pass')
+      expect((error as ApiConfigError).message).toContain('S3_ENDPOINT')
+    }
+  })
+
   test('production có database thì bắt buộc BETTER_AUTH_SECRET và BETTER_AUTH_URL', () => {
     expect(() =>
       parseApiEnv({
