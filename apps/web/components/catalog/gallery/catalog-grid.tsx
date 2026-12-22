@@ -17,6 +17,7 @@ import { CardBench, GalleryCard } from './catalog-card'
 import {
   deriveCatalogView,
   hiddenOpenItem,
+  initialCatalogLimit,
   slideDirection,
   type TierFilter,
   useCatalogCardMotion,
@@ -24,9 +25,12 @@ import {
 } from './catalog-filter-state'
 import { CatalogFilters } from './catalog-filters'
 import { CatalogHeader, CatalogNotice } from './catalog-header'
+import { CatalogRevealVeil } from './previews/catalog-reveal-veil'
 
 const CAT_ORDER: readonly (CatalogCategory | undefined)[] = [undefined, ...CATEGORIES_IN_ORDER]
 const TIER_ORDER: readonly TierFilter[] = ['all', 'free', 'pro']
+const BATCH_STEP = 8
+const TEASER_COUNT = 4
 
 export function CatalogGrid({
   items,
@@ -59,6 +63,7 @@ export function CatalogGrid({
   const [category, setCategory] = useState<CatalogCategory | undefined>(initialCategory)
   const [tier, setTier] = useState<TierFilter>('all')
   const [openSlug, setOpenSlug] = useState(initialOpen)
+  const [extraShown, setExtraShown] = useState(0)
   const scopeRef = useRef<HTMLDivElement>(null)
   const gridRef = useRef<HTMLUListElement>(null)
   const dirRef = useRef<1 | -1>(1)
@@ -79,18 +84,27 @@ export function CatalogGrid({
   const filterKey = `${category ?? 'all'}|${tier}|${query.trim()}`
   useCatalogCardMotion(scopeRef, gridRef, filterKey, dirRef)
 
+  const visibleLimit = initialCatalogLimit(visibleItems, tier, query, BATCH_STEP) + extraShown
+  const displayedItems = visibleItems.slice(0, visibleLimit)
+  const hiddenItems = visibleItems.slice(visibleLimit)
+  const remainingCount = hiddenItems.length
+  const teaserItems = hiddenItems.slice(0, TEASER_COUNT)
+  const proOnlyVeil = remainingCount > 0 && hiddenItems.every((item) => item.accessTier === 'pro')
+
   const closeBench = () => setOpenSlug(undefined)
-  const hiddenOpen = hiddenOpenItem(liveItems, visibleItems, openSlug)
+  const hiddenOpen = hiddenOpenItem(liveItems, displayedItems, openSlug)
 
   const selectCategory = (next?: CatalogCategory) => {
     dirRef.current = slideDirection(CAT_ORDER, prevCatRef.current, next)
     prevCatRef.current = next
+    setExtraShown(0)
     setCategory(next)
   }
 
   const selectTier = (next: TierFilter) => {
     dirRef.current = slideDirection(TIER_ORDER, prevTierRef.current, next)
     prevTierRef.current = next
+    setExtraShown(0)
     setTier(next)
   }
 
@@ -98,6 +112,7 @@ export function CatalogGrid({
     dirRef.current = -1
     prevCatRef.current = undefined
     prevTierRef.current = 'all'
+    setExtraShown(0)
     setQuery('')
     setCategory(undefined)
     setTier('all')
@@ -140,23 +155,36 @@ export function CatalogGrid({
           onAction={resetAll}
         />
       ) : (
-        <ul
-          ref={gridRef}
-          className="grid min-w-0 grid-cols-1 gap-6 sm:grid-cols-2 lg:grid-cols-3 2xl:grid-cols-4"
-        >
-          {visibleItems.map((item) => (
-            <li key={item.id} className="min-w-0">
-              <GalleryCard
-                item={item}
-                demo={resolveDemo(item.slug)}
-                sourceMode={sourceMode}
-                open={openSlug === item.slug}
-                onOpen={() => setOpenSlug(item.slug)}
-                onClose={closeBench}
-              />
-            </li>
-          ))}
-        </ul>
+        <>
+          <ul
+            ref={gridRef}
+            className="grid min-w-0 grid-cols-1 gap-6 sm:grid-cols-2 lg:grid-cols-3 2xl:grid-cols-4"
+          >
+            {displayedItems.map((item) => (
+              <li key={item.id} className="min-w-0">
+                <GalleryCard
+                  item={item}
+                  demo={resolveDemo(item.slug)}
+                  sourceMode={sourceMode}
+                  open={openSlug === item.slug}
+                  onOpen={() => setOpenSlug(item.slug)}
+                  onClose={closeBench}
+                />
+              </li>
+            ))}
+          </ul>
+          {remainingCount > 0 ? (
+            <CatalogRevealVeil
+              teasers={teaserItems}
+              remaining={remainingCount}
+              stepSize={BATCH_STEP}
+              total={visibleItems.length}
+              proOnly={proOnlyVeil}
+              onLoadMore={() => setExtraShown((n) => n + BATCH_STEP)}
+              onShowAll={() => setExtraShown(visibleItems.length)}
+            />
+          ) : null}
+        </>
       )}
       {hiddenOpen ? (
         <CardBench

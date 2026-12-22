@@ -16,6 +16,9 @@ export interface RateLimiterOptions {
   maxKeys?: number
   rules?: {
     auth?: RateLimitRule
+    deviceCode?: RateLimitRule
+    deviceVerify?: RateLimitRule
+    deviceToken?: RateLimitRule
     registry?: RateLimitRule
     default?: RateLimitRule
   }
@@ -30,6 +33,9 @@ const DEFAULT_MAX_KEYS = 10_000
 
 const DEFAULT_RULES: Required<NonNullable<RateLimiterOptions['rules']>> = {
   auth: { bucket: 'auth', windowMs: 60_000, maxRequests: 30 },
+  deviceCode: { bucket: 'device-code', windowMs: 60_000, maxRequests: 5 },
+  deviceVerify: { bucket: 'device-verify-ip', windowMs: 60_000, maxRequests: 15 },
+  deviceToken: { bucket: 'device-token', windowMs: 60_000, maxRequests: 90 },
   registry: { bucket: 'registry', windowMs: 60_000, maxRequests: 60 },
   default: { bucket: 'default', windowMs: 60_000, maxRequests: 120 },
 }
@@ -48,15 +54,22 @@ function selectRule(
   rules: Required<NonNullable<RateLimiterOptions['rules']>>,
 ): RateLimitRule {
   if (path.startsWith('/api/auth')) return rules.auth
+  if (path === '/device/code' || path === '/api/device/code') return rules.deviceCode
+  if (path === '/device/verify' || path === '/api/device/verify') return rules.deviceVerify
+  if (path === '/device/token' || path === '/api/device/token') return rules.deviceToken
   if (path.startsWith('/registry/') || path.startsWith('/api/registry/')) return rules.registry
   return rules.default
+}
+
+/** Resolves the client IP honoring Express's configured `trust proxy` setting. */
+export function resolveClientIp(req: Request): string {
+  return req.ip || req.socket?.remoteAddress || 'unknown'
 }
 
 function resolveClientKey(req: Request): string {
   const userId = req.authSession?.user.id
   if (userId) return `user:${userId}`
-  const ip = req.ip || req.socket?.remoteAddress || 'unknown'
-  return `ip:${ip}`
+  return `ip:${resolveClientIp(req)}`
 }
 
 /**
@@ -69,6 +82,9 @@ export function createRateLimiter(options: RateLimiterOptions = {}): RequestHand
   const maxKeys = options.maxKeys ?? DEFAULT_MAX_KEYS
   const rules: Required<NonNullable<RateLimiterOptions['rules']>> = {
     auth: options.rules?.auth ?? DEFAULT_RULES.auth,
+    deviceCode: options.rules?.deviceCode ?? DEFAULT_RULES.deviceCode,
+    deviceVerify: options.rules?.deviceVerify ?? DEFAULT_RULES.deviceVerify,
+    deviceToken: options.rules?.deviceToken ?? DEFAULT_RULES.deviceToken,
     registry: options.rules?.registry ?? DEFAULT_RULES.registry,
     default: options.rules?.default ?? DEFAULT_RULES.default,
   }

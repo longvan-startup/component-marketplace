@@ -49,9 +49,9 @@ const vi: Record<string, { summary: string; description: string }> = {
   },
   'rotary-knob': {
     summary:
-      'Núm vặn cơ học nhôm phay có khấc dừng, âm click từng nấc và màn hình LED đo Gain, Filter, Tempo.',
+      'Núm xoay nhôm phay 24 nấc chia, phát âm click nhẹ và màn hình LED đo Gain, Filter, Tempo.',
     description:
-      'Núm xoay kiểu bàn mixer phòng thu với 24 khấc dừng cơ học quanh cung 270 độ. Hỗ trợ xoay vòng quanh núm, lăn chuột, phím mũi tên, ghi nhớ riêng 3 kênh thông số và phát âm khấc nhẹ chân thực.',
+      'Núm xoay kiểu bàn mixer phòng thu với 24 nấc chia quanh cung 270 độ. Hỗ trợ xoay vòng quanh núm, lăn chuột, phím mũi tên, ghi nhớ riêng 3 kênh thông số và phát âm click nhẹ khi xoay.',
   },
   'hold-to-confirm': {
     summary:

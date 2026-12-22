@@ -20,6 +20,8 @@ export function demoFrameSandbox(env: string | undefined = process.env.NODE_ENV)
   return env === 'development' ? 'allow-scripts allow-same-origin' : 'allow-scripts'
 }
 
+export type DemoTheme = 'light' | 'dark'
+
 export type DemoMessage =
   | { source: typeof DEMO_CHANNEL; version: typeof DEMO_PROTOCOL_VERSION; type: 'ready' }
   | {
@@ -34,6 +36,12 @@ export type DemoMessage =
       type: 'autoplay'
       on: boolean
     }
+  | {
+      source: typeof DEMO_CHANNEL
+      version: typeof DEMO_PROTOCOL_VERSION
+      type: 'theme'
+      theme: DemoTheme
+    }
 
 export function createKnobsMessage(values: DemoValues): DemoMessage {
   return { source: DEMO_CHANNEL, version: DEMO_PROTOCOL_VERSION, type: 'knobs', values }
@@ -42,6 +50,11 @@ export function createKnobsMessage(values: DemoValues): DemoMessage {
 /** Asks the demo to play by itself (`on`) or to hand control back. */
 export function createAutoplayMessage(on: boolean): DemoMessage {
   return { source: DEMO_CHANNEL, version: DEMO_PROTOCOL_VERSION, type: 'autoplay', on }
+}
+
+/** Syncs Light or Dark preview stage theme into the sandboxed demo iframe. */
+export function createThemeMessage(theme: DemoTheme): DemoMessage {
+  return { source: DEMO_CHANNEL, version: DEMO_PROTOCOL_VERSION, type: 'theme', theme }
 }
 
 function isDemoValues(value: unknown): value is DemoValues {
@@ -67,6 +80,9 @@ export function parseDemoMessage(data: unknown): DemoMessage | null {
   }
   if (record.type === 'autoplay' && typeof record.on === 'boolean') {
     return createAutoplayMessage(record.on)
+  }
+  if (record.type === 'theme' && (record.theme === 'light' || record.theme === 'dark')) {
+    return createThemeMessage(record.theme)
   }
   return null
 }

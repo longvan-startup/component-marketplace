@@ -44,6 +44,20 @@ import express from 'express'
 import { z } from 'zod'
 import { getAdminStats, listAdminUsers } from './admin/queries'
 import { configuredSocialProviderIds, createAuth } from './auth/config'
+import {
+  createDeviceAuthorization,
+  decideDeviceAuthorization,
+  deviceCodeRequestSchema,
+  deviceTokenRequestSchema,
+  deviceVerifyDecisionRequestSchema,
+  deviceVerifyLookupQuerySchema,
+  exchangeDeviceCodeForToken,
+  lookupPendingDeviceAuthorization,
+} from './auth/device'
+import {
+  createDeviceVerifyAttemptGuard,
+  type DeviceVerifyAttemptGuardOptions,
+} from './auth/device-guard'
 import { requireAuth, requireRole } from './auth/guards'
 import {
   authenticatePersonalAccessToken,
@@ -73,7 +87,11 @@ import {
   incrementComponentInstallCount,
   listComponents,
 } from './catalog/queries'
-import { RegistryReleaseIntegrityError, readVerifiedRegistryRelease } from './catalog/registry'
+import {
+  RegistryReleaseIntegrityError,
+  readRegistryReleaseDependencies,
+  readVerifiedRegistryRelease,
+} from './catalog/registry'
 import { resolveRegistryRoot } from './catalog/registry-root'
 import { parseListRequest, parseRegistryVersionQuery, parseSlugParam } from './catalog/requests'
 import {
@@ -81,6 +99,7 @@ import {
   toShadcnRegistryIndex,
   toShadcnRegistryItem,
 } from './catalog/shadcn-adapter'
+import { createCommunityRouter } from './community/routes'
 import { type ApiEnv, applyDotEnvFile, parseApiEnv, resolveRootDotEnvPath } from './env'
 import { ApiHttpError, errorHandler, notFoundHandler, sendError } from './errors'
 import {
@@ -90,7 +109,7 @@ import {
   hasActiveProSubscription,
   listPlans,
 } from './membership/service'
-import { createRateLimiter, type RateLimiterOptions } from './rate-limit'
+import { createRateLimiter, type RateLimiterOptions, resolveClientIp } from './rate-limit'
 import { getRequestId, REQUEST_ID_HEADER, resolveRequestId } from './request-id'
 
 /** Mount paths computed per call so tests can vary the VERCEL env. */
@@ -115,9 +134,14 @@ export interface ServerOptions {
   registryRoot?: string
   /** Optional rate limiter overrides (used by tests). */
   rateLimit?: RateLimiterOptions
+  /** Optional device verify lockout guard overrides (used by tests). */
+  deviceVerifyGuard?: DeviceVerifyAttemptGuardOptions
+  /** Optional clock override for deterministic tests. */
+  now?: () => Date
 }
 
 export function createServer(options: ServerOptions = {}) {
+  const now = options.now ?? (() => new Date())
   const env = options.env ?? parseApiEnv()
   const registryRoot =
     options.registryRoot ??
@@ -150,6 +174,10 @@ export function createServer(options: ServerOptions = {}) {
 
   // Giảm bề mặt: không quảng cáo stack (x-powered-by).
   app.disable('x-powered-by')
+  // Only trust the configured number of reverse-proxy hops (0/unset ignores X-Forwarded-For).
+  if (env.TRUST_PROXY_HOPS !== undefined && env.TRUST_PROXY_HOPS > 0) {
+    app.set('trust proxy', env.TRUST_PROXY_HOPS)
+  }
 
   /* --- Request ID correlation (issue #307): set early so CORS/404/500 all carry it --- */
   app.use((req, res, next) => {
@@ -186,7 +214,7 @@ export function createServer(options: ServerOptions = {}) {
         return
       }
       res.status(204)
-      res.setHeader('Access-Control-Allow-Methods', 'GET, POST, DELETE, OPTIONS')
+      res.setHeader('Access-Control-Allow-Methods', 'GET, POST, PATCH, DELETE, OPTIONS')
       res.setHeader('Access-Control-Allow-Headers', 'Content-Type, Authorization, X-Request-Id')
       res.setHeader('Access-Control-Max-Age', '600')
       res.end()
@@ -378,13 +406,17 @@ export function createServer(options: ServerOptions = {}) {
     }
 
     try {
-      const verified = await readVerifiedRegistryRelease(
-        registryRoot,
-        row.slug,
+      const [verified, releaseDeps] = await Promise.all([
+        readVerifiedRegistryRelease(registryRoot, row.slug, targetVersion, release.files),
+        readRegistryReleaseDependencies(registryRoot, row.slug, targetVersion),
+      ])
+      return {
+        row,
         targetVersion,
-        release.files,
-      )
-      return { row, targetVersion, verified }
+        verified,
+        dependencies: releaseDeps.dependencies,
+        registryDependencies: releaseDeps.registryDependencies,
+      }
     } catch (error) {
       if (error instanceof RegistryReleaseIntegrityError) {
         throw new ApiHttpError(500, 'REGISTRY_RELEASE_INVALID', 'Component release is invalid')
@@ -470,11 +502,8 @@ export function createServer(options: ServerOptions = {}) {
 
     const slug = parseShadcnSlugJsonParam(rawParam)
     const requestedVersion = parseRegistryVersionQuery(req.query)
-    const { row, targetVersion, verified } = await resolveVerifiedRelease(
-      req,
-      slug,
-      requestedVersion,
-    )
+    const { row, targetVersion, verified, dependencies, registryDependencies } =
+      await resolveVerifiedRelease(req, slug, requestedVersion)
     void incrementComponentInstallCount(requireDb(), row.id)
     res.status(200).json(
       toShadcnRegistryItem({
@@ -482,6 +511,8 @@ export function createServer(options: ServerOptions = {}) {
         name: row.name,
         description: row.description,
         version: targetVersion,
+        dependencies,
+        registryDependencies,
         files: verified.files,
       }),
     )
@@ -683,6 +714,185 @@ export function createServer(options: ServerOptions = {}) {
     }
     res.status(200).json(revokePatResponseSchema.parse({ item }))
   })
+
+  /* --- OAuth 2.0 Device Authorization Flow for CLI Pro (issue #319, #358) -
+   * Follows RFC 8628 semantics using PATs (#318) as issued access tokens.
+   * `/device/token` accepts both `application/x-www-form-urlencoded` (RFC 8628)
+   * and `application/json` (convenience for our first-party CLI).
+   */
+  const verificationBaseUrl = env.CORS_ORIGINS?.[0] ?? env.BETTER_AUTH_URL ?? 'https://luva-ui.dev'
+  const noStoreDeviceHeaders: express.RequestHandler = (_req, res, next) => {
+    res.setHeader('Cache-Control', 'no-store')
+    res.setHeader('Pragma', 'no-cache')
+    next()
+  }
+  const deviceVerifyUserLimiter: express.RequestHandler =
+    env.NODE_ENV !== 'test' || options.rateLimit
+      ? createRateLimiter({
+          now: () => now().getTime(),
+          rules: {
+            default: { bucket: 'device-verify-user', windowMs: 60_000, maxRequests: 10 },
+            deviceVerify: { bucket: 'device-verify-user', windowMs: 60_000, maxRequests: 10 },
+          },
+        })
+      : (_req, _res, next) => next()
+  const deviceVerifyAttemptGuard = createDeviceVerifyAttemptGuard({
+    now: () => now().getTime(),
+    ...options.deviceVerifyGuard,
+  })
+  const sendVerifyLocked = (res: express.Response, retryAfterSeconds: number): void => {
+    res.setHeader('Retry-After', String(retryAfterSeconds))
+    sendError(res, {
+      code: 'RATE_LIMITED',
+      message: 'Too many failed verification attempts, please try again later',
+      status: 429,
+    })
+  }
+  const notFoundDeviceCodeError = () =>
+    new ApiHttpError(404, 'NOT_FOUND', 'Device authorization code not found or expired')
+
+  apiRouter.post('/device/code', noStoreDeviceHeaders, async (req, res) => {
+    const parsed = deviceCodeRequestSchema.safeParse(req.body ?? {})
+    if (!parsed.success) {
+      const details = parsed.error.issues.map((issue) => {
+        const path = issue.path.length > 0 ? issue.path.map(String).join('.') : '(root)'
+        return `${path}: ${issue.message}`
+      })
+      throw new ApiHttpError(422, 'VALIDATION_BODY', 'Invalid request body', details.slice(0, 10))
+    }
+    const response = await createDeviceAuthorization(
+      requireDb(),
+      {
+        clientName: parsed.data.client_name,
+        verificationBaseUrl,
+      },
+      now(),
+    )
+    res.status(200).json(response)
+  })
+
+  apiRouter.get(
+    '/device/verify',
+    noStoreDeviceHeaders,
+    ...membershipGuard,
+    deviceVerifyUserLimiter,
+    async (req, res) => {
+      const session = req.authSession
+      if (!session) throw new ApiHttpError(401, 'UNAUTHENTICATED', 'Authentication is required')
+      const ip = resolveClientIp(req)
+      const lock = deviceVerifyAttemptGuard.checkLocked({ userId: session.user.id, ip })
+      if (lock.locked) {
+        sendVerifyLocked(res, lock.retryAfterSeconds)
+        return
+      }
+
+      const parsed = deviceVerifyLookupQuerySchema.safeParse(req.query)
+      const metadata = parsed.success
+        ? await lookupPendingDeviceAuthorization(requireDb(), parsed.data.user_code, now())
+        : null
+      if (!metadata) {
+        const failed = deviceVerifyAttemptGuard.recordFailure({ userId: session.user.id, ip })
+        if (failed.locked) {
+          sendVerifyLocked(res, failed.retryAfterSeconds)
+          return
+        }
+        throw notFoundDeviceCodeError()
+      }
+      res.status(200).json(metadata)
+    },
+  )
+
+  apiRouter.post(
+    '/device/verify',
+    noStoreDeviceHeaders,
+    ...membershipGuard,
+    deviceVerifyUserLimiter,
+    async (req, res) => {
+      const session = req.authSession
+      if (!session) throw new ApiHttpError(401, 'UNAUTHENTICATED', 'Authentication is required')
+      const ip = resolveClientIp(req)
+      const lock = deviceVerifyAttemptGuard.checkLocked({ userId: session.user.id, ip })
+      if (lock.locked) {
+        sendVerifyLocked(res, lock.retryAfterSeconds)
+        return
+      }
+
+      const rawBody =
+        req.body && typeof req.body === 'object' ? (req.body as Record<string, unknown>) : {}
+      if (rawBody.decision !== 'approve' && rawBody.decision !== 'deny') {
+        throw new ApiHttpError(422, 'VALIDATION_BODY', 'Invalid request body', [
+          'decision: Invalid option: expected one of "approve"|"deny"',
+        ])
+      }
+
+      const parsed = deviceVerifyDecisionRequestSchema.safeParse(rawBody)
+      const decided = parsed.success
+        ? await decideDeviceAuthorization(
+            requireDb(),
+            session.user.id,
+            parsed.data.user_code,
+            parsed.data.decision,
+            now(),
+          )
+        : null
+      if (!decided) {
+        const failed = deviceVerifyAttemptGuard.recordFailure({ userId: session.user.id, ip })
+        if (failed.locked) {
+          sendVerifyLocked(res, failed.retryAfterSeconds)
+          return
+        }
+        throw notFoundDeviceCodeError()
+      }
+      deviceVerifyAttemptGuard.recordSuccess({ userId: session.user.id })
+      res.status(200).json(decided)
+    },
+  )
+
+  apiRouter.post(
+    '/device/token',
+    noStoreDeviceHeaders,
+    express.urlencoded({ extended: false }),
+    async (req, res) => {
+      const parsed = deviceTokenRequestSchema.safeParse(req.body ?? {})
+      if (!parsed.success) {
+        res.status(400).json({
+          error: 'invalid_request',
+          error_description: 'Invalid device token request',
+          code: 'INVALID_REQUEST',
+          message: 'Invalid device token request',
+          status: 400,
+        })
+        return
+      }
+      const result = await exchangeDeviceCodeForToken(requireDb(), parsed.data.device_code, now())
+      if (!result.ok) {
+        res.status(400).json({
+          error: result.error,
+          error_description: result.message,
+          ...(result.interval !== undefined ? { interval: result.interval } : {}),
+          code: result.code,
+          message: result.message,
+          status: 400,
+        })
+        return
+      }
+      res.status(200).json({
+        access_token: result.access_token,
+        token_type: result.token_type,
+        expires_in: result.expires_in,
+      })
+    },
+  )
+
+  apiRouter.use(
+    '/community',
+    createCommunityRouter({
+      requireDb,
+      authGuard: membershipGuard,
+      now,
+      enableRateLimit: env.NODE_ENV !== 'test' || Boolean(options.rateLimit),
+    }),
+  )
 
   for (const mountPath of resolveMountPaths()) {
     app.use(mountPath, apiRouter)

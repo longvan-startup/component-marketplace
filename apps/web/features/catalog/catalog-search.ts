@@ -49,23 +49,15 @@ function matchesInitialSubsequence(words: readonly string[], query: string): boo
   return false
 }
 
-function scoreSingleChar(
-  item: CatalogComponent,
-  q: string,
-  categoryLabels?: CategoryLabelMap,
-): number {
+function scoreSingleChar(item: CatalogComponent, q: string): number {
   const nameNorm = normalizeSearchText(item.name)
-  const slugNorm = normalizeSearchText(item.slug)
-  if (nameNorm.startsWith(q) || slugNorm.startsWith(q)) return 105
+  if (nameNorm.startsWith(q)) return 105
 
   const words = tokenizeWords(item.name)
   if (words.some((word) => word.startsWith(q))) return 90
 
-  const tagStarts = item.tags.some((tag) => normalizeSearchText(tag).startsWith(q))
-  if (tagStarts) return 60
-
-  const catLabel = categoryLabels?.[item.category] ?? item.category
-  if (normalizeSearchText(catLabel).startsWith(q) || item.category.startsWith(q)) return 50
+  const slugNorm = normalizeSearchText(item.slug)
+  if (slugNorm.startsWith(q)) return 85
   return 0
 }
 
@@ -118,7 +110,7 @@ export function scoreCatalogItem(
 ): number {
   const q = normalizeSearchText(query)
   if (!q) return 1
-  if (q.length === 1) return scoreSingleChar(item, q, categoryLabels)
+  if (q.length === 1) return scoreSingleChar(item, q)
   const tokens = tokenizeWords(query)
   if (tokens.length === 0) return 0
   return scoreMultiChar(item, q, tokens, categoryLabels)

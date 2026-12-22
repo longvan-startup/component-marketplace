@@ -3,8 +3,12 @@
 /** Studio modal popup chrome, split preview/code + tuning sidebar, and details footer. */
 import type { MouseEvent, RefObject } from 'react'
 import type { ApiMode, CatalogItem } from '../../../features/catalog/catalog-source'
-import { demoFrameSandbox } from '../../../features/demo/demo-bridge'
-import type { DemoKnob, DemoManifest, DemoValues } from '../../../features/demo/demo-manifest'
+import { type DemoTheme, demoFrameSandbox } from '../../../features/demo/demo-bridge'
+import {
+  type DemoManifest,
+  type DemoValues,
+  localizeKnobs,
+} from '../../../features/demo/demo-manifest'
 import { useLocale, useMessages } from '../../../i18n/client'
 import { localizedDemoSrc } from '../../../i18n/config'
 import { IconButton } from '../../ui/icon-button'
@@ -14,23 +18,30 @@ import { BenchTabs, type BenchView } from '../popup/bench-tabs'
 import { CommunityButton } from '../popup/community-button'
 import { ComponentDetails } from '../popup/component-details'
 import { ShareLinkButton } from '../popup/share-link-button'
+import { StageThemeButton } from '../popup/stage-theme-button'
 import { DemoCodePanel } from './demo-code-panel'
 import { KnobControls } from './knob-controls'
 
-function localizeKnobs(
-  knobs: readonly DemoKnob[],
-  labels: Record<string, string>,
-  options: Record<string, string>,
-): DemoKnob[] {
-  return knobs.map((knob) => {
-    const label = labels[knob.key] ?? knob.label
-    if (knob.type === 'range') return { ...knob, label }
-    return {
-      ...knob,
-      label,
-      options: knob.options.map((opt) => ({ ...opt, label: options[opt.value] ?? opt.label })),
-    }
-  })
+interface DemoBenchContentProps {
+  demo: DemoManifest | null
+  item: CatalogItem
+  sourceMode: ApiMode
+  values: DemoValues
+  view: BenchView
+  onViewChange: (view: BenchView) => void
+  showFrame: boolean
+  dialogRef: RefObject<HTMLDialogElement | null>
+  closeRef: RefObject<HTMLButtonElement | null>
+  frameRef: RefObject<HTMLIFrameElement | null>
+  onChange: (key: string, value: number | string) => void
+  onReset?: () => void
+  isDirty?: boolean
+  stageTheme?: DemoTheme
+  onToggleTheme?: () => void
+  onClose: () => void
+  onBackdropClick: (
+    event: Pick<MouseEvent<HTMLDialogElement>, 'target' | 'currentTarget' | 'clientX' | 'clientY'>,
+  ) => void
 }
 
 export function DemoBenchContent({
@@ -47,27 +58,11 @@ export function DemoBenchContent({
   onChange,
   onReset,
   isDirty = false,
+  stageTheme = 'dark',
+  onToggleTheme,
   onClose,
   onBackdropClick,
-}: {
-  demo: DemoManifest | null
-  item: CatalogItem
-  sourceMode: ApiMode
-  values: DemoValues
-  view: BenchView
-  onViewChange: (view: BenchView) => void
-  showFrame: boolean
-  dialogRef: RefObject<HTMLDialogElement | null>
-  closeRef: RefObject<HTMLButtonElement | null>
-  frameRef: RefObject<HTMLIFrameElement | null>
-  onChange: (key: string, value: number | string) => void
-  onReset?: () => void
-  isDirty?: boolean
-  onClose: () => void
-  onBackdropClick: (
-    event: Pick<MouseEvent<HTMLDialogElement>, 'target' | 'currentTarget' | 'clientX' | 'clientY'>,
-  ) => void
-}) {
+}: DemoBenchContentProps) {
   const messages = useMessages()
   const { frameTitle, none, popup: m, runtime } = messages.demo
   const locale = useLocale()
@@ -117,6 +112,9 @@ export function DemoBenchContent({
             </div>
           ) : null}
           <div className="order-2 flex w-full items-center justify-start gap-2 md:order-3 md:w-auto">
+            {demo && onToggleTheme ? (
+              <StageThemeButton theme={stageTheme} onToggle={onToggleTheme} />
+            ) : null}
             <ShareLinkButton item={item} />
             <CommunityButton item={item} />
           </div>
@@ -133,7 +131,11 @@ export function DemoBenchContent({
               ) : (
                 <section
                   aria-label={m.previewLabel}
-                  className="flex min-h-0 flex-1 flex-col overflow-hidden rounded-2xl border border-white/10 bg-zinc-950 shadow-inner"
+                  className={`flex min-h-0 flex-1 flex-col overflow-hidden rounded-2xl border shadow-inner transition-colors duration-200 ${
+                    stageTheme === 'light'
+                      ? 'border-black/10 bg-[#f3f2ed]'
+                      : 'border-white/10 bg-zinc-950'
+                  }`}
                 >
                   {showFrame ? (
                     <iframe

@@ -65,7 +65,7 @@ export function CraftRuntimeHost({ slug }: { slug: string }) {
   const labels = entry?.labels?.[locale]
 
   return (
-    <main className="grid min-h-screen w-full min-w-0 place-items-center bg-[#09090b] p-2.5 sm:p-6">
+    <main className="grid min-h-screen w-full min-w-0 place-items-center bg-background p-2.5 transition-colors duration-200 sm:p-6">
       <div className={`w-full min-w-0 ${widthClass}`}>
         {Loaded ? (
           <Loaded

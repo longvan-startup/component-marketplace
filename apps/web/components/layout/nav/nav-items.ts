@@ -6,6 +6,7 @@
 export const NAV_LINKS = [
   { href: '/components', key: 'catalog' },
   { href: '/pricing', key: 'pricing' },
+  { href: '/community', key: 'community' },
 ] as const
 
 export const NAV_ACTIONS = {
@@ -15,4 +16,4 @@ export const NAV_ACTIONS = {
 
 /* Planned sections: shown in the navbar, not followable until their route exists.
    Wording for every `key` is in i18n/messages/layout.ts. */
-export const NAV_SOON = [{ key: 'community' }] as const
+export const NAV_SOON: readonly { key: 'community' }[] = []

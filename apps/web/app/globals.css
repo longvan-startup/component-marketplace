@@ -170,3 +170,13 @@ dialog::backdrop {
 html[data-splash="pending"] .app-splash {
   display: flex;
 }
+
+/* Light studio backdrop for all /runtime/* demo frames when DemoBench switches to Light stage. */
+[data-stage-theme="light"] > main,
+[data-stage-theme="light"] > div {
+  background-color: #f3f2ed;
+  color: #18181b;
+  transition:
+    background-color 200ms ease,
+    color 200ms ease;
+}

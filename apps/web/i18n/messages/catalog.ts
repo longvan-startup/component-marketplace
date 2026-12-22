@@ -30,6 +30,13 @@ const vi = {
   author: 'Tác giả',
   category: 'Danh mục',
   loadingList: 'Đang tải danh sách component…',
+  revealTitle: (count: number) => `Còn ${count} component nữa`,
+  revealProTitle: (count: number) => `Còn ${count} component Pro đang ẩn`,
+  revealHint: 'Tải theo từng đợt để trang danh mục luôn mở nhanh và mượt.',
+  revealProHint: 'Xem trước mọi component Pro trong Studio.',
+  loadMore: (count: number) => `Xem thêm (+${count})`,
+  loadMorePro: (count: number) => `Mở xem Pro (+${count})`,
+  showAll: (total: number) => `Hiện tất cả (${total})`,
   componentCopy: {
     'image-accordion': {
       summary: 'Mở rộng ảnh đang chọn để người xem tập trung vào chi tiết trong gallery.',
@@ -119,6 +126,13 @@ const en: typeof vi = {
   author: 'Author',
   category: 'Category',
   loadingList: 'Loading components…',
+  revealTitle: (count: number) => `${count} more components`,
+  revealProTitle: (count: number) => `${count} Pro components below`,
+  revealHint: 'Loaded in small batches so the catalog stays fast and smooth.',
+  revealProHint: 'Reveal and preview Pro components live in Studio.',
+  loadMore: (count: number) => `Load more (+${count})`,
+  loadMorePro: (count: number) => `Reveal Pro (+${count})`,
+  showAll: (total: number) => `Show all (${total})`,
   componentCopy: {
     'image-accordion': {
       summary: 'Expands the active image so visitors focus on details inside a compact gallery.',

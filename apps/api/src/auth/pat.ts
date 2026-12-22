@@ -1,5 +1,10 @@
 import { createHash, randomBytes } from 'node:crypto'
-import { type DatabaseHandle, type PersonalAccessToken, schema } from '@marketplace/db'
+import {
+  type Database,
+  type DatabaseHandle,
+  type PersonalAccessToken,
+  schema,
+} from '@marketplace/db'
 import type { PatItem } from '@marketplace/shared'
 import { and, desc, eq, isNull } from 'drizzle-orm'
 
@@ -39,9 +44,9 @@ function toPatItem(row: PersonalAccessToken): PatItem {
   }
 }
 
-/** Creates a new Personal Access Token, storing only its SHA-256 hash. */
-export async function createPersonalAccessToken(
-  db: DatabaseHandle,
+/** Inserts a new Personal Access Token using a Drizzle database or transaction executor. */
+export async function insertPersonalAccessToken(
+  executor: Pick<Database, 'insert'>,
   userId: string,
   input: { name: string; expiresInDays?: number },
   now: Date,
@@ -54,7 +59,7 @@ export async function createPersonalAccessToken(
       ? new Date(now.getTime() + input.expiresInDays * MS_PER_DAY)
       : null
 
-  const [created] = await db.db
+  const [created] = await executor
     .insert(personalAccessTokens)
     .values({
       userId,
@@ -71,6 +76,16 @@ export async function createPersonalAccessToken(
   }
 
   return { item: toPatItem(created), token: rawToken }
+}
+
+/** Creates a new Personal Access Token, storing only its SHA-256 hash. */
+export async function createPersonalAccessToken(
+  db: DatabaseHandle,
+  userId: string,
+  input: { name: string; expiresInDays?: number },
+  now: Date,
+): Promise<{ item: PatItem; token: string }> {
+  return insertPersonalAccessToken(db.db, userId, input, now)
 }
 
 /** Lists all Personal Access Tokens belonging to a user (newest first). */

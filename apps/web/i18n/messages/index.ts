@@ -10,6 +10,8 @@ import { auth } from './auth'
 import { authForms } from './auth-forms'
 import { catalog } from './catalog'
 import { common } from './common'
+import { community } from './community'
+import { communityChat } from './community/chat'
 import { freeCraftRuntime } from './craft/free-runtime'
 import { proCraftRuntime } from './craft/pro-runtime'
 import { craftRuntime } from './craft/runtime'
@@ -35,6 +37,8 @@ export function messagesFor(locale: Locale) {
     authForms: authForms[locale],
     catalog: catalog[locale],
     common: common[locale],
+    community: community[locale],
+    communityChat: communityChat[locale],
     craft: {
       ...craftRuntime[locale],
       ...proCraftRuntime[locale],

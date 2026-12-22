@@ -34,6 +34,10 @@ const TEXT_FILE_EXTENSIONS = new Set([
 const MAX_FILES = 100
 const MAX_FILE_BYTES = 512 * 1024
 const MAX_TOTAL_BYTES = 2 * 1024 * 1024
+const MAX_MANIFEST_BYTES = 64 * 1024
+const NPM_DEPENDENCY_REGEX =
+  /^(?:@[a-z0-9-~][a-z0-9-._~]*\/)?[a-z0-9-~][a-z0-9-._~]*(?:@(?:latest|next|canary|[0-9a-zA-Z.^~_-]+))?$/
+const REGISTRY_DEPENDENCY_NAME_REGEX = /^(?:@[a-z0-9-]+\/)?[a-z0-9-]+$/
 
 /** A release-ledger path and the SHA-256 digest of its tracked bytes. */
 export interface RegistryReleaseFileRecord {
@@ -52,6 +56,11 @@ export class RegistryReleaseIntegrityError extends Error {
 export interface VerifiedRegistryRelease {
   files: RegistryFile[]
   checksums: Record<string, string>
+}
+
+export interface RegistryReleaseDependencies {
+  dependencies: string[]
+  registryDependencies: string[]
 }
 
 /** Reads only paths listed in the release ledger and verifies raw bytes first.
@@ -183,6 +192,143 @@ export async function readVerifiedRegistryRelease(
   }
 
   return { files, checksums }
+}
+
+/** Reads and validates optional `release.json` dependency metadata for a release.
+ *
+ * Legacy releases without `release.json` return empty lists for backward
+ * compatibility. Invalid manifests, symlinks, or unsafe dependency names throw
+ * `RegistryReleaseIntegrityError`.
+ */
+export async function readRegistryReleaseDependencies(
+  registryRoot: string,
+  slug: string,
+  version: string,
+): Promise<RegistryReleaseDependencies> {
+  if (
+    !catalogSlugSchema.safeParse(slug).success ||
+    !catalogVersionSchema.safeParse(version).success
+  ) {
+    throw new RegistryReleaseIntegrityError()
+  }
+
+  const root = resolve(registryRoot)
+  const releaseDir = resolve(root, slug, version)
+  const manifestPath = resolve(releaseDir, 'release.json')
+  if (!releaseDir.startsWith(`${root}${sep}`) || !manifestPath.startsWith(`${releaseDir}${sep}`)) {
+    throw new RegistryReleaseIntegrityError()
+  }
+
+  let rawJson: string
+  try {
+    const metadata = await lstat(manifestPath)
+    if (metadata.isSymbolicLink() || !metadata.isFile() || metadata.size > MAX_MANIFEST_BYTES) {
+      throw new RegistryReleaseIntegrityError()
+    }
+    const bytes = await readFile(manifestPath)
+    if (bytes.byteLength !== metadata.size) {
+      throw new RegistryReleaseIntegrityError()
+    }
+    rawJson = new TextDecoder('utf-8', { fatal: true }).decode(bytes)
+  } catch (error) {
+    if (error instanceof RegistryReleaseIntegrityError) throw error
+    if ((error as NodeJS.ErrnoException)?.code === 'ENOENT') {
+      return { dependencies: [], registryDependencies: [] }
+    }
+    throw new RegistryReleaseIntegrityError()
+  }
+
+  if (hasDisallowedControlCharacter(rawJson)) {
+    throw new RegistryReleaseIntegrityError()
+  }
+
+  let parsed: unknown
+  try {
+    parsed = JSON.parse(rawJson)
+  } catch {
+    throw new RegistryReleaseIntegrityError()
+  }
+
+  if (!parsed || typeof parsed !== 'object' || Array.isArray(parsed)) {
+    throw new RegistryReleaseIntegrityError()
+  }
+
+  const manifest = parsed as Record<string, unknown>
+  if (manifest.slug !== undefined && manifest.slug !== slug) {
+    throw new RegistryReleaseIntegrityError()
+  }
+  if (manifest.version !== undefined && manifest.version !== version) {
+    throw new RegistryReleaseIntegrityError()
+  }
+
+  return {
+    dependencies: parseValidatedDependencyList(manifest.dependencies, isValidNpmDependency),
+    registryDependencies: parseValidatedDependencyList(
+      manifest.registryDependencies,
+      isValidRegistryDependency,
+    ),
+  }
+}
+
+function parseValidatedDependencyList(
+  raw: unknown,
+  validator: (value: string) => boolean,
+): string[] {
+  if (raw === undefined) return []
+  if (!Array.isArray(raw)) throw new RegistryReleaseIntegrityError()
+  const result: string[] = []
+  const seen = new Set<string>()
+  for (const item of raw) {
+    if (typeof item !== 'string' || !validator(item)) {
+      throw new RegistryReleaseIntegrityError()
+    }
+    if (!seen.has(item)) {
+      seen.add(item)
+      result.push(item)
+    }
+  }
+  return result
+}
+
+/** Validates an npm package specifier against CLI flag / shell injection. */
+export function isValidNpmDependency(value: string): boolean {
+  if (
+    value.length === 0 ||
+    value.length > 256 ||
+    value.startsWith('-') ||
+    value.includes('..') ||
+    hasDisallowedControlCharacter(value) ||
+    /\s/.test(value)
+  ) {
+    return false
+  }
+  return NPM_DEPENDENCY_REGEX.test(value)
+}
+
+/** Validates a shadcn registry dependency name or HTTPS item URL. */
+export function isValidRegistryDependency(value: string): boolean {
+  if (
+    value.length === 0 ||
+    value.length > 512 ||
+    value.startsWith('-') ||
+    value.includes('..') ||
+    hasDisallowedControlCharacter(value) ||
+    /\s/.test(value)
+  ) {
+    return false
+  }
+  if (REGISTRY_DEPENDENCY_NAME_REGEX.test(value)) {
+    return true
+  }
+  if (value.startsWith('https://')) {
+    try {
+      const url = new URL(value)
+      return url.protocol === 'https:' && !url.username && !url.password
+    } catch {
+      return false
+    }
+  }
+  return false
 }
 
 function extensionOf(filename: string): string {

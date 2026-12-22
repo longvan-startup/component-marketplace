@@ -12,7 +12,7 @@ export const WAVE2_DEMOS: DemoManifest[] = [
     knobs: [
       {
         key: 'detents',
-        label: 'Số khấc dừng cơ học',
+        label: 'Số nấc chia vòng xoay',
         type: 'range',
         min: 12,
         max: 36,

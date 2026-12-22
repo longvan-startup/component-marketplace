@@ -21,7 +21,14 @@ describe('catalog search — keywords and first letters', () => {
     expect(pHits[0]?.slug).toBe('paper-fold')
 
     const vHits = searchCatalogItems(MOCK_COMPONENTS, 'v')
-    expect(vHits.slice(0, 2).map((item) => item.slug)).toEqual(['vernier-ruler', 'vinyl-sleeve'])
+    expect(vHits.slice(0, 2).map((item) => item.slug)).toEqual(['vinyl-sleeve', 'vernier-ruler'])
+
+    // Typing "d" must only match names with a word starting with "d", never hidden tags like "dial"/"data"
+    const dHits = searchCatalogItems(MOCK_COMPONENTS, 'd')
+    expect(dHits.some((item) => item.slug === 'vernier-ruler')).toBe(false)
+    expect(dHits.some((item) => item.slug === 'stacked-bars')).toBe(false)
+    expect(dHits.some((item) => item.slug === 'rotary-knob')).toBe(true)
+    expect(dHits.some((item) => item.slug === 'hold-to-confirm')).toBe(true)
   })
 
   test('multi-word initials match components directly', () => {

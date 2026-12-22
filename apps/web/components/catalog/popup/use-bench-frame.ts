@@ -8,6 +8,8 @@ import { type RefObject, useEffect, useRef } from 'react'
 import {
   createAutoplayMessage,
   createKnobsMessage,
+  createThemeMessage,
+  type DemoTheme,
   parseDemoMessage,
 } from '../../../features/demo/demo-bridge'
 import type { DemoValues } from '../../../features/demo/demo-manifest'
@@ -16,8 +18,9 @@ export function useBenchFrame(
   frameRef: RefObject<HTMLIFrameElement | null>,
   values: DemoValues,
   playing: boolean,
+  stageTheme: DemoTheme = 'dark',
 ): void {
-  const latest = useRef({ values, playing })
+  const latest = useRef({ values, playing, stageTheme })
 
   useEffect(() => {
     latest.current.values = values
@@ -34,6 +37,11 @@ export function useBenchFrame(
   }, [frameRef, playing])
 
   useEffect(() => {
+    latest.current.stageTheme = stageTheme
+    frameRef.current?.contentWindow?.postMessage(createThemeMessage(stageTheme), '*')
+  }, [frameRef, stageTheme])
+
+  useEffect(() => {
     /* The demo says "ready" once its script runs; answer with the current
        state so a reopened tab shows the same settings. Only the iframe's own
        window counts as a sender. */
@@ -43,6 +51,7 @@ export function useBenchFrame(
       if (parseDemoMessage(event.data)?.type !== 'ready') return
       frame.postMessage(createKnobsMessage(latest.current.values), '*')
       frame.postMessage(createAutoplayMessage(latest.current.playing), '*')
+      frame.postMessage(createThemeMessage(latest.current.stageTheme), '*')
     }
     window.addEventListener('message', onMessage)
     return () => window.removeEventListener('message', onMessage)
