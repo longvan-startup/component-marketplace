@@ -24,6 +24,11 @@ const vi = {
   },
   autoReply:
     'Tin nhắn của bạn đã được lưu cục bộ ở chế độ xem trước. Khi API WebSocket theo RFC-01 hoàn tất, mọi người trong kênh sẽ nhận tin tức thời!',
+  wsConnected: 'Trực tuyến (WebSocket)',
+  wsConnecting: 'Đang kết nối...',
+  wsReconnecting: 'Đang kết nối lại...',
+  wsOffline: 'Ngoại tuyến',
+  signInToChat: 'Đăng nhập để tham gia trò chuyện trực tiếp trong kênh này.',
 }
 
 type ChatMessages = typeof vi
@@ -51,6 +56,11 @@ const en: ChatMessages = {
   },
   autoReply:
     'Saved locally in preview mode. Once the RFC-01 WebSocket API goes live, everyone in this channel receives messages instantly!',
+  wsConnected: 'Live (WebSocket)',
+  wsConnecting: 'Connecting...',
+  wsReconnecting: 'Reconnecting...',
+  wsOffline: 'Offline',
+  signInToChat: 'Sign in to join the live chat in this channel.',
 }
 
 export const communityChat: Record<Locale, ChatMessages> = { vi, en }

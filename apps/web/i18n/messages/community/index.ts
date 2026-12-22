@@ -1,5 +1,6 @@
 /** Bilingual UI copy for the Community Forum (/community) and thread composer. */
 import type { Locale } from '../../config'
+import { communityHub } from './hub'
 
 const vi = {
   metaTitle: 'Cộng đồng | Luva UI',
@@ -9,6 +10,12 @@ const vi = {
   title: 'Thảo luận & Sáng tạo',
   subtitle: 'Hỏi đáp tích hợp, khoe bản dựng thực tế và bình chọn component tiếp theo.',
   mockBadge: 'Dữ liệu mô phỏng cục bộ (RFC-01)',
+  liveBadge: 'Kết nối máy chủ trực tiếp',
+  signInToInteract: 'Đăng nhập để bình chọn, đăng bài hoặc trả lời.',
+  signInAction: 'Đăng nhập',
+  loadError: 'Không tải được dữ liệu Cộng đồng từ máy chủ. Thử tải lại sau ít giây.',
+  retryAction: 'Thử lại',
+  loading: 'Đang tải...',
   tabForum: 'Diễn đàn',
   tabChat: 'Chat trực tiếp',
   newThread: 'Tạo bài viết',
@@ -25,7 +32,7 @@ const vi = {
   sorts: {
     active: 'Đang sôi nổi',
     newest: 'Mới nhất',
-    top: 'Bình chọn cao',
+    top: 'Nhiều lượt thích',
   },
   ideaStatus: {
     planned: 'Đã lên kế hoạch',
@@ -43,7 +50,7 @@ const vi = {
   filteringComponent: (slug: string) => `Đang lọc theo component: ${slug}`,
   clearFilter: 'Bỏ lọc',
   repliesCount: (n: number) => `${n} phản hồi`,
-  upvoteLabel: (n: number) => `Bình chọn (${n})`,
+  upvoteLabel: (n: number) => `Thích (${n})`,
   emptyTitle: 'Chưa có bài viết phù hợp',
   emptyBody: 'Thử đổi bộ lọc hoặc mở chủ đề đầu tiên cho component bạn quan tâm.',
   backToForum: 'Quay lại Diễn đàn',
@@ -78,6 +85,7 @@ const vi = {
     errorBody: 'Nội dung cần ít nhất 20 ký tự để mọi người hiểu rõ bối cảnh.',
   },
   guestAuthor: 'Bạn (Khách trải nghiệm)',
+  hub: communityHub.vi,
 }
 
 type CommunityMessages = typeof vi
@@ -90,6 +98,12 @@ const en: CommunityMessages = {
   title: 'Discuss & Build',
   subtitle: 'Ask integration questions, share real builds, and upvote the next components.',
   mockBadge: 'Local preview mode (RFC-01)',
+  liveBadge: 'Live API connected',
+  signInToInteract: 'Sign in to upvote, post, or reply.',
+  signInAction: 'Sign in',
+  loadError: 'Could not load Community data from the server. Try again in a moment.',
+  retryAction: 'Retry',
+  loading: 'Loading...',
   tabForum: 'Forum',
   tabChat: 'Live Chat',
   newThread: 'New thread',
@@ -106,7 +120,7 @@ const en: CommunityMessages = {
   sorts: {
     active: 'Active',
     newest: 'Newest',
-    top: 'Top voted',
+    top: 'Most liked',
   },
   ideaStatus: {
     planned: 'Planned',
@@ -124,7 +138,7 @@ const en: CommunityMessages = {
   filteringComponent: (slug: string) => `Filtered by component: ${slug}`,
   clearFilter: 'Clear filter',
   repliesCount: (n: number) => `${n} ${n === 1 ? 'reply' : 'replies'}`,
-  upvoteLabel: (n: number) => `Upvote (${n})`,
+  upvoteLabel: (n: number) => `Like (${n})`,
   emptyTitle: 'No matching threads yet',
   emptyBody: 'Adjust your filters or start the first discussion for this component.',
   backToForum: 'Back to Forum',
@@ -159,6 +173,7 @@ const en: CommunityMessages = {
     errorBody: 'Details need at least 20 characters so others have enough context.',
   },
   guestAuthor: 'You (Preview guest)',
+  hub: communityHub.en,
 }
 
 export const community: Record<Locale, CommunityMessages> = { vi, en }

@@ -1,13 +1,14 @@
 'use client'
 
 /**
- * Thread composer for /community/new. Automatically enforces RFC-01 category ->
- * threadType mapping, optional component slug linking, and minimum character
- * validation before redirecting to the newly created thread.
+ * Thread composer for /community/new. Publishes to `POST /community/threads`
+ * in live mode (showing inline sign-in guidance on 401) or local mock storage.
  */
 import Link from 'next/link'
 import { useRouter } from 'next/navigation'
 import { type FormEvent, useState } from 'react'
+import type { ApiMode } from '../../../features/catalog/catalog-source'
+import { createForumThreadLive, parseTagInput } from '../../../features/community/community-api'
 import {
   addThread,
   loadCommunityState,
@@ -18,72 +19,81 @@ import {
   type ForumCategorySlug,
 } from '../../../features/community/community-types'
 import { useMessages } from '../../../i18n/client'
+import { ApiClientError } from '../../../lib/api-client'
 import { buttonClasses } from '../../ui/button'
+import { ComponentPicker } from '../server/component-picker'
+import { BackToForumLink, CommunityAuthBanner } from './community-auth-banner'
+
+const FIELD =
+  'rounded-xl border border-border/80 bg-card text-sm font-normal text-foreground placeholder:text-muted-foreground focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring'
 
 export function NewThreadClient({
+  sourceMode = 'mock',
   componentOptions,
   initialComponent = '',
+  initialCategory = '',
+  initialBody = '',
 }: {
+  sourceMode?: ApiMode
   componentOptions: readonly { slug: string; name: string }[]
   initialComponent?: string
+  initialCategory?: string
+  initialBody?: string
 }) {
   const m = useMessages().community
   const router = useRouter()
-  const [category, setCategory] = useState<ForumCategorySlug>('help')
+  const validCat = FORUM_CATEGORIES.find((c) => !c.modOnly && c.slug === initialCategory)?.slug
+  const [category, setCategory] = useState<ForumCategorySlug>(validCat ?? 'help')
   const [componentSlug, setComponentSlug] = useState(initialComponent)
   const [title, setTitle] = useState('')
-  const [body, setBody] = useState('')
+  const [body, setBody] = useState(initialBody)
   const [tagsRaw, setTagsRaw] = useState('')
+  const [submitting, setSubmitting] = useState(false)
+  const [authPrompt, setAuthPrompt] = useState(false)
   const [error, setError] = useState<string | null>(null)
 
-  const handleSubmit = (e: FormEvent) => {
+  const handleSubmit = async (e: FormEvent) => {
     e.preventDefault()
-    if (title.trim().length < 8) {
-      setError(m.composer.errorTitle)
-      return
-    }
-    if (body.trim().length < 20) {
-      setError(m.composer.errorBody)
-      return
-    }
+    if (title.trim().length < 8) return setError(m.composer.errorTitle)
+    if (body.trim().length < 20) return setError(m.composer.errorBody)
     setError(null)
-    const current = loadCommunityState()
-    const tags = tagsRaw
-      .split(',')
-      .map((s) => s.trim())
-      .filter(Boolean)
-    const { state: next, thread } = addThread(current, {
-      title,
-      body,
-      categorySlug: category,
-      componentSlug: componentSlug || null,
-      tags,
-      author: { id: '10000000-0000-4000-8000-000000000099', name: m.guestAuthor },
-    })
-    saveCommunityState(next)
-    router.push(`/community/threads/${thread.id}`)
+    setAuthPrompt(false)
+    const tags = parseTagInput(tagsRaw)
+
+    if (sourceMode === 'mock') {
+      const { state: next, thread } = addThread(loadCommunityState(), {
+        title,
+        body,
+        categorySlug: category,
+        componentSlug: componentSlug || null,
+        tags,
+        author: { id: '10000000-0000-4000-8000-000000000099', name: m.guestAuthor },
+      })
+      saveCommunityState(next)
+      return router.push(`/community/threads/${thread.id}`)
+    }
+
+    setSubmitting(true)
+    try {
+      const created = await createForumThreadLive({
+        title: title.trim(),
+        body: body.trim(),
+        categorySlug: category,
+        componentSlug: componentSlug || null,
+        tags,
+      })
+      router.push(`/community/threads/${created.id}`)
+    } catch (err) {
+      if (err instanceof ApiClientError && err.status === 401) setAuthPrompt(true)
+      else setError(err instanceof Error ? err.message : m.loadError)
+    } finally {
+      setSubmitting(false)
+    }
   }
 
   return (
     <div className="mx-auto flex w-full max-w-2xl flex-col gap-6 pb-10">
-      <Link
-        href="/community"
-        className="inline-flex w-fit items-center gap-1.5 text-xs font-medium text-muted-foreground transition-colors hover:text-foreground"
-      >
-        <svg
-          aria-hidden="true"
-          width="14"
-          height="14"
-          viewBox="0 0 24 24"
-          fill="none"
-          stroke="currentColor"
-          strokeWidth="2.2"
-        >
-          <path d="m15 18-6-6 6-6" strokeLinecap="round" strokeLinejoin="round" />
-        </svg>
-        {m.backToForum}
-      </Link>
-
+      <BackToForumLink componentSlug={initialComponent || undefined} />
       <header className="flex flex-col gap-1.5">
         <p className="font-mono text-[11px] font-medium uppercase tracking-[0.22em] text-primary">
           {m.composer.eyebrow}
@@ -91,8 +101,9 @@ export function NewThreadClient({
         <h1 className="text-3xl font-bold tracking-tight text-foreground">{m.composer.title}</h1>
         <p className="text-sm text-muted-foreground">{m.composer.subtitle}</p>
       </header>
+      {authPrompt ? <CommunityAuthBanner /> : null}
 
-      <form onSubmit={handleSubmit} className="flex flex-col gap-5">
+      <form onSubmit={(e) => void handleSubmit(e)} className="flex flex-col gap-5">
         <fieldset className="flex flex-col gap-2">
           <legend className="text-xs font-semibold text-foreground">
             {m.composer.categoryLabel}
@@ -116,21 +127,14 @@ export function NewThreadClient({
           </div>
         </fieldset>
 
-        <label className="flex flex-col gap-1.5 text-xs font-semibold text-foreground">
-          {m.composer.componentLabel}
-          <select
+        <div className="flex flex-col gap-1.5 text-xs font-semibold text-foreground">
+          <span>{m.composer.componentLabel}</span>
+          <ComponentPicker
+            options={componentOptions}
             value={componentSlug}
-            onChange={(e) => setComponentSlug(e.target.value)}
-            className="h-10 rounded-xl border border-border/80 bg-card px-3 text-sm font-normal text-foreground focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring"
-          >
-            <option value="">{m.composer.componentNone}</option>
-            {componentOptions.map((item) => (
-              <option key={item.slug} value={item.slug}>
-                {item.name} ({item.slug})
-              </option>
-            ))}
-          </select>
-        </label>
+            onChange={setComponentSlug}
+          />
+        </div>
 
         <label className="flex flex-col gap-1.5 text-xs font-semibold text-foreground">
           {m.composer.titleLabel}
@@ -140,7 +144,7 @@ export function NewThreadClient({
             value={title}
             onChange={(e) => setTitle(e.target.value)}
             placeholder={m.composer.titlePlaceholder}
-            className="h-11 rounded-xl border border-border/80 bg-card px-3.5 text-sm font-normal text-foreground placeholder:text-muted-foreground focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring"
+            className={`h-11 px-3.5 ${FIELD}`}
           />
         </label>
 
@@ -151,7 +155,7 @@ export function NewThreadClient({
             value={body}
             onChange={(e) => setBody(e.target.value)}
             placeholder={m.composer.bodyPlaceholder}
-            className="resize-y rounded-xl border border-border/80 bg-card p-3.5 text-sm font-normal leading-6 text-foreground placeholder:text-muted-foreground focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring"
+            className={`resize-y p-3.5 leading-6 ${FIELD}`}
           />
         </label>
 
@@ -162,7 +166,7 @@ export function NewThreadClient({
             value={tagsRaw}
             onChange={(e) => setTagsRaw(e.target.value)}
             placeholder={m.composer.tagsPlaceholder}
-            className="h-10 rounded-xl border border-border/80 bg-card px-3.5 font-mono text-xs font-normal text-foreground placeholder:text-muted-foreground focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring"
+            className={`h-10 px-3.5 font-mono text-xs ${FIELD}`}
           />
         </label>
 
@@ -176,7 +180,11 @@ export function NewThreadClient({
           <Link href="/community" className={buttonClasses({ variant: 'secondary', size: 'sm' })}>
             {m.cancelReply}
           </Link>
-          <button type="submit" className={buttonClasses({ variant: 'primary', size: 'sm' })}>
+          <button
+            type="submit"
+            disabled={submitting}
+            className={buttonClasses({ variant: 'primary', size: 'sm' })}
+          >
             {m.composer.submit}
           </button>
         </div>
