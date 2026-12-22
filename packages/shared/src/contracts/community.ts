@@ -11,7 +11,7 @@ import { pageNumberSchema, pageSizeNumberSchema } from './common'
 
 export const FORUM_LIMITS = {
   maxReplyDepth: 4,
-  maxThreadTitleLength: 140,
+  maxThreadTitleLength: 160,
   maxThreadBodyLength: 10_000,
   maxReplyBodyLength: 4_000,
   maxThreadTags: 8,
@@ -50,7 +50,7 @@ export const publicAuthorBadgeSchema = z.enum(['core', 'pro'])
 /** Public author representation; never includes `email` or internal `role`. */
 export const publicAuthorSchema = z.object({
   id: z.uuid(),
-  name: z.string().min(1).max(80),
+  name: z.string().min(1).max(100),
   image: z.union([z.url(), z.null()]).optional(),
   badge: publicAuthorBadgeSchema.optional(),
 })

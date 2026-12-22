@@ -127,6 +127,13 @@
       "when": 1797907421436,
       "tag": "0017_community_chat_seed",
       "breakpoints": true
+    },
+    {
+      "idx": 18,
+      "version": "7",
+      "when": 1797911300821,
+      "tag": "0018_messy_killmonger",
+      "breakpoints": true
     }
   ]
 }
