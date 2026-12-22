@@ -19,21 +19,18 @@ export { appendChatMessage, listChatChannels, messagesForChannel } from './commu
 
 export const MAX_REPLY_DEPTH = 4
 const STORAGE_KEY = 'luva-community-mock-v1'
-
 export interface CommunityState {
   threads: ThreadDetail[]
   replies: ForumReply[]
   messages: ChatMessage[]
   upvotedIds: string[]
 }
-
 export interface ThreadQuery {
   category?: ForumCategorySlug | 'all'
   componentSlug?: string
   q?: string
   sort?: ForumSort
 }
-
 export function createInitialCommunityState(): CommunityState {
   return {
     threads: SEED_THREADS.map((t) => ({ ...t, tags: [...t.tags] })),
@@ -42,7 +39,6 @@ export function createInitialCommunityState(): CommunityState {
     upvotedIds: [],
   }
 }
-
 export function loadCommunityState(): CommunityState {
   if (typeof window === 'undefined') return createInitialCommunityState()
   try {
@@ -52,9 +48,13 @@ export function loadCommunityState(): CommunityState {
     if (!Array.isArray(parsed.threads) || !Array.isArray(parsed.replies)) {
       return createInitialCommunityState()
     }
+    const replies = parsed.replies
     return {
-      threads: parsed.threads,
-      replies: parsed.replies,
+      threads: parsed.threads.map((t) => ({
+        ...t,
+        replyCount: replies.filter((r) => r.threadId === t.id && !r.isDeleted).length,
+      })),
+      replies,
       messages: Array.isArray(parsed.messages) ? parsed.messages : [...SEED_MESSAGES],
       upvotedIds: Array.isArray(parsed.upvotedIds) ? parsed.upvotedIds : [],
     }

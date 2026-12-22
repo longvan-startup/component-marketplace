@@ -1,5 +1,7 @@
 import type { Metadata } from 'next'
 import { ThreadDetailClient } from '@/components/community/forum/thread-detail-client'
+import { resolveApiMode } from '@/features/catalog/catalog-source'
+import { fetchForumThreadDetail } from '@/features/community/community-api'
 import { getMessages } from '@/i18n/server'
 
 export async function generateMetadata(): Promise<Metadata> {
@@ -13,5 +15,18 @@ export default async function CommunityThreadPage({
   params: Promise<{ threadId: string }>
 }) {
   const { threadId } = await params
-  return <ThreadDetailClient threadId={threadId} />
+  const sourceMode = resolveApiMode()
+  const detail =
+    sourceMode === 'live'
+      ? await fetchForumThreadDetail(threadId, { runtime: 'server' }).catch(() => undefined)
+      : undefined
+
+  return (
+    <ThreadDetailClient
+      threadId={threadId}
+      sourceMode={sourceMode}
+      initialThread={detail === undefined ? undefined : (detail?.thread ?? null)}
+      initialReplies={detail?.replies}
+    />
+  )
 }

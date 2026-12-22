@@ -1,165 +1,138 @@
 'use client'
 
-/**
- * Thread detail reading view with upvote toggle, nested reply tree (depth <= 4),
- * accepted-answer toggling for Q&A threads, and live reply composer.
- */
+/** Thread detail reading UI wired to `useThreadDetail` (Reddit-style inline & standalone). */
 import Link from 'next/link'
-import { type FormEvent, useEffect, useMemo, useState } from 'react'
-import {
-  addReply,
-  type CommunityState,
-  createInitialCommunityState,
-  loadCommunityState,
-  saveCommunityState,
-  setAcceptedReply,
-  toggleThreadUpvote,
-} from '../../../features/community/community-store'
-import type { ForumReply } from '../../../features/community/community-types'
+import { type FormEvent, useMemo, useState } from 'react'
+import type { ApiMode } from '../../../features/catalog/catalog-source'
+import type { ForumReply, ThreadDetail } from '../../../features/community/community-types'
+import { useThreadDetail } from '../../../features/community/use-thread-detail'
 import { useMessages } from '../../../i18n/client'
 import { buttonClasses } from '../../ui/button'
+import { BackToForumLink, CommunityAuthBanner } from './community-auth-banner'
+import { ReplyComposer } from './reply-composer'
 import { ReplyItem } from './reply-item'
 import { ThreadArticle } from './thread-article'
 
-export function ThreadDetailClient({ threadId }: { threadId: string }) {
+export function ThreadDetailClient({
+  threadId,
+  sourceMode = 'mock',
+  initialThread,
+  initialReplies,
+  isJoined,
+  onToggleJoin,
+  onOpenCommunity,
+  onBack,
+}: {
+  threadId: string
+  sourceMode?: ApiMode
+  initialThread?: ThreadDetail | null
+  initialReplies?: readonly ForumReply[]
+  isJoined?: (slug: string) => boolean
+  onToggleJoin?: (slug: string) => void
+  onOpenCommunity?: (slug: string) => void
+  onBack?: () => void
+}) {
   const m = useMessages().community
-  const [state, setState] = useState<CommunityState>(() => createInitialCommunityState())
   const [replyBody, setReplyBody] = useState('')
   const [replyTarget, setReplyTarget] = useState<ForumReply | null>(null)
+  const detail = useThreadDetail({
+    threadId,
+    sourceMode,
+    initialThread,
+    initialReplies,
+    guestAuthorName: m.guestAuthor,
+    loadErrorLabel: m.loadError,
+  })
 
-  useEffect(() => {
-    setState(loadCommunityState())
-  }, [])
-
-  const thread = useMemo(
-    () => state.threads.find((t) => t.id === threadId || t.slug === threadId) ?? null,
-    [state.threads, threadId],
+  const rootReplies = useMemo(
+    () => detail.replies.filter((r) => !r.parentReplyId),
+    [detail.replies],
   )
-  const replies = useMemo(
-    () => (thread ? state.replies.filter((r) => r.threadId === thread.id) : []),
-    [state.replies, thread],
-  )
-  const rootReplies = useMemo(() => replies.filter((r) => !r.parentReplyId), [replies])
 
-  if (!thread) {
+  if (detail.loading) {
+    return <p className="py-12 text-center text-sm text-muted-foreground">{m.loading}</p>
+  }
+
+  if (!detail.thread) {
     return (
-      <div className="flex flex-col items-start gap-4 py-12">
-        <p className="text-lg font-semibold text-foreground">{m.threadNotFound}</p>
-        <Link href="/community" className={buttonClasses({ variant: 'secondary', size: 'sm' })}>
-          {m.backToForum}
-        </Link>
+      <div className="flex flex-col items-start gap-4 p-6">
+        <p className="text-base font-semibold text-foreground">
+          {detail.errorText ?? m.threadNotFound}
+        </p>
+        {onBack ? (
+          <button
+            type="button"
+            onClick={onBack}
+            className={buttonClasses({ variant: 'secondary', size: 'sm' })}
+          >
+            {m.hub.backToList}
+          </button>
+        ) : (
+          <Link href="/community" className={buttonClasses({ variant: 'secondary', size: 'sm' })}>
+            {m.backToForum}
+          </Link>
+        )}
       </div>
     )
   }
 
-  const handleUpvote = () => {
-    setState((prev) => {
-      const next = toggleThreadUpvote(prev, thread.id)
-      saveCommunityState(next)
-      return next
-    })
-  }
-
-  const handleToggleAccepted = (replyId: string) => {
-    setState((prev) => {
-      const next = setAcceptedReply(prev, thread.id, replyId)
-      saveCommunityState(next)
-      return next
-    })
-  }
-
-  const handleSubmit = (e: FormEvent) => {
+  const handleSubmit = async (e: FormEvent) => {
     e.preventDefault()
-    if (!replyBody.trim()) return
-    setState((prev) => {
-      const { state: next } = addReply(prev, {
-        threadId: thread.id,
-        parentReplyId: replyTarget?.id ?? null,
-        body: replyBody,
-        author: { id: '10000000-0000-4000-8000-000000000099', name: m.guestAuthor },
-      })
-      saveCommunityState(next)
-      return next
-    })
-    setReplyBody('')
-    setReplyTarget(null)
+    if (await detail.postReply(replyBody, replyTarget?.id ?? null)) {
+      setReplyBody('')
+      setReplyTarget(null)
+    }
   }
+
+  const slug = detail.thread.componentSlug
+  const joined = slug && isJoined ? isJoined(slug) : false
 
   return (
-    <div className="mx-auto flex w-full max-w-3xl flex-col gap-6 pb-10">
-      <Link
-        href="/community"
-        className="inline-flex w-fit items-center gap-1.5 text-xs font-medium text-muted-foreground transition-colors hover:text-foreground"
-      >
-        <svg
-          aria-hidden="true"
-          width="14"
-          height="14"
-          viewBox="0 0 24 24"
-          fill="none"
-          stroke="currentColor"
-          strokeWidth="2.2"
-        >
-          <path d="m15 18-6-6 6-6" strokeLinecap="round" strokeLinejoin="round" />
-        </svg>
-        {m.backToForum}
-      </Link>
+    <div
+      className={`mx-auto flex w-full flex-col gap-5 ${onBack ? 'max-w-3xl p-4 sm:p-6' : 'max-w-3xl pb-10'}`}
+    >
+      {onBack ? null : <BackToForumLink componentSlug={slug ?? undefined} />}
+      {detail.authPrompt ? <CommunityAuthBanner /> : null}
+      {detail.errorText ? (
+        <p role="alert" className="text-xs font-medium text-rose-500">
+          {detail.errorText}
+        </p>
+      ) : null}
 
       <ThreadArticle
-        thread={thread}
-        upvoted={state.upvotedIds.includes(thread.id)}
-        onUpvote={handleUpvote}
+        thread={detail.thread}
+        replyCount={detail.replies.filter((r) => !r.isDeleted).length}
+        upvoted={detail.upvoted}
+        joined={joined}
+        onUpvote={() => void detail.toggleUpvote()}
+        onToggleJoin={onToggleJoin}
+        onOpenCommunity={onOpenCommunity}
+        onBack={onBack}
       />
 
-      <section aria-label={m.repliesCount(replies.length)} className="flex flex-col gap-2">
-        <h2 className="font-mono text-[11px] font-medium uppercase tracking-[0.2em] text-primary">
-          {m.repliesCount(replies.length)}
-        </h2>
+      <ReplyComposer
+        value={replyBody}
+        replyTarget={replyTarget}
+        onChange={setReplyBody}
+        onCancelReply={() => setReplyTarget(null)}
+        onSubmit={(e) => void handleSubmit(e)}
+      />
+
+      <section aria-label={m.repliesCount(detail.replies.length)} className="flex flex-col gap-2">
         <div className="divide-y divide-border/70">
           {rootReplies.map((reply) => (
             <ReplyItem
               key={reply.id}
               reply={reply}
-              allReplies={replies}
-              isQuestion={thread.threadType === 'question'}
-              acceptedReplyId={thread.acceptedReplyId}
+              allReplies={detail.replies}
+              isQuestion={detail.thread?.threadType === 'question'}
+              acceptedReplyId={detail.thread?.acceptedReplyId}
               onReply={setReplyTarget}
-              onToggleAccepted={handleToggleAccepted}
+              onToggleAccepted={(id) => void detail.toggleAccepted(id)}
             />
           ))}
         </div>
       </section>
-
-      <form
-        onSubmit={handleSubmit}
-        className="flex flex-col gap-3 rounded-2xl border border-border/80 bg-card p-4"
-      >
-        {replyTarget ? (
-          <div className="flex items-center justify-between rounded-lg bg-muted/60 px-3 py-1.5 text-xs text-muted-foreground">
-            <span>{m.replyingTo(replyTarget.author?.name ?? m.deletedAuthor)}</span>
-            <button
-              type="button"
-              onClick={() => setReplyTarget(null)}
-              className="cursor-pointer font-medium text-primary hover:underline"
-            >
-              {m.cancelReply}
-            </button>
-          </div>
-        ) : null}
-        <textarea
-          rows={3}
-          value={replyBody}
-          onChange={(e) => setReplyBody(e.target.value)}
-          placeholder={m.replyPlaceholder}
-          aria-label={m.replyPlaceholder}
-          className="w-full resize-y rounded-xl border border-border/80 bg-background p-3 text-sm text-foreground placeholder:text-muted-foreground focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring"
-        />
-        <div className="flex justify-end">
-          <button type="submit" className={buttonClasses({ variant: 'primary', size: 'sm' })}>
-            {m.postReply}
-          </button>
-        </div>
-      </form>
     </div>
   )
 }

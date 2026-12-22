@@ -3,11 +3,15 @@
  */
 import type { ThreadDetail } from '../features/community/community-types'
 import { COMMUNITY_AUTHORS } from './community-chat'
+import { SEED_REPLIES } from './community-replies'
 
 export const AUTHORS = COMMUNITY_AUTHORS
-export { SEED_REPLIES } from './community-replies'
+export { SEED_REPLIES }
 
-export const SEED_THREADS: readonly ThreadDetail[] = [
+const countReplies = (threadId: string) =>
+  SEED_REPLIES.filter((r) => r.threadId === threadId && !r.isDeleted).length
+
+const RAW_SEED_THREADS: readonly ThreadDetail[] = [
   {
     id: '20000000-0000-4000-8000-000000000001',
     slug: 'luva-ui-community-welcome',
@@ -137,3 +141,8 @@ export const SEED_THREADS: readonly ThreadDetail[] = [
     updatedAt: '2026-12-19T18:00:00Z',
   },
 ]
+
+export const SEED_THREADS: readonly ThreadDetail[] = RAW_SEED_THREADS.map((thread) => ({
+  ...thread,
+  replyCount: countReplies(thread.id),
+}))
