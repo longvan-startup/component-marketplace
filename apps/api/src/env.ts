@@ -147,6 +147,46 @@ const envConfigSchema = z
     DB_POOL_IDLE_TIMEOUT: optionalBoundedInt('DB_POOL_IDLE_TIMEOUT', 1, 600),
     /** Trusted reverse-proxy hops (0..5). Unset or 0 disables Express trust proxy. */
     TRUST_PROXY_HOPS: optionalBoundedInt('TRUST_PROXY_HOPS', 0, 5),
+    /** Object storage backend: `local` (default) or S3-compatible (`s3`: R2 / RustFS / AWS S3). */
+    STORAGE_MODE: z.enum(['local', 's3']).default('local'),
+    S3_ENDPOINT: optionalConfigValue.refine(
+      (url) => {
+        if (url === undefined) return true
+        try {
+          const parsed = new URL(url)
+          return (
+            (parsed.protocol === 'http:' || parsed.protocol === 'https:') &&
+            !parsed.username &&
+            !parsed.password
+          )
+        } catch {
+          return false
+        }
+      },
+      { message: 'S3_ENDPOINT must be an http(s) URL without credentials' },
+    ),
+    S3_REGION: optionalConfigValue,
+    S3_ACCESS_KEY_ID: optionalConfigValue,
+    S3_SECRET_ACCESS_KEY: optionalConfigValue,
+    S3_FORCE_PATH_STYLE: z
+      .string()
+      .optional()
+      .transform((raw) => raw === 'true' || raw === '1'),
+    S3_BUCKET_MEDIA: optionalConfigValue,
+    S3_BUCKET_REGISTRY_PUBLIC: optionalConfigValue,
+    S3_BUCKET_REGISTRY_PRIVATE: optionalConfigValue,
+    MEDIA_PUBLIC_BASE_URL: optionalConfigValue.refine(
+      (url) => {
+        if (url === undefined) return true
+        try {
+          const parsed = new URL(url)
+          return parsed.protocol === 'https:' && !parsed.username && !parsed.password
+        } catch {
+          return false
+        }
+      },
+      { message: 'MEDIA_PUBLIC_BASE_URL must be an https URL without credentials' },
+    ),
   })
   .superRefine((env, ctx) => {
     if (Boolean(env.RESEND_API_KEY) !== Boolean(env.AUTH_EMAIL_FROM)) {
@@ -170,6 +210,24 @@ const envConfigSchema = z
       'GITHUB_CLIENT_ID',
       'GITHUB_CLIENT_SECRET',
     )
+
+    if (env.STORAGE_MODE === 's3') {
+      const requiredS3Vars: Array<[keyof typeof env, string]> = [
+        ['S3_ENDPOINT', 'S3_ENDPOINT'],
+        ['S3_REGION', 'S3_REGION'],
+        ['S3_ACCESS_KEY_ID', 'S3_ACCESS_KEY_ID'],
+        ['S3_SECRET_ACCESS_KEY', 'S3_SECRET_ACCESS_KEY'],
+      ]
+      for (const [key, name] of requiredS3Vars) {
+        if (!env[key]) {
+          ctx.addIssue({
+            code: 'custom',
+            path: [name],
+            message: `${name} is required when STORAGE_MODE=s3`,
+          })
+        }
+      }
+    }
 
     if (env.NODE_ENV === 'production' && env.DATABASE_URL) {
       if (!env.BETTER_AUTH_SECRET) {
