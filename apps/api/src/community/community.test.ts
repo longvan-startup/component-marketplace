@@ -112,7 +112,7 @@ describeIntegration(
 
       const user = await registerVerifiedUser(baseUrl, createdEmails)
       userCookie = user.cookie
-      userId = user.user.id
+      userId = user.payload.user.id
 
       const other = await registerVerifiedUser(baseUrl, createdEmails)
       otherCookie = other.cookie
@@ -122,7 +122,7 @@ describeIntegration(
       await dbHandle.db
         .update(schema.users)
         .set({ role: 'admin' })
-        .where(eq(schema.users.id, admin.user.id))
+        .where(eq(schema.users.id, admin.payload.user.id))
     })
 
     afterAll(async () => {
