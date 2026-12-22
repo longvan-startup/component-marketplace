@@ -99,6 +99,9 @@ import {
   toShadcnRegistryIndex,
   toShadcnRegistryItem,
 } from './catalog/shadcn-adapter'
+import { createChatHub } from './chat/hub'
+import { createChatRouter } from './chat/routes'
+import { attachChatWebSocket } from './chat/ws'
 import { createCommunityRouter } from './community/routes'
 import { type ApiEnv, applyDotEnvFile, parseApiEnv, resolveRootDotEnvPath } from './env'
 import { ApiHttpError, errorHandler, notFoundHandler, sendError } from './errors'
@@ -884,6 +887,19 @@ export function createServer(options: ServerOptions = {}) {
     },
   )
 
+  const chatHub = createChatHub()
+  apiRouter.use(
+    '/chat',
+    createChatRouter({
+      requireDb,
+      auth,
+      authGuard: membershipGuard,
+      hub: chatHub,
+      now,
+      enableRateLimit: env.NODE_ENV !== 'test' || Boolean(options.rateLimit),
+    }),
+  )
+
   apiRouter.use(
     '/community',
     createCommunityRouter({
@@ -904,8 +920,23 @@ export function createServer(options: ServerOptions = {}) {
 
   return {
     app,
+    chatHub,
+    attachChatWebSocket: (server: Parameters<typeof attachChatWebSocket>[0]) =>
+      attachChatWebSocket(server, {
+        hub: chatHub,
+        getDb: () => dbHandle,
+        allowedOrigins,
+      }),
     /** Dùng bởi import.meta.main + tests; trả http.Server để shutdown(). */
-    listen: () => app.listen(env.PORT),
+    listen: () => {
+      const server = app.listen(env.PORT)
+      attachChatWebSocket(server, {
+        hub: chatHub,
+        getDb: () => dbHandle,
+        allowedOrigins,
+      })
+      return server
+    },
     dbHandle,
     auth,
     env,
