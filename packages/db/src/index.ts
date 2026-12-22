@@ -9,10 +9,24 @@ import postgres from 'postgres'
 import * as schema from './schema'
 
 export type {
+  ChatChannel,
+  ChatMessage,
+  ChatReadState,
   Component,
   DeviceAuthorizationCode,
+  ForumCategory,
+  ForumReaction,
+  ForumReply,
+  ForumThread,
+  NewChatChannel,
+  NewChatMessage,
+  NewChatReadState,
   NewComponent,
   NewDeviceAuthorizationCode,
+  NewForumCategory,
+  NewForumReaction,
+  NewForumReply,
+  NewForumThread,
   NewPersonalAccessToken,
   NewSubscription,
   NewUser,
@@ -93,5 +107,5 @@ export function createDb(url: string, clientOptions?: { connectTimeout?: number 
 export const EXPECTED_MIGRATION_WHENS: readonly number[] = [
   1792578271271, 1792638551732, 1793332563070, 1793849860724, 1793864599338, 1793972231715,
   1794406187860, 1795354558923, 1796005608412, 1796005765929, 1796550728699, 1797236926072,
-  1797844483231,
+  1797844483231, 1797907414046, 1797907421436,
 ]

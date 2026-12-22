@@ -33,6 +33,8 @@ const EXPECTED_MIGRATION_WHENS: ReadonlyArray<{ tag: string; when: number }> = [
   { tag: '0013_free_demos_1_1_seed', when: 1797158644955 },
   { tag: '0014_robust_karma', when: 1797236926072 },
   { tag: '0015_steady_spencer_smythe', when: 1797844483231 },
+  { tag: '0016_dazzling_klaw', when: 1797907414046 },
+  { tag: '0017_community_chat_seed', when: 1797907421436 },
 ]
 
 describe('drizzle migration journal', () => {
