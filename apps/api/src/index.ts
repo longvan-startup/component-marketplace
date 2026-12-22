@@ -99,6 +99,7 @@ import {
   toShadcnRegistryIndex,
   toShadcnRegistryItem,
 } from './catalog/shadcn-adapter'
+import { createCommunityRouter } from './community/routes'
 import { type ApiEnv, applyDotEnvFile, parseApiEnv, resolveRootDotEnvPath } from './env'
 import { ApiHttpError, errorHandler, notFoundHandler, sendError } from './errors'
 import {
@@ -213,7 +214,7 @@ export function createServer(options: ServerOptions = {}) {
         return
       }
       res.status(204)
-      res.setHeader('Access-Control-Allow-Methods', 'GET, POST, DELETE, OPTIONS')
+      res.setHeader('Access-Control-Allow-Methods', 'GET, POST, PATCH, DELETE, OPTIONS')
       res.setHeader('Access-Control-Allow-Headers', 'Content-Type, Authorization, X-Request-Id')
       res.setHeader('Access-Control-Max-Age', '600')
       res.end()
@@ -881,6 +882,16 @@ export function createServer(options: ServerOptions = {}) {
         expires_in: result.expires_in,
       })
     },
+  )
+
+  apiRouter.use(
+    '/community',
+    createCommunityRouter({
+      requireDb,
+      authGuard: membershipGuard,
+      now,
+      enableRateLimit: env.NODE_ENV !== 'test' || Boolean(options.rateLimit),
+    }),
   )
 
   for (const mountPath of resolveMountPaths()) {

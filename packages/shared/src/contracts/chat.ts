@@ -39,6 +39,7 @@ export const chatMessageSchema = z.object({
   seq: chatSeqSchema,
   author: publicAuthorSchema.nullable(),
   body: z.string().max(CHAT_LIMITS.maxMessageBodyLength),
+  clientMessageId: z.string().min(1).max(64).nullable().optional(),
   linkedThreadId: z.uuid().nullable().optional(),
   linkedComponentSlug: catalogSlugSchema.nullable().optional(),
   createdAt: z.iso.datetime(),
@@ -69,6 +70,8 @@ export const chatMessageListQuerySchema = z
 
 export const createChatMessageSchema = z.object({
   body: z.string().trim().min(1).max(CHAT_LIMITS.maxMessageBodyLength),
+  /** Optional client-generated idempotency key for safe send retries. */
+  clientMessageId: z.string().trim().min(1).max(64).optional(),
   linkedThreadId: z.uuid().nullable().optional(),
   linkedComponentSlug: catalogSlugSchema.nullable().optional(),
 })

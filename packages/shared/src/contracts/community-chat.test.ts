@@ -13,17 +13,18 @@ const SAMPLE_UUID = '11111111-1111-4111-8111-111111111111'
 const SAMPLE_UUID_2 = '22222222-2222-4222-8222-222222222222'
 
 describe('community contracts', () => {
-  test('publicAuthorSchema strips internal fields like email and role', () => {
+  test('publicAuthorSchema strips internal fields like email and role and allows 100-char names', () => {
+    const longName = 'A'.repeat(100)
     const parsed = publicAuthorSchema.parse({
       id: SAMPLE_UUID,
-      name: 'Ada Lovelace',
+      name: longName,
       badge: 'core',
       email: 'ada@example.com',
       role: 'admin',
     })
     expect(parsed).toEqual({
       id: SAMPLE_UUID,
-      name: 'Ada Lovelace',
+      name: longName,
       badge: 'core',
     })
     expect('email' in parsed).toBe(false)
@@ -32,7 +33,7 @@ describe('community contracts', () => {
 
   test('createThreadSchema enforces categorySlug <-> threadType consistency', () => {
     const ok = createThreadSchema.parse({
-      title: 'How to reduce motion?',
+      title: 'H'.repeat(160),
       body: 'Looking for guidance on reduced motion fallback.',
       categorySlug: 'help',
       threadType: CATEGORY_TO_THREAD_TYPE.help,
@@ -81,13 +82,15 @@ describe('chat contracts', () => {
     expect(() => chatMessageListQuerySchema.parse({ beforeSeq: '20', afterSeq: '10' })).toThrow()
   })
 
-  test('createChatMessageSchema trims body and supports cross-links', () => {
+  test('createChatMessageSchema trims body and supports clientMessageId and cross-links', () => {
     const parsed = createChatMessageSchema.parse({
       body: '  Check this thread  ',
+      clientMessageId: '  cli-msg-001  ',
       linkedThreadId: SAMPLE_UUID,
       linkedComponentSlug: 'stone-skip',
     })
     expect(parsed.body).toBe('Check this thread')
+    expect(parsed.clientMessageId).toBe('cli-msg-001')
     expect(parsed.linkedComponentSlug).toBe('stone-skip')
   })
 })

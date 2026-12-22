@@ -335,7 +335,7 @@ export const forumThreads = pgTable(
   {
     id: uuid('id').defaultRandom().primaryKey(),
     slug: varchar('slug', { length: 120 }).notNull(),
-    title: varchar('title', { length: 140 }).notNull(),
+    title: varchar('title', { length: 160 }).notNull(),
     body: text('body').notNull(),
     excerpt: varchar('excerpt', { length: 240 }).notNull(),
     categoryId: uuid('category_id')
@@ -471,6 +471,7 @@ export const chatMessages = pgTable(
     seq: bigint('seq', { mode: 'bigint' }).notNull(),
     authorId: uuid('author_id').references(() => users.id, { onDelete: 'set null' }),
     body: text('body').notNull(),
+    clientMessageId: varchar('client_message_id', { length: 64 }),
     linkedThreadId: uuid('linked_thread_id').references(() => forumThreads.id, {
       onDelete: 'set null',
     }),
@@ -480,6 +481,11 @@ export const chatMessages = pgTable(
   },
   (table) => [
     uniqueIndex('chat_messages_channel_seq_unique').on(table.channelId, table.seq),
+    uniqueIndex('chat_messages_channel_author_client_msg_unique').on(
+      table.channelId,
+      table.authorId,
+      table.clientMessageId,
+    ),
     check('chat_messages_seq_check', sql`${table.seq} >= 1`),
     check('chat_messages_tombstone_body_check', sql`NOT ${table.isDeleted} OR ${table.body} = ''`),
   ],
