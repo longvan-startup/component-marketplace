@@ -33,11 +33,7 @@ const DAY_MS = 86_400_000
 
 /** What went wrong with a plan action, in the words the screen needs. */
 export type MembershipActionError =
-  | 'unauthenticated'
-  | 'checkout-closed'
-  | 'plan-conflict'
-  | 'no-subscription'
-  | 'failed'
+  'unauthenticated' | 'checkout-closed' | 'plan-conflict' | 'no-subscription' | 'failed'
 
 /** Maps an API failure to one of the cases the screen words differently. */
 export function membershipActionError(error: unknown): MembershipActionError {
