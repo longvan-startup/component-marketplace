@@ -36,21 +36,6 @@ export function CommunityButton({ item }: { item: CatalogItem }) {
         <path d="M16 3.13a4 4 0 0 1 0 7.75" />
       </svg>
       <span>{m.community}</span>
-      <svg
-        width="12"
-        height="12"
-        viewBox="0 0 16 16"
-        fill="none"
-        stroke="currentColor"
-        strokeWidth="2"
-        strokeLinecap="round"
-        strokeLinejoin="round"
-        aria-hidden="true"
-        className="hidden shrink-0 opacity-75 transition-transform duration-200 group-hover:-translate-y-0.5 group-hover:translate-x-0.5 sm:inline"
-      >
-        <path d="M5 11 11 5" />
-        <path d="M5.5 5H11v5.5" />
-      </svg>
     </Link>
   )
 }

@@ -26,7 +26,7 @@ interface CardMaterial {
   code: string
 }
 
-const MATERIALS: Record<FileCardId, CardMaterial> = {
+const DARK_MATERIALS: Record<FileCardId, CardMaterial> = {
   spec: {
     surface: 'bg-[#171923]',
     tab: 'bg-[#202330] text-[#d6dae6]',
@@ -65,8 +65,48 @@ const MATERIALS: Record<FileCardId, CardMaterial> = {
   },
 }
 
+const LIGHT_MATERIALS: Record<FileCardId, CardMaterial> = {
+  spec: {
+    surface: 'bg-[#ffffff]',
+    tab: 'bg-[#f1f2f6] text-[#272a34]',
+    border: 'border-black/12',
+    titleColor: 'text-[#14161c]',
+    bodyColor: 'text-[#525766]',
+    metaColor: 'text-[#767c8c]',
+    code: 'DOC-01 · v2.8',
+  },
+  receipt: {
+    surface: 'bg-[#f3ede0]',
+    tab: 'bg-[#e5dcc9] text-[#3a3328]',
+    border: 'border-[#b9ab90]/45',
+    titleColor: 'text-[#1f1a14]',
+    bodyColor: 'text-[#574f43]',
+    metaColor: 'text-[#7c7263]',
+    code: 'INV-02 · PAID',
+  },
+  blueprint: {
+    surface: 'bg-[#ebf3fe]',
+    tab: 'bg-[#d7e6fc] text-[#163a6b]',
+    border: 'border-sky-700/18',
+    titleColor: 'text-[#0e264a]',
+    bodyColor: 'text-[#2e4e7a]',
+    metaColor: 'text-[#54729c]',
+    code: 'CAD-03 · GRID',
+  },
+  archive: {
+    surface: 'bg-[#eaf6f0]',
+    tab: 'bg-[#d5ece1] text-[#114a37]',
+    border: 'border-emerald-700/18',
+    titleColor: 'text-[#0d3528]',
+    bodyColor: 'text-[#2c5e4d]',
+    metaColor: 'text-[#4f7c6c]',
+    code: 'LOG-04 · SIGN',
+  },
+}
+
 export function FileStackCard({
   id,
+  theme = 'dark',
   tabLabel,
   title,
   summary,
@@ -80,6 +120,7 @@ export function FileStackCard({
   onPointerUp,
 }: {
   id: FileCardId
+  theme?: 'dark' | 'light'
   tabLabel: string
   title: string
   summary: string
@@ -92,7 +133,7 @@ export function FileStackCard({
   onPointerMove?: (e: PointerEvent<HTMLButtonElement>) => void
   onPointerUp?: (e: PointerEvent<HTMLButtonElement>) => void
 }) {
-  const mat = MATERIALS[id]
+  const mat = theme === 'light' ? LIGHT_MATERIALS[id] : DARK_MATERIALS[id]
   return (
     <button
       type="button"
@@ -110,9 +151,11 @@ export function FileStackCard({
           ? 'none'
           : 'transform 420ms cubic-bezier(0.22, 1.24, 0.36, 1), box-shadow 250ms ease',
       }}
-      className={`absolute inset-x-0 bottom-0 flex h-[176px] w-full flex-col justify-between rounded-2xl border p-4 text-left shadow-[0_18px_36px_rgba(0,0,0,0.42)] outline-none focus-visible:ring-2 focus-visible:ring-white/75 ${
-        isTop ? 'cursor-grab touch-none active:cursor-grabbing' : 'cursor-pointer'
-      } ${mat.surface} ${mat.border}`}
+      className={`absolute inset-x-0 bottom-0 flex h-[176px] w-full flex-col justify-between rounded-2xl border p-4 text-left outline-none ${
+        theme === 'light'
+          ? 'shadow-[0_14px_30px_rgba(24,24,27,0.12)] focus-visible:ring-2 focus-visible:ring-black/50'
+          : 'shadow-[0_18px_36px_rgba(0,0,0,0.42)] focus-visible:ring-2 focus-visible:ring-white/75'
+      } ${isTop ? 'cursor-grab touch-none active:cursor-grabbing' : 'cursor-pointer'} ${mat.surface} ${mat.border}`}
     >
       {/* Top index tab strip */}
       <div className="flex items-center justify-between gap-2">

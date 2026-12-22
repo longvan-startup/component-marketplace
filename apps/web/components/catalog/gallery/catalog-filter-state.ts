@@ -10,7 +10,7 @@ import { searchCatalogItems } from '../../../features/catalog/catalog-search'
 import type { CatalogItem } from '../../../features/catalog/catalog-source'
 import { type GsapScopeApi, useGsapScope } from '../../../lib/gsap'
 
-export type TierFilter = 'all' | 'free' | 'pro'
+export type TierFilter = 'all' | 'free' | 'pro' | 'saved'
 export type CategoryCounts = { all: number } & Record<CatalogCategory, number>
 
 /** Places Free items before Pro items while preserving relative order inside each tier. */
@@ -45,6 +45,7 @@ export function deriveCatalogView(
     query: string
     category?: CatalogCategory
     tier: TierFilter
+    savedSlugs?: ReadonlySet<string>
   },
 ): {
   visibleItems: CatalogItem[]
@@ -53,7 +54,11 @@ export function deriveCatalogView(
   const needle = filters.query.trim()
   const byQuery = needle ? searchCatalogItems(items, needle) : orderFreeBeforePro(items)
   const byTier =
-    filters.tier === 'all' ? byQuery : byQuery.filter((item) => item.accessTier === filters.tier)
+    filters.tier === 'all'
+      ? byQuery
+      : filters.tier === 'saved'
+        ? byQuery.filter((item) => filters.savedSlugs?.has(item.slug) ?? false)
+        : byQuery.filter((item) => item.accessTier === filters.tier)
 
   const counts: CategoryCounts = {
     all: byTier.length,

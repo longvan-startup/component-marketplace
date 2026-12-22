@@ -106,6 +106,22 @@ describe('deriveCatalogView', () => {
     expect(parseOpenSlug(undefined, items)).toBeUndefined()
   })
 
+  test('filters by saved favorites tier and updates category counts accurately', () => {
+    const saved = new Set(['stone-skip', 'metallic-card'])
+    const view = deriveCatalogView(MOCK_COMPONENTS, {
+      query: '',
+      tier: 'saved',
+      savedSlugs: saved,
+    })
+    expect(view.visibleItems.map((i) => i.slug)).toEqual(['stone-skip', 'metallic-card'])
+    expect(view.counts).toEqual({
+      all: 2,
+      animation: 2,
+      'react-component': 0,
+      tool: 0,
+    })
+  })
+
   test('builds a share link without a language prefix', () => {
     expect(componentShareUrl('https://luva.dev', 'metallic-card')).toBe(
       'https://luva.dev/components?open=metallic-card',

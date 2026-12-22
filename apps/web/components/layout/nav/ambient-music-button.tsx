@@ -1,9 +1,9 @@
 'use client'
 
 /**
- * Discreet floating frosted-glass sound orb at the bottom-right corner so the
- * Navbar stays uncluttered while ambient lounge music remains one tap away even
- * when scrolling. Automatically stays beneath native <dialog> top-layer popups.
+ * Compact inline equalizer button living inside the Navbar utility pill so
+ * ambient lounge music stays one click away without crowding the header or
+ * floating over page content.
  */
 import { useEffect, useRef } from 'react'
 import { useAmbient } from '../../../features/audio/ambient-provider'
@@ -11,7 +11,7 @@ import { useMessages } from '../../../i18n/client'
 import { useGsapScope } from '../../../lib/gsap'
 import { observeMotion } from '../../../lib/viewport-motion'
 
-export function AmbientMusicButton() {
+export function AmbientMusicButton({ className = '' }: { className?: string }) {
   const m = useMessages().layout
   const { enabled, playing, suspended, toggle } = useAmbient()
   const ref = useRef<HTMLButtonElement>(null)
@@ -46,7 +46,14 @@ export function AmbientMusicButton() {
     else animRef.current?.pause()
   }, [playing])
 
-  const label = suspended ? m.ambientPaused : enabled ? m.ambientOff : m.ambientOn
+  const awaitingUnlock = enabled && !playing && !suspended
+  const label = suspended
+    ? m.ambientPaused
+    : awaitingUnlock
+      ? m.ambientOn
+      : enabled
+        ? m.ambientOff
+        : m.ambientOn
   const activeVisual = enabled && !suspended
 
   return (
@@ -55,31 +62,39 @@ export function AmbientMusicButton() {
       type="button"
       data-ambient-toggle=""
       aria-label={label}
-      aria-pressed={enabled}
+      aria-pressed={playing}
       title={label}
       onClick={toggle}
-      className={`fixed bottom-4 right-4 z-40 grid size-10 cursor-pointer place-items-center rounded-full border backdrop-blur-md transition-all duration-200 hover:scale-105 active:scale-95 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring sm:bottom-5 sm:right-5 ${
-        activeVisual
-          ? 'border-primary/40 bg-card/85 text-primary shadow-[0_8px_24px_-6px_color-mix(in_srgb,var(--color-primary)_35%,transparent)] hover:border-primary/60'
-          : 'border-border/80 bg-card/75 text-muted-foreground shadow-md hover:border-border hover:text-foreground'
-      }`}
+      className={`relative grid size-8 shrink-0 cursor-pointer place-items-center rounded-badge transition-[background-color,color,transform] duration-150 active:scale-95 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring ${
+        playing && !suspended
+          ? 'bg-primary/14 text-primary hover:bg-primary/20'
+          : activeVisual
+            ? 'text-primary/80 hover:bg-card hover:text-primary'
+            : 'text-muted-foreground hover:bg-card hover:text-foreground'
+      } ${className}`}
     >
-      <span aria-hidden="true" className="flex h-3.5 items-end gap-[2.5px]">
-        {[12, 16, 10].map((h, i) => (
+      <span aria-hidden="true" className="flex h-3.5 items-end gap-[2px]">
+        {[10, 14, 8].map((h, i) => (
           <span
             key={h}
             data-eq-bar=""
-            style={{ height: activeVisual ? `${h}px` : '5px' }}
-            className={`w-[2.5px] rounded-full bg-current transition-[height,opacity] duration-200 ${
-              activeVisual ? 'opacity-100' : 'opacity-45'
-            } ${i === 1 && !playing && activeVisual ? 'opacity-80' : ''}`}
+            style={{ height: activeVisual ? `${h}px` : '4px' }}
+            className={`w-[2px] rounded-full bg-current transition-[height,opacity] duration-200 ${
+              playing && !suspended
+                ? 'opacity-100'
+                : activeVisual
+                  ? i === 1
+                    ? 'opacity-80'
+                    : 'opacity-55'
+                  : 'opacity-45'
+            }`}
           />
         ))}
       </span>
       {!enabled ? (
         <span
           aria-hidden="true"
-          className="pointer-events-none absolute h-[1.5px] w-4 -rotate-45 rounded-full bg-current opacity-70"
+          className="pointer-events-none absolute h-[1.5px] w-3.5 -rotate-45 rounded-full bg-current opacity-70"
         />
       ) : null}
     </button>

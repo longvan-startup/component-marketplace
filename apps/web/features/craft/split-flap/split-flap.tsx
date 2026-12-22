@@ -9,6 +9,7 @@
 import { useCallback, useEffect, useRef, useState } from 'react'
 import { useMessages } from '../../../i18n/client'
 import { prefersReducedMotion } from '../../../lib/gsap'
+import { useRuntimeTheme } from '../../demo/runtime-theme'
 import {
   createEmptyFlapRow,
   FLAP_COLUMNS,
@@ -30,6 +31,7 @@ export function SplitFlapBoard({
   cascade?: number
 }) {
   const m = useMessages().craft.flap
+  const light = useRuntimeTheme() === 'light'
   const [input, setInput] = useState('')
   const [rows, setRows] = useState<[FlapTileState[], FlapTileState[]]>(() => [
     createEmptyFlapRow(),
@@ -118,20 +120,46 @@ export function SplitFlapBoard({
   return (
     <section
       aria-label={m.boardLabel}
-      className="flex w-full flex-col items-center gap-4 rounded-[22px] border border-white/10 bg-[#1a1918] px-2.5 py-5 text-[#f3f1ec] shadow-[0_18px_40px_rgba(0,0,0,0.45)] sm:gap-5 sm:px-6 sm:py-7"
+      className={`flex w-full flex-col items-center gap-4 rounded-[22px] border px-2.5 py-5 transition-colors duration-200 sm:gap-5 sm:px-6 sm:py-7 ${
+        light
+          ? 'border-black/10 bg-[#f1efe9] text-[#18181b] shadow-[0_18px_40px_rgba(24,24,27,0.1)]'
+          : 'border-white/10 bg-[#1a1918] text-[#f3f1ec] shadow-[0_18px_40px_rgba(0,0,0,0.45)]'
+      }`}
     >
-      <div className="flex w-full max-w-[464px] flex-col gap-2 rounded-[14px] border border-white/10 bg-[#111110] p-2 shadow-[inset_0_2px_10px_rgba(0,0,0,0.85)] sm:gap-2.5 sm:p-4">
+      <div
+        className={`flex w-full max-w-[464px] flex-col gap-2 rounded-[14px] border p-2 sm:gap-2.5 sm:p-4 ${
+          light
+            ? 'border-black/10 bg-[#e2dfd6] shadow-[inset_0_2px_8px_rgba(0,0,0,0.12)]'
+            : 'border-white/10 bg-[#111110] shadow-[inset_0_2px_10px_rgba(0,0,0,0.85)]'
+        }`}
+      >
         {rows.map((row, rIdx) => (
           <div key={ROW_KEYS[rIdx]} className="grid w-full grid-cols-11 gap-[3px] sm:gap-1.5">
             {row.map((tile, cIdx) => (
               <div
                 key={COL_KEYS[cIdx]}
-                className="relative h-8 w-full rounded-[4px] bg-[#1f1e1d] text-center font-mono text-[15px] font-bold leading-8 text-[#f4f1ea] shadow-[0_2px_4px_rgba(0,0,0,0.6),inset_0_1px_0_rgba(255,255,255,0.08)] [perspective:260px] min-[400px]:h-9 min-[400px]:text-lg min-[400px]:leading-9 sm:h-12 sm:rounded-[5px] sm:text-[26px] sm:leading-[48px]"
+                className={`relative h-8 w-full rounded-[4px] text-center font-mono text-[15px] font-bold leading-8 [perspective:260px] min-[400px]:h-9 min-[400px]:text-lg min-[400px]:leading-9 sm:h-12 sm:rounded-[5px] sm:text-[26px] sm:leading-[48px] ${
+                  light
+                    ? 'bg-[#faf9f5] text-[#18181b] shadow-[0_2px_4px_rgba(24,24,27,0.14),inset_0_1px_0_rgba(255,255,255,0.9)]'
+                    : 'bg-[#1f1e1d] text-[#f4f1ea] shadow-[0_2px_4px_rgba(0,0,0,0.6),inset_0_1px_0_rgba(255,255,255,0.08)]'
+                }`}
               >
-                <span className="absolute inset-x-0 top-0 h-1/2 overflow-hidden rounded-t-[4px] bg-linear-to-b from-[#282725] to-[#1f1e1c] sm:rounded-t-[5px]">
+                <span
+                  className={`absolute inset-x-0 top-0 h-1/2 overflow-hidden rounded-t-[4px] sm:rounded-t-[5px] ${
+                    light
+                      ? 'bg-linear-to-b from-[#ffffff] to-[#f2f0ea]'
+                      : 'bg-linear-to-b from-[#282725] to-[#1f1e1c]'
+                  }`}
+                >
                   {tile.next}
                 </span>
-                <span className="absolute inset-x-0 bottom-0 h-1/2 overflow-hidden rounded-b-[4px] bg-linear-to-b from-[#1b1a19] to-[#232220] sm:rounded-b-[5px]">
+                <span
+                  className={`absolute inset-x-0 bottom-0 h-1/2 overflow-hidden rounded-b-[4px] sm:rounded-b-[5px] ${
+                    light
+                      ? 'bg-linear-to-b from-[#edeae2] to-[#f8f7f3]'
+                      : 'bg-linear-to-b from-[#1b1a19] to-[#232220]'
+                  }`}
+                >
                   <span className="block -translate-y-1/2">{tile.current}</span>
                 </span>
                 <div
@@ -139,13 +167,21 @@ export function SplitFlapBoard({
                     leafRefs.current[`${rIdx}-${cIdx}`] = el
                   }}
                   aria-hidden="true"
-                  className="pointer-events-none absolute inset-x-0 top-0 z-10 h-1/2 origin-bottom overflow-hidden rounded-t-[4px] bg-linear-to-b from-[#2d2c29] to-[#21201e] [backface-visibility:hidden] sm:rounded-t-[5px]"
+                  className={`pointer-events-none absolute inset-x-0 top-0 z-10 h-1/2 origin-bottom overflow-hidden rounded-t-[4px] [backface-visibility:hidden] sm:rounded-t-[5px] ${
+                    light
+                      ? 'bg-linear-to-b from-[#ffffff] to-[#f3f1eb]'
+                      : 'bg-linear-to-b from-[#2d2c29] to-[#21201e]'
+                  }`}
                 >
                   {tile.current}
                 </div>
                 <span
                   aria-hidden="true"
-                  className="pointer-events-none absolute inset-x-0 top-1/2 z-20 h-[1.5px] bg-[#0a0a09] shadow-[0_1px_0_rgba(255,255,255,0.06)]"
+                  className={`pointer-events-none absolute inset-x-0 top-1/2 z-20 h-[1.5px] ${
+                    light
+                      ? 'bg-black/15 shadow-[0_1px_0_rgba(255,255,255,0.8)]'
+                      : 'bg-[#0a0a09] shadow-[0_1px_0_rgba(255,255,255,0.06)]'
+                  }`}
                 />
               </div>
             ))}
@@ -163,7 +199,11 @@ export function SplitFlapBoard({
             type="button"
             data-flap-preset=""
             onClick={() => flipBoard(preset.row0, preset.row1)}
-            className="cursor-pointer rounded-lg border border-white/14 bg-[#252422] px-2.5 py-1.5 font-mono text-[11px] font-semibold text-[#ebe8e1] transition-[background-color,transform] duration-150 hover:bg-[#32302d] active:scale-[0.96] sm:px-3 sm:text-[11.5px]"
+            className={`cursor-pointer rounded-lg border px-2.5 py-1.5 font-mono text-[11px] font-semibold transition-[background-color,transform] duration-150 active:scale-[0.96] sm:px-3 sm:text-[11.5px] ${
+              light
+                ? 'border-black/12 bg-white text-[#27272a] hover:bg-[#fafaf8]'
+                : 'border-white/14 bg-[#252422] text-[#ebe8e1] hover:bg-[#32302d]'
+            }`}
           >
             {preset.label}
           </button>
@@ -183,7 +223,11 @@ export function SplitFlapBoard({
             }}
             aria-label={m.inputLabel}
             placeholder={m.placeholder}
-            className="h-9 min-w-0 flex-1 rounded-lg border border-white/18 bg-[#121211] px-2.5 font-mono text-xs uppercase text-[#f4f1ea] placeholder:text-[#78746d] focus:border-amber-500 focus:outline-none sm:h-8.5 sm:w-40 sm:flex-none"
+            className={`h-9 min-w-0 flex-1 rounded-lg border px-2.5 font-mono text-xs uppercase focus:border-amber-500 focus:outline-none sm:h-8.5 sm:w-40 sm:flex-none ${
+              light
+                ? 'border-black/15 bg-white text-[#18181b] placeholder:text-[#8c8a84]'
+                : 'border-white/18 bg-[#121211] text-[#f4f1ea] placeholder:text-[#78746d]'
+            }`}
           />
           <button
             type="button"
@@ -191,7 +235,7 @@ export function SplitFlapBoard({
             onClick={submitCustom}
             className="shrink-0 cursor-pointer whitespace-nowrap rounded-lg border border-amber-500 bg-amber-600 px-3 py-1.5 font-mono text-[11.5px] font-bold text-[#111] transition-[background-color,transform] duration-150 hover:bg-amber-500 active:scale-[0.96]"
           >
-            {m.flipAction} ↵
+            {m.flipAction}
           </button>
         </div>
       </fieldset>

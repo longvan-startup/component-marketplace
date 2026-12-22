@@ -8,6 +8,7 @@
  */
 import { type PointerEvent, type ReactNode, useRef } from 'react'
 import { useGsapScope } from '../../lib/gsap'
+import { observeMotion } from '../../lib/viewport-motion'
 import { RING_MASK } from './ring-mask'
 import { playVip, type VipPointer } from './vip-motion'
 
@@ -27,7 +28,7 @@ export function VipFrame({ children }: { children: ReactNode }) {
   const scopeRef = useRef<HTMLDivElement>(null)
   const pointer = useRef<VipPointer | null>(null)
 
-  useGsapScope(scopeRef, ({ gsap, q, qa }) => {
+  useGsapScope(scopeRef, ({ gsap, q, qa, scope }) => {
     const part = (name: string) => q<HTMLElement>(`[data-vip="${name}"]`)
     const card = part('card')
     const halo = part('halo')
@@ -37,7 +38,9 @@ export function VipFrame({ children }: { children: ReactNode }) {
     const crown = part('crown')
     if (!card || !halo || !beam || !shine || !spot || !crown) return
     const sparks = qa('[data-vip="spark"]')
-    pointer.current = playVip(gsap, { card, halo, beam, shine, spot, crown, sparks })
+    const vip = playVip(gsap, { card, halo, beam, shine, spot, crown, sparks })
+    pointer.current = vip
+    return observeMotion(scope, vip.animations)
   })
 
   const handleMove = (event: PointerEvent<HTMLDivElement>) => {

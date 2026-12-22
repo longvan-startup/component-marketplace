@@ -30,6 +30,7 @@ export interface StillPondRippleProps {
   damping?: number
   refraction?: number
   autoplayTick?: number
+  theme?: 'dark' | 'light'
   labels?: Partial<PondRippleLabels>
 }
 
@@ -37,9 +38,11 @@ export function StillPondRipple({
   damping = 97,
   refraction = 18,
   autoplayTick = 0,
+  theme = 'dark',
   labels,
 }: StillPondRippleProps): ReactElement {
   const m: PondRippleLabels = { ...DEFAULT_POND_RIPPLE_LABELS, ...labels }
+  const isLight = theme === 'light'
   const [rainOn, setRainOn] = useState(false)
   const sectionRef = useRef<HTMLElement>(null)
   const canvasRef = useRef<HTMLCanvasElement>(null)
@@ -168,9 +171,19 @@ export function StillPondRipple({
     <section
       ref={sectionRef}
       aria-label={m.stageLabel}
-      className="flex w-full select-none flex-col items-center gap-4 rounded-[22px] border border-white/10 bg-[#071017] px-3 py-5 text-[#e6f0f6] shadow-[0_20px_48px_rgba(0,0,0,0.5)] sm:px-5 sm:py-6"
+      className={`flex w-full select-none flex-col items-center gap-4 rounded-[22px] border px-3 py-5 transition-colors duration-200 sm:px-5 sm:py-6 ${
+        isLight
+          ? 'border-black/10 bg-[#f3f6f8] text-[#102530] shadow-[0_20px_48px_rgba(16,37,48,0.1)]'
+          : 'border-white/10 bg-[#071017] text-[#e6f0f6] shadow-[0_20px_48px_rgba(0,0,0,0.5)]'
+      }`}
     >
-      <div className="relative h-[228px] w-full max-w-[540px] overflow-hidden rounded-2xl border border-white/10 bg-[#08151e] shadow-[inset_0_0_24px_rgba(0,0,0,0.65)] sm:h-[280px]">
+      <div
+        className={`relative h-[228px] w-full max-w-[540px] overflow-hidden rounded-2xl border bg-[#08151e] sm:h-[280px] ${
+          isLight
+            ? 'border-black/15 shadow-[inset_0_0_20px_rgba(0,0,0,0.45)]'
+            : 'border-white/10 shadow-[inset_0_0_24px_rgba(0,0,0,0.65)]'
+        }`}
+      >
         <canvas
           ref={canvasRef}
           aria-label={m.stageLabel}
@@ -194,7 +207,7 @@ export function StillPondRipple({
           type="button"
           data-pond-drop=""
           onClick={dropCenter}
-          className={pondChipClass(false)}
+          className={pondChipClass(false, isLight)}
         >
           {m.dropBtn}
         </button>
@@ -203,15 +216,21 @@ export function StillPondRipple({
           data-pond-rain=""
           aria-pressed={rainOn}
           onClick={() => setRainOn((r) => !r)}
-          className={pondChipClass(rainOn)}
+          className={pondChipClass(rainOn, isLight)}
         >
           {rainOn ? m.rainOn : m.rainOff}
         </button>
-        <button type="button" onClick={calmPond} className={pondChipClass(false)}>
+        <button type="button" onClick={calmPond} className={pondChipClass(false, isLight)}>
           {m.clearBtn}
         </button>
       </div>
-      <p className="text-center font-mono text-[11px] text-[#7a909f]">{m.hint}</p>
+      <p
+        className={`text-center font-mono text-[11px] ${
+          isLight ? 'text-[#526c7b]' : 'text-[#7a909f]'
+        }`}
+      >
+        {m.hint}
+      </p>
     </section>
   )
 }

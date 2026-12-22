@@ -36,6 +36,39 @@ const PALETTES: Record<
   },
 }
 
+const LIGHT_PALETTES: Record<
+  EarthPalette,
+  {
+    rim: string
+    ocean: [number, number, number]
+    landHi: [number, number, number]
+    landLo: [number, number, number]
+    beacon: string
+  }
+> = {
+  gold: {
+    rim: 'rgba(180,126,38,0.34)',
+    ocean: [176, 180, 194],
+    landHi: [146, 94, 22],
+    landLo: [192, 134, 48],
+    beacon: '#7c2d12',
+  },
+  violet: {
+    rim: 'rgba(124,58,237,0.32)',
+    ocean: [182, 180, 204],
+    landHi: [91, 33, 182],
+    landLo: [139, 92, 246],
+    beacon: '#4c1d95',
+  },
+  earth: {
+    rim: 'rgba(37,99,235,0.28)',
+    ocean: [148, 178, 212],
+    landHi: [15, 118, 84],
+    landLo: [154, 118, 62],
+    beacon: '#b45309',
+  },
+}
+
 export function drawSandEarthFrame(
   canvas: HTMLCanvasElement,
   grains: SandEarthGrain[],
@@ -45,6 +78,7 @@ export function drawSandEarthFrame(
     palette: EarthPalette
     grainSize: number
     stepPhysics: boolean
+    theme?: 'dark' | 'light'
   },
 ): boolean {
   const rect = canvas.getBoundingClientRect()
@@ -61,7 +95,8 @@ export function drawSandEarthFrame(
   const cx = w * 0.5
   const cy = h * 0.5
   const radius = Math.min(w, h) * 0.4
-  const pal = PALETTES[opts.palette]
+  const isLight = opts.theme === 'light'
+  const pal = isLight ? LIGHT_PALETTES[opts.palette] : PALETTES[opts.palette]
 
   ctx.clearRect(0, 0, w, h)
 
@@ -74,9 +109,15 @@ export function drawSandEarthFrame(
     cy,
     radius,
   )
-  body.addColorStop(0, '#161b28')
-  body.addColorStop(0.72, '#0c0f17')
-  body.addColorStop(1, '#07090f')
+  if (isLight) {
+    body.addColorStop(0, '#ffffff')
+    body.addColorStop(0.72, '#eeece4')
+    body.addColorStop(1, '#ddd9ce')
+  } else {
+    body.addColorStop(0, '#161b28')
+    body.addColorStop(0.72, '#0c0f17')
+    body.addColorStop(1, '#07090f')
+  }
   ctx.beginPath()
   ctx.arc(cx, cy, radius, 0, Math.PI * 2)
   ctx.fillStyle = body
@@ -90,7 +131,7 @@ export function drawSandEarthFrame(
 
   // Subtle equator latitude ring
   ctx.save()
-  ctx.strokeStyle = 'rgba(255,255,255,0.06)'
+  ctx.strokeStyle = isLight ? 'rgba(24,24,27,0.09)' : 'rgba(255,255,255,0.06)'
   ctx.lineWidth = dpr * 0.9
   ctx.beginPath()
   ctx.ellipse(

@@ -5,6 +5,7 @@
    Style with tokens only, so components follow the theme without extra rules. */
 
 @import "tailwindcss";
+@source "../../../packages/registry/src";
 
 @theme {
   /* Typography — Inter (Figma "Luva UI") is loaded with next/font in
@@ -171,7 +172,8 @@ html[data-splash="pending"] .app-splash {
   display: flex;
 }
 
-/* Light studio backdrop for all /runtime/* demo frames when DemoBench switches to Light stage. */
+/* Light studio backdrop and token overrides for all /runtime/* demo frames
+   when DemoBench switches to Light stage (keeps standalone CSS files clean). */
 [data-stage-theme="light"] > main,
 [data-stage-theme="light"] > div {
   background-color: #f3f2ed;
@@ -179,4 +181,59 @@ html[data-splash="pending"] .app-splash {
   transition:
     background-color 200ms ease,
     color 200ms ease;
+}
+
+[data-stage-theme="light"] .luva-stacked-bars {
+  --luva-sb-bg: #ffffff;
+  --luva-sb-raised: #f4f4f6;
+  --luva-sb-line: #e4e4e7;
+  --luva-sb-text: #18181b;
+  --luva-sb-muted: #52525b;
+  --luva-sb-faint: #71717a;
+  --luva-sb-accent: #7c3aed;
+  background: linear-gradient(180deg, #ffffff 0%, #fafaf9 60%);
+  box-shadow: 0 18px 40px rgb(24 24 27 / 0.08);
+}
+
+[data-stage-theme="light"] .luva-stacked-bars__mode button[aria-pressed="true"] {
+  background: #ffffff;
+  color: #18181b;
+  box-shadow: 0 1px 3px rgb(0 0 0 / 0.1);
+}
+
+[data-stage-theme="light"] .luva-stone-skip {
+  --luva-ss-bg: #ffffff;
+  --luva-ss-line: #e4e4e7;
+  --luva-ss-text: #18181b;
+  --luva-ss-muted: #52525b;
+  --luva-ss-accent: #d97706;
+  box-shadow: 0 18px 40px rgb(24 24 27 / 0.09);
+}
+
+[data-stage-theme="light"] .luva-stone-skip__throw {
+  border-color: rgb(217 119 6 / 0.45);
+  background: linear-gradient(180deg, rgb(251 191 36 / 0.22), rgb(251 191 36 / 0.08));
+}
+
+[data-stage-theme="light"] .luva-glass-bubble {
+  color: #18181b;
+}
+
+[data-stage-theme="light"] .luva-glass-bubble__scene {
+  border-color: rgb(24 24 27 / 0.12);
+  box-shadow: 0 20px 44px rgb(24 24 27 / 0.14);
+}
+
+[data-stage-theme="light"] .luva-glass-bubble__controls {
+  color: #52525b;
+}
+
+[data-stage-theme="light"] .luva-glass-bubble__controls button {
+  border-color: rgb(24 24 27 / 0.15);
+  background: #ffffff;
+  color: #18181b;
+}
+
+[data-stage-theme="light"] .luva-glass-bubble__controls button:hover {
+  background: #f4f4f5;
 }

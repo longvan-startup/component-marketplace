@@ -72,14 +72,17 @@ export function HoldToConfirm({
   holdDuration = 1200,
   autoplayPhase,
   autoplayTick,
+  theme = 'dark',
   labels,
 }: {
   holdDuration?: number
   autoplayPhase?: 'idle' | 'charge' | 'reset'
   autoplayTick?: number
+  theme?: 'dark' | 'light'
   labels?: Partial<HoldToConfirmLabels>
 }) {
   const m: HoldToConfirmLabels = { ...DEFAULT_LABELS, ...labels }
+  const isLight = theme === 'light'
   const derivedPhase =
     autoplayTick !== undefined
       ? autoplayTick === 0
@@ -111,17 +114,31 @@ export function HoldToConfirm({
   const pill = (active: boolean) =>
     `cursor-pointer whitespace-nowrap rounded-full border px-2.5 py-1 font-mono text-[11px] font-medium transition-colors ${
       active
-        ? 'border-white bg-white text-[#101116]'
-        : 'border-white/14 bg-white/[0.04] text-[#b4b9c8] hover:bg-white/[0.1] hover:text-white'
+        ? isLight
+          ? 'border-[#18181b] bg-[#18181b] text-white'
+          : 'border-white bg-white text-[#101116]'
+        : isLight
+          ? 'border-black/12 bg-black/[0.04] text-[#525663] hover:bg-black/[0.08] hover:text-[#18181b]'
+          : 'border-white/14 bg-white/[0.04] text-[#b4b9c8] hover:bg-white/[0.1] hover:text-white'
     }`
 
   return (
     <section
       aria-label={m.stageLabel}
-      className="flex w-full select-none flex-col gap-4 rounded-[22px] border border-white/10 bg-[#111218] px-3.5 py-5 text-[#f4f4f6] shadow-[0_20px_48px_rgba(0,0,0,0.48)] sm:px-6 sm:py-6"
+      className={`flex w-full select-none flex-col gap-4 rounded-[22px] border px-3.5 py-5 transition-colors duration-200 sm:px-6 sm:py-6 ${
+        isLight
+          ? 'border-black/10 bg-[#ffffff] text-[#18181b] shadow-[0_20px_48px_rgba(24,24,27,0.09)]'
+          : 'border-white/10 bg-[#111218] text-[#f4f4f6] shadow-[0_20px_48px_rgba(0,0,0,0.48)]'
+      }`}
     >
       <div className="flex flex-wrap items-center justify-between gap-2">
-        <p className="font-mono text-[10.5px] tracking-[0.14em] text-[#848a9c]">{m.heading}</p>
+        <p
+          className={`font-mono text-[10.5px] tracking-[0.14em] ${
+            isLight ? 'text-[#6c707e]' : 'text-[#848a9c]'
+          }`}
+        >
+          {m.heading}
+        </p>
         <button
           type="button"
           aria-pressed={soundOn}
@@ -152,14 +169,23 @@ export function HoldToConfirm({
         ))}
       </div>
 
-      <div className="flex flex-col gap-3.5 rounded-2xl border border-white/8 bg-[#171923]/75 p-4">
+      <div
+        className={`flex flex-col gap-3.5 rounded-2xl border p-4 ${
+          isLight ? 'border-black/8 bg-[#f5f4f0]' : 'border-white/8 bg-[#171923]/75'
+        }`}
+      >
         <div className="flex flex-col gap-1">
-          <p className="text-sm font-semibold text-white">{meta.title}</p>
-          <p className="text-xs leading-relaxed text-[#9ca2b4]">{meta.desc}</p>
+          <p className={`text-sm font-semibold ${isLight ? 'text-[#18181b]' : 'text-white'}`}>
+            {meta.title}
+          </p>
+          <p className={`text-xs leading-relaxed ${isLight ? 'text-[#525663]' : 'text-[#9ca2b4]'}`}>
+            {meta.desc}
+          </p>
         </div>
 
         <HoldConfirmButton
           scenario={scenario}
+          theme={theme}
           pct={pct}
           holding={holding}
           locked={locked}
@@ -175,7 +201,7 @@ export function HoldToConfirm({
         />
 
         <div className="flex min-h-[28px] flex-wrap items-center justify-between gap-2">
-          <p className="font-mono text-[11px] text-[#989eb0]">
+          <p className={`font-mono text-[11px] ${isLight ? 'text-[#5c606e]' : 'text-[#989eb0]'}`}>
             {locked ? m.statusConfirmed : earlyRelease ? m.statusEarly : m.statusReady}
           </p>
           {locked ? (
@@ -183,7 +209,11 @@ export function HoldToConfirm({
               type="button"
               data-hold-reset=""
               onClick={reset}
-              className="cursor-pointer rounded-full border border-white/18 bg-white/[0.06] px-3 py-1 font-mono text-[11px] text-white transition-colors hover:bg-white/[0.14]"
+              className={`cursor-pointer rounded-full border px-3 py-1 font-mono text-[11px] transition-colors ${
+                isLight
+                  ? 'border-black/14 bg-white text-[#18181b] hover:bg-black/[0.05]'
+                  : 'border-white/18 bg-white/[0.06] text-white hover:bg-white/[0.14]'
+              }`}
             >
               {m.reset}
             </button>
@@ -191,7 +221,13 @@ export function HoldToConfirm({
         </div>
       </div>
 
-      <p className="text-center font-mono text-[11px] text-[#7c8192]">{m.hint}</p>
+      <p
+        className={`text-center font-mono text-[11px] ${
+          isLight ? 'text-[#6c707e]' : 'text-[#7c8192]'
+        }`}
+      >
+        {m.hint}
+      </p>
     </section>
   )
 }

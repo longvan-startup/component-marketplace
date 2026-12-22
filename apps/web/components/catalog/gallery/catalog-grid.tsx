@@ -10,6 +10,7 @@ import { useEffect, useMemo, useRef, useState } from 'react'
 import { CATEGORIES_IN_ORDER } from '../../../features/catalog/catalog-labels'
 import type { ApiMode, CatalogItem } from '../../../features/catalog/catalog-source'
 import { useCatalogRecovery } from '../../../features/catalog/use-catalog-recovery'
+import { useFavorites } from '../../../features/catalog/use-favorites'
 import type { DemoManifest } from '../../../features/demo/demo-manifest'
 import { getDemoManifest } from '../../../features/demo/demo-source'
 import { useMessages } from '../../../i18n/client'
@@ -28,7 +29,7 @@ import { CatalogHeader, CatalogNotice } from './catalog-header'
 import { CatalogRevealVeil } from './previews/catalog-reveal-veil'
 
 const CAT_ORDER: readonly (CatalogCategory | undefined)[] = [undefined, ...CATEGORIES_IN_ORDER]
-const TIER_ORDER: readonly TierFilter[] = ['all', 'free', 'pro']
+const TIER_ORDER: readonly TierFilter[] = ['all', 'free', 'pro', 'saved']
 const BATCH_STEP = 8
 const TEASER_COUNT = 4
 
@@ -58,6 +59,7 @@ export function CatalogGrid({
     sourceMode,
   })
   const liveItems = recovery.items
+  const favorites = useFavorites()
   const resolveDemo = (slug: string) => demos[slug] ?? getDemoManifest(slug)
   const [query, setQuery] = useState(initialQuery ?? '')
   const [category, setCategory] = useState<CatalogCategory | undefined>(initialCategory)
@@ -78,8 +80,8 @@ export function CatalogGrid({
   useCatalogUrlSync(query, category, openSlug)
 
   const { visibleItems, counts } = useMemo(
-    () => deriveCatalogView(liveItems, { query, category, tier }),
-    [liveItems, query, category, tier],
+    () => deriveCatalogView(liveItems, { query, category, tier, savedSlugs: favorites.slugSet }),
+    [liveItems, query, category, tier, favorites.slugSet],
   )
   const filterKey = `${category ?? 'all'}|${tier}|${query.trim()}`
   useCatalogCardMotion(scopeRef, gridRef, filterKey, dirRef)
@@ -131,6 +133,7 @@ export function CatalogGrid({
         activeCategory={category}
         counts={counts}
         tier={tier}
+        savedCount={favorites.count}
         onCategoryChange={selectCategory}
         onTierChange={selectTier}
       />
@@ -150,7 +153,9 @@ export function CatalogGrid({
         />
       ) : visibleItems.length === 0 ? (
         <CatalogNotice
-          message={tier !== 'all' || category ? m.emptyFiltered : m.empty}
+          message={
+            tier === 'saved' ? m.emptySaved : tier !== 'all' || category ? m.emptyFiltered : m.empty
+          }
           action={m.resetFilters}
           onAction={resetAll}
         />

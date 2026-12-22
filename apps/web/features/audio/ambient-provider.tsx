@@ -41,12 +41,14 @@ export function AmbientProvider({ children }: { children: ReactNode }) {
   const engineRef = useRef<AmbientEngine | null>(null)
   const locksRef = useRef<Set<string>>(new Set())
   const enabledRef = useRef(false)
+  const playingRef = useRef(false)
   const gestureCleanupRef = useRef<(() => void) | null>(null)
   const suspended = lockCount > 0
 
   const getEngine = useCallback(() => {
     if (!engineRef.current) {
       engineRef.current = new AmbientEngine((isPlaying) => {
+        playingRef.current = isPlaying
         setPlaying(isPlaying)
         if (isPlaying) {
           gestureCleanupRef.current?.()
@@ -64,6 +66,7 @@ export function AmbientProvider({ children }: { children: ReactNode }) {
       getEngine().start()
     } else {
       engine?.pause()
+      playingRef.current = false
       setPlaying(false)
     }
   }, [getEngine])
@@ -86,14 +89,24 @@ export function AmbientProvider({ children }: { children: ReactNode }) {
 
     const detachGesture = () => {
       window.removeEventListener('pointerdown', onFirstGesture, true)
+      window.removeEventListener('click', onFirstGesture, true)
       window.removeEventListener('keydown', onFirstGesture, true)
+      window.removeEventListener('touchstart', onFirstGesture, true)
     }
     gestureCleanupRef.current = detachGesture
 
     const onVisibility = () => syncPlayback()
     window.addEventListener('pointerdown', onFirstGesture, true)
+    window.addEventListener('click', onFirstGesture, true)
     window.addEventListener('keydown', onFirstGesture, true)
+    window.addEventListener('touchstart', onFirstGesture, true)
     document.addEventListener('visibilitychange', onVisibility)
+
+    // Attempt immediate playback on load; browsers that allow autoplay start right away,
+    // while browsers that suspend AudioContext unlock automatically on the first gesture.
+    if (wantOn && locksRef.current.size === 0 && !document.hidden) {
+      getEngine().start()
+    }
 
     return () => {
       detachGesture()
@@ -101,10 +114,17 @@ export function AmbientProvider({ children }: { children: ReactNode }) {
       document.removeEventListener('visibilitychange', onVisibility)
       engineRef.current?.dispose()
       engineRef.current = null
+      playingRef.current = false
     }
   }, [getEngine, syncPlayback])
 
   const toggle = useCallback(() => {
+    // If enabled on load but still silent because the browser blocked autoplay,
+    // clicking the music button unlocks and starts audio instead of muting it.
+    if (enabledRef.current && !playingRef.current && locksRef.current.size === 0) {
+      getEngine().start()
+      return
+    }
     const next = !enabledRef.current
     enabledRef.current = next
     setEnabled(next)
@@ -112,7 +132,7 @@ export function AmbientProvider({ children }: { children: ReactNode }) {
       localStorage.setItem(STORAGE_KEY, next ? 'on' : 'off')
     } catch {}
     syncPlayback()
-  }, [syncPlayback])
+  }, [getEngine, syncPlayback])
 
   const suspend = useCallback(
     (lockId: string) => {

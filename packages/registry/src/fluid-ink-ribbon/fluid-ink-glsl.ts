@@ -50,6 +50,7 @@ uniform float u_swirl;
 uniform vec3 u_deep;
 uniform vec3 u_mid;
 uniform vec3 u_hi;
+uniform float u_light;
 
 float hash(vec2 p) {
   return fract(sin(dot(p, vec2(127.1, 311.7))) * 43758.5453123);
@@ -102,11 +103,17 @@ void main() {
   float crown = pow(smoothstep(0.45, 0.98, bandB), 2.6) * smoothstep(0.25, 0.85, q.y);
   float trough = smoothstep(0.15, 0.9, abs(wave1 - 0.15));
 
-  vec3 col = vec3(0.012, 0.014, 0.035);
-  col = mix(col, u_deep, smoothstep(0.05, 0.85, bandA) * 0.9);
-  col = mix(col, u_mid, silk * trough * 0.95);
-  col += u_hi * crown * 0.58;
-  col *= 1.0 - smoothstep(0.65, 1.55, length(p * vec2(0.65, 0.88))) * 0.52;
-  gl_FragColor = vec4(col, 1.0);
+  vec3 darkCol = vec3(0.012, 0.014, 0.035);
+  darkCol = mix(darkCol, u_deep, smoothstep(0.05, 0.85, bandA) * 0.9);
+  darkCol = mix(darkCol, u_mid, silk * trough * 0.95);
+  darkCol += u_hi * crown * 0.58;
+  darkCol *= 1.0 - smoothstep(0.65, 1.55, length(p * vec2(0.65, 0.88))) * 0.52;
+
+  vec3 lightCol = vec3(0.955, 0.962, 0.99);
+  lightCol = mix(lightCol, mix(u_hi, vec3(0.82, 0.86, 0.98), 0.35), smoothstep(0.08, 0.85, bandA) * 0.55);
+  lightCol = mix(lightCol, u_mid, silk * trough * 0.85);
+  lightCol = mix(lightCol, u_deep * 1.4, crown * 0.32);
+
+  gl_FragColor = vec4(mix(darkCol, lightCol, u_light), 1.0);
 }
 `

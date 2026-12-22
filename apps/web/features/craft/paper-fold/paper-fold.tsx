@@ -7,12 +7,21 @@
 import { type PointerEvent, useCallback, useEffect, useRef, useState } from 'react'
 import { useMessages } from '../../../i18n/client'
 import { createFrameLoop, prefersReducedMotion } from '../../../lib/gsap'
+import { useRuntimeTheme } from '../../demo/runtime-theme'
 
-function ReceiptRow({ label, value }: { label: string; value: string }) {
+function ReceiptRow({ label, value, dark }: { label: string; value: string; dark: boolean }) {
   return (
-    <div className="flex items-baseline justify-between gap-2 py-1 text-xs text-[#3f3d38]">
+    <div
+      className={`flex items-baseline justify-between gap-2 py-1 text-xs ${
+        dark ? 'text-[#a3a8b8]' : 'text-[#3f3d38]'
+      }`}
+    >
       <span className="min-w-0 truncate">{label}</span>
-      <span className="shrink-0 font-mono font-semibold text-[#161513]">{value}</span>
+      <span
+        className={`shrink-0 font-mono font-semibold ${dark ? 'text-[#f4f4f6]' : 'text-[#161513]'}`}
+      >
+        {value}
+      </span>
     </div>
   )
 }
@@ -25,6 +34,7 @@ export function PaperFoldSheet({
   stiffness?: number
 }) {
   const m = useMessages().craft.paper
+  const dark = useRuntimeTheme() === 'dark'
   const [targetState, setTargetState] = useState<'open' | 'half' | 'closed'>('open')
   const [pct, setPct] = useState(100)
   const midRef = useRef<HTMLDivElement>(null)
@@ -121,41 +131,65 @@ export function PaperFoldSheet({
     ['open', 1, m.btnOpen],
   ] as const
 
+  const sheetBg = dark ? 'bg-[#1b1d25] border-white/12' : 'bg-[#fcfbf8] border-black/10'
+  const creaseBorder = dark ? 'border-white/14' : 'border-black/14'
+  const shadeBg = dark ? 'bg-black' : 'bg-[#1a1815]'
+
   return (
     <section
       aria-label={m.toggleLabel}
-      className="flex w-full select-none flex-col items-center gap-4 rounded-[22px] border border-black/10 bg-[#e4e2dc] px-3 py-5 text-[#1c1b19] [perspective:1100px] sm:gap-5 sm:px-5 sm:py-8"
+      className={`flex w-full select-none flex-col items-center gap-4 rounded-[22px] border px-3 py-5 transition-colors duration-200 [perspective:1100px] sm:gap-5 sm:px-5 sm:py-8 ${
+        dark
+          ? 'border-white/10 bg-[#111218] text-[#f4f4f6]'
+          : 'border-black/10 bg-[#e4e2dc] text-[#1c1b19]'
+      }`}
     >
       <div className="w-full max-w-[376px] [transform-style:preserve-3d]">
         <button
           type="button"
           onClick={toggleOpen}
-          className="flex w-full cursor-pointer items-center justify-between gap-2.5 rounded-t-xl border border-b-0 border-black/10 bg-[#fcfbf8] px-3.5 py-3.5 text-left shadow-[0_8px_20px_rgba(28,27,25,0.08)] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#1c1b19] sm:gap-3 sm:px-5 sm:py-4"
+          className={`flex w-full cursor-pointer items-center justify-between gap-2.5 rounded-t-xl border border-b-0 px-3.5 py-3.5 text-left focus-visible:outline-none focus-visible:ring-2 sm:gap-3 sm:px-5 sm:py-4 ${sheetBg} ${
+            dark
+              ? 'shadow-[0_8px_20px_rgba(0,0,0,0.45)] focus-visible:ring-white'
+              : 'shadow-[0_8px_20px_rgba(28,27,25,0.08)] focus-visible:ring-[#1c1b19]'
+          }`}
         >
           <div className="min-w-0">
-            <span className="block truncate font-mono text-[10px] tracking-[0.1em] text-[#827e75]">
+            <span
+              className={`block truncate font-mono text-[10px] tracking-[0.1em] ${
+                dark ? 'text-[#848a9c]' : 'text-[#827e75]'
+              }`}
+            >
               {m.kicker}
             </span>
-            <span className="mt-0.5 block truncate text-sm font-bold text-[#161513] sm:text-base">
+            <span
+              className={`mt-0.5 block truncate text-sm font-bold sm:text-base ${
+                dark ? 'text-white' : 'text-[#161513]'
+              }`}
+            >
               {m.title}
             </span>
           </div>
-          <span className="shrink-0 rounded-full bg-[#efede6] px-2.5 py-1 font-mono text-[11px] font-medium text-[#3f3d38]">
+          <span
+            className={`shrink-0 rounded-full px-2.5 py-1 font-mono text-[11px] font-medium ${
+              dark ? 'bg-white/10 text-[#d6dae6]' : 'bg-[#efede6] text-[#3f3d38]'
+            }`}
+          >
             {statusText}
           </span>
         </button>
 
         <div
           ref={midRef}
-          className="relative origin-top border-x border-t border-dashed border-black/14 bg-[#fcfbf8] px-3.5 py-3.5 will-change-transform [transform-style:preserve-3d] sm:px-5 sm:py-4"
+          className={`relative origin-top border-x border-t border-dashed px-3.5 py-3.5 will-change-transform [transform-style:preserve-3d] sm:px-5 sm:py-4 ${sheetBg} ${creaseBorder}`}
         >
           <div
             ref={shadeMidRef}
-            className="pointer-events-none absolute inset-0 bg-[#1a1815] opacity-0"
+            className={`pointer-events-none absolute inset-0 opacity-0 ${shadeBg}`}
           />
-          <ReceiptRow label={m.rowAccess} value={m.rowAccessVal} />
-          <ReceiptRow label={m.rowNamespace} value="@luva/*" />
-          <ReceiptRow label={m.rowUpdates} value={m.rowUpdatesVal} />
+          <ReceiptRow label={m.rowAccess} value={m.rowAccessVal} dark={dark} />
+          <ReceiptRow label={m.rowNamespace} value="@luva/*" dark={dark} />
+          <ReceiptRow label={m.rowUpdates} value={m.rowUpdatesVal} dark={dark} />
         </div>
 
         <div
@@ -164,16 +198,24 @@ export function PaperFoldSheet({
           onPointerMove={onMove}
           onPointerUp={onUp}
           onPointerCancel={onUp}
-          className="relative origin-top cursor-ns-resize touch-none rounded-b-xl border border-t border-dashed border-black/14 bg-[#fcfbf8] px-3.5 py-3.5 shadow-[0_18px_34px_rgba(28,27,25,0.13)] will-change-transform [transform-style:preserve-3d] sm:px-5 sm:py-4"
+          className={`relative origin-top cursor-ns-resize touch-none rounded-b-xl border border-t border-dashed px-3.5 py-3.5 will-change-transform [transform-style:preserve-3d] sm:px-5 sm:py-4 ${sheetBg} ${creaseBorder} ${
+            dark
+              ? 'shadow-[0_18px_34px_rgba(0,0,0,0.55)]'
+              : 'shadow-[0_18px_34px_rgba(28,27,25,0.13)]'
+          }`}
         >
           <div
             ref={shadeBotRef}
-            className="pointer-events-none absolute inset-0 rounded-b-xl bg-[#1a1815] opacity-0"
+            className={`pointer-events-none absolute inset-0 rounded-b-xl opacity-0 ${shadeBg}`}
           />
-          <ReceiptRow label={m.rowAuth} value={m.rowAuthVal} />
-          <ReceiptRow label={m.rowTotal} value={m.rowTotalVal} />
-          <p className="mt-2.5 border-t border-black/8 pt-2 text-center font-mono text-[10.5px] text-[#827e75]">
-            ↕ {m.grip}
+          <ReceiptRow label={m.rowAuth} value={m.rowAuthVal} dark={dark} />
+          <ReceiptRow label={m.rowTotal} value={m.rowTotalVal} dark={dark} />
+          <p
+            className={`mt-2.5 border-t pt-2 text-center font-mono text-[10.5px] ${
+              dark ? 'border-white/10 text-[#848a9c]' : 'border-black/8 text-[#827e75]'
+            }`}
+          >
+            {m.grip}
           </p>
         </div>
       </div>
@@ -187,8 +229,12 @@ export function PaperFoldSheet({
             onClick={() => animateTo(val, key)}
             className={`cursor-pointer rounded-full border px-3.5 py-1.5 text-xs font-semibold transition-[background-color,transform] duration-150 active:scale-[0.96] ${
               targetState === key
-                ? 'border-[#181817] bg-[#181817] text-[#f7f6f2]'
-                : 'border-black/15 bg-[#f7f6f2] text-[#181817] hover:bg-white'
+                ? dark
+                  ? 'border-white bg-white text-[#111218]'
+                  : 'border-[#181817] bg-[#181817] text-[#f7f6f2]'
+                : dark
+                  ? 'border-white/14 bg-white/[0.05] text-[#c2c6d4] hover:bg-white/[0.11] hover:text-white'
+                  : 'border-black/15 bg-[#f7f6f2] text-[#181817] hover:bg-white'
             }`}
           >
             {label}

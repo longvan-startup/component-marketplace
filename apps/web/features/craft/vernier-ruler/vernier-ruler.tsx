@@ -8,6 +8,7 @@
 import { type PointerEvent, useCallback, useEffect, useRef, useState } from 'react'
 import { useMessages } from '../../../i18n/client'
 import { createFrameLoop, prefersReducedMotion } from '../../../lib/gsap'
+import { useRuntimeTheme } from '../../demo/runtime-theme'
 import { drawVernierCanvas, playVernierClick } from './vernier-draw'
 import { VernierOdometer } from './vernier-odometer'
 import {
@@ -26,6 +27,7 @@ export function TactileVernierRuler({
   magnify?: number
 }) {
   const m = useMessages().craft.ruler
+  const dark = useRuntimeTheme() === 'dark'
   const [displayValue, setDisplayValue] = useState(50)
   const [soundOn, setSoundOn] = useState(true)
   const stageRef = useRef<HTMLDivElement>(null)
@@ -41,8 +43,8 @@ export function TactileVernierRuler({
 
   const draw = useCallback(() => {
     if (!stageRef.current || !canvasRef.current) return
-    drawVernierCanvas(stageRef.current, canvasRef.current, stateRef.current.value, magnify)
-  }, [magnify])
+    drawVernierCanvas(stageRef.current, canvasRef.current, stateRef.current.value, magnify, dark)
+  }, [magnify, dark])
 
   useEffect(() => {
     const loop = createFrameLoop(() => {
@@ -124,16 +126,24 @@ export function TactileVernierRuler({
   const chip = (active: boolean) =>
     `cursor-pointer rounded-full border px-3 py-1.5 text-xs font-semibold transition-[background-color,transform] duration-150 active:scale-[0.96] ${
       active
-        ? 'border-[#181817] bg-[#181817] text-[#f7f6f2]'
-        : 'border-black/15 bg-[#f7f6f2] text-[#181817] hover:bg-white'
+        ? dark
+          ? 'border-white bg-white text-[#121318]'
+          : 'border-[#181817] bg-[#181817] text-[#f7f6f2]'
+        : dark
+          ? 'border-white/14 bg-white/[0.05] text-[#c2c6d4] hover:bg-white/[0.11] hover:text-white'
+          : 'border-black/15 bg-[#f7f6f2] text-[#181817] hover:bg-white'
     }`
 
   return (
     <section
       aria-label={m.dialLabel}
-      className="flex w-full select-none flex-col items-center gap-4 rounded-[22px] border border-black/12 bg-[#e9e8e3] px-3 py-5 text-[#181817] shadow-[0_14px_34px_rgba(24,24,23,0.1)] sm:gap-5 sm:px-5 sm:py-7"
+      className={`flex w-full select-none flex-col items-center gap-4 rounded-[22px] border px-3 py-5 transition-colors duration-200 sm:gap-5 sm:px-5 sm:py-7 ${
+        dark
+          ? 'border-white/10 bg-[#14161c] text-[#f4f4f6] shadow-[0_18px_42px_rgba(0,0,0,0.48)]'
+          : 'border-black/12 bg-[#e9e8e3] text-[#181817] shadow-[0_14px_34px_rgba(24,24,23,0.1)]'
+      }`}
     >
-      <VernierOdometer value={displayValue} unit={m.unit} />
+      <VernierOdometer value={displayValue} unit={m.unit} dark={dark} />
       <div
         ref={stageRef}
         role="slider"
@@ -154,12 +164,20 @@ export function TactileVernierRuler({
           e.preventDefault()
           jumpTo(stateRef.current.target + (e.deltaY + e.deltaX) * 0.04)
         }}
-        className="relative h-28 w-full max-w-[540px] cursor-grab touch-none overflow-hidden rounded-2xl border border-black/14 bg-linear-to-b from-[#f7f6f2] to-[#dfddd6] shadow-[inset_0_2px_6px_rgba(255,255,255,0.85),0_10px_24px_rgba(24,24,23,0.08)] active:cursor-grabbing focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#d9381e]"
+        className={`relative h-28 w-full max-w-[540px] cursor-grab touch-none overflow-hidden rounded-2xl border active:cursor-grabbing focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#d9381e] ${
+          dark
+            ? 'border-white/12 bg-linear-to-b from-[#1c1f28] to-[#11131a] shadow-[inset_0_2px_8px_rgba(0,0,0,0.65),0_10px_24px_rgba(0,0,0,0.4)]'
+            : 'border-black/14 bg-linear-to-b from-[#f7f6f2] to-[#dfddd6] shadow-[inset_0_2px_6px_rgba(255,255,255,0.85),0_10px_24px_rgba(24,24,23,0.08)]'
+        }`}
       >
         <canvas ref={canvasRef} className="block h-full w-full" />
         <span
           aria-hidden="true"
-          className="pointer-events-none absolute inset-0 bg-[linear-gradient(90deg,#e7e5df_0%,transparent_11%,transparent_89%,#e7e5df_100%)]"
+          className={`pointer-events-none absolute inset-0 ${
+            dark
+              ? 'bg-[linear-gradient(90deg,#14161c_0%,transparent_11%,transparent_89%,#14161c_100%)]'
+              : 'bg-[linear-gradient(90deg,#e7e5df_0%,transparent_11%,transparent_89%,#e7e5df_100%)]'
+          }`}
         />
         <span
           aria-hidden="true"
@@ -184,7 +202,11 @@ export function TactileVernierRuler({
           {soundOn ? m.soundOn : m.soundOff}
         </button>
       </div>
-      <p className="text-center font-mono text-[11px] text-[#71706a]">{m.hint}</p>
+      <p
+        className={`text-center font-mono text-[11px] ${dark ? 'text-[#848a9c]' : 'text-[#71706a]'}`}
+      >
+        {m.hint}
+      </p>
     </section>
   )
 }
