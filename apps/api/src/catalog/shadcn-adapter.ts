@@ -4,10 +4,7 @@ import { ApiHttpError } from '../errors'
 import type { CatalogRow } from './mapper'
 
 export type ShadcnRegistryFileType =
-  | 'registry:component'
-  | 'registry:style'
-  | 'registry:hook'
-  | 'registry:lib'
+  'registry:component' | 'registry:style' | 'registry:hook' | 'registry:lib'
 
 const NON_CODE_REGISTRY_FILES = new Set([
   'license.txt',

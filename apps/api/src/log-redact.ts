@@ -4,11 +4,7 @@ const MAX_CAUSE_DEPTH = 2
 const SAFE_API_CODE_REGEX = /^[A-Z][A-Z0-9_]{0,63}$/
 
 export type SafeErrorType =
-  | 'ApiHttpError'
-  | 'SyntaxError'
-  | 'HttpStatusError'
-  | 'Error'
-  | 'UnknownError'
+  'ApiHttpError' | 'SyntaxError' | 'HttpStatusError' | 'Error' | 'UnknownError'
 
 export interface SafeLogErrorPayload {
   handled: boolean

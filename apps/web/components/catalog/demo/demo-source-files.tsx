@@ -11,12 +11,7 @@ import { DemoCopyButton } from './demo-guide-content'
 
 type RegistryRelease = RegistryResponse['item']
 type SourceStatus =
-  | 'loading'
-  | 'ready'
-  | 'unavailable'
-  | 'mock'
-  | 'unauthenticated'
-  | 'membership-required'
+  'loading' | 'ready' | 'unavailable' | 'mock' | 'unauthenticated' | 'membership-required'
 
 /** The API refused a Pro source: say why and point to the step that fixes it. */
 export function RestrictedNotice({
