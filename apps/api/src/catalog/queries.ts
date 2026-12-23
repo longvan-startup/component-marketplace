@@ -134,7 +134,7 @@ export async function getComponentBySlug(
 
 /**
  * Atomically increments `install_count` after a verified registry download.
- * Best-effort / non-blocking: a telemetry write failure must not break `200` responses.
+ * Best-effort: errors are caught internally so a telemetry write failure never breaks `200` responses.
  */
 export async function incrementComponentInstallCount(
   db: DatabaseHandle,
@@ -146,7 +146,7 @@ export async function incrementComponentInstallCount(
       .set({ installCount: sql`${components.installCount} + 1` })
       .where(eq(components.id, componentId))
   } catch {
-    // Non-blocking telemetry: ignore transient DB write failures.
+    // Best-effort telemetry: ignore transient DB write failures.
   }
 }
 
