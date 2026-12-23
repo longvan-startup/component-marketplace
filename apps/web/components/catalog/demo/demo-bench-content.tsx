@@ -39,6 +39,7 @@ interface DemoBenchContentProps {
   isDirty?: boolean
   stageTheme?: DemoTheme
   onToggleTheme?: () => void
+  onSelectTag?: (tag: string) => void
   onClose: () => void
   onBackdropClick: (
     event: Pick<MouseEvent<HTMLDialogElement>, 'target' | 'currentTarget' | 'clientX' | 'clientY'>,
@@ -61,6 +62,7 @@ export function DemoBenchContent({
   isDirty = false,
   stageTheme = 'dark',
   onToggleTheme,
+  onSelectTag,
   onClose,
   onBackdropClick,
 }: DemoBenchContentProps) {
@@ -194,7 +196,7 @@ export function DemoBenchContent({
 
         {/* Integrated details footer band */}
         <div className="border-t border-border bg-muted/15 px-5 py-4 sm:px-6">
-          <ComponentDetails item={item} />
+          <ComponentDetails item={item} onSelectTag={onSelectTag} />
         </div>
       </div>
     </dialog>
