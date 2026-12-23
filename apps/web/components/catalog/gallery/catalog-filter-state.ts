@@ -4,7 +4,7 @@
  * totals, category tabs, tier pills, and search stay 100% consistent in <1ms.
  * Also mirrors the filters and the open popup in the URL.
  */
-import type { CatalogCategory } from '@marketplace/shared'
+import { type CatalogCategory, catalogCategorySchema } from '@marketplace/shared'
 import { type RefObject, useEffect, useRef } from 'react'
 import { searchCatalogItems } from '../../../features/catalog/catalog-search'
 import type { CatalogItem } from '../../../features/catalog/catalog-source'
@@ -12,6 +12,25 @@ import { type GsapScopeApi, useGsapScope } from '../../../lib/gsap'
 
 export type TierFilter = 'all' | 'free' | 'pro'
 export type CategoryCounts = { all: number } & Record<CatalogCategory, number>
+export type CatalogTagEntry = { tag: string; count: number }
+
+/** Collects normalized lowercase tags sorted by usage desc, then alphabetically. */
+export function collectCatalogTags(items: readonly CatalogItem[], limit = 14): CatalogTagEntry[] {
+  const tally = new Map<string, number>()
+  for (const item of items) {
+    const seen = new Set<string>()
+    for (const raw of item.tags) {
+      const normalized = raw.trim().toLowerCase()
+      if (!normalized || seen.has(normalized)) continue
+      seen.add(normalized)
+      tally.set(normalized, (tally.get(normalized) ?? 0) + 1)
+    }
+  }
+  return Array.from(tally.entries())
+    .map(([tag, count]) => ({ tag, count }))
+    .sort((a, b) => b.count - a.count || a.tag.localeCompare(b.tag))
+    .slice(0, limit)
+}
 
 /** Places Free items before Pro items while preserving relative order inside each tier. */
 export function orderFreeBeforePro(items: readonly CatalogItem[]): CatalogItem[] {
@@ -44,6 +63,7 @@ export function deriveCatalogView(
   filters: {
     query: string
     category?: CatalogCategory
+    tag?: string
     tier: TierFilter
     savedOnly?: boolean
     savedSlugs?: ReadonlySet<string>
@@ -53,22 +73,19 @@ export function deriveCatalogView(
   counts: CategoryCounts
 } {
   const needle = filters.query.trim()
+  const tagNeedle = filters.tag?.trim().toLowerCase() ?? ''
   const byQuery = needle ? searchCatalogItems(items, needle) : orderFreeBeforePro(items)
-  const bySaved = filters.savedOnly
-    ? byQuery.filter((item) => filters.savedSlugs?.has(item.slug) ?? false)
+  const byTag = tagNeedle
+    ? byQuery.filter((item) => item.tags.some((t) => t.toLowerCase() === tagNeedle))
     : byQuery
+  const bySaved = filters.savedOnly
+    ? byTag.filter((item) => filters.savedSlugs?.has(item.slug) ?? false)
+    : byTag
   const byTier =
     filters.tier === 'all' ? bySaved : bySaved.filter((item) => item.accessTier === filters.tier)
 
-  const counts: CategoryCounts = {
-    all: byTier.length,
-    animation: 0,
-    'react-component': 0,
-    tool: 0,
-  }
-  for (const item of byTier) {
-    counts[item.category] += 1
-  }
+  const counts: CategoryCounts = { all: byTier.length, animation: 0, 'react-component': 0, tool: 0 }
+  for (const item of byTier) counts[item.category] += 1
 
   const visibleItems = filters.category
     ? byTier.filter((item) => item.category === filters.category)
@@ -77,13 +94,19 @@ export function deriveCatalogView(
   return { visibleItems, counts }
 }
 
-/** The /components URL for a search, a category and the component whose popup
- * is open. Empty values are left out, so closing the popup gives a clean URL. */
-export function buildCatalogUrl(query: string, category?: CatalogCategory, open?: string): string {
+/** The /components URL for search, category, tag and open popup. */
+export function buildCatalogUrl(
+  query: string,
+  category?: CatalogCategory,
+  open?: string,
+  tag?: string,
+): string {
   const params = new URLSearchParams()
   const trimmed = query.trim()
+  const trimmedTag = tag?.trim().toLowerCase()
   if (trimmed) params.set('q', trimmed)
   if (category) params.set('category', category)
+  if (trimmedTag) params.set('tag', trimmedTag)
   if (open) params.set('open', open)
   const qs = params.toString()
   return qs ? `/components?${qs}` : '/components'
@@ -111,20 +134,56 @@ export function slideDirection<T>(order: readonly T[], prev: T, next: T): 1 | -1
   return order.indexOf(next) >= order.indexOf(prev) ? 1 : -1
 }
 
-/** Mirrors the search, category and open popup in the URL without a reload.
- * Skips the first render: the server already rendered that URL. */
-export function useCatalogUrlSync(query: string, category?: CatalogCategory, open?: string) {
+/** Mirrors search, category, tag and open popup in the URL, and restores state on Back/Forward. */
+export function useCatalogUrlSync(
+  query: string,
+  category?: CatalogCategory,
+  open?: string,
+  tag?: string,
+  onHistoryPop?: (next: {
+    q: string
+    category?: CatalogCategory
+    tag?: string
+    open?: string
+  }) => void,
+) {
   const mountedRef = useRef(false)
+  const prevNavRef = useRef(`${category ?? ''}|${tag ?? ''}`)
+  const popRef = useRef(onHistoryPop)
+  popRef.current = onHistoryPop
+
   useEffect(() => {
     if (!mountedRef.current) {
       mountedRef.current = true
       return
     }
-    const nextUrl = buildCatalogUrl(query, category, open)
+    const nextUrl = buildCatalogUrl(query, category, open, tag)
+    const navKey = `${category ?? ''}|${tag ?? ''}`
+    const shouldPush = navKey !== prevNavRef.current
+    prevNavRef.current = navKey
     if (`${window.location.pathname}${window.location.search}` !== nextUrl) {
-      window.history.replaceState(window.history.state, '', nextUrl)
+      if (shouldPush) window.history.pushState(window.history.state, '', nextUrl)
+      else window.history.replaceState(window.history.state, '', nextUrl)
     }
-  }, [query, category, open])
+  }, [query, category, open, tag])
+
+  useEffect(() => {
+    const onPop = () => {
+      const sp = new URLSearchParams(window.location.search)
+      const catParsed = catalogCategorySchema.safeParse(sp.get('category') ?? '')
+      const nextCat = catParsed.success ? catParsed.data : undefined
+      const nextTag = sp.get('tag')?.trim().toLowerCase() || undefined
+      prevNavRef.current = `${nextCat ?? ''}|${nextTag ?? ''}`
+      popRef.current?.({
+        q: sp.get('q') ?? '',
+        category: nextCat,
+        tag: nextTag,
+        open: sp.get('open') ?? undefined,
+      })
+    }
+    window.addEventListener('popstate', onPop)
+    return () => window.removeEventListener('popstate', onPop)
+  }, [])
 }
 
 /** Handles initial GSAP card entrance and directional filter transition stagger. */
