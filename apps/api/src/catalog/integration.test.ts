@@ -552,8 +552,7 @@ describeIntegration('catalog endpoints (integration, requires TEST_DATABASE_URL)
     const dl = await get('/r/hero-section.json')
     expect(dl.status).toBe(200)
 
-    // Non-blocking increment completes quickly; verify on subsequent read
-    await new Promise((resolve) => setTimeout(resolve, 50))
+    // Increment is awaited before 200 so the subsequent read is deterministic
     const after = await get('/components/hero-section')
     expect(after.status).toBe(200)
     expect((after.body as { item: { installCount?: number } }).item.installCount).toBe(
