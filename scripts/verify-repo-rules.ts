@@ -1,0 +1,143 @@
+#!/usr/bin/env bun
+import { spawnSync } from 'node:child_process'
+import { existsSync, readFileSync } from 'node:fs'
+import { join, resolve } from 'node:path'
+
+const ROOT_DIR = resolve(import.meta.dir, '..')
+
+export type RuleResult = {
+  rule: string
+  ok: boolean
+  message: string
+}
+
+export function checkBundleFormatMatchesPackageType(options: {
+  packageType: string | undefined
+  buildScript: string
+}): RuleResult {
+  const isEsmPackage = options.packageType === 'module'
+  const usesCjsFormat = /--format=cjs\b/.test(options.buildScript)
+  const usesJsOutfile = /--outfile=dist\/index\.js\b/.test(options.buildScript)
+
+  if (isEsmPackage && usesCjsFormat && usesJsOutfile) {
+    return {
+      rule: 'api-bundle-format',
+      ok: false,
+      message:
+        'apps/api/package.json has "type": "module" but build-vercel.mjs outputs --format=cjs to dist/index.js. Use --format=esm (or .cjs) so Node.js on Vercel does not fail with ReferenceError: module is not defined in ES module scope.',
+    }
+  }
+
+  return {
+    rule: 'api-bundle-format',
+    ok: true,
+    message: 'API bundle format matches apps/api/package.json module type.',
+  }
+}
+
+export function checkWildcardCors(envContent: string, fileLabel: string): RuleResult {
+  const hasWildcard = /^\s*CORS_ORIGINS\s*=\s*['"]?\*['"]?\s*$/im.test(envContent)
+  if (hasWildcard) {
+    return {
+      rule: 'no-wildcard-cors',
+      ok: false,
+      message: `Wildcard CORS_ORIGINS detected in ${fileLabel}. Specify explicit trusted origins.`,
+    }
+  }
+  return {
+    rule: 'no-wildcard-cors',
+    ok: true,
+    message: `No wildcard CORS_ORIGINS in ${fileLabel}.`,
+  }
+}
+
+export function checkTrackedEnvFiles(trackedFiles: string[]): RuleResult {
+  const leaked = trackedFiles.filter((file) => {
+    const base = file.split('/').pop() ?? file
+    if (base === '.env.example') return false
+    return base === '.env' || /^\.env\./.test(base)
+  })
+  if (leaked.length > 0) {
+    return {
+      rule: 'no-tracked-env',
+      ok: false,
+      message: `Tracked environment file(s) found in git: ${leaked.join(', ')}. Secrets must never be committed.`,
+    }
+  }
+  return {
+    rule: 'no-tracked-env',
+    ok: true,
+    message: 'No .env files tracked in git (only .env.example allowed).',
+  }
+}
+
+export function checkBuiltApiBundleHasNoModuleExports(bundleContent: string): RuleResult {
+  if (/^module\.exports\s*=/m.test(bundleContent)) {
+    return {
+      rule: 'api-dist-esm-safe',
+      ok: false,
+      message:
+        'apps/api/dist/index.js contains top-level module.exports, which crashes under Node.js ESM ("type": "module").',
+    }
+  }
+  return {
+    rule: 'api-dist-esm-safe',
+    ok: true,
+    message: 'apps/api/dist/index.js has no top-level module.exports.',
+  }
+}
+
+export function runAllChecks(rootDir: string = ROOT_DIR): RuleResult[] {
+  const results: RuleResult[] = []
+
+  const gitLs = spawnSync('git', ['ls-files'], { cwd: rootDir, encoding: 'utf8' })
+  if (gitLs.status === 0) {
+    const tracked = gitLs.stdout.split('\n').filter(Boolean)
+    results.push(checkTrackedEnvFiles(tracked))
+  }
+
+  for (const rel of ['.env', '.env.local', '.env.production', 'apps/api/.env']) {
+    const full = join(rootDir, rel)
+    if (existsSync(full)) {
+      results.push(checkWildcardCors(readFileSync(full, 'utf8'), rel))
+    }
+  }
+
+  const apiPkgPath = join(rootDir, 'apps/api/package.json')
+  const buildScriptPath = join(rootDir, 'apps/api/scripts/build-vercel.mjs')
+  if (existsSync(apiPkgPath) && existsSync(buildScriptPath)) {
+    const apiPkg = JSON.parse(readFileSync(apiPkgPath, 'utf8')) as { type?: string }
+    const buildScript = readFileSync(buildScriptPath, 'utf8')
+    results.push(
+      checkBundleFormatMatchesPackageType({
+        packageType: apiPkg.type,
+        buildScript,
+      }),
+    )
+
+    const distPath = join(rootDir, 'apps/api/dist/index.js')
+    if (apiPkg.type === 'module' && existsSync(distPath)) {
+      results.push(checkBuiltApiBundleHasNoModuleExports(readFileSync(distPath, 'utf8')))
+    }
+  }
+
+  return results
+}
+
+if (import.meta.main) {
+  const results = runAllChecks()
+  let hasErrors = false
+  for (const result of results) {
+    const tag = result.ok ? '[PASS]' : '[ERROR]'
+    const line = `${tag} ${result.rule}: ${result.message}`
+    if (result.ok) {
+      console.log(line)
+    } else {
+      console.error(line)
+      hasErrors = true
+    }
+  }
+  if (hasErrors) {
+    process.exit(1)
+  }
+}

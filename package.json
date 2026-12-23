@@ -7,6 +7,10 @@
     "apps/*",
     "packages/*"
   ],
+  "overrides": {
+    "cross-spawn": "7.1.1",
+    "es-toolkit": "1.53.1"
+  },
   "scripts": {
     "prepare": "if [ -d .git ]; then lefthook install; fi",
     "dev:web": "bun run --cwd apps/web dev",
@@ -21,6 +25,8 @@
     "lint": "biome check .",
     "lint:fix": "biome check --write .",
     "boundary": "bun scripts/check-boundaries.mjs",
+    "audit:policy": "bun scripts/audit-policy.ts",
+    "verify:rules": "bun scripts/verify-repo-rules.ts",
     "verify": "bash scripts/verify.sh",
     "dev:mobile": "bun run --cwd apps/mobile start",
     "typecheck": "bun run --cwd packages/shared typecheck && bun run --cwd packages/db typecheck && bun run --cwd apps/api typecheck && bun run --cwd apps/web typecheck && bun run --cwd apps/mobile typecheck",

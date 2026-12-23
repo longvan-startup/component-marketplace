@@ -7,6 +7,8 @@ pre-commit:
   commands:
     guard-main:
       run: sh scripts/guard-main.sh
+    rules:
+      run: bun run verify:rules
     lint:
       run: bun run lint
 
