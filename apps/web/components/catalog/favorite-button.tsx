@@ -66,8 +66,8 @@ export function FavoriteButton({
         onClick={handleClick}
         className={`inline-flex h-9 cursor-pointer items-center gap-1.5 whitespace-nowrap rounded-badge border px-3 text-xs font-medium transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring active:scale-[0.96] sm:h-10 sm:text-sm ${
           saved
-            ? 'border-rose-500/45 bg-rose-500/12 text-rose-500 hover:bg-rose-500/18'
-            : 'border-border bg-card text-foreground hover:border-rose-500/45 hover:text-rose-500'
+            ? 'border-foreground bg-foreground text-background hover:opacity-90'
+            : 'border-border bg-card text-foreground hover:border-foreground/30 hover:bg-muted'
         }`}
       >
         {heart}

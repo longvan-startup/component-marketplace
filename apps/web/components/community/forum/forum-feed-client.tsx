@@ -107,15 +107,29 @@ export function ForumFeedClient({
             </Link>
           </div>
         ) : (
-          <div className="divide-y divide-border/80 border-y border-border/80">
-            {feed.visible.map((thread) => (
-              <ThreadRow
-                key={thread.id}
-                thread={thread}
-                upvoted={feed.upvotedIds.includes(thread.id)}
-                onToggleUpvote={(id) => void feed.toggleUpvote(id)}
-              />
-            ))}
+          <div className="flex flex-col gap-4">
+            <div className="divide-y divide-border/80 border-y border-border/80">
+              {feed.visible.map((thread) => (
+                <ThreadRow
+                  key={thread.id}
+                  thread={thread}
+                  upvoted={feed.upvotedIds.includes(thread.id)}
+                  onToggleUpvote={(id) => void feed.toggleUpvote(id)}
+                />
+              ))}
+            </div>
+            {feed.hasMore ? (
+              <div className="flex justify-center pt-1">
+                <button
+                  type="button"
+                  disabled={feed.loadingMore}
+                  onClick={() => void feed.loadMore()}
+                  className={buttonClasses({ variant: 'secondary', size: 'sm' })}
+                >
+                  {feed.loadingMore ? m.loadingMore : m.loadMoreThreads(feed.remainingCount)}
+                </button>
+              </div>
+            ) : null}
           </div>
         )}
       </div>

@@ -19,6 +19,15 @@ import { AmbientEngine } from './ambient-engine'
 
 const STORAGE_KEY = 'luva-ambient'
 
+// Module-level singleton keeps Web Audio uninterrupted across `[lang]` route
+// remounts during language switches instead of disposing the AudioContext.
+let sharedEngine: AmbientEngine | null = null
+
+function getSharedEngine(): AmbientEngine {
+  if (!sharedEngine) sharedEngine = new AmbientEngine()
+  return sharedEngine
+}
+
 interface AmbientContextValue {
   enabled: boolean
   playing: boolean
@@ -36,36 +45,35 @@ const AmbientContext = createContext<AmbientContextValue | null>(null)
  */
 export function AmbientProvider({ children }: { children: ReactNode }) {
   const [enabled, setEnabled] = useState(false)
-  const [playing, setPlaying] = useState(false)
+  const [playing, setPlaying] = useState(() => sharedEngine?.isPlaying() ?? false)
   const [lockCount, setLockCount] = useState(0)
-  const engineRef = useRef<AmbientEngine | null>(null)
   const locksRef = useRef<Set<string>>(new Set())
   const enabledRef = useRef(false)
-  const playingRef = useRef(false)
+  const playingRef = useRef(sharedEngine?.isPlaying() ?? false)
   const gestureCleanupRef = useRef<(() => void) | null>(null)
   const suspended = lockCount > 0
 
-  const getEngine = useCallback(() => {
-    if (!engineRef.current) {
-      engineRef.current = new AmbientEngine((isPlaying) => {
-        playingRef.current = isPlaying
-        setPlaying(isPlaying)
-        if (isPlaying) {
-          gestureCleanupRef.current?.()
-          gestureCleanupRef.current = null
-        }
-      })
+  const handleEngineState = useCallback((isPlaying: boolean) => {
+    playingRef.current = isPlaying
+    setPlaying(isPlaying)
+    if (isPlaying) {
+      gestureCleanupRef.current?.()
+      gestureCleanupRef.current = null
     }
-    return engineRef.current
   }, [])
 
+  const getEngine = useCallback(() => {
+    const engine = getSharedEngine()
+    engine.setOnStateChange(handleEngineState)
+    return engine
+  }, [handleEngineState])
+
   const syncPlayback = useCallback(() => {
-    const engine = engineRef.current
     const shouldPlay = enabledRef.current && locksRef.current.size === 0 && !document.hidden
     if (shouldPlay) {
       getEngine().start()
     } else {
-      engine?.pause()
+      sharedEngine?.pause()
       playingRef.current = false
       setPlaying(false)
     }
@@ -79,6 +87,13 @@ export function AmbientProvider({ children }: { children: ReactNode }) {
     const wantOn = saved !== 'off'
     enabledRef.current = wantOn
     setEnabled(wantOn)
+
+    if (sharedEngine) {
+      sharedEngine.setOnStateChange(handleEngineState)
+      const currentlyPlaying = sharedEngine.isPlaying()
+      playingRef.current = currentlyPlaying
+      setPlaying(currentlyPlaying)
+    }
 
     const onFirstGesture = (e: Event) => {
       const target = e.target instanceof Element ? e.target : null
@@ -112,11 +127,9 @@ export function AmbientProvider({ children }: { children: ReactNode }) {
       detachGesture()
       gestureCleanupRef.current = null
       document.removeEventListener('visibilitychange', onVisibility)
-      engineRef.current?.dispose()
-      engineRef.current = null
-      playingRef.current = false
+      sharedEngine?.setOnStateChange(undefined)
     }
-  }, [getEngine, syncPlayback])
+  }, [getEngine, handleEngineState, syncPlayback])
 
   const toggle = useCallback(() => {
     // If enabled on load but still silent because the browser blocked autoplay,

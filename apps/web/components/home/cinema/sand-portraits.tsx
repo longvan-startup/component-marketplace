@@ -53,6 +53,7 @@ export function SandPortraits() {
 
     let dead = false
     let visible = false
+    let requested = false
     const reduced = prefersReducedMotion()
     const imgData = ctx.createImageData(SAND_WIDTH, SAND_HEIGHT)
 
@@ -63,24 +64,18 @@ export function SandPortraits() {
       ctx.putImageData(imgData, 0, 0)
       return moving
     }
-
     renderOnceRef.current = () => {
       paintFrame()
     }
 
     const loop = createFrameLoop(() => {
-      if (!visible || dead) {
-        loop.sleep()
-        return
-      }
-      if (!paintFrame()) loop.sleep()
+      if (!visible || dead || !paintFrame()) loop.sleep()
     })
     loopRef.current = loop
 
     const themeObserver = new MutationObserver(() => {
-      const sim = simRef.current
-      if (!sim) return
-      sim.rebuildColors(paletteRef.current, !isDarkHtml())
+      if (!simRef.current) return
+      simRef.current.rebuildColors(paletteRef.current, !isDarkHtml())
       wakeOrDraw()
     })
     themeObserver.observe(document.documentElement, {
@@ -88,20 +83,11 @@ export function SandPortraits() {
       attributeFilter: ['data-theme'],
     })
 
-    const io = new IntersectionObserver(([entry]) => {
-      visible = Boolean(entry?.isIntersecting)
-      if (visible && simRef.current) wakeOrDraw()
-      else if (!visible) loop.sleep()
-    })
-    io.observe(canvas)
-
     const loadPortraits = () => {
+      requested = true
       setStatus('loading')
       fetch('/home/sand-portraits.json')
-        .then((res) => {
-          if (!res.ok) throw new Error('Failed to load sand portraits')
-          return res.json() as Promise<SandPayload>
-        })
+        .then((res) => (res.ok ? (res.json() as Promise<SandPayload>) : Promise.reject()))
         .then((payload) => {
           if (dead) return
           const sim = new SandSimulation(payload, reduced)
@@ -115,14 +101,30 @@ export function SandPortraits() {
           if (!dead) setStatus('error')
         })
     }
-
     loadRef.current = loadPortraits
-    loadPortraits()
+
+    const io = new IntersectionObserver(([entry]) => {
+      visible = Boolean(entry?.isIntersecting)
+      if (visible && simRef.current) wakeOrDraw()
+      else if (!visible) loop.sleep()
+    })
+    io.observe(canvas)
+
+    const loadObserver = new IntersectionObserver(
+      ([entry]) => {
+        if (!entry?.isIntersecting || requested) return
+        loadPortraits()
+        loadObserver.disconnect()
+      },
+      { rootMargin: '400px 0px' },
+    )
+    loadObserver.observe(canvas)
 
     return () => {
       dead = true
       loop.sleep()
       io.disconnect()
+      loadObserver.disconnect()
       themeObserver.disconnect()
     }
   }, [wakeOrDraw])

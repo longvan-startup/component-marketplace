@@ -1,10 +1,11 @@
 'use client'
 
 /**
- * Full-bleed preview stage for /components and AuthShowcase cards. Pauses
- * looping GSAP animations automatically when scrolled off-screen or hidden.
+ * Full-bleed preview stage for /components and AuthShowcase cards. Defers
+ * mounting preview DOM + GSAP loops until the card scrolls near the viewport
+ * (`lazy`) and pauses all looping animations automatically when offscreen.
  */
-import { useRef } from 'react'
+import { type ReactNode, useEffect, useRef, useState } from 'react'
 import type { CatalogItem } from '../../../features/catalog/catalog-source'
 import { useGsapScope } from '../../../lib/gsap'
 import { observeMotion } from '../../../lib/viewport-motion'
@@ -63,40 +64,56 @@ export function resolveStageKind(slug: string): StageKind {
   return STAGE_SET.has(slug) ? (slug as (typeof KNOWN_STAGE_SLUGS)[number]) : 'generic'
 }
 
-export function CatalogStage({
-  item,
-  inset = 'overlay',
-}: {
-  item: CatalogItem
-  inset?: 'overlay' | 'flush'
-}) {
-  const scopeRef = useRef<HTMLDivElement>(null)
-  const kind = resolveStageKind(item.slug)
+const STAGE_PREVIEW_MAP: Record<
+  Exclude<StageKind, Wave1StageSlug | 'generic' | 'stacked-bars'>,
+  () => ReactNode
+> = {
+  'glass-bubble': () => <GlassBubbleCardPoster showHint={false} />,
+  'image-accordion': () => <ImageAccordionCardPoster showHint={false} />,
+  'stone-skip': () => <StoneSkipCardPoster showHint={false} />,
+  'vinyl-sleeve': () => <VinylSleevePreview />,
+  'vernier-ruler': () => <VernierRulerPreview />,
+  'paper-fold': () => <PaperFoldPreview />,
+  'command-vault': () => <CommandVaultPreview />,
+  'split-flap': () => <SplitFlapPreview />,
+  'market-candle-chart': () => <MarketCandlePreview />,
+  'metallic-card': () => <MetallicCardPreview />,
+}
 
-  useGsapScope(scopeRef, ({ gsap, qa, scope }) => {
+function renderStagePreview(kind: StageKind, item: CatalogItem, inset: 'overlay' | 'flush') {
+  if (isWave1Stage(kind)) return <Wave1StagePreview slug={kind} />
+  if (kind === 'stacked-bars') return <StackedBarsCardPoster showHint={false} bottomInset={inset} />
+  if (kind === 'generic') return <GenericStagePreview item={item} />
+  return STAGE_PREVIEW_MAP[kind]()
+}
+
+type StageProps = {
+  item: CatalogItem
+  kind: StageKind
+  inset: 'overlay' | 'flush'
+  animate: boolean
+}
+
+function StageContent({ item, kind, inset, animate }: StageProps) {
+  const innerRef = useRef<HTMLDivElement>(null)
+
+  useGsapScope(innerRef, ({ gsap, qa, scope }) => {
+    if (!animate) return undefined
     const anims: gsap.core.Animation[] = []
     const spins = qa('[data-gal-spin]')
-    if (spins.length) {
+    if (spins.length)
       anims.push(gsap.to(spins, { rotation: 360, duration: 9, ease: 'none', repeat: -1 }))
-    }
     const shimmers = qa('[data-gal-shimmer]')
-    if (shimmers.length) {
+    if (shimmers.length)
       anims.push(
         gsap.fromTo(
           shimmers,
           { xPercent: -130, skewX: -18 },
-          {
-            xPercent: 320,
-            duration: 1.8,
-            ease: 'power1.inOut',
-            repeat: -1,
-            repeatDelay: 1.2,
-          },
+          { xPercent: 320, duration: 1.8, ease: 'power1.inOut', repeat: -1, repeatDelay: 1.2 },
         ),
       )
-    }
     const bars = qa('[data-poster-bar]')
-    if (bars.length) {
+    if (bars.length)
       anims.push(
         gsap.to(bars, {
           scaleY: 0.84,
@@ -106,9 +123,8 @@ export function CatalogStage({
           stagger: { each: 0.11, repeat: -1, yoyo: true },
         }),
       )
-    }
     const fades = qa('[data-gal-fade]')
-    if (fades.length) {
+    if (fades.length)
       anims.push(
         gsap.fromTo(
           fades,
@@ -122,41 +138,61 @@ export function CatalogStage({
           },
         ),
       )
-    }
     return observeMotion(scope, anims)
   })
 
   return (
+    <div
+      ref={innerRef}
+      className="absolute inset-0 transition-transform duration-300 ease-out group-hover:scale-[1.04]"
+    >
+      {renderStagePreview(kind, item, inset)}
+    </div>
+  )
+}
+
+export function CatalogStage({
+  item,
+  inset = 'overlay',
+  lazy = true,
+  animate = true,
+}: {
+  item: CatalogItem
+  inset?: 'overlay' | 'flush'
+  lazy?: boolean
+  animate?: boolean
+}) {
+  const scopeRef = useRef<HTMLDivElement>(null)
+  const [mounted, setMounted] = useState(!lazy)
+  const kind = resolveStageKind(item.slug)
+
+  useEffect(() => {
+    if (mounted) return
+    const node = scopeRef.current
+    if (!node || typeof IntersectionObserver === 'undefined') {
+      setMounted(true)
+      return
+    }
+    const io = new IntersectionObserver(
+      ([entry]) => {
+        if (entry?.isIntersecting) {
+          setMounted(true)
+          io.disconnect()
+        }
+      },
+      { rootMargin: '160px 0px' },
+    )
+    io.observe(node)
+    return () => io.disconnect()
+  }, [mounted])
+
+  return (
     <div ref={scopeRef} aria-hidden="true" className="absolute inset-0 overflow-hidden bg-zinc-950">
-      <div className="absolute inset-0 transition-transform duration-300 ease-out group-hover:scale-[1.04]">
-        {kind === 'glass-bubble' ? (
-          <GlassBubbleCardPoster showHint={false} />
-        ) : kind === 'image-accordion' ? (
-          <ImageAccordionCardPoster showHint={false} />
-        ) : kind === 'stone-skip' ? (
-          <StoneSkipCardPoster showHint={false} />
-        ) : kind === 'stacked-bars' ? (
-          <StackedBarsCardPoster showHint={false} bottomInset={inset} />
-        ) : kind === 'vinyl-sleeve' ? (
-          <VinylSleevePreview />
-        ) : kind === 'vernier-ruler' ? (
-          <VernierRulerPreview />
-        ) : kind === 'paper-fold' ? (
-          <PaperFoldPreview />
-        ) : kind === 'command-vault' ? (
-          <CommandVaultPreview />
-        ) : kind === 'split-flap' ? (
-          <SplitFlapPreview />
-        ) : kind === 'market-candle-chart' ? (
-          <MarketCandlePreview />
-        ) : kind === 'metallic-card' ? (
-          <MetallicCardPreview />
-        ) : isWave1Stage(kind) ? (
-          <Wave1StagePreview slug={kind} />
-        ) : (
-          <GenericStagePreview item={item} />
-        )}
-      </div>
+      {mounted ? (
+        <StageContent item={item} kind={kind} inset={inset} animate={animate} />
+      ) : (
+        <div className="absolute inset-0 bg-[radial-gradient(circle_at_50%_35%,rgba(124,58,237,0.12),transparent_70%)]" />
+      )}
       <div className="pointer-events-none absolute inset-x-0 top-0 h-16 bg-linear-to-b from-black/60 to-transparent" />
     </div>
   )

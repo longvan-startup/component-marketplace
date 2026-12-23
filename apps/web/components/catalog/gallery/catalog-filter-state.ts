@@ -10,7 +10,7 @@ import { searchCatalogItems } from '../../../features/catalog/catalog-search'
 import type { CatalogItem } from '../../../features/catalog/catalog-source'
 import { type GsapScopeApi, useGsapScope } from '../../../lib/gsap'
 
-export type TierFilter = 'all' | 'free' | 'pro' | 'saved'
+export type TierFilter = 'all' | 'free' | 'pro'
 export type CategoryCounts = { all: number } & Record<CatalogCategory, number>
 
 /** Places Free items before Pro items while preserving relative order inside each tier. */
@@ -24,17 +24,17 @@ export function orderFreeBeforePro(items: readonly CatalogItem[]): CatalogItem[]
   return [...free, ...pro]
 }
 
-/** Shows all Free items first so Pro items sit cleanly behind the blurred reveal veil. */
+/** Caps the initial batch (default 6) and never crosses from Free into Pro on first paint. */
 export function initialCatalogLimit(
   visibleItems: readonly CatalogItem[],
   tier: TierFilter,
   query: string,
-  fallback = 8,
+  fallback = 6,
 ): number {
   if (tier === 'all' && !query.trim()) {
     const freeCount = visibleItems.filter((item) => item.accessTier !== 'pro').length
     const proCount = visibleItems.length - freeCount
-    if (freeCount > 0 && proCount > 0) return freeCount
+    if (freeCount > 0 && proCount > 0) return Math.min(freeCount, fallback)
   }
   return fallback
 }
@@ -45,6 +45,7 @@ export function deriveCatalogView(
     query: string
     category?: CatalogCategory
     tier: TierFilter
+    savedOnly?: boolean
     savedSlugs?: ReadonlySet<string>
   },
 ): {
@@ -53,12 +54,11 @@ export function deriveCatalogView(
 } {
   const needle = filters.query.trim()
   const byQuery = needle ? searchCatalogItems(items, needle) : orderFreeBeforePro(items)
+  const bySaved = filters.savedOnly
+    ? byQuery.filter((item) => filters.savedSlugs?.has(item.slug) ?? false)
+    : byQuery
   const byTier =
-    filters.tier === 'all'
-      ? byQuery
-      : filters.tier === 'saved'
-        ? byQuery.filter((item) => filters.savedSlugs?.has(item.slug) ?? false)
-        : byQuery.filter((item) => item.accessTier === filters.tier)
+    filters.tier === 'all' ? bySaved : bySaved.filter((item) => item.accessTier === filters.tier)
 
   const counts: CategoryCounts = {
     all: byTier.length,

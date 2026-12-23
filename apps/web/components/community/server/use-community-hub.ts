@@ -24,6 +24,7 @@ export interface CommunityHubProps {
   initialMessages?: readonly ChatMessage[]
   initialChannelSlug?: string
   initialThreads?: readonly ThreadSummary[]
+  initialTotal?: number
   initialCategory?: ForumCategorySlug | 'all'
   initialComponent?: string
   initialQuery?: string
@@ -44,6 +45,7 @@ export function useCommunityHub(props: CommunityHubProps) {
   const feed = useForumFeed({
     sourceMode,
     initialThreads: props.initialThreads,
+    initialTotal: props.initialTotal,
     initialCategory: props.initialCategory ?? 'all',
     initialComponent: props.initialComponent ?? '',
     initialQuery: props.initialQuery ?? '',
@@ -118,13 +120,6 @@ export function useCommunityHub(props: CommunityHubProps) {
     } else if (channel === 'chat') setMode('chat')
     setDrawerOpen(false)
   }
-  const selectHomeChat = (channelId: string) => {
-    setExploreOpen(false)
-    chat.selectChannel(channelId)
-    setMode('chat')
-    setSelectedThreadId(null)
-    setDrawerOpen(false)
-  }
   const selectHomeForum = (category: ForumCategorySlug | 'all') => {
     setExploreOpen(false)
     feed.setCategory(category)
@@ -193,7 +188,6 @@ export function useCommunityHub(props: CommunityHubProps) {
     selectComponent,
     openExplore,
     selectComponentChannel,
-    selectHomeChat,
     selectHomeForum,
   }
 }

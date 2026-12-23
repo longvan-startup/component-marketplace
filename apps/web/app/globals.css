@@ -5,6 +5,7 @@
    Style with tokens only, so components follow the theme without extra rules. */
 
 @import "tailwindcss";
+@import "../i18n/switch.css";
 @source "../../../packages/registry/src";
 
 @theme {
@@ -101,6 +102,10 @@
 /* Theme switch (components/layout/theme/theme-transition.ts): the old page stays
    underneath while the new one is clipped to the growing tiles. The hold
    animation keeps the transition open until the script ends it. */
+html[data-theme-switch]::view-transition {
+  pointer-events: none;
+}
+
 html[data-theme-switch]::view-transition-old(root),
 html[data-theme-switch]::view-transition-new(root) {
   animation: none;

@@ -1,18 +1,21 @@
 /**
- * Changes the language in place behind a smooth two-phase frosted veil and
- * centered `VI -> EN` / `EN -> VI` pill badge driven through `lib/gsap.ts`.
- * Avoiding `document.startViewTransition` here eliminates Chromium's full-page
- * GPU snapshot blink and main-thread stall while Next.js refreshes `[lang]`.
+ * Changes the language in place behind a 100% GPU-composited Prism Chromatic
+ * Converge + Scramble Text veil (`switch.css`). Zero `backdrop-filter` and
+ * pure compositor-thread CSS `@keyframes` keep the transition silky at
+ * 60/120fps while Next.js reconciles `[lang]` invisibly underneath.
  */
-import { prefersReducedMotion, tweenTo } from '../lib/gsap'
+import { prefersReducedMotion } from '../lib/gsap'
 import { restoreTheme } from '../lib/theme'
 import type { Locale } from './config'
 
 /** Give up waiting for the server refresh after this long (slow network). */
 const TIMEOUT_MS = 3000
-const ENTER_S = 0.22
-const MIN_HOLD_MS = 180
-const EXIT_S = 0.3
+const ENTER_WAIT_MS = 260
+const SCRAMBLE_MS = 580
+const SCRAMBLE_STEP_MS = 36
+const MIN_TOTAL_HOLD_MS = 980
+const EXIT_MS = 460
+const SCRAMBLE_GLYPHS = 'ABCDEFGHIJKLMNOPQRSTUVWXYZ0123456789'
 
 let pending: { locale: Locale; done: () => void } | null = null
 let running = false
@@ -22,96 +25,115 @@ export function localeShown(locale: Locale): void {
   if (pending?.locale === locale) pending.done()
 }
 
-/** Upper-case origin and target codes displayed inside the floating switch pill. */
+/** Upper-case origin and target codes for tests and transition metadata. */
 export function localeTransitionPair(next: Locale): { from: string; to: string } {
   return next === 'en' ? { from: 'VI', to: 'EN' } : { from: 'EN', to: 'VI' }
 }
 
-function nextFrame(): Promise<void> {
-  return new Promise((resolve) => requestAnimationFrame(() => resolve()))
+/** Full uppercase display word decoded during the prism language transition. */
+export function localeDisplayWord(next: Locale): string {
+  return next === 'en' ? 'ENGLISH' : 'TIẾNG VIỆT'
 }
 
-function waitMs(ms: number): Promise<void> {
-  return new Promise((resolve) => window.setTimeout(resolve, ms))
+/** Pure deterministic scramble frame for `progress` in `[0, 1]`, preserving spaces. */
+export function scrambleWordFrame(target: string, progress: number, tick: number): string {
+  const chars = Array.from(target)
+  const clamped = Math.max(0, Math.min(1, progress))
+  const locked = Math.floor(clamped * chars.length)
+  if (locked >= chars.length) return target
+  return chars
+    .map((ch, idx) => {
+      if (ch === ' ' || idx < locked) return ch
+      const glyphIndex = (idx * 7 + tick * 5) % SCRAMBLE_GLYPHS.length
+      return SCRAMBLE_GLYPHS[glyphIndex] ?? ch
+    })
+    .join('')
 }
 
-function tweenAsync(element: Element, vars: Parameters<typeof tweenTo>[1]): Promise<void> {
-  return new Promise((resolve) => {
-    tweenTo(element, { ...vars, onComplete: resolve })
-  })
-}
+const nextFrame = () => new Promise<void>((r) => requestAnimationFrame(() => r()))
+const waitMs = (ms: number) => new Promise<void>((r) => window.setTimeout(r, ms))
+const PRISM_LAYERS = ['luva-lang-veil__ghost-l', 'luva-lang-veil__ghost-r', 'luva-lang-veil__main']
 
-function createVeil(next: Locale, isDark: boolean) {
-  const { from, to } = localeTransitionPair(next)
+function createPrismVeil(next: Locale, isDark: boolean) {
+  const target = localeDisplayWord(next)
+  const { to } = localeTransitionPair(next)
   const veil = document.createElement('div')
+  veil.className = 'luva-lang-veil'
   veil.setAttribute('aria-hidden', 'true')
+  veil.setAttribute('lang', next)
   veil.dataset.langVeil = ''
-  const backdrop = isDark ? 'rgba(9, 8, 16, 0.84)' : 'rgba(248, 247, 253, 0.88)'
-  veil.style.cssText = [
-    'position:fixed',
-    'inset:0',
-    'z-index:2147483647',
-    'display:flex',
-    'align-items:center',
-    'justify-content:center',
-    'pointer-events:none',
-    `background:${backdrop}`,
-    'backdrop-filter:blur(10px)',
-    '-webkit-backdrop-filter:blur(10px)',
-    'opacity:0',
-    'will-change:opacity',
-  ].join(';')
+  veil.dataset.veilTheme = isDark ? 'dark' : 'light'
 
-  const pill = document.createElement('div')
-  const cardBg = isDark ? 'rgba(20, 18, 32, 0.94)' : 'rgba(255, 255, 255, 0.96)'
-  const border = isDark ? 'rgba(167, 139, 250, 0.45)' : 'rgba(124, 58, 237, 0.32)'
-  const shadow = isDark
-    ? '0 20px 50px rgba(0, 0, 0, 0.55), 0 0 36px rgba(124, 58, 237, 0.32)'
-    : '0 18px 44px rgba(17, 15, 26, 0.14), 0 0 28px rgba(124, 58, 237, 0.16)'
-  pill.style.cssText = [
-    'display:flex',
-    'flex-direction:column',
-    'align-items:center',
-    'gap:10px',
-    'padding:14px 26px',
-    'border-radius:9999px',
-    `background:${cardBg}`,
-    `border:1px solid ${border}`,
-    `box-shadow:${shadow}`,
-    'opacity:0',
-    'transform:translateY(12px) scale(0.94)',
-    'will-change:transform,opacity',
-  ].join(';')
+  const bg = document.createElement('div')
+  bg.className = 'luva-lang-veil__bg'
+  const stack = document.createElement('div')
+  stack.className = 'luva-lang-veil__stack'
+  const prism = document.createElement('div')
+  prism.className = 'luva-lang-veil__prism'
 
-  const row = document.createElement('div')
-  row.style.cssText =
-    'display:flex;align-items:center;gap:12px;font-family:var(--font-sans,system-ui);font-size:15px;font-weight:700;letter-spacing:0.12em'
+  const initialChars = Array.from(scrambleWordFrame(target, 0, 0))
+  const targetChars = Array.from(target)
+  const layerSlots = PRISM_LAYERS.map((cls) => {
+    const el = document.createElement('div')
+    el.className = `luva-lang-veil__layer ${cls}`
+    const slots = targetChars.map((ch, i) => {
+      const span = document.createElement('span')
+      span.className = 'luva-lang-veil__ch'
+      if (ch === ' ') {
+        span.dataset.space = 'true'
+        span.textContent = '\u00A0'
+      } else span.textContent = initialChars[i] ?? ''
+      el.append(span)
+      return span
+    })
+    prism.append(el)
+    return slots
+  })
 
-  const fromSpan = document.createElement('span')
-  fromSpan.textContent = from
-  fromSpan.style.color = isDark ? 'rgba(161, 161, 170, 0.85)' : 'rgba(113, 113, 122, 0.85)'
+  const sub = document.createElement('div')
+  sub.className = 'luva-lang-veil__sub'
+  sub.textContent = `LUVA UI · ${to}`
+  stack.append(prism, sub)
+  veil.append(bg, stack)
+  return { veil, layerSlots, target }
+}
 
-  const arrow = document.createElement('span')
-  arrow.textContent = '→'
-  arrow.style.color = isDark ? '#a78bfa' : '#7c3aed'
+function writeScrambleSlots(layerSlots: HTMLSpanElement[][], text: string): void {
+  const chars = Array.from(text)
+  for (const slots of layerSlots) {
+    for (let i = 0; i < slots.length; i += 1) {
+      const slot = slots[i]
+      if (!slot || slot.dataset.space === 'true') continue
+      const ch = chars[i] ?? ''
+      if (slot.textContent !== ch) slot.textContent = ch
+    }
+  }
+}
 
-  const toSpan = document.createElement('span')
-  toSpan.textContent = to
-  toSpan.style.color = isDark ? '#ffffff' : '#18181b'
+function startScrambleLoop(layerSlots: HTMLSpanElement[][], target: string): () => void {
+  const started = performance.now()
+  let lastStep = -1
+  let rafId = 0
+  let stopped = false
 
-  const barTrack = document.createElement('div')
-  barTrack.style.cssText = `position:relative;width:76px;height:2px;overflow:hidden;border-radius:9999px;background:${
-    isDark ? 'rgba(255,255,255,0.12)' : 'rgba(24,24,27,0.1)'
-  }`
-  const barFill = document.createElement('div')
-  barFill.style.cssText =
-    'position:absolute;inset:0;width:100%;transform-origin:left center;transform:scaleX(0.15);border-radius:9999px;background:linear-gradient(90deg,#7c3aed,#c4b5fd)'
-  barTrack.append(barFill)
+  const frame = (now: number) => {
+    if (stopped) return
+    const elapsed = now - started
+    const progress = Math.min(1, elapsed / SCRAMBLE_MS)
+    const step = Math.floor(elapsed / SCRAMBLE_STEP_MS)
+    if (step !== lastStep || progress >= 1) {
+      lastStep = step
+      writeScrambleSlots(layerSlots, scrambleWordFrame(target, progress, step))
+    }
+    if (progress < 1) rafId = requestAnimationFrame(frame)
+  }
 
-  row.append(fromSpan, arrow, toSpan)
-  pill.append(row, barTrack)
-  veil.append(pill)
-  return { veil, pill, barFill }
+  rafId = requestAnimationFrame(frame)
+  return () => {
+    stopped = true
+    cancelAnimationFrame(rafId)
+    writeScrambleSlots(layerSlots, target)
+  }
 }
 
 export async function switchLanguage(next: Locale, refresh: () => void): Promise<void> {
@@ -140,36 +162,33 @@ export async function switchLanguage(next: Locale, refresh: () => void): Promise
 
   running = true
   const isDark = document.documentElement.dataset.theme === 'dark'
-  const { veil, pill, barFill } = createVeil(next, isDark)
+  const { veil, layerSlots, target } = createPrismVeil(next, isDark)
   document.body.append(veil)
+  const stopScramble = startScrambleLoop(layerSlots, target)
 
   try {
-    // 1. Glide the frosted veil & floating locale pill in while the main thread is 100% idle.
-    await Promise.all([
-      tweenAsync(veil, { opacity: 1, duration: ENTER_S, ease: 'power2.out' }),
-      tweenAsync(pill, { opacity: 1, y: 0, scale: 1, duration: ENTER_S, ease: 'back.out(1.6)' }),
-      tweenAsync(barFill, { scaleX: 0.62, duration: ENTER_S, ease: 'power2.out' }),
-    ])
-
-    // 2. Refresh the [lang] route silently behind the veil, keeping a calm minimum hold.
     const started = performance.now()
+    // 1. Let the opaque backdrop cover the viewport while the prism converges.
+    await waitMs(ENTER_WAIT_MS)
+
+    // 2. Refresh the [lang] route invisibly behind the 100% opaque curtain.
     await refreshAndWait()
     if (!veil.isConnected) document.body.append(veil)
     restoreTheme()
     window.scrollTo({ top: scroll, behavior: 'instant' })
 
-    const remaining = Math.max(0, MIN_HOLD_MS - (performance.now() - started))
+    // 3. Hold until the decoded word settles crisply, then paint 2 settled frames.
+    const remaining = Math.max(0, MIN_TOTAL_HOLD_MS - (performance.now() - started))
     if (remaining > 0) await waitMs(remaining)
+    stopScramble()
     await nextFrame()
     await nextFrame()
 
-    // 3. Complete the shimmer bar and lift the veil cleanly once the new page is settled.
-    tweenTo(barFill, { scaleX: 1, duration: 0.14, ease: 'power2.out' })
-    await Promise.all([
-      tweenAsync(pill, { opacity: 0, y: -10, scale: 1.03, duration: 0.2, ease: 'power2.in' }),
-      tweenAsync(veil, { opacity: 0, duration: EXIT_S, delay: 0.04, ease: 'power2.out' }),
-    ])
+    // 4. Lift the converged word like mist and fade the curtain on the GPU compositor.
+    veil.dataset.phase = 'exit'
+    await waitMs(EXIT_MS)
   } finally {
+    stopScramble()
     veil.remove()
     running = false
   }

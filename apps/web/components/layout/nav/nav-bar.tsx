@@ -6,10 +6,8 @@
  */
 import { getMessages } from '../../../i18n/server'
 import { ComingSoonLink, NavLink } from '../../ui/nav-link'
-import { LanguageToggle } from '../language-toggle'
 import { Logo } from '../logo'
 import { StickyHeader } from '../sticky-header'
-import { ThemeToggle } from '../theme/theme-toggle'
 import { AmbientMusicButton } from './ambient-music-button'
 import { MobileMenu } from './menus/mobile-menu'
 import { NavAuth } from './nav-auth'
@@ -17,24 +15,13 @@ import { NavBackdrop } from './nav-backdrop'
 import { NAV_LINKS, NAV_SOON } from './nav-items'
 import { NavSearch } from './nav-search'
 
-function NavUtilityDock() {
-  return (
-    <div className="inline-flex h-9 shrink-0 items-center gap-0.5 rounded-badge border border-border/80 bg-muted/65 p-0.5">
-      <AmbientMusicButton />
-      <ThemeToggle className="size-8 hover:bg-card" />
-      <span aria-hidden="true" className="mx-0.5 h-3.5 w-px bg-border/80" />
-      <LanguageToggle compact />
-    </div>
-  )
-}
-
 export async function NavBar() {
   const { layout: m } = await getMessages()
   return (
     <StickyHeader>
       <NavBackdrop />
-      <div className="relative mx-auto flex h-[72px] w-full max-w-[1440px] items-center justify-between gap-3 px-4 md:px-8">
-        <div className="flex items-center gap-8">
+      <div className="relative mx-auto flex h-16 w-full max-w-[1440px] items-center justify-between gap-3 px-4 md:px-8 lg:grid lg:grid-cols-[1fr_auto_1fr]">
+        <div className="flex min-w-0 items-center gap-7">
           <Logo />
           <nav
             aria-label={m.mainNav}
@@ -53,13 +40,16 @@ export async function NavBar() {
           </nav>
         </div>
 
-        <div className="hidden items-center gap-2.5 whitespace-nowrap lg:flex">
+        <div className="hidden justify-center lg:flex">
           <NavSearch />
-          <NavUtilityDock />
+        </div>
+
+        <div className="hidden items-center justify-end gap-2 whitespace-nowrap lg:flex">
+          <AmbientMusicButton className="size-9 border border-border/80 bg-muted/60" />
           <NavAuth />
         </div>
         <div className="flex items-center gap-1.5 lg:hidden">
-          <NavUtilityDock />
+          <AmbientMusicButton className="size-9 border border-border/80 bg-muted/60" />
           <MobileMenu />
         </div>
       </div>

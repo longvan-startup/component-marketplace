@@ -29,8 +29,8 @@ import { CatalogHeader, CatalogNotice } from './catalog-header'
 import { CatalogRevealVeil } from './previews/catalog-reveal-veil'
 
 const CAT_ORDER: readonly (CatalogCategory | undefined)[] = [undefined, ...CATEGORIES_IN_ORDER]
-const TIER_ORDER: readonly TierFilter[] = ['all', 'free', 'pro', 'saved']
-const BATCH_STEP = 8
+const TIER_ORDER: readonly TierFilter[] = ['all', 'free', 'pro']
+const BATCH_STEP = 6
 const TEASER_COUNT = 4
 
 export function CatalogGrid({
@@ -64,6 +64,7 @@ export function CatalogGrid({
   const [query, setQuery] = useState(initialQuery ?? '')
   const [category, setCategory] = useState<CatalogCategory | undefined>(initialCategory)
   const [tier, setTier] = useState<TierFilter>('all')
+  const [savedOnly, setSavedOnly] = useState(false)
   const [openSlug, setOpenSlug] = useState(initialOpen)
   const [extraShown, setExtraShown] = useState(0)
   const scopeRef = useRef<HTMLDivElement>(null)
@@ -80,10 +81,17 @@ export function CatalogGrid({
   useCatalogUrlSync(query, category, openSlug)
 
   const { visibleItems, counts } = useMemo(
-    () => deriveCatalogView(liveItems, { query, category, tier, savedSlugs: favorites.slugSet }),
-    [liveItems, query, category, tier, favorites.slugSet],
+    () =>
+      deriveCatalogView(liveItems, {
+        query,
+        category,
+        tier,
+        savedOnly,
+        savedSlugs: favorites.slugSet,
+      }),
+    [liveItems, query, category, tier, savedOnly, favorites.slugSet],
   )
-  const filterKey = `${category ?? 'all'}|${tier}|${query.trim()}`
+  const filterKey = `${category ?? 'all'}|${tier}|${savedOnly ? 'saved' : 'all'}|${query.trim()}`
   useCatalogCardMotion(scopeRef, gridRef, filterKey, dirRef)
 
   const visibleLimit = initialCatalogLimit(visibleItems, tier, query, BATCH_STEP) + extraShown
@@ -118,6 +126,7 @@ export function CatalogGrid({
     setQuery('')
     setCategory(undefined)
     setTier('all')
+    setSavedOnly(false)
   }
 
   return (
@@ -126,6 +135,12 @@ export function CatalogGrid({
         total={visibleItems.length}
         page={1}
         query={query}
+        savedOnly={savedOnly}
+        savedCount={favorites.count}
+        onToggleSaved={() => {
+          setExtraShown(0)
+          setSavedOnly((v) => !v)
+        }}
         onClear={() => setQuery('')}
       />
 
@@ -133,7 +148,6 @@ export function CatalogGrid({
         activeCategory={category}
         counts={counts}
         tier={tier}
-        savedCount={favorites.count}
         onCategoryChange={selectCategory}
         onTierChange={selectTier}
       />
@@ -154,7 +168,7 @@ export function CatalogGrid({
       ) : visibleItems.length === 0 ? (
         <CatalogNotice
           message={
-            tier === 'saved' ? m.emptySaved : tier !== 'all' || category ? m.emptyFiltered : m.empty
+            savedOnly ? m.emptySaved : tier !== 'all' || category ? m.emptyFiltered : m.empty
           }
           action={m.resetFilters}
           onAction={resetAll}

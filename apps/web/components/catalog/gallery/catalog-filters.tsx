@@ -21,14 +21,12 @@ export function CatalogFilters({
   activeCategory,
   counts,
   tier,
-  savedCount = 0,
   onCategoryChange,
   onTierChange,
 }: {
   activeCategory?: CatalogCategory
   counts: CategoryCounts
   tier: TierFilter
-  savedCount?: number
   onCategoryChange: (category?: CatalogCategory) => void
   onTierChange: (tier: TierFilter) => void
 }) {
@@ -71,11 +69,10 @@ export function CatalogFilters({
     }
   }, [counts, catMotion.gsapRef])
 
-  const tiers: readonly { id: TierFilter; label: string; badge?: number }[] = [
+  const tiers: readonly { id: TierFilter; label: string }[] = [
     { id: 'all', label: m.tierAll },
     { id: 'free', label: m.tierFree },
     { id: 'pro', label: m.tierPro },
-    { id: 'saved', label: m.tierSaved, badge: savedCount },
   ]
 
   return (
@@ -168,34 +165,11 @@ export function CatalogFilters({
                 aria-pressed={active}
                 onPointerEnter={tierMotion.onItemEnter}
                 onClick={() => onTierChange(entry.id)}
-                className={`relative z-10 inline-flex min-h-10 cursor-pointer items-center gap-1.5 whitespace-nowrap rounded-xl px-3.5 text-xs font-semibold transition-[color,transform] duration-150 active:scale-[0.97] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring sm:text-sm ${
+                className={`relative z-10 min-h-10 cursor-pointer whitespace-nowrap rounded-xl px-3.5 text-xs font-semibold transition-[color,transform] duration-150 active:scale-[0.97] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring sm:text-sm ${
                   active ? 'text-background' : 'text-muted-foreground hover:text-foreground'
                 }`}
               >
-                {entry.id === 'saved' ? (
-                  <svg
-                    viewBox="0 0 24 24"
-                    fill={active || (entry.badge ?? 0) > 0 ? 'currentColor' : 'none'}
-                    stroke="currentColor"
-                    strokeWidth="2"
-                    aria-hidden="true"
-                    className={`size-3.5 shrink-0 ${
-                      active ? 'text-rose-400' : (entry.badge ?? 0) > 0 ? 'text-rose-500' : ''
-                    }`}
-                  >
-                    <path d="M19 14c1.49-1.46 3-3.21 3-5.5A5.5 5.5 0 0 0 16.5 3c-1.76 0-3 .5-4.5 2-1.5-1.5-2.74-2-4.5-2A5.5 5.5 0 0 0 2 8.5c0 2.3 1.5 4.05 3 5.5l7 7Z" />
-                  </svg>
-                ) : null}
-                <span>{entry.label}</span>
-                {entry.id === 'saved' && (entry.badge ?? 0) > 0 ? (
-                  <span
-                    className={`rounded-md px-1.5 py-0.5 font-mono text-[11px] tabular-nums ${
-                      active ? 'bg-background/18 text-background' : 'bg-rose-500/12 text-rose-500'
-                    }`}
-                  >
-                    {entry.badge}
-                  </span>
-                ) : null}
+                {entry.label}
               </button>
             )
           })}

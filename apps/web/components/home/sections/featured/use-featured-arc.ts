@@ -27,7 +27,7 @@ export function useFeaturedArc(count: number, modalOpen: boolean) {
   const cardRefs = useRef<(HTMLDivElement | null)[]>([])
   const ringRef = useRef({ pos: 0, target: 0, vel: 0, dragging: false, compact: false })
   const dragRef = useRef(createArcDrag())
-  const interactRef = useRef({ hovered: false, focused: false, visible: true })
+  const interactRef = useRef({ hovered: false, focused: false, visible: false })
   const swallowClickRef = useRef(false)
   const loopRef = useRef<{ wake: () => void; sleep: () => void } | null>(null)
 

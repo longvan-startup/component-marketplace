@@ -1,9 +1,7 @@
 'use client'
 
 /**
- * Unified editorial Forum Feed with spring-sliding Sort & Tag docks
- * (`useTabDockMotion`) and re-triggered GSAP stagger choreography whenever the
- * active category, sort order, or component group changes.
+ * Editorial Forum Feed with paginated scroll-load and incremental GSAP entrance.
  */
 import Link from 'next/link'
 import { useEffect, useRef } from 'react'
@@ -19,7 +17,7 @@ import { buttonClasses } from '../../ui/button'
 import { CommunityAuthBanner } from '../forum/community-auth-banner'
 import { ThreadDetailClient } from '../forum/thread-detail-client'
 import { ThreadRow } from '../forum/thread-row'
-import { animateCardsEntrance } from '../server/community-motion'
+import { animateCardsEntrance, observeFeedLoadMore } from '../server/community-motion'
 import { PlusIcon, SearchIcon } from './community-icons'
 import { ForumSortDock, ForumTagBar } from './forum-tag-bar'
 
@@ -28,6 +26,9 @@ interface ForumPaneProps {
   threads: readonly ThreadSummary[]
   upvotedIds: readonly string[]
   loading: boolean
+  loadingMore: boolean
+  hasMore: boolean
+  remainingCount: number
   loadFailed: boolean
   authPrompt: boolean
   category: ForumCategorySlug | 'all'
@@ -44,6 +45,7 @@ interface ForumPaneProps {
   onSort: (s: ForumSort) => void
   onClearComponent: () => void
   onReload: () => void
+  onLoadMore: () => void
   onToggleUpvote: (id: string) => void
   onSelectThread: (id: string | null) => void
 }
@@ -51,24 +53,35 @@ interface ForumPaneProps {
 export function CommunityForumPane(p: ForumPaneProps) {
   const m = useMessages().community
   const listRef = useRef<HTMLDivElement>(null)
+  const sentinelRef = useRef<HTMLDivElement>(null)
   const gsapRef = useRef<GsapScopeApi['gsap'] | null>(null)
+  const prevKeyRef = useRef('')
+  const prevCountRef = useRef(0)
+  const loadMoreRef = useRef(p.onLoadMore)
+  loadMoreRef.current = p.onLoadMore
   const newParams = new URLSearchParams()
   if (p.componentSlug) newParams.set('component', p.componentSlug)
-  if (p.category !== 'all' && p.category !== 'announcements') {
-    newParams.set('category', p.category)
-  }
-  const newQuery = newParams.toString()
-  const newHref = newQuery ? `/community/new?${newQuery}` : '/community/new'
+  if (p.category !== 'all' && p.category !== 'announcements') newParams.set('category', p.category)
+  const newHref = newParams.size ? `/community/new?${newParams}` : '/community/new'
 
   useGsapScope(listRef, ({ gsap }) => {
     gsapRef.current = gsap
   })
 
-  const motionKey = `${p.category}|${p.sort}|${p.componentSlug}|${p.threads.length}`
+  const filterKey = `${p.category}|${p.sort}|${p.componentSlug}|${p.query.trim()}`
   useEffect(() => {
-    if (!motionKey) return
-    animateCardsEntrance(gsapRef.current, listRef.current, '[data-thread-row]')
-  }, [motionKey])
+    const startIdx = prevKeyRef.current === filterKey ? prevCountRef.current : 0
+    prevKeyRef.current = filterKey
+    prevCountRef.current = p.threads.length
+    if (p.threads.length > startIdx) {
+      animateCardsEntrance(gsapRef.current, listRef.current, '[data-thread-row]', startIdx)
+    }
+  }, [filterKey, p.threads.length])
+
+  useEffect(() => {
+    if (!p.hasMore || p.loading || p.loadingMore || p.selectedThreadId) return
+    return observeFeedLoadMore(sentinelRef.current, listRef.current, () => loadMoreRef.current())
+  }, [p.hasMore, p.loading, p.loadingMore, p.selectedThreadId])
 
   if (p.selectedThreadId) {
     return (
@@ -168,6 +181,18 @@ export function CommunityForumPane(p: ForumPaneProps) {
               onSelect={(id) => p.onSelectThread(id)}
             />
           ))}
+          {p.hasMore ? (
+            <div ref={sentinelRef} className="flex justify-center pt-2">
+              <button
+                type="button"
+                disabled={p.loadingMore}
+                onClick={p.onLoadMore}
+                className="inline-flex min-h-10 cursor-pointer items-center justify-center rounded-xl border border-border/80 bg-card px-4 text-xs font-medium text-foreground transition-colors hover:border-primary/45 hover:text-primary disabled:opacity-60 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring"
+              >
+                {p.loadingMore ? m.loadingMore : m.loadMoreThreads(p.remainingCount)}
+              </button>
+            </div>
+          ) : null}
         </div>
       )}
     </div>

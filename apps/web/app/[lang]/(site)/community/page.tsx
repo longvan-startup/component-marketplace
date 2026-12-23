@@ -4,6 +4,7 @@ import { getCatalogSource, resolveApiMode } from '@/features/catalog/catalog-sou
 import { fetchChatChannels, fetchChatMessages } from '@/features/community/chat-api'
 import { fetchForumThreads } from '@/features/community/community-api'
 import { FORUM_CATEGORIES, type ForumCategorySlug } from '@/features/community/community-types'
+import { FORUM_PAGE_SIZE } from '@/features/community/use-forum-feed'
 import { getMessages } from '@/i18n/server'
 
 export const dynamic = 'force-dynamic'
@@ -38,7 +39,7 @@ export default async function CommunityPage({
   const initialView: 'chat' | 'forum' =
     params.view === 'chat' || initialChannelSlug ? 'chat' : 'forum'
 
-  const [catalogRes, initialChannels, initialThreads] = await Promise.all([
+  const [catalogRes, initialChannels, initialThreadsRes] = await Promise.all([
     getCatalogSource()
       .list({ pageSize: 48 })
       .catch(() => ({ items: [] })),
@@ -51,12 +52,11 @@ export default async function CommunityPage({
             category: initialCategory,
             componentSlug: initialComponent || undefined,
             q: initialQuery || undefined,
-            pageSize: 30,
+            page: 1,
+            pageSize: FORUM_PAGE_SIZE,
           },
           { runtime: 'server' },
-        )
-          .then((res) => res.items)
-          .catch(() => undefined)
+        ).catch(() => undefined)
       : Promise.resolve(undefined),
   ])
 
@@ -81,7 +81,8 @@ export default async function CommunityPage({
         initialChannels={initialChannels}
         initialMessages={initialMessages}
         initialChannelSlug={initialChannelSlug || undefined}
-        initialThreads={initialThreads}
+        initialThreads={initialThreadsRes?.items}
+        initialTotal={initialThreadsRes?.total}
         initialCategory={initialCategory}
         initialComponent={initialComponent}
         initialQuery={initialQuery}
