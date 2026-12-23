@@ -8,7 +8,7 @@ import { Field } from '../../ui/field'
 import { INPUT_CLASSES, Input } from '../../ui/input'
 import { Skeleton } from '../../ui/skeleton'
 import { Segmented } from '../segmented'
-import { CURRENCIES, type Currency, type FieldError, type FormValues } from './form-state'
+import type { FieldError, FormValues } from './form-state'
 import { TagInput } from './tag-input'
 
 /* Structured inspector fields for creating or editing a component. Validation
@@ -117,52 +117,11 @@ export function ComponentForm({
           />
         </div>
       </div>
-      <div className="flex flex-col gap-3 rounded-lg border border-border bg-muted/30 p-4">
-        <span className="text-sm font-medium text-foreground">{t.fieldPrice}</span>
-        <Segmented
-          label={t.fieldPrice}
-          size="sm"
-          value={values.paid ? 'paid' : 'free'}
-          onChange={(choice) => onChange({ paid: choice === 'paid' })}
-          options={[
-            { value: 'free', label: t.priceFree },
-            { value: 'paid', label: t.pricePaid },
-          ]}
-        />
-        {values.paid ? (
-          <div className="grid grid-cols-[1fr_auto] gap-3">
-            <Field label={t.amount} htmlFor={at('amount')} error={error('price', t.errPrice)}>
-              <Input
-                id={at('amount')}
-                value={values.amount}
-                inputMode="decimal"
-                aria-invalid={errors.has('price') || undefined}
-                onChange={(event) => onChange({ amount: event.target.value })}
-                className="rounded-md! text-sm"
-              />
-            </Field>
-            <Field label={t.currency} htmlFor={at('currency')}>
-              <select
-                id={at('currency')}
-                value={values.currency}
-                onChange={(event) => onChange({ currency: event.target.value as Currency })}
-                className={`${INPUT_CLASSES} w-28 rounded-md! text-sm`}
-              >
-                {CURRENCIES.map((currency) => (
-                  <option key={currency} value={currency}>
-                    {currency}
-                  </option>
-                ))}
-              </select>
-            </Field>
-          </div>
-        ) : null}
-      </div>
     </div>
   )
 }
 
-/** Placeholder rows while an edit loads description, tags and price. */
+/** Placeholder rows while an edit loads description and tags. */
 export function FormSkeleton({ label }: { label: string }) {
   return (
     <div aria-busy="true" className="flex flex-col gap-5">
