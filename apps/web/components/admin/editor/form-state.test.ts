@@ -25,11 +25,8 @@ const filled = (patch: Partial<FormValues> = {}): FormValues => ({
 
 describe('component form', () => {
   test('flags each broken field', () => {
-    const errors = validate(
-      filled({ name: ' ', description: '', version: '1.0', paid: true, amount: '0' }),
-      true,
-    )
-    expect([...errors].sort()).toEqual(['description', 'name', 'price', 'version'])
+    const errors = validate(filled({ name: ' ', description: '', version: '1.0' }), true)
+    expect([...errors].sort()).toEqual(['description', 'name', 'version'])
     expect(validate(filled(), true).size).toBe(0)
     expect(
       validate(filled({ tags: Array.from({ length: 13 }, (_, i) => `t${i}`) }), true).has('tags'),
@@ -40,43 +37,40 @@ describe('component form', () => {
     expect(validate(filled({ description: '' }), false).has('description')).toBe(false)
   })
 
-  test('a paid component sends its price in minor units and requires payment', () => {
-    const usd = toCreateRequest(filled({ paid: true, amount: '4.99', currency: 'USD' }))
-    expect(usd.price).toEqual({ amountMinor: 499, currency: 'USD' })
-    expect(usd.requiresPaymentForUpdate).toBe(true)
-    const vnd = toCreateRequest(filled({ paid: true, amount: '99000', currency: 'VND' }))
-    expect(vnd.price).toEqual({ amountMinor: 99000, currency: 'VND' })
-    const free = toCreateRequest(filled())
-    expect(free.price).toBeNull()
-    expect(free.requiresPaymentForUpdate).toBe(false)
+  test('create payload sends accessTier and omits legacy per-version price fields', () => {
+    const pro = toCreateRequest(filled({ tier: 'pro', version: '1.2.0', tags: ['glass'] }))
+    expect(pro).toEqual({
+      name: 'Glass Card',
+      description: 'A card.',
+      category: 'animation',
+      tags: ['glass'],
+      latestVersion: '1.2.0',
+      accessTier: 'pro',
+    })
+    expect('price' in pro).toBe(false)
+    expect('requiresPaymentForUpdate' in pro).toBe(false)
   })
 
-  test('an edit sends only what changed', () => {
+  test('an edit sends only what changed and never touches price fields', () => {
     const initial = valuesFrom(item, null)
     expect(initial).toMatchObject({ name: 'Orbit Loader', tier: 'pro', description: '', tags: [] })
     expect(toUpdateRequest(initial, initial, false)).toEqual({})
     const edited = { ...initial, name: 'Orbit Loader 2', version: '0.2.0', tier: 'free' as const }
-    expect(toUpdateRequest(edited, initial, false)).toEqual({
+    const patch = toUpdateRequest(edited, initial, false)
+    expect(patch).toEqual({
       name: 'Orbit Loader 2',
       latestVersion: '0.2.0',
       accessTier: 'free',
     })
+    expect('price' in patch).toBe(false)
+    expect('requiresPaymentForUpdate' in patch).toBe(false)
   })
 
-  test('loaded details fill the form, and clearing them is sent', () => {
-    const details = {
-      description: 'Dots orbit.',
-      tags: ['loading'],
-      price: { amountMinor: 1500, currency: 'USD' },
-      requiresPaymentForUpdate: true,
-    }
+  test('loaded details fill the form, and clearing tags is sent without price fields', () => {
+    const details = { description: 'Dots orbit.', tags: ['loading'] }
     const initial = valuesFrom(item, details)
-    expect(initial).toMatchObject({ paid: true, amount: '15', currency: 'USD', tags: ['loading'] })
-    const cleared = { ...initial, tags: [], paid: false }
-    expect(toUpdateRequest(cleared, initial, true)).toEqual({
-      tags: [],
-      price: null,
-      requiresPaymentForUpdate: false,
-    })
+    expect(initial).toMatchObject({ description: 'Dots orbit.', tags: ['loading'] })
+    const cleared = { ...initial, tags: [] }
+    expect(toUpdateRequest(cleared, initial, true)).toEqual({ tags: [] })
   })
 })

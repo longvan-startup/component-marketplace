@@ -20,10 +20,12 @@ import type { ApiMode } from '../auth/auth-source'
 import { createMockAdminSource } from './admin-mock'
 
 export type AdminItem = AdminComponentListItem
-export type ComponentDetails = Pick<
-  CatalogComponent,
-  'description' | 'tags' | 'price' | 'requiresPaymentForUpdate'
->
+export type ComponentDetails = Pick<CatalogComponent, 'description' | 'tags'>
+export type CreateComponentInput = Omit<
+  CreateComponentRequest,
+  'price' | 'requiresPaymentForUpdate'
+> &
+  Partial<Pick<CreateComponentRequest, 'price' | 'requiresPaymentForUpdate'>>
 
 /** Why the admin pages cannot load: not signed in, not an admin, or the API is down. */
 export type AdminBlock = 'signin' | 'denied' | 'unavailable'
@@ -52,10 +54,10 @@ export class AdminRequestError extends Error {
 export interface AdminSource {
   /** Every component, drafts included, walking all pages of the admin list. */
   listAll(): Promise<AdminItem[]>
-  create(input: CreateComponentRequest): Promise<AdminItem>
+  create(input: CreateComponentInput): Promise<AdminItem>
   update(slug: string, patch: UpdateComponentRequest): Promise<AdminItem>
   setPublished(slug: string, published: boolean): Promise<AdminItem>
-  /** Description, tags and price, or null when they cannot be read (drafts). */
+  /** Description and tags, or null when they cannot be read (drafts). */
   details(slug: string): Promise<ComponentDetails | null>
 }
 
@@ -126,9 +128,8 @@ export function createHttpAdminSource(deps: HttpDeps = {}): AdminSource {
     details: async (slug) => {
       try {
         const payload = await apiFetchJson<unknown>(`/components/${encodeURIComponent(slug)}`, deps)
-        const { description, tags, price, requiresPaymentForUpdate } =
-          detailResponseSchema.parse(payload).item
-        return { description, tags, price, requiresPaymentForUpdate }
+        const { description, tags } = detailResponseSchema.parse(payload).item
+        return { description, tags }
       } catch {
         return null
       }

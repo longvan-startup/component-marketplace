@@ -71,8 +71,8 @@ export function createMockAdminSource(): AdminSource {
         latestVersion: input.latestVersion,
         author: 'admin',
         isPublished: false,
-        price: input.price,
-        requiresPaymentForUpdate: input.requiresPaymentForUpdate,
+        price: input.price ?? null,
+        requiresPaymentForUpdate: input.requiresPaymentForUpdate ?? false,
         accessTier: input.accessTier,
       }
       rows().unshift(row)
@@ -97,8 +97,8 @@ export function createMockAdminSource(): AdminSource {
       await pause()
       const row = rows().find((item) => item.slug === slug)
       if (!row) return null
-      const { description, tags, price, requiresPaymentForUpdate } = row
-      return { description, tags, price, requiresPaymentForUpdate }
+      const { description, tags } = row
+      return { description, tags }
     },
   }
 }
