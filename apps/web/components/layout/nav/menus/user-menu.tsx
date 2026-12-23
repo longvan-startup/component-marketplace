@@ -3,6 +3,7 @@
 import type { AuthUser } from '@marketplace/shared'
 import Link from 'next/link'
 import { type KeyboardEvent, useEffect, useId, useRef, useState } from 'react'
+import { isAdminUser } from '../../../../features/admin/admin-access'
 import { useMessages } from '../../../../i18n/client'
 import { IconChevronRight } from '../../../ui/icons'
 import { useDropdownMotion } from './dropdown-motion'
@@ -119,6 +120,17 @@ export function UserMenu({
         >
           {m.security}
         </Link>
+        {isAdminUser(user) ? (
+          <Link
+            href="/admin"
+            role="menuitem"
+            data-dd-item=""
+            className={`${ITEM} text-foreground`}
+            onClick={() => setOpen(false)}
+          >
+            {m.admin}
+          </Link>
+        ) : null}
         <div className="my-1 h-px bg-border" />
         <NavPreferences onAction={() => setOpen(false)} />
         <div className="my-1 h-px bg-border" />

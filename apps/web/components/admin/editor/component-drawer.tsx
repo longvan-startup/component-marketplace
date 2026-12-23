@@ -152,12 +152,7 @@ export function ComponentDrawer({ slug }: { slug: string | null }) {
                   category={values.category}
                 />
               ) : null}
-              <ComponentForm
-                values={values}
-                onChange={change}
-                errors={errors}
-                showDraftNote={Boolean(slug) && !detailsKnown}
-              />
+              <ComponentForm values={values} onChange={change} errors={errors} />
             </>
           ) : (
             <FormSkeleton label={t.loadingDetails} />

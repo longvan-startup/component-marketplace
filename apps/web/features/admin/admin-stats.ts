@@ -1,4 +1,4 @@
-import type { CatalogCategory } from '@marketplace/shared'
+import type { AdminStatsResponse, CatalogCategory } from '@marketplace/shared'
 import type { AdminItem } from './admin-source'
 
 export const CATEGORY_ORDER: CatalogCategory[] = ['animation', 'react-component', 'tool']
@@ -12,9 +12,10 @@ export type AdminStats = {
   /** 0 to 1; 0 when there are no components. */
   publishedShare: number
   byCategory: { category: CatalogCategory; count: number; published: number }[]
+  users: { total: number; proMembers: number }
 }
 
-/** The overview numbers, worked out from the admin list. */
+/** The overview numbers, worked out from the admin list when stats haven't loaded. */
 export function adminStats(items: readonly AdminItem[]): AdminStats {
   const published = items.filter((item) => item.isPublished).length
   const pro = items.filter((item) => item.accessTier === 'pro').length
@@ -33,6 +34,35 @@ export function adminStats(items: readonly AdminItem[]): AdminStats {
         published: inCategory.filter((item) => item.isPublished).length,
       }
     }),
+    users: { total: 0, proMembers: 0 },
+  }
+}
+
+/** Builds overview metrics from `/admin/stats`, supplementing per-category published counts from items. */
+export function adminStatsFromApi(
+  api: AdminStatsResponse,
+  items: readonly AdminItem[],
+): AdminStats {
+  const { total, published, draft, byCategory, byTier } = api.components
+  return {
+    total,
+    published,
+    drafts: draft,
+    pro: byTier.pro,
+    free: byTier.free,
+    publishedShare: total ? published / total : 0,
+    byCategory: CATEGORY_ORDER.map((category) => {
+      const count = byCategory[category]
+      const liveInCategory = items.filter(
+        (item) => item.category === category && item.isPublished,
+      ).length
+      return {
+        category,
+        count,
+        published: Math.min(count, liveInCategory),
+      }
+    }),
+    users: api.users,
   }
 }
 
