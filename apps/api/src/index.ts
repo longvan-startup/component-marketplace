@@ -337,11 +337,14 @@ export function createServer(options: ServerOptions = {}) {
     return dbHandle
   }
 
+  const PUBLIC_CATALOG_CACHE_CONTROL = 'public, s-maxage=60, stale-while-revalidate=300'
+
   // GET /components — list công khai; query: q, category, sort, page, pageSize
   // (định dạng + biên nằm trong `listRequestSchema` của shared, sai = 422).
   apiRouter.get('/components', async (req, res) => {
     const request = parseListRequest(req.query as unknown as Record<string, unknown>)
     const { rows, total } = await listComponents(requireDb(), request)
+    res.setHeader('Cache-Control', PUBLIC_CATALOG_CACHE_CONTROL)
     res.status(200).json({
       items: rows.map(toCatalogComponent),
       page: request.page,
@@ -358,6 +361,7 @@ export function createServer(options: ServerOptions = {}) {
     if (!row) {
       throw new ApiHttpError(404, 'NOT_FOUND', 'Component not found')
     }
+    res.setHeader('Cache-Control', PUBLIC_CATALOG_CACHE_CONTROL)
     res.status(200).json({ item: toCatalogComponent(row) })
   })
 

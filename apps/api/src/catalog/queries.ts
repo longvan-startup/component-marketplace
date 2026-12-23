@@ -94,17 +94,26 @@ export async function listComponents(
       ? [order, desc(components.createdAt), asc(components.name)]
       : [order, asc(components.name)]
 
-  const rows = (await db.db
-    .select(rowShape)
+  const rawRows = await db.db
+    .select({
+      ...rowShape,
+      totalCount: sql<number>`count(*) over()::int`,
+    })
     .from(components)
     .leftJoin(users, eq(components.authorId, users.id))
     .where(where)
     .orderBy(...orderBy)
     .limit(request.pageSize)
-    .offset((request.page - 1) * request.pageSize)) as unknown as CatalogRow[]
+    .offset((request.page - 1) * request.pageSize)
 
-  const countRows = await db.db.select({ value: count() }).from(components).where(where)
-  const total = countRows[0]?.value ?? 0
+  const rows = rawRows.map(({ totalCount: _totalCount, ...row }) => row) as unknown as CatalogRow[]
+  let total = rawRows[0]?.totalCount ?? 0
+
+  // Window functions return no rows when OFFSET exceeds the matching set.
+  if (rawRows.length === 0 && request.page > 1) {
+    const countRows = await db.db.select({ value: count() }).from(components).where(where)
+    total = countRows[0]?.value ?? 0
+  }
 
   return { rows, total: Number(total) }
 }
@@ -153,24 +162,26 @@ export async function getRegistryReleaseByVersion(
   componentId: string,
   version: string,
 ): Promise<RegistryReleaseLedger | null> {
-  const [release] = await db.db
-    .select({ id: componentReleases.id })
-    .from(componentReleases)
-    .where(
-      and(eq(componentReleases.componentId, componentId), eq(componentReleases.version, version)),
-    )
-    .limit(1)
-
-  if (!release) return null
-
-  const files = await db.db
+  const rows = await db.db
     .select({
+      releaseId: componentReleases.id,
       path: componentReleaseFiles.path,
       checksumSha256: componentReleaseFiles.checksumSha256,
     })
-    .from(componentReleaseFiles)
-    .where(eq(componentReleaseFiles.releaseId, release.id))
+    .from(componentReleases)
+    .leftJoin(componentReleaseFiles, eq(componentReleaseFiles.releaseId, componentReleases.id))
+    .where(
+      and(eq(componentReleases.componentId, componentId), eq(componentReleases.version, version)),
+    )
     .orderBy(asc(componentReleaseFiles.path))
+
+  if (rows.length === 0) return null
+
+  const files = rows.flatMap((row) =>
+    row.path !== null && row.checksumSha256 !== null
+      ? [{ path: row.path, checksumSha256: row.checksumSha256 }]
+      : [],
+  )
 
   return { files }
 }
