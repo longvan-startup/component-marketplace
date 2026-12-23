@@ -7,6 +7,13 @@ import { type DatabaseHandle, schema } from '@marketplace/db'
 import type { MembershipBillingInterval } from '@marketplace/shared'
 import { and, eq, inArray, sql } from 'drizzle-orm'
 
+import {
+  getCachedMembership,
+  invalidateMembershipCache,
+  type MembershipSnapshot,
+  setCachedMembership,
+} from './cache'
+
 const { subscriptions } = schema
 
 export const MOCK_CHECKOUT_INTERVAL_DAYS: Record<MembershipBillingInterval, number> = {
@@ -29,25 +36,18 @@ export async function hasActiveProSubscription(
   userId: string,
   now: Date,
 ): Promise<boolean> {
-  const rows = await db.db
-    .select({ status: subscriptions.status, currentPeriodEnd: subscriptions.currentPeriodEnd })
-    .from(subscriptions)
-    .where(
-      and(eq(subscriptions.userId, userId), inArray(subscriptions.status, ['active', 'canceled'])),
-    )
-  return rows.some((r) => isProActive(r, now))
+  const snapshot = await getMembership(db, userId, now)
+  return snapshot.plan === 'pro'
 }
 
 export async function getMembership(
   db: DatabaseHandle,
   userId: string,
   now: Date,
-): Promise<{
-  plan: 'free' | 'pro'
-  status?: string
-  currentPeriodEnd?: string
-  provider?: string
-}> {
+): Promise<MembershipSnapshot> {
+  const cached = getCachedMembership(db, userId, now)
+  if (cached) return cached
+
   const rows = await db.db
     .select()
     .from(subscriptions)
@@ -57,16 +57,18 @@ export async function getMembership(
     .orderBy(sql`${subscriptions.currentPeriodEnd} DESC`)
     .limit(1)
   const row = rows[0]
-  if (!row || !isProActive(row, now)) {
-    // Mark expired rows as expired lazily? Keep history; status stays but rights lost.
-    return { plan: 'free' }
-  }
-  return {
-    plan: 'pro',
-    status: row.status,
-    currentPeriodEnd: row.currentPeriodEnd.toISOString(),
-    provider: row.provider,
-  }
+  const snapshot: MembershipSnapshot =
+    !row || !isProActive(row, now)
+      ? { plan: 'free' }
+      : {
+          plan: 'pro',
+          status: row.status,
+          currentPeriodEnd: row.currentPeriodEnd.toISOString(),
+          provider: row.provider,
+        }
+
+  setCachedMembership(db, userId, snapshot, now)
+  return snapshot
 }
 
 export function listPlans() {
@@ -91,7 +93,7 @@ export async function checkoutMock(
   interval: MembershipBillingInterval,
   now: Date,
 ): Promise<CheckoutResult> {
-  return db.db.transaction(async (tx) => {
+  const result = await db.db.transaction(async (tx) => {
     // Lock existing rows for this user.
     const existing = await tx
       .select()
@@ -128,7 +130,7 @@ export async function checkoutMock(
           .where(eq(subscriptions.id, row.id))
       }
       // Same interval: reactivate if canceled, keep existing period end.
-      return { status: 'active', currentPeriodEnd: row.currentPeriodEnd.toISOString() }
+      return { status: 'active' as const, currentPeriodEnd: row.currentPeriodEnd.toISOString() }
     }
 
     // Canceled-but-active already handled above (activeRows includes canceled).
@@ -147,8 +149,10 @@ export async function checkoutMock(
       createdAt: now,
       updatedAt: now,
     })
-    return { status: 'active', currentPeriodEnd: end.toISOString() }
+    return { status: 'active' as const, currentPeriodEnd: end.toISOString() }
   })
+  invalidateMembershipCache(db, userId)
+  return result
 }
 
 export async function cancelMembership(
@@ -174,5 +178,6 @@ export async function cancelMembership(
       .set({ status: 'canceled', updatedAt: now })
       .where(eq(subscriptions.id, row.id))
   }
+  invalidateMembershipCache(db, userId)
   return { status: 'canceled', currentPeriodEnd: row.currentPeriodEnd.toISOString() }
 }
