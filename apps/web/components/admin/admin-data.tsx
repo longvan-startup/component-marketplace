@@ -1,6 +1,8 @@
 'use client'
 
+import type { AdminStatsResponse } from '@marketplace/shared'
 import { createContext, useCallback, useContext, useEffect, useMemo, useState } from 'react'
+import { resolveSessionAdminGate } from '../../features/admin/admin-access'
 import {
   AdminAccessError,
   type AdminBlock,
@@ -9,6 +11,7 @@ import {
   getAdminSource,
 } from '../../features/admin/admin-source'
 import type { ApiMode } from '../../features/auth/auth-source'
+import { useNavSession } from '../layout/nav/nav-session'
 
 export type AdminStatus = 'loading' | 'ready' | AdminBlock
 /** `null` creates a component; a slug edits that one. */
@@ -17,6 +20,7 @@ export type EditorTarget = { slug: string | null } | null
 type AdminDataValue = {
   status: AdminStatus
   items: AdminItem[]
+  apiStats: AdminStatsResponse | null
   source: AdminSource
   reload: () => Promise<void>
   /** Puts a saved row in the list; `previousSlug` when an edit renamed it. */
@@ -32,8 +36,8 @@ type AdminDataValue = {
 
 const AdminDataContext = createContext<AdminDataValue | null>(null)
 
-/** Loads the admin list once for the whole admin area and shares it between
- * the overview, the components table and the command menu.
+/** Loads the admin list and stats once for the whole admin area, gating non-admins
+ * immediately from the session role in live mode without waiting for a 403.
  * @param apiMode Selects the live or mock admin source.
  * @param children The admin pages.
  */
@@ -45,33 +49,62 @@ export function AdminDataProvider({
   children: React.ReactNode
 }) {
   const source = useMemo(() => getAdminSource(apiMode), [apiMode])
+  const { user, status: sessionStatus, refreshSession } = useNavSession()
+  const gate = resolveSessionAdminGate(apiMode, sessionStatus, user)
   const [status, setStatus] = useState<AdminStatus>('loading')
   const [items, setItems] = useState<AdminItem[]>([])
+  const [apiStats, setApiStats] = useState<AdminStatsResponse | null>(null)
   const [editor, setEditor] = useState<EditorTarget>(null)
   const [toast, setToast] = useState<AdminDataValue['toast']>(null)
 
-  const reload = useCallback(async () => {
+  const refreshStats = useCallback(() => {
+    void source
+      .stats()
+      .then(setApiStats)
+      .catch(() => {})
+  }, [source])
+
+  const loadData = useCallback(async () => {
     setStatus('loading')
     try {
-      setItems(await source.listAll())
+      const [list, stats] = await Promise.all([source.listAll(), source.stats()])
+      setItems(list)
+      setApiStats(stats)
       setStatus('ready')
     } catch (error) {
       setStatus(error instanceof AdminAccessError ? error.block : 'unavailable')
     }
   }, [source])
 
-  useEffect(() => {
-    void reload()
-  }, [reload])
+  const reload = useCallback(async () => {
+    if (gate === 'unavailable') {
+      await refreshSession()
+      return
+    }
+    if (gate !== 'allow') return
+    await loadData()
+  }, [gate, loadData, refreshSession])
 
-  const upsert = useCallback((item: AdminItem, previousSlug?: string) => {
-    setItems((current) => {
-      const key = previousSlug ?? item.slug
-      const at = current.findIndex((row) => row.slug === key)
-      if (at === -1) return [item, ...current]
-      return current.map((row, index) => (index === at ? item : row))
-    })
-  }, [])
+  useEffect(() => {
+    if (gate !== 'allow') {
+      setStatus(gate)
+      return
+    }
+    void loadData()
+  }, [gate, loadData])
+
+  const upsert = useCallback(
+    (item: AdminItem, previousSlug?: string) => {
+      setItems((current) => {
+        const key = previousSlug ?? item.slug
+        const at = current.findIndex((row) => row.slug === key)
+        if (at === -1) return [item, ...current]
+        return current.map((row, index) => (index === at ? item : row))
+      })
+      refreshStats()
+    },
+    [refreshStats],
+  )
 
   const togglePublished = useCallback(
     async (slug: string, published: boolean) => {
@@ -99,6 +132,7 @@ export function AdminDataProvider({
     () => ({
       status,
       items,
+      apiStats,
       source,
       reload,
       upsert,
@@ -109,13 +143,13 @@ export function AdminDataProvider({
       toast,
       announce,
     }),
-    [status, items, source, reload, upsert, togglePublished, editor, toast, announce],
+    [status, items, apiStats, source, reload, upsert, togglePublished, editor, toast, announce],
   )
   return <AdminDataContext.Provider value={value}>{children}</AdminDataContext.Provider>
 }
 
 /** Reads the admin data owned by the nearest `AdminDataProvider`.
- * @returns The admin list, its load status and the shared admin actions.
+ * @returns The admin list, overview stats, load status and shared admin actions.
  * @throws If rendered outside `AdminDataProvider`.
  */
 export function useAdminData(): AdminDataValue {

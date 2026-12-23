@@ -40,6 +40,7 @@ const PAGES = [
   '/account/security',
   '/admin',
   '/admin/components',
+  '/admin/users',
   '/verify-email/success?error=x',
   '/page-that-does-not-exist',
 ]

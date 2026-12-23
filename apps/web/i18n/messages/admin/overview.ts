@@ -21,6 +21,10 @@ const vi = {
   showcaseTitle: 'Sân khấu component',
   statusLive: 'Live',
   statusDraft: 'Nháp',
+  usersTitle: 'Người dùng',
+  usersTotal: 'Tài khoản',
+  usersPro: 'Thành viên Pro',
+  manageUsers: 'Mở danh sách',
 }
 
 const en: typeof vi = {
@@ -45,6 +49,10 @@ const en: typeof vi = {
   showcaseTitle: 'Component stage',
   statusLive: 'Live',
   statusDraft: 'Draft',
+  usersTitle: 'Users',
+  usersTotal: 'Accounts',
+  usersPro: 'Pro members',
+  manageUsers: 'Open list',
 }
 
 export const adminOverview = { vi, en }

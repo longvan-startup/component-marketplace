@@ -4,8 +4,13 @@
  * publish shows up everywhere until reload. Calls take a short pause, like
  * the network would, so loading states can be seen.
  */
-import type { CatalogComponent } from '@marketplace/shared'
+import {
+  type AdminStatsResponse,
+  adminUsersListRequestSchema,
+  type CatalogComponent,
+} from '@marketplace/shared'
 import { MOCK_ADMIN_DRAFTS } from '../../mocks/admin-drafts'
+import { MOCK_ADMIN_USERS } from '../../mocks/admin-users'
 import { MOCK_COMPONENTS } from '../../mocks/components'
 import { AdminRequestError, type AdminSource, toAdminItem } from './admin-source'
 
@@ -16,6 +21,32 @@ let store: CatalogComponent[] | null = null
 function rows(): CatalogComponent[] {
   if (!store) store = [...MOCK_ADMIN_DRAFTS, ...MOCK_COMPONENTS].map((row) => ({ ...row }))
   return store
+}
+
+function buildMockStats(): AdminStatsResponse {
+  const all = rows()
+  const published = all.filter((row) => row.isPublished).length
+  const pro = all.filter((row) => row.accessTier === 'pro').length
+  return {
+    components: {
+      total: all.length,
+      published,
+      draft: all.length - published,
+      byCategory: {
+        animation: all.filter((row) => row.category === 'animation').length,
+        'react-component': all.filter((row) => row.category === 'react-component').length,
+        tool: all.filter((row) => row.category === 'tool').length,
+      },
+      byTier: {
+        free: all.length - pro,
+        pro,
+      },
+    },
+    users: {
+      total: MOCK_ADMIN_USERS.length,
+      proMembers: MOCK_ADMIN_USERS.filter((user) => user.plan === 'pro').length,
+    },
+  }
 }
 
 /* Built from char codes so no Vietnamese letter sits in source (copy guard). */
@@ -49,6 +80,28 @@ export function createMockAdminSource(): AdminSource {
     listAll: async () => {
       await pause()
       return rows().map(toAdminItem)
+    },
+    stats: async () => {
+      await pause()
+      return buildMockStats()
+    },
+    listUsers: async (query = {}) => {
+      await pause()
+      const parsed = adminUsersListRequestSchema.parse(query)
+      const needle = parsed.q?.trim().toLowerCase() ?? ''
+      const filtered = MOCK_ADMIN_USERS.filter((user) => {
+        if (parsed.role && user.role !== parsed.role) return false
+        if (parsed.plan && user.plan !== parsed.plan) return false
+        if (!needle) return true
+        return user.name.toLowerCase().includes(needle) || user.email.toLowerCase().includes(needle)
+      })
+      const start = (parsed.page - 1) * parsed.pageSize
+      return {
+        items: filtered.slice(start, start + parsed.pageSize),
+        page: parsed.page,
+        pageSize: parsed.pageSize,
+        total: filtered.length,
+      }
     },
     create: async (input) => {
       await pause()

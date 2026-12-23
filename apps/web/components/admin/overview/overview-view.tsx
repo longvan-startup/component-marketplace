@@ -1,14 +1,16 @@
 'use client'
 
+import Link from 'next/link'
 import { useEffect, useMemo, useRef, useState } from 'react'
-import { adminStats } from '../../../features/admin/admin-stats'
+import { adminStats, adminStatsFromApi } from '../../../features/admin/admin-stats'
 import { useMessages } from '../../../i18n/client'
 import { useGsapScope } from '../../../lib/gsap'
 import { useNavSession } from '../../layout/nav/nav-session'
 import { Button } from '../../ui/button'
 import { Skeleton } from '../../ui/skeleton'
 import { useAdminData } from '../admin-data'
-import { IconPlus } from '../admin-icons'
+import { IconPlus, IconUsers } from '../admin-icons'
+import { StudioSurface } from '../studio-surface'
 import { DraftsList } from './drafts-list'
 import { CategoryBars } from './library-charts'
 import { StatCards } from './stat-cards'
@@ -16,8 +18,8 @@ import { StudioShowcase } from './studio-showcase'
 import { VernierDial } from './vernier-dial'
 
 /* The admin command overview: studio masthead, split-flap KPI modules,
-   interactive Vernier optical dial, caliper category bench, live component
-   stage gallery, and actionable draft queue. */
+   interactive Vernier optical dial, caliper category bench, user telemetry
+   strip, live component stage gallery, and actionable draft queue. */
 export function OverviewView() {
   const { status } = useAdminData()
   if (status !== 'ready') return <OverviewSkeleton />
@@ -27,9 +29,12 @@ export function OverviewView() {
 function OverviewReady() {
   const m = useMessages()
   const t = m.admin.overview
-  const { items, openEditor } = useAdminData()
+  const { items, apiStats, openEditor } = useAdminData()
   const { user } = useNavSession()
-  const stats = useMemo(() => adminStats(items), [items])
+  const stats = useMemo(
+    () => (apiStats ? adminStatsFromApi(apiStats, items) : adminStats(items)),
+    [apiStats, items],
+  )
   const scopeRef = useRef<HTMLDivElement>(null)
   // The hour is only known on the client, so the greeting waits for mount.
   const [hour, setHour] = useState<number | null>(null)
@@ -83,6 +88,35 @@ function OverviewReady() {
         </Button>
       </header>
       <StatCards stats={stats} />
+      <StudioSurface
+        data-reveal
+        className="flex flex-wrap items-center justify-between gap-4 px-5 py-4"
+      >
+        <div className="flex items-center gap-3">
+          <span className="inline-flex size-9 items-center justify-center rounded-md border border-border bg-muted text-foreground">
+            <IconUsers className="size-4" />
+          </span>
+          <div className="flex flex-wrap items-baseline gap-x-5 gap-y-1">
+            <span className="font-mono text-[11px] font-medium uppercase tracking-[0.12em] text-muted-foreground">
+              {t.usersTitle}
+            </span>
+            <span className="text-sm text-foreground tabular-nums">
+              <strong className="font-semibold">{stats.users.total}</strong>{' '}
+              <span className="text-muted-foreground">{t.usersTotal}</span>
+            </span>
+            <span className="text-sm text-foreground tabular-nums">
+              <strong className="font-semibold text-primary">{stats.users.proMembers}</strong>{' '}
+              <span className="text-muted-foreground">{t.usersPro}</span>
+            </span>
+          </div>
+        </div>
+        <Link
+          href="/admin/users"
+          className="inline-flex min-h-9 items-center rounded-md border border-border bg-card px-3 text-xs font-medium text-foreground transition-colors hover:bg-muted focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring"
+        >
+          {t.manageUsers}
+        </Link>
+      </StudioSurface>
       <div className="grid gap-5 lg:grid-cols-[minmax(0,5fr)_minmax(0,7fr)]">
         <VernierDial stats={stats} />
         <CategoryBars stats={stats} />

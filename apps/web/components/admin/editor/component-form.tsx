@@ -17,12 +17,10 @@ export function ComponentForm({
   values,
   onChange,
   errors,
-  showDraftNote,
 }: {
   values: FormValues
   onChange: (patch: Partial<FormValues>) => void
   errors: Set<FieldError>
-  showDraftNote: boolean
 }) {
   const m = useMessages()
   const t = m.admin.catalog
@@ -56,11 +54,6 @@ export function ComponentForm({
           className={`${INPUT_CLASSES} h-auto resize-y rounded-md! py-2.5 text-sm`}
         />
       </Field>
-      {showDraftNote ? (
-        <p className="-mt-3 rounded-md border border-border bg-muted/50 px-3 py-2 text-xs text-muted-foreground">
-          {t.draftNote}
-        </p>
-      ) : null}
       <div className="flex flex-col gap-1.5">
         <span className="text-sm font-medium text-foreground">{t.fieldCategory}</span>
         <Segmented
