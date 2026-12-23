@@ -20,6 +20,7 @@ Audit và các ADR còn **PROPOSED** nằm ở [`docs/HARNESS_AUDIT.md`](docs/HA
 - Không reset, stash, hay ghi đè thay đổi local không thuộc task. Worktree bẩn của việc khác để nguyên.
 - Phạm vi không rõ thì hỏi. Không refactor, không đổi style, không sửa file ngoài phạm vi. Bug ngoài phạm vi thì báo, không sửa hộ domain của người khác. Owner nằm ở `docs/ENGINEERING.md`.
 - Không báo xong khi gate chưa chạy. Nhãn chỉ là **PASS**, **FAIL**, hoặc **UNVERIFIED**. UNVERIFIED phải có lý do. FAIL hoặc UNVERIFIED còn lại phải có trong báo cáo cuối, kèm nguyên nhân.
+- Sửa lỗi deterministic và chỉ chạy lại gate bị ảnh hưởng; lỗi transient chỉ retry tối đa 1 lần kèm bằng chứng. Sau 2 lần sửa có chủ đích mà không tiến triển thì dừng lại, đánh giá lại nguyên nhân và báo blocker.
 - Khi nói một PR đã khớp issue: đối chiếu từng acceptance criterion với code và test thật. Thiếu bằng chứng thì ghi UNVERIFIED. CI xanh, hoặc review im lặng, không thay bước này.
 
 ## Việc một thay đổi
