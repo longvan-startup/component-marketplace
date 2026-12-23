@@ -451,7 +451,7 @@ export function createServer(options: ServerOptions = {}) {
         checksums: verified.checksums,
       },
     })
-    void incrementComponentInstallCount(requireDb(), row.id)
+    await incrementComponentInstallCount(requireDb(), row.id)
     res.status(200).json(response)
   })
 
@@ -511,7 +511,7 @@ export function createServer(options: ServerOptions = {}) {
     const requestedVersion = parseRegistryVersionQuery(req.query)
     const { row, targetVersion, verified, dependencies, registryDependencies } =
       await resolveVerifiedRelease(req, slug, requestedVersion)
-    void incrementComponentInstallCount(requireDb(), row.id)
+    await incrementComponentInstallCount(requireDb(), row.id)
     res.status(200).json(
       toShadcnRegistryItem({
         slug: row.slug,
