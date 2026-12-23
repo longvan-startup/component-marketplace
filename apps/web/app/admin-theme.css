@@ -1,0 +1,25 @@
+/* Colours and shadow of the /admin console (approved mockup, issue #458).
+   Imported by globals.css so Tailwind reads the @theme block. */
+@theme {
+  --color-admin-canvas: #dcdde0;
+  --color-admin-panel: #ececee;
+  --color-admin-card: #fbfbfc;
+  --color-admin-rail: #141416;
+  --color-admin-rail-active: #2c2c31;
+  --color-admin-rail-foreground: #9a9aa3;
+  --color-admin-rail-strong: #ffffff;
+  --shadow-admin: 0 1px 1px rgb(0 0 0 / 5%), 0 10px 24px -8px rgb(0 0 0 / 15%);
+}
+
+:root[data-theme="dark"] {
+  --color-admin-canvas: #09090b;
+  --color-admin-panel: #121214;
+  --color-admin-card: #19191c;
+  --color-admin-rail: #1d1d21;
+  --shadow-admin: inset 0 1px 0 rgb(255 255 255 / 4%), 0 12px 28px -10px rgb(0 0 0 / 90%);
+}
+
+/* Every admin card and control built on bg-card follows the console surface. */
+.admin-console {
+  --color-card: var(--color-admin-card);
+}

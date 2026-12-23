@@ -6,6 +6,7 @@ import { IconClose } from '../../ui/icons'
 import { useAdminData } from '../admin-data'
 import { ComponentDrawer } from '../editor/component-drawer'
 import { AdminGate } from './admin-gate'
+import { AdminRail } from './admin-rail'
 import { AdminSidebar } from './admin-sidebar'
 import { AdminToast } from './admin-toast'
 import { AdminTopbar } from './admin-topbar'
@@ -13,9 +14,9 @@ import { CommandMenu } from './command-menu'
 
 const COLLAPSE_KEY = 'luva-admin-sidebar'
 
-/* The admin frame: a flush docked sidebar (folds to a 64px icon rail,
-   remembered per browser; opens as a left sheet on phones), a sticky hairline
-   top bar, and shared overlays (command palette, inspector drawer and toast). */
+/* The admin frame: a floating icon rail, a second panel that folds away
+   (remembered per browser; a left sheet on phones), the main panel, and the
+   shared overlays (command palette, inspector drawer and toast). */
 export function AdminShell({ children }: { children: React.ReactNode }) {
   const m = useMessages().admin.shell
   const { status, reload, editor } = useAdminData()
@@ -57,13 +58,20 @@ export function AdminShell({ children }: { children: React.ReactNode }) {
     return <AdminGate block={status} onRetry={() => void reload()} />
   }
 
+  const openCommand = () => {
+    setMenuOpen(false)
+    setCommandOpen(true)
+  }
+
   return (
-    <div
-      data-collapsed={collapsed ? '' : undefined}
-      className="group/shell min-h-dvh bg-background bg-[radial-gradient(color-mix(in_oklab,var(--color-border)_62%,transparent)_1px,transparent_1px)] bg-size-[22px_22px] text-foreground"
-    >
-      <div className="fixed inset-y-0 left-0 z-40 hidden lg:block">
-        <AdminSidebar collapsed={collapsed} />
+    <div className="admin-console min-h-dvh bg-admin-canvas text-foreground lg:flex lg:gap-2.5 lg:p-2.5">
+      <div className="sticky top-2.5 hidden h-[calc(100dvh-20px)] shrink-0 gap-2.5 self-start lg:flex">
+        <AdminRail />
+        {collapsed ? null : (
+          <div className="w-[212px]">
+            <AdminSidebar onOpenCommand={openCommand} />
+          </div>
+        )}
       </div>
       {/* biome-ignore lint/a11y/useKeyWithClickEvents: Escape closes the native dialog; this click only handles the backdrop */}
       <dialog
@@ -71,28 +79,28 @@ export function AdminShell({ children }: { children: React.ReactNode }) {
         aria-label={m.openMenu}
         onClose={() => setMenuOpen(false)}
         onClick={(event) => event.target === event.currentTarget && setMenuOpen(false)}
-        className="m-0 h-dvh max-h-none w-[min(280px,86vw)] max-w-none bg-transparent p-0 backdrop:bg-stage/55 motion-safe:open:animate-[admin-drawer-in_0.22s_ease-out] lg:hidden"
+        className="m-0 h-dvh max-h-none w-[min(280px,86vw)] max-w-none bg-transparent p-2 backdrop:bg-stage/55 motion-safe:open:animate-[admin-drawer-in_0.22s_ease-out] lg:hidden"
       >
         <div className="relative h-full">
-          <AdminSidebar collapsed={false} variant="drawer" onNavigate={() => setMenuOpen(false)} />
+          <AdminSidebar onOpenCommand={openCommand} onNavigate={() => setMenuOpen(false)} />
           <button
             type="button"
             onClick={() => setMenuOpen(false)}
             aria-label={m.closeMenu}
-            className="absolute right-2.5 top-2 inline-flex size-10 items-center justify-center rounded-md text-muted-foreground hover:bg-muted hover:text-foreground focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring"
+            className="absolute right-2 top-2 inline-flex size-10 items-center justify-center rounded-full text-muted-foreground hover:bg-muted hover:text-foreground focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring"
           >
             <IconClose className="size-4" />
           </button>
         </div>
       </dialog>
-      <div className="flex min-h-dvh flex-col transition-[padding] duration-300 ease-out lg:pl-[244px] lg:group-data-collapsed/shell:pl-[64px]">
+      <div className="flex min-h-dvh min-w-0 flex-1 flex-col bg-admin-panel lg:min-h-[calc(100dvh-20px)] lg:rounded-[18px] lg:shadow-admin">
         <AdminTopbar
           collapsed={collapsed}
           onToggleSidebar={toggle}
           onOpenMenu={() => setMenuOpen(true)}
-          onOpenCommand={() => setCommandOpen(true)}
+          onOpenCommand={openCommand}
         />
-        <main className="mx-auto w-full max-w-[1160px] flex-1 px-4 py-6 sm:px-8 sm:py-8">
+        <main className="mx-auto w-full max-w-[1240px] flex-1 px-3 pb-8 pt-3 sm:px-5">
           {children}
         </main>
       </div>
