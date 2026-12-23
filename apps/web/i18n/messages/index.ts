@@ -15,7 +15,6 @@ import { communityChat } from './community/chat'
 import { freeCraftRuntime } from './craft/free-runtime'
 import { proCraftRuntime } from './craft/pro-runtime'
 import { craftRuntime } from './craft/runtime'
-import { wave1FreeRuntime } from './craft/wave1-free-runtime'
 import { wave1HardwareRuntime } from './craft/wave1-hardware-runtime'
 import { wave1ProRuntime } from './craft/wave1-pro-runtime'
 import { wave2Runtime } from './craft/wave2-runtime'
@@ -44,7 +43,6 @@ export function messagesFor(locale: Locale) {
       ...proCraftRuntime[locale],
       ...freeCraftRuntime[locale],
       ...wave1ProRuntime[locale],
-      ...wave1FreeRuntime[locale],
       ...wave1HardwareRuntime[locale],
       ...wave2Runtime[locale],
     },

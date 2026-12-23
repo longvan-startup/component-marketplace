@@ -65,7 +65,7 @@ export function OtpVaultHeader({
             : phase === 'err'
               ? light
                 ? 'border-rose-500/50 bg-rose-50 text-rose-700'
-                : 'border-rose-400/50 bg-rose-500/15 text-rose-300'
+                : 'border-rose-500/50 bg-rose-500/15 text-rose-300'
               : light
                 ? 'border-zinc-200 bg-zinc-100 text-zinc-700'
                 : 'border-white/12 bg-white/[0.04] text-[#c7cbd8]'

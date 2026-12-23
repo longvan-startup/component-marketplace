@@ -36,7 +36,6 @@ export function EditorialCoastalArt() {
       />
       <path d="M0 236 L142 174 L260 220 L386 168 L512 224 L640 184 L640 236 Z" fill="#0f5e56" />
       <rect y="232" width="640" height="128" fill="url(#mc-sea)" />
-      {/* Sun reflection ribbon on water */}
       <g fill="#ffdca2" opacity="0.65">
         <rect x="394" y="242" width="88" height="4" rx="2" />
         <rect x="406" y="254" width="64" height="3.5" rx="2" opacity="0.8" />
@@ -44,13 +43,11 @@ export function EditorialCoastalArt() {
         <rect x="422" y="279" width="32" height="2.5" rx="1.5" opacity="0.5" />
         <rect x="428" y="294" width="20" height="2" rx="1" opacity="0.35" />
       </g>
-      {/* Minimalist concrete coastal pavilion on left cliff */}
       <path d="M0 232 L188 232 L162 296 L0 318 Z" fill="#13222d" />
       <rect x="52" y="178" width="94" height="54" fill="#f3eee4" />
       <rect x="44" y="171" width="110" height="9" fill="#d9cfc0" />
       <rect x="68" y="194" width="28" height="38" fill="#1e3c5c" />
       <rect x="106" y="194" width="26" height="24" fill="#e86a3a" />
-      {/* Red coastal buoy accent */}
       <circle cx="262" cy="288" r="9" fill="#e5483b" />
       <ellipse cx="262" cy="298" rx="18" ry="3" fill="#ffffff" opacity="0.28" />
     </svg>

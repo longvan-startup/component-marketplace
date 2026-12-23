@@ -258,7 +258,7 @@ test('Image Accordion popup localizes knobs, summary, description and includes C
 test('DemoCodePanel localizes summary and full guide content for all guided demos', () => {
   const VIETNAMESE = /[àáảãạăằắẳẵặâầấẩẫậèéẻẽẹêềếểễệìíỉĩịòóỏõọôồốổỗộơờớởỡợùúủũụưừứửữựỳýỷỹỵđ]/i
   const guided = MOCK_DEMOS.filter((entry) => entry.guide)
-  expect(guided.length).toBe(23)
+  expect(guided.length).toBe(MOCK_COMPONENTS.length)
 
   for (const demo of guided) {
     const item = MOCK_COMPONENTS.find((entry) => entry.slug === demo.slug)
