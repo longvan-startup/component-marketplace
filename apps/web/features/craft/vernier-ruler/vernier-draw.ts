@@ -26,6 +26,7 @@ export function drawVernierCanvas(
   canvas: HTMLCanvasElement,
   value: number,
   magnify: number,
+  dark = false,
 ): void {
   const ctx = canvas.getContext('2d')
   if (!ctx) return
@@ -41,13 +42,14 @@ export function drawVernierCanvas(
   ctx.font = '600 10px ui-monospace, monospace'
   ctx.textAlign = 'center'
   const center = width / 2
+  const rgb = dark ? '244,244,246' : '24,24,23'
 
   for (let u = RULER_MIN; u <= RULER_MAX; u += 1) {
     const x = center + (u - value) * RULER_PX_PER_UNIT
     if (x < -20 || x > width + 20) continue
     const dist = Math.abs(x - center)
     const tick = tickHeightForOffset(u, dist, magnify)
-    ctx.fillStyle = dist < 6 ? '#d9381e' : `rgba(24,24,23,${tick.opacity.toFixed(2)})`
+    ctx.fillStyle = dist < 6 ? '#d9381e' : `rgba(${rgb},${tick.opacity.toFixed(2)})`
     ctx.fillRect(
       x - (tick.isMajor ? 0.9 : 0.6),
       height - tick.height - 12,
@@ -55,7 +57,7 @@ export function drawVernierCanvas(
       tick.height,
     )
     if (tick.isMajor) {
-      ctx.fillStyle = dist < 16 ? '#d9381e' : 'rgba(24,24,23,0.65)'
+      ctx.fillStyle = dist < 16 ? '#d9381e' : `rgba(${rgb},0.65)`
       ctx.fillText(String(u), x, 24)
     }
   }

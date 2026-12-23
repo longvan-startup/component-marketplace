@@ -9,6 +9,7 @@ import Link from 'next/link'
 import { type PointerEvent, useRef } from 'react'
 import { useMessages } from '../../../i18n/client'
 import { type GsapScopeApi, useGsapScope } from '../../../lib/gsap'
+import { observeMotion } from '../../../lib/viewport-motion'
 import { RING_MASK } from '../../pricing/ring-mask'
 
 interface MagnetApi {
@@ -61,7 +62,7 @@ export function HeroActions() {
   const primaryMag = useRef<MagnetApi | null>(null)
   const proMag = useRef<MagnetApi | null>(null)
 
-  useGsapScope(scopeRef, ({ gsap, q }) => {
+  useGsapScope(scopeRef, ({ gsap, q, scope }) => {
     const primary = q<HTMLElement>('[data-hero-cta="primary"]')
     const pro = q<HTMLElement>('[data-hero-cta="pro"]')
     const shine = q<HTMLElement>('[data-cta-shine]')
@@ -70,23 +71,27 @@ export function HeroActions() {
     if (primary) primaryMag.current = attachMagnet(gsap, primary, 6, 3.5)
     if (pro) proMag.current = attachMagnet(gsap, pro, 5, 3)
 
+    const anims: { pause: () => unknown; resume: () => unknown }[] = []
     if (shine) {
-      gsap.fromTo(
-        shine,
-        { xPercent: -170, skewX: -20, opacity: 0.9 },
-        {
-          xPercent: 420,
-          duration: 1.35,
-          ease: 'power2.inOut',
-          repeat: -1,
-          repeatDelay: 3.1,
-        },
+      anims.push(
+        gsap.fromTo(
+          shine,
+          { xPercent: -170, skewX: -20, opacity: 0.9 },
+          {
+            xPercent: 420,
+            duration: 1.35,
+            ease: 'power2.inOut',
+            repeat: -1,
+            repeatDelay: 3.1,
+          },
+        ),
       )
     }
 
     if (beam) {
-      gsap.to(beam, { rotation: 360, duration: 4.2, ease: 'none', repeat: -1 })
+      anims.push(gsap.to(beam, { rotation: 360, duration: 4.2, ease: 'none', repeat: -1 }))
     }
+    return observeMotion(scope, anims)
   })
 
   const onMove = (ref: typeof primaryMag) => (event: PointerEvent<HTMLAnchorElement>) => {

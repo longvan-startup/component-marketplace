@@ -11,6 +11,7 @@ import { IconChevronRight, IconSearch } from '../../../ui/icons'
 import { useNavSearch } from '../../search/search-context'
 import { NAV_ACTIONS, NAV_LINKS, NAV_SOON } from '../nav-items'
 import { useNavSession } from '../nav-session'
+import { NavPreferences } from './nav-preferences'
 import { UserAvatar } from './user-avatar'
 
 const ROW =
@@ -173,6 +174,9 @@ export function MobileMenuPanel({ pathname, onClose }: { pathname: string; onClo
           </Link>
         </div>
       )}
+      <div data-menu-row="" className="mt-3 border-t border-border pt-2">
+        <NavPreferences onAction={onClose} />
+      </div>
     </div>
   )
 }

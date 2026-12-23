@@ -13,7 +13,6 @@ import {
 } from '../../features/catalog/catalog-source'
 import { Footer } from './footer/footer'
 import { FooterVisibility, SiteFrame, SiteMain } from './footer/footer-visibility'
-import { AmbientMusicButton } from './nav/ambient-music-button'
 import { NavBar } from './nav/nav-bar'
 import { NavSessionFeedback, NavSessionProvider } from './nav/nav-session'
 import { NavSearchProvider } from './search/search-context'
@@ -36,7 +35,6 @@ export async function SiteShell({ children }: { children: ReactNode }) {
             <FooterVisibility>
               <Footer />
             </FooterVisibility>
-            <AmbientMusicButton />
           </SiteFrame>
         </NavSearchProvider>
       </NavSessionProvider>

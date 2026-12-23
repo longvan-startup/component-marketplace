@@ -23,6 +23,7 @@ export function SpringFileStack({
   stackSpread = 13,
   stackLift = 20,
   autoplayTick,
+  theme = 'dark',
   labels,
 }: {
   spread?: number
@@ -30,9 +31,11 @@ export function SpringFileStack({
   stackSpread?: number
   stackLift?: number
   autoplayTick?: number
+  theme?: 'dark' | 'light'
   labels?: Partial<SpringFileStackLabels>
 }) {
   const m: SpringFileStackLabels = { ...DEFAULT_SPRING_STACK_LABELS, ...labels }
+  const isLight = theme === 'light'
   const effectiveSpread = spread ?? stackSpread
   const effectiveLift = lift ?? stackLift
 
@@ -108,19 +111,31 @@ export function SpringFileStack({
   const activeIdx = INITIAL_ORDER.indexOf(order[0] ?? 'spec') + 1
 
   const pill = (active: boolean) =>
-    `cursor-pointer whitespace-nowrap rounded-full border px-3 py-1 font-mono text-[11px] font-medium transition-colors ${
+    `inline-flex cursor-pointer items-center gap-1.5 whitespace-nowrap rounded-full border px-3 py-1 font-mono text-[11px] font-medium transition-colors ${
       active
-        ? 'border-white bg-white text-[#101116]'
-        : 'border-white/14 bg-white/[0.04] text-[#b4b9c8] hover:bg-white/[0.1] hover:text-white'
+        ? isLight
+          ? 'border-[#18181b] bg-[#18181b] text-white'
+          : 'border-white bg-white text-[#101116]'
+        : isLight
+          ? 'border-black/12 bg-black/[0.04] text-[#4b505d] hover:bg-black/[0.08] hover:text-[#18181b]'
+          : 'border-white/14 bg-white/[0.04] text-[#b4b9c8] hover:bg-white/[0.1] hover:text-white'
     }`
 
   return (
     <section
       aria-label={m.stageLabel}
-      className="flex w-full select-none flex-col items-center gap-5 overflow-hidden rounded-[22px] border border-white/10 bg-[#101117] px-3.5 py-5 text-[#f4f4f6] shadow-[0_20px_48px_rgba(0,0,0,0.48)] sm:px-6 sm:py-6"
+      className={`flex w-full select-none flex-col items-center gap-5 overflow-x-clip rounded-[22px] border px-3.5 py-5 transition-colors duration-200 sm:px-6 sm:py-6 ${
+        isLight
+          ? 'border-black/10 bg-[#faf9f5] text-[#18181b] shadow-[0_20px_48px_rgba(24,24,27,0.1)]'
+          : 'border-white/10 bg-[#101117] text-[#f4f4f6] shadow-[0_20px_48px_rgba(0,0,0,0.48)]'
+      }`}
     >
       <div className="flex w-full flex-wrap items-center justify-between gap-2">
-        <p className="font-mono text-[10.5px] tracking-[0.14em] text-[#848a9c]">
+        <p
+          className={`font-mono text-[10.5px] tracking-[0.14em] ${
+            isLight ? 'text-[#6c707e]' : 'text-[#848a9c]'
+          }`}
+        >
           {m.heading} · 0{activeIdx}/0{order.length}
         </p>
         <button
@@ -133,14 +148,14 @@ export function SpringFileStack({
         </button>
       </div>
 
-      {/* Interactive card deck stage — inner div establishes the absolute containing block */}
+      {/* Interactive card deck stage — tall enough to hold full fanned arc without clipping */}
       <fieldset
         aria-label={m.heading}
         onPointerEnter={() => setHovered(true)}
         onPointerLeave={() => setHovered(false)}
-        className="w-full max-w-[238px] border-0 p-0 sm:max-w-[332px]"
+        className="w-full max-w-[238px] border-0 p-0 pt-5 sm:max-w-[332px]"
       >
-        <div className="relative h-[272px] w-full">
+        <div className="relative h-[288px] w-full">
           {order.map((id, depth) => {
             const isTop = depth === 0
             const copy = cardCopyFor(m, id)
@@ -156,6 +171,7 @@ export function SpringFileStack({
               <FileStackCard
                 key={id}
                 id={id}
+                theme={theme}
                 tabLabel={copy.tab}
                 title={copy.title}
                 summary={copy.body}
@@ -180,7 +196,19 @@ export function SpringFileStack({
           onClick={() => onStep('prev')}
           className={pill(false)}
         >
-          ← {m.prev}
+          <svg
+            viewBox="0 0 16 16"
+            className="size-3 shrink-0"
+            fill="none"
+            stroke="currentColor"
+            strokeWidth="1.8"
+            strokeLinecap="round"
+            strokeLinejoin="round"
+            aria-hidden="true"
+          >
+            <path d="M10 3.5 5.5 8 10 12.5" />
+          </svg>
+          <span>{m.prev}</span>
         </button>
         <button
           type="button"
@@ -200,11 +228,27 @@ export function SpringFileStack({
           onClick={() => onStep('next')}
           className={pill(false)}
         >
-          {m.next} →
+          <span>{m.next}</span>
+          <svg
+            viewBox="0 0 16 16"
+            className="size-3 shrink-0"
+            fill="none"
+            stroke="currentColor"
+            strokeWidth="1.8"
+            strokeLinecap="round"
+            strokeLinejoin="round"
+            aria-hidden="true"
+          >
+            <path d="M6 3.5 10.5 8 6 12.5" />
+          </svg>
         </button>
       </div>
 
-      <p className="text-center font-mono text-[11px] text-[#7c8192]">{m.hint}</p>
+      <p
+        className={`text-center font-mono text-[11px] ${isLight ? 'text-[#6c707e]' : 'text-[#7c8192]'}`}
+      >
+        {m.hint}
+      </p>
     </section>
   )
 }

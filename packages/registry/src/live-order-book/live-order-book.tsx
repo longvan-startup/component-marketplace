@@ -23,15 +23,18 @@ export function LiveOrderBook({
   levels = 6,
   externalPair,
   autoplayTick,
+  theme = 'dark',
   labels,
 }: {
   tickMs?: number
   levels?: number
   externalPair?: MarketPair | null
   autoplayTick?: number
+  theme?: 'dark' | 'light'
   labels?: Partial<LiveOrderBookLabels>
 }) {
   const m: LiveOrderBookLabels = { ...DEFAULT_ORDER_BOOK_LABELS, ...labels }
+  const isLight = theme === 'light'
   const derivedPair =
     autoplayTick && autoplayTick > 0
       ? (PAIRS[(autoplayTick - 1) % PAIRS.length] ?? 'LUVA')
@@ -93,15 +96,23 @@ export function LiveOrderBook({
   const pill = (active: boolean) =>
     `cursor-pointer whitespace-nowrap rounded-full border px-2.5 py-1 font-mono text-[10.5px] font-medium transition-colors ${
       active
-        ? 'border-white bg-white text-[#0e1016]'
-        : 'border-white/14 bg-white/[0.04] text-[#aeb4c4] hover:bg-white/[0.1] hover:text-white'
+        ? isLight
+          ? 'border-[#18181b] bg-[#18181b] text-white'
+          : 'border-white bg-white text-[#0e1016]'
+        : isLight
+          ? 'border-black/12 bg-black/[0.04] text-[#525663] hover:bg-black/[0.08] hover:text-[#18181b]'
+          : 'border-white/14 bg-white/[0.04] text-[#aeb4c4] hover:bg-white/[0.1] hover:text-white'
     }`
 
   return (
     <section
       ref={sectionRef}
       aria-label={m.stageLabel}
-      className="flex w-full select-none flex-col gap-3.5 rounded-[22px] border border-white/10 bg-[#0e1016] px-3.5 py-4 text-[#f4f4f6] shadow-[0_20px_48px_rgba(0,0,0,0.48)] sm:px-5 sm:py-5"
+      className={`flex w-full select-none flex-col gap-3.5 rounded-[22px] border px-3.5 py-4 transition-colors duration-200 sm:px-5 sm:py-5 ${
+        isLight
+          ? 'border-black/10 bg-[#ffffff] text-[#18181b] shadow-[0_20px_48px_rgba(24,24,27,0.09)]'
+          : 'border-white/10 bg-[#0e1016] text-[#f4f4f6] shadow-[0_20px_48px_rgba(0,0,0,0.48)]'
+      }`}
     >
       <div className="flex flex-wrap items-center justify-between gap-2">
         <div className="flex flex-wrap items-center gap-1.5">
@@ -125,8 +136,12 @@ export function LiveOrderBook({
               onClick={() => setGroup(g)}
               className={`cursor-pointer rounded-md border px-1.5 py-0.5 font-mono text-[10px] transition-colors ${
                 group === g
-                  ? 'border-emerald-400/60 bg-emerald-500/15 text-emerald-200'
-                  : 'border-white/12 bg-white/[0.03] text-[#8d93a6] hover:text-white'
+                  ? isLight
+                    ? 'border-emerald-600/50 bg-emerald-500/12 text-emerald-700'
+                    : 'border-emerald-400/60 bg-emerald-500/15 text-emerald-200'
+                  : isLight
+                    ? 'border-black/12 bg-black/[0.03] text-[#666b79] hover:text-[#18181b]'
+                    : 'border-white/12 bg-white/[0.03] text-[#8d93a6] hover:text-white'
               }`}
             >
               {g}x
@@ -144,7 +159,11 @@ export function LiveOrderBook({
       </div>
 
       {/* Column header */}
-      <div className="grid grid-cols-3 px-2.5 text-right font-mono text-[10px] tracking-[0.08em] text-[#707688]">
+      <div
+        className={`grid grid-cols-3 px-2.5 text-right font-mono text-[10px] tracking-[0.08em] ${
+          isLight ? 'text-[#717684]' : 'text-[#707688]'
+        }`}
+      >
         <span className="text-left">{m.colPrice}</span>
         <span>{m.colSize}</span>
         <span>{m.colTotal}</span>
@@ -153,32 +172,49 @@ export function LiveOrderBook({
       <OrderBookSide
         pair={pair}
         side="ask"
+        theme={theme}
         rows={book.asks}
         selectedPrice={selected?.side === 'ask' ? selected.price : null}
         onSelect={setSelected}
       />
 
       {/* Mid-price & spread bar */}
-      <div className="flex flex-col gap-1.5 rounded-xl border border-white/8 bg-[#151822] px-3 py-2">
+      <div
+        className={`flex flex-col gap-1.5 rounded-xl border px-3 py-2 ${
+          isLight ? 'border-black/8 bg-[#f4f4f6]' : 'border-white/8 bg-[#151822]'
+        }`}
+      >
         <div className="flex flex-wrap items-center justify-between gap-2 font-mono">
           <span
             data-book-mid=""
             className={`text-sm font-bold tabular-nums ${
-              book.dir === 'up' ? 'text-emerald-400' : 'text-rose-400'
+              book.dir === 'up'
+                ? isLight
+                  ? 'text-emerald-600'
+                  : 'text-emerald-400'
+                : isLight
+                  ? 'text-rose-600'
+                  : 'text-rose-400'
             }`}
           >
             {book.dir === 'up' ? '▲' : '▼'} {formatBookPrice(pair, book.midPrice)}
           </span>
-          <span className="text-[11px] tabular-nums text-[#969cb0]">
+          <span
+            className={`text-[11px] tabular-nums ${isLight ? 'text-[#5c6170]' : 'text-[#969cb0]'}`}
+          >
             {m.spread}: {book.spreadBps.toFixed(1)} bps
           </span>
         </div>
         <div
-          className="flex h-1.5 w-full overflow-hidden rounded-full bg-rose-500/35"
+          className={`flex h-1.5 w-full overflow-hidden rounded-full ${
+            isLight ? 'bg-rose-500/25' : 'bg-rose-500/35'
+          }`}
           aria-hidden="true"
         >
           <span
-            className="h-full bg-emerald-400 transition-[width] duration-300"
+            className={`h-full transition-[width] duration-300 ${
+              isLight ? 'bg-emerald-500' : 'bg-emerald-400'
+            }`}
             style={{ width: `${book.bidRatio}%` }}
           />
         </div>
@@ -187,12 +223,17 @@ export function LiveOrderBook({
       <OrderBookSide
         pair={pair}
         side="bid"
+        theme={theme}
         rows={book.bids}
         selectedPrice={selected?.side === 'bid' ? selected.price : null}
         onSelect={setSelected}
       />
 
-      <p className="text-center font-mono text-[11px] text-[#7c8294]">
+      <p
+        className={`text-center font-mono text-[11px] ${
+          isLight ? 'text-[#6c707e]' : 'text-[#7c8294]'
+        }`}
+      >
         {selected
           ? `${selected.side === 'bid' ? m.bidPicked : m.askPicked} ${formatBookPrice(pair, selected.price)} (${selected.size.toFixed(2)})`
           : m.hint}

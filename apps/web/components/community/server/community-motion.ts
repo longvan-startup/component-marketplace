@@ -61,9 +61,11 @@ export function animateCardsEntrance(
   gsap: Gsap | null,
   root: HTMLElement | null,
   selector: string,
+  startIndex = 0,
 ) {
   if (!gsap || !root) return
-  const nodes = root.querySelectorAll<HTMLElement>(selector)
+  const all = Array.from(root.querySelectorAll<HTMLElement>(selector))
+  const nodes = startIndex > 0 ? all.slice(startIndex) : all
   if (!nodes.length) return
   gsap.fromTo(
     nodes,
@@ -79,6 +81,22 @@ export function animateCardsEntrance(
       clearProps: 'transform',
     },
   )
+}
+
+export function observeFeedLoadMore(
+  sentinel: Element | null,
+  root: Element | null,
+  onTrigger: () => void,
+): () => void {
+  if (!sentinel || typeof IntersectionObserver === 'undefined') return () => {}
+  const io = new IntersectionObserver(
+    ([entry]) => {
+      if (entry?.isIntersecting) onTrigger()
+    },
+    { root, rootMargin: '180px 0px' },
+  )
+  io.observe(sentinel)
+  return () => io.disconnect()
 }
 
 export function animateServerJoin(

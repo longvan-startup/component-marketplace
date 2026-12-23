@@ -70,7 +70,7 @@ export function VideoLoopBand() {
           muted
           loop
           playsInline
-          preload="metadata"
+          preload="none"
           aria-label={m.videoLabel}
           className="size-full object-contain"
         />

@@ -10,6 +10,7 @@ import { useEffect, useMemo, useRef, useState } from 'react'
 import { CATEGORIES_IN_ORDER } from '../../../features/catalog/catalog-labels'
 import type { ApiMode, CatalogItem } from '../../../features/catalog/catalog-source'
 import { useCatalogRecovery } from '../../../features/catalog/use-catalog-recovery'
+import { useFavorites } from '../../../features/catalog/use-favorites'
 import type { DemoManifest } from '../../../features/demo/demo-manifest'
 import { getDemoManifest } from '../../../features/demo/demo-source'
 import { useMessages } from '../../../i18n/client'
@@ -29,7 +30,7 @@ import { CatalogRevealVeil } from './previews/catalog-reveal-veil'
 
 const CAT_ORDER: readonly (CatalogCategory | undefined)[] = [undefined, ...CATEGORIES_IN_ORDER]
 const TIER_ORDER: readonly TierFilter[] = ['all', 'free', 'pro']
-const BATCH_STEP = 8
+const BATCH_STEP = 6
 const TEASER_COUNT = 4
 
 export function CatalogGrid({
@@ -58,10 +59,12 @@ export function CatalogGrid({
     sourceMode,
   })
   const liveItems = recovery.items
+  const favorites = useFavorites()
   const resolveDemo = (slug: string) => demos[slug] ?? getDemoManifest(slug)
   const [query, setQuery] = useState(initialQuery ?? '')
   const [category, setCategory] = useState<CatalogCategory | undefined>(initialCategory)
   const [tier, setTier] = useState<TierFilter>('all')
+  const [savedOnly, setSavedOnly] = useState(false)
   const [openSlug, setOpenSlug] = useState(initialOpen)
   const [extraShown, setExtraShown] = useState(0)
   const scopeRef = useRef<HTMLDivElement>(null)
@@ -78,10 +81,17 @@ export function CatalogGrid({
   useCatalogUrlSync(query, category, openSlug)
 
   const { visibleItems, counts } = useMemo(
-    () => deriveCatalogView(liveItems, { query, category, tier }),
-    [liveItems, query, category, tier],
+    () =>
+      deriveCatalogView(liveItems, {
+        query,
+        category,
+        tier,
+        savedOnly,
+        savedSlugs: favorites.slugSet,
+      }),
+    [liveItems, query, category, tier, savedOnly, favorites.slugSet],
   )
-  const filterKey = `${category ?? 'all'}|${tier}|${query.trim()}`
+  const filterKey = `${category ?? 'all'}|${tier}|${savedOnly ? 'saved' : 'all'}|${query.trim()}`
   useCatalogCardMotion(scopeRef, gridRef, filterKey, dirRef)
 
   const visibleLimit = initialCatalogLimit(visibleItems, tier, query, BATCH_STEP) + extraShown
@@ -116,6 +126,7 @@ export function CatalogGrid({
     setQuery('')
     setCategory(undefined)
     setTier('all')
+    setSavedOnly(false)
   }
 
   return (
@@ -124,6 +135,12 @@ export function CatalogGrid({
         total={visibleItems.length}
         page={1}
         query={query}
+        savedOnly={savedOnly}
+        savedCount={favorites.count}
+        onToggleSaved={() => {
+          setExtraShown(0)
+          setSavedOnly((v) => !v)
+        }}
         onClear={() => setQuery('')}
       />
 
@@ -150,7 +167,9 @@ export function CatalogGrid({
         />
       ) : visibleItems.length === 0 ? (
         <CatalogNotice
-          message={tier !== 'all' || category ? m.emptyFiltered : m.empty}
+          message={
+            savedOnly ? m.emptySaved : tier !== 'all' || category ? m.emptyFiltered : m.empty
+          }
           action={m.resetFilters}
           onAction={resetAll}
         />

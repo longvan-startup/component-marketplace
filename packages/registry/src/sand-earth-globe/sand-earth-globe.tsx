@@ -23,17 +23,22 @@ const SE_ASIA_ROT_X = 0.22
 const AUTOPLAY_PALETTES: readonly EarthPalette[] = ['gold', 'earth', 'violet']
 const CHIP_BASE =
   'cursor-pointer whitespace-nowrap rounded-full border px-3 py-1.5 text-xs font-medium transition-[background-color,transform] duration-150 active:scale-[0.96]'
-const chip = (active: boolean) =>
+const chip = (active: boolean, isLight: boolean) =>
   `${CHIP_BASE} ${
     active
-      ? 'border-[#f4f4f6] bg-[#f4f4f6] text-[#0c0d12]'
-      : 'border-white/15 bg-white/[0.04] text-[#c2c6d1] hover:bg-white/[0.1] hover:text-white'
+      ? isLight
+        ? 'border-[#18181b] bg-[#18181b] text-white'
+        : 'border-[#f4f4f6] bg-[#f4f4f6] text-[#0c0d12]'
+      : isLight
+        ? 'border-black/12 bg-black/[0.04] text-[#525663] hover:bg-black/[0.08] hover:text-[#18181b]'
+        : 'border-white/15 bg-white/[0.04] text-[#c2c6d1] hover:bg-white/[0.1] hover:text-white'
   }`
 
 export interface SandEarthGlobeProps {
   spinSpeed?: number
   grainSize?: number
   autoplayTick?: number
+  theme?: 'dark' | 'light'
   labels?: Partial<SandEarthLabels>
 }
 
@@ -41,9 +46,11 @@ export function SandEarthGlobe({
   spinSpeed = 18,
   grainSize = 18,
   autoplayTick = 0,
+  theme = 'dark',
   labels,
 }: SandEarthGlobeProps): ReactElement {
   const m: SandEarthLabels = { ...DEFAULT_SAND_EARTH_LABELS, ...labels }
+  const isLight = theme === 'light'
   const [palette, setPalette] = useState<EarthPalette>('gold')
   const sectionRef = useRef<HTMLElement>(null)
   const canvasRef = useRef<HTMLCanvasElement>(null)
@@ -58,8 +65,8 @@ export function SandEarthGlobe({
     lastX: 0,
     lastY: 0,
   })
-  const cfgRef = useRef({ spinSpeed, grainSize, palette })
-  cfgRef.current = { spinSpeed, grainSize, palette }
+  const cfgRef = useRef({ spinSpeed, grainSize, palette, theme })
+  cfgRef.current = { spinSpeed, grainSize, palette, theme }
 
   const getGrains = useCallback(() => {
     if (!grainsRef.current) grainsRef.current = buildEarthSandParticles()
@@ -87,6 +94,7 @@ export function SandEarthGlobe({
         palette: cfgRef.current.palette,
         grainSize: cfgRef.current.grainSize,
         stepPhysics,
+        theme: cfgRef.current.theme,
       })
     }
 
@@ -177,7 +185,11 @@ export function SandEarthGlobe({
     <section
       ref={sectionRef}
       aria-label={m.stageLabel}
-      className="flex w-full select-none flex-col items-center gap-4 rounded-[22px] border border-white/10 bg-[#0b0d14] px-3 py-5 text-[#f4f4f6] shadow-[0_20px_48px_rgba(0,0,0,0.48)] sm:px-5 sm:py-6"
+      className={`flex w-full select-none flex-col items-center gap-4 rounded-[22px] border px-3 py-5 transition-colors duration-200 sm:px-5 sm:py-6 ${
+        isLight
+          ? 'border-black/10 bg-[#f8f7f3] text-[#18181b] shadow-[0_20px_48px_rgba(24,24,27,0.1)]'
+          : 'border-white/10 bg-[#0b0d14] text-[#f4f4f6] shadow-[0_20px_48px_rgba(0,0,0,0.48)]'
+      }`}
     >
       <div className="relative h-[250px] w-full max-w-[440px] sm:h-[300px]">
         <canvas
@@ -203,19 +215,30 @@ export function SandEarthGlobe({
             type="button"
             data-earth-palette={id}
             onClick={() => setPalette(id)}
-            className={chip(palette === id)}
+            className={chip(palette === id, isLight)}
           >
             {label}
           </button>
         ))}
-        <button type="button" onClick={focusSeAsia} className={chip(false)}>
+        <button type="button" onClick={focusSeAsia} className={chip(false, isLight)}>
           {m.focusVn}
         </button>
-        <button type="button" data-earth-scatter="" onClick={scatterSand} className={chip(false)}>
+        <button
+          type="button"
+          data-earth-scatter=""
+          onClick={scatterSand}
+          className={chip(false, isLight)}
+        >
           {m.disperse}
         </button>
       </div>
-      <p className="text-center font-mono text-[11px] text-[#7c8294]">{m.hint}</p>
+      <p
+        className={`text-center font-mono text-[11px] ${
+          isLight ? 'text-[#6c707e]' : 'text-[#7c8294]'
+        }`}
+      >
+        {m.hint}
+      </p>
     </section>
   )
 }

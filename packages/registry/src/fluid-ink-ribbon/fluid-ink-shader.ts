@@ -11,6 +11,7 @@ export interface FluidInkRenderer {
     impulse: number
     swirl: number
     palette: InkPaletteId
+    light?: boolean
   }) => void
   dispose: () => void
 }
@@ -51,9 +52,10 @@ export function createFluidInkRenderer(canvas: HTMLCanvasElement): FluidInkRende
           deep: gl.getUniformLocation(prog, 'u_deep'),
           mid: gl.getUniformLocation(prog, 'u_mid'),
           hi: gl.getUniformLocation(prog, 'u_hi'),
+          light: gl.getUniformLocation(prog, 'u_light'),
         }
         return {
-          draw: ({ time, mx, my, impulse, swirl, palette }) => {
+          draw: ({ time, mx, my, impulse, swirl, palette, light = false }) => {
             const p = INK_PALETTES[palette]
             gl.viewport(0, 0, canvas.width, canvas.height)
             gl.useProgram(prog)
@@ -68,6 +70,7 @@ export function createFluidInkRenderer(canvas: HTMLCanvasElement): FluidInkRende
             gl.uniform3fv(loc.deep, p.deep)
             gl.uniform3fv(loc.mid, p.mid)
             gl.uniform3fv(loc.hi, p.hi)
+            gl.uniform1f(loc.light, light ? 1.0 : 0.0)
             gl.drawArrays(gl.TRIANGLE_STRIP, 0, 4)
           },
           dispose: () => {
@@ -83,12 +86,12 @@ export function createFluidInkRenderer(canvas: HTMLCanvasElement): FluidInkRende
 
   const ctx = canvas.getContext('2d')
   return {
-    draw: ({ time, mx, my, palette }) => {
+    draw: ({ time, mx, my, palette, light = false }) => {
       if (!ctx) return
       const w = canvas.width
       const h = canvas.height
       const [c0, c1, c2] = INK_PALETTES[palette].css
-      ctx.fillStyle = '#04050c'
+      ctx.fillStyle = light ? '#f4f6fc' : '#04050c'
       ctx.fillRect(0, 0, w, h)
       for (let k = 0; k < 3; k += 1) {
         const cx = w * (0.28 + k * 0.24 + Math.sin(time * 0.7 + k) * 0.08 + (mx - 0.5) * 0.14)

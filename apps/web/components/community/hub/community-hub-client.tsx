@@ -118,6 +118,9 @@ export function CommunityHubClient(props: CommunityHubProps) {
             threads={h.feed.visible}
             upvotedIds={h.feed.upvotedIds}
             loading={h.feed.loading}
+            loadingMore={h.feed.loadingMore}
+            hasMore={h.feed.hasMore}
+            remainingCount={h.feed.remainingCount}
             loadFailed={h.feed.loadFailed}
             authPrompt={h.feed.authPrompt}
             category={h.feed.category}
@@ -134,6 +137,7 @@ export function CommunityHubClient(props: CommunityHubProps) {
             onSort={h.feed.setSort}
             onClearComponent={h.selectHome}
             onReload={() => void h.feed.reload()}
+            onLoadMore={() => void h.feed.loadMore()}
             onToggleUpvote={(id) => void h.feed.toggleUpvote(id)}
             onSelectThread={h.setSelectedThreadId}
           />

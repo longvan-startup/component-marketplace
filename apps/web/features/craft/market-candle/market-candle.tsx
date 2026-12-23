@@ -8,6 +8,7 @@
 import { type PointerEvent, useCallback, useEffect, useMemo, useRef, useState } from 'react'
 import { useMessages } from '../../../i18n/client'
 import { prefersReducedMotion } from '../../../lib/gsap'
+import { useRuntimeTheme } from '../../demo/runtime-theme'
 import { applyLiveTick, buildCandleSeries, type Candle, type Timeframe } from './market-candle-data'
 import { drawMarketCanvas } from './market-candle-draw'
 import { MarketCandleHeader } from './market-candle-header'
@@ -20,6 +21,7 @@ export function MarketCandleChart({
   candles?: number
 }) {
   const m = useMessages().craft.market
+  const light = useRuntimeTheme() === 'light'
   const [timeframe, setTimeframe] = useState<Timeframe>('1D')
   const [mode, setMode] = useState<'candles' | 'line'>('candles')
   const [live, setLive] = useState(true)
@@ -40,8 +42,8 @@ export function MarketCandleChart({
 
   const redraw = useCallback(() => {
     if (!canvasRef.current) return
-    drawMarketCanvas(canvasRef.current, series, mode, hoverIdx)
-  }, [series, mode, hoverIdx])
+    drawMarketCanvas(canvasRef.current, series, mode, hoverIdx, light)
+  }, [series, mode, hoverIdx, light])
 
   useEffect(() => {
     redraw()
@@ -102,10 +104,15 @@ export function MarketCandleChart({
     <section
       ref={sectionRef}
       aria-label={m.chartLabel}
-      className="flex w-full select-none flex-col gap-3 rounded-[20px] border border-white/10 bg-[#0e1013] p-3 text-[#f4f4f6] shadow-[0_18px_42px_rgba(0,0,0,0.45)] sm:p-5"
+      className={`flex w-full select-none flex-col gap-3 rounded-[20px] border p-3 transition-colors duration-200 sm:p-5 ${
+        light
+          ? 'border-black/10 bg-[#ffffff] text-[#18181b] shadow-[0_18px_42px_rgba(24,24,27,0.09)]'
+          : 'border-white/10 bg-[#0e1013] text-[#f4f4f6] shadow-[0_18px_42px_rgba(0,0,0,0.45)]'
+      }`}
     >
       <MarketCandleHeader
         copy={m}
+        light={light}
         currentPrice={currentPrice}
         change={change}
         pct={pct}
@@ -118,7 +125,11 @@ export function MarketCandleChart({
         onToggleLive={() => setLive((v) => !v)}
       />
 
-      <div className="relative h-[236px] w-full overflow-hidden rounded-xl border border-white/8 bg-[#0b0d10]">
+      <div
+        className={`relative h-[236px] w-full overflow-hidden rounded-xl border ${
+          light ? 'border-black/8 bg-[#fafaf8]' : 'border-white/8 bg-[#0b0d10]'
+        }`}
+      >
         <canvas
           ref={canvasRef}
           tabIndex={0}
@@ -132,11 +143,15 @@ export function MarketCandleChart({
               setHoverIdx((i) => Math.min(series.length - 1, (i ?? 0) + 1))
             if (e.key === 'Escape') setHoverIdx(null)
           }}
-          className="block h-full w-full cursor-crosshair touch-none focus-visible:outline-none focus-visible:ring-1 focus-visible:ring-white/30"
+          className={`block h-full w-full cursor-crosshair touch-none focus-visible:outline-none focus-visible:ring-1 ${
+            light ? 'focus-visible:ring-black/30' : 'focus-visible:ring-white/30'
+          }`}
         />
       </div>
 
-      <p className="font-mono text-[11px] text-[#6d7380]">{m.hint}</p>
+      <p className={`font-mono text-[11px] ${light ? 'text-[#71717a]' : 'text-[#6d7380]'}`}>
+        {m.hint}
+      </p>
     </section>
   )
 }

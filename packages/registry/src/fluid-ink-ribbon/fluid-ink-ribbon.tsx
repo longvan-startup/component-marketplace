@@ -22,6 +22,7 @@ export interface FluidInkRibbonProps {
   flowSpeed?: number
   swirl?: number
   autoplayTick?: number
+  theme?: 'dark' | 'light'
   labels?: Partial<FluidInkLabels>
 }
 
@@ -29,9 +30,11 @@ export function FluidInkRibbon({
   flowSpeed = 42,
   swirl = 62,
   autoplayTick = 0,
+  theme = 'dark',
   labels,
 }: FluidInkRibbonProps): ReactElement {
   const m: FluidInkLabels = { ...DEFAULT_FLUID_INK_LABELS, ...labels }
+  const isLight = theme === 'light'
   const [palette, setPalette] = useState<InkPaletteId>('cobalt')
   const sectionRef = useRef<HTMLElement>(null)
   const canvasRef = useRef<HTMLCanvasElement>(null)
@@ -43,8 +46,8 @@ export function FluidInkRibbon({
     ty: 0.5,
     impulse: 0.35,
   })
-  const cfgRef = useRef({ flowSpeed, swirl, palette })
-  cfgRef.current = { flowSpeed, swirl, palette }
+  const cfgRef = useRef({ flowSpeed, swirl, palette, theme })
+  cfgRef.current = { flowSpeed, swirl, palette, theme }
 
   const injectPulse = useCallback(() => {
     stateRef.current.tx = 0.25 + Math.random() * 0.5
@@ -82,6 +85,7 @@ export function FluidInkRibbon({
         impulse: s.impulse,
         swirl: cfgRef.current.swirl,
         palette: cfgRef.current.palette,
+        light: cfgRef.current.theme === 'light',
       })
     }
 
@@ -138,17 +142,29 @@ export function FluidInkRibbon({
   const chip = (active: boolean) =>
     `cursor-pointer whitespace-nowrap rounded-full border px-3 py-1.5 text-xs font-medium transition-[background-color,transform] duration-150 active:scale-[0.96] ${
       active
-        ? 'border-[#e0e7ff] bg-[#e0e7ff] text-[#070a1c]'
-        : 'border-white/15 bg-white/[0.05] text-[#c7ceea] hover:bg-white/[0.11] hover:text-white'
+        ? isLight
+          ? 'border-[#1e1b4b] bg-[#1e1b4b] text-white'
+          : 'border-[#e0e7ff] bg-[#e0e7ff] text-[#070a1c]'
+        : isLight
+          ? 'border-black/12 bg-black/[0.04] text-[#434a66] hover:bg-black/[0.08] hover:text-[#111827]'
+          : 'border-white/15 bg-white/[0.05] text-[#c7ceea] hover:bg-white/[0.11] hover:text-white'
     }`
 
   return (
     <section
       ref={sectionRef}
       aria-label={m.stageLabel}
-      className="flex w-full select-none flex-col items-center gap-4 rounded-[22px] border border-white/10 bg-[#05060f] px-3 py-5 text-[#eef1ff] shadow-[0_20px_48px_rgba(0,0,0,0.52)] sm:px-5 sm:py-6"
+      className={`flex w-full select-none flex-col items-center gap-4 rounded-[22px] border px-3 py-5 transition-colors duration-200 sm:px-5 sm:py-6 ${
+        isLight
+          ? 'border-black/10 bg-[#f6f7fc] text-[#111827] shadow-[0_20px_48px_rgba(30,27,75,0.09)]'
+          : 'border-white/10 bg-[#05060f] text-[#eef1ff] shadow-[0_20px_48px_rgba(0,0,0,0.52)]'
+      }`}
     >
-      <div className="relative h-[232px] w-full max-w-[540px] overflow-hidden rounded-2xl border border-white/12 bg-[#04050c] sm:h-[280px]">
+      <div
+        className={`relative h-[232px] w-full max-w-[540px] overflow-hidden rounded-2xl border sm:h-[280px] ${
+          isLight ? 'border-black/10 bg-[#f4f6fc]' : 'border-white/12 bg-[#04050c]'
+        }`}
+      >
         <canvas
           ref={canvasRef}
           aria-label={m.stageLabel}

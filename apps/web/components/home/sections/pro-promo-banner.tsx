@@ -10,6 +10,7 @@ import Link from 'next/link'
 import { type PointerEvent, useRef } from 'react'
 import { useMessages } from '../../../i18n/client'
 import { useGsapScope } from '../../../lib/gsap'
+import { observeMotion } from '../../../lib/viewport-motion'
 import { RING_MASK } from '../../pricing/ring-mask'
 import { playVip, type VipPointer } from '../../pricing/vip-motion'
 import { buttonClasses } from '../../ui/button'
@@ -29,7 +30,7 @@ export function ProPromoBanner() {
   const scopeRef = useRef<HTMLDivElement>(null)
   const pointer = useRef<VipPointer | null>(null)
 
-  useGsapScope(scopeRef, ({ gsap, q, qa }) => {
+  useGsapScope(scopeRef, ({ gsap, q, qa, scope }) => {
     const part = (name: string) => q<HTMLElement>(`[data-vip="${name}"]`)
     const card = part('card')
     const halo = part('halo')
@@ -39,25 +40,30 @@ export function ProPromoBanner() {
     const crown = part('crown')
     if (!card || !halo || !beam || !shine || !spot || !crown) return
 
-    pointer.current = playVip(
+    const vip = playVip(
       gsap,
       { card, halo, beam, shine, spot, crown, sparks: qa('[data-vip="spark"]') },
       { tiltDeg: 3.5 },
     )
+    pointer.current = vip
 
+    const anims: { pause: () => unknown; resume: () => unknown }[] = [...vip.animations]
     const cw = q('[data-vip-orbit="cw"]')
     const ccw = q('[data-vip-orbit="ccw"]')
-    if (cw) gsap.to(cw, { rotation: 360, duration: 18, ease: 'none', repeat: -1 })
-    if (ccw) gsap.to(ccw, { rotation: -360, duration: 14, ease: 'none', repeat: -1 })
+    if (cw) anims.push(gsap.to(cw, { rotation: 360, duration: 18, ease: 'none', repeat: -1 }))
+    if (ccw) anims.push(gsap.to(ccw, { rotation: -360, duration: 14, ease: 'none', repeat: -1 }))
     qa('[data-vip-float]').forEach((el, index) => {
-      gsap.to(el, {
-        y: index % 2 === 0 ? -7 : 7,
-        duration: 2.3 + index * 0.4,
-        ease: 'sine.inOut',
-        repeat: -1,
-        yoyo: true,
-      })
+      anims.push(
+        gsap.to(el, {
+          y: index % 2 === 0 ? -7 : 7,
+          duration: 2.3 + index * 0.4,
+          ease: 'sine.inOut',
+          repeat: -1,
+          yoyo: true,
+        }),
+      )
     })
+    return observeMotion(scope, anims)
   })
 
   const handleMove = (event: PointerEvent<HTMLDivElement>) => {

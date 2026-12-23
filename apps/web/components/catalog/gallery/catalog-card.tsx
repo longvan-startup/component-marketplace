@@ -10,6 +10,7 @@ import { TIER_LABEL } from '../../../features/catalog/catalog-labels'
 import type { ApiMode, CatalogItem } from '../../../features/catalog/catalog-source'
 import type { DemoManifest } from '../../../features/demo/demo-manifest'
 import { useMessages } from '../../../i18n/client'
+import { FavoriteButton } from '../favorite-button'
 import { CatalogStage } from './catalog-stage'
 
 const DemoBench = lazy(() =>
@@ -79,7 +80,7 @@ export function GalleryCard({
         className="pointer-events-none absolute inset-0 z-10 opacity-0 transition-opacity duration-200 group-hover:opacity-100 [background:radial-gradient(260px_circle_at_var(--mx,50%)_var(--my,50%),rgba(167,139,250,0.22),transparent_70%)]"
       />
 
-      <div className="pointer-events-none absolute inset-x-3.5 top-3.5 z-10 flex items-center justify-between gap-2">
+      <div className="pointer-events-none absolute inset-x-3.5 top-3.5 z-30 flex items-center justify-between gap-2">
         <span className="inline-flex h-6 items-center whitespace-nowrap rounded-badge border border-white/15 bg-zinc-950/80 px-2.5 text-[11px] font-medium text-white/95">
           {m.catalog.categories[item.category]}
         </span>
@@ -100,6 +101,7 @@ export function GalleryCard({
               {TIER_LABEL[item.accessTier]}
             </span>
           ) : null}
+          <FavoriteButton slug={item.slug} name={item.name} variant="card" />
         </div>
       </div>
 

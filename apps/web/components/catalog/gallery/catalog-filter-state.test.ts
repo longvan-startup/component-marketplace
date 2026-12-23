@@ -17,8 +17,8 @@ describe('deriveCatalogView', () => {
       true,
     )
     expect(view.visibleItems.slice(firstProIndex).every((i) => i.accessTier === 'pro')).toBe(true)
-    expect(initialCatalogLimit(view.visibleItems, 'all', '')).toBe(10)
-    expect(initialCatalogLimit(view.visibleItems, 'pro', '')).toBe(8)
+    expect(initialCatalogLimit(view.visibleItems, 'all', '')).toBe(6)
+    expect(initialCatalogLimit(view.visibleItems, 'pro', '')).toBe(6)
   })
 
   test('keeps category counts and visible items synchronized when filtering by Pro tier', () => {
@@ -104,6 +104,31 @@ describe('deriveCatalogView', () => {
     expect(parseOpenSlug('Glass Bubble', items)).toBeUndefined()
     expect(parseOpenSlug(['glass-bubble', 'x'], items)).toBeUndefined()
     expect(parseOpenSlug(undefined, items)).toBeUndefined()
+  })
+
+  test('filters by saved favorites toggle and combines cleanly with tier/category filters', () => {
+    const saved = new Set(['stone-skip', 'metallic-card'])
+    const view = deriveCatalogView(MOCK_COMPONENTS, {
+      query: '',
+      tier: 'all',
+      savedOnly: true,
+      savedSlugs: saved,
+    })
+    expect(view.visibleItems.map((i) => i.slug)).toEqual(['stone-skip', 'metallic-card'])
+    expect(view.counts).toEqual({
+      all: 2,
+      animation: 2,
+      'react-component': 0,
+      tool: 0,
+    })
+
+    const savedPro = deriveCatalogView(MOCK_COMPONENTS, {
+      query: '',
+      tier: 'pro',
+      savedOnly: true,
+      savedSlugs: saved,
+    })
+    expect(savedPro.visibleItems.map((i) => i.slug)).toEqual(['metallic-card'])
   })
 
   test('builds a share link without a language prefix', () => {

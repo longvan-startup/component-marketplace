@@ -8,6 +8,7 @@
 import { type CSSProperties, useCallback, useEffect, useRef, useState } from 'react'
 import { useMessages } from '../../../i18n/client'
 import { prefersReducedMotion } from '../../../lib/gsap'
+import { useRuntimeTheme } from '../../demo/runtime-theme'
 import { useVinylSpinLoop, type VinylRuntimeState } from './use-vinyl-spin'
 import { createVinylAudioEngine, type VinylAudioEngine } from './vinyl-audio'
 import { VinylDeckInfo, VinylPlatter, VinylSleeveShelf } from './vinyl-parts'
@@ -15,6 +16,7 @@ import { VINYL_ALBUMS } from './vinyl-sleeve-data'
 
 export function VinylSleevePlayer({ rpm = 33, lift = 24 }: { rpm?: number; lift?: number }) {
   const m = useMessages().craft.vinyl
+  const dark = useRuntimeTheme() === 'dark'
   const [selected, setSelected] = useState(0)
   const [playing, setPlaying] = useState(true)
   const [swapping, setSwapping] = useState(false)
@@ -142,7 +144,11 @@ export function VinylSleevePlayer({ rpm = 33, lift = 24 }: { rpm?: number; lift?
       ref={rootRef}
       aria-label={m.deckLabel}
       style={{ '--sleeve-lift': `-${lift}px` } as CSSProperties}
-      className="w-full rounded-[22px] border border-black/10 bg-[#f3efe6] px-3.5 py-5 text-[#1c1b19] shadow-[0_14px_34px_rgba(28,27,25,0.12)] sm:px-7 sm:py-7"
+      className={`w-full rounded-[22px] border px-3.5 py-5 transition-colors duration-200 sm:px-7 sm:py-7 ${
+        dark
+          ? 'border-white/10 bg-[#15161c] text-[#f4f4f6] shadow-[0_18px_42px_rgba(0,0,0,0.48)]'
+          : 'border-black/10 bg-[#f3efe6] text-[#1c1b19] shadow-[0_14px_34px_rgba(28,27,25,0.12)]'
+      }`}
     >
       <div className="flex flex-wrap items-center justify-center gap-4 pb-4 sm:gap-8 sm:pb-6">
         <VinylPlatter
@@ -150,20 +156,33 @@ export function VinylSleevePlayer({ rpm = 33, lift = 24 }: { rpm?: number; lift?
           coreColor={current.coreColor}
           playing={playing}
           swapping={swapping}
+          dark={dark}
         />
         <VinylDeckInfo
           album={current}
           playing={playing}
           soundOn={soundOn}
           audioRunning={audioRunning}
+          dark={dark}
           labels={m}
           eqRef={eqRef}
           onTogglePlay={togglePlay}
           onToggleSound={toggleSound}
         />
       </div>
-      <VinylSleeveShelf selected={selected} selectLabel={m.selectAlbum} onSelect={selectAlbum} />
-      <p className="mt-3.5 text-center font-mono text-[11px] text-[#78736a] sm:mt-4">{m.hint}</p>
+      <VinylSleeveShelf
+        selected={selected}
+        dark={dark}
+        selectLabel={m.selectAlbum}
+        onSelect={selectAlbum}
+      />
+      <p
+        className={`mt-3.5 text-center font-mono text-[11px] sm:mt-4 ${
+          dark ? 'text-[#848a9c]' : 'text-[#78736a]'
+        }`}
+      >
+        {m.hint}
+      </p>
     </section>
   )
 }

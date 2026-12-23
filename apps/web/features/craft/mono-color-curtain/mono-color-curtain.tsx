@@ -7,6 +7,7 @@
 import { type PointerEvent, useCallback, useEffect, useRef, useState } from 'react'
 import { useMessages } from '../../../i18n/client'
 import { createFrameLoop, prefersReducedMotion } from '../../../lib/gsap'
+import { useRuntimeTheme } from '../../demo/runtime-theme'
 import { EditorialCoastalArt } from './mono-curtain-art'
 
 export function MonoColorCurtain({
@@ -17,6 +18,7 @@ export function MonoColorCurtain({
   contrast?: number
 }) {
   const m = useMessages().craft.curtain
+  const light = useRuntimeTheme() === 'light'
   const [readout, setReadout] = useState(initialPos)
   const stageRef = useRef<HTMLDivElement>(null)
   const bwRef = useRef<HTMLDivElement>(null)
@@ -80,14 +82,22 @@ export function MonoColorCurtain({
   const chip = (active: boolean) =>
     `cursor-pointer whitespace-nowrap rounded-full border px-3 py-1.5 font-mono text-[11px] font-medium transition-[background-color,transform] duration-150 active:scale-[0.96] ${
       active
-        ? 'border-[#f4f4f6] bg-[#f4f4f6] text-[#111216]'
-        : 'border-white/15 bg-white/[0.04] text-[#c4c8d4] hover:bg-white/[0.1] hover:text-white'
+        ? light
+          ? 'border-[#18181b] bg-[#18181b] text-white'
+          : 'border-[#f4f4f6] bg-[#f4f4f6] text-[#111216]'
+        : light
+          ? 'border-black/12 bg-black/[0.04] text-[#525663] hover:bg-black/[0.08] hover:text-[#18181b]'
+          : 'border-white/15 bg-white/[0.04] text-[#c4c8d4] hover:bg-white/[0.1] hover:text-white'
     }`
 
   return (
     <section
       aria-label={m.stageLabel}
-      className="flex w-full select-none flex-col items-center gap-4 rounded-[22px] border border-white/10 bg-[#121318] px-3 py-5 text-[#f4f4f6] shadow-[0_20px_48px_rgba(0,0,0,0.45)] sm:px-5 sm:py-6"
+      className={`flex w-full select-none flex-col items-center gap-4 rounded-[22px] border px-3 py-5 transition-colors duration-200 sm:px-5 sm:py-6 ${
+        light
+          ? 'border-black/10 bg-[#f7f6f2] text-[#18181b] shadow-[0_20px_48px_rgba(24,24,27,0.09)]'
+          : 'border-white/10 bg-[#121318] text-[#f4f4f6] shadow-[0_20px_48px_rgba(0,0,0,0.45)]'
+      }`}
     >
       <div
         ref={stageRef}
@@ -148,8 +158,19 @@ export function MonoColorCurtain({
           style={{ left: `${initialPos}%` }}
           className="pointer-events-none absolute inset-y-0 z-10 w-0.5 -translate-x-1/2 bg-white shadow-[0_0_12px_rgba(0,0,0,0.8)]"
         >
-          <span className="absolute left-1/2 top-1/2 grid size-9 -translate-x-1/2 -translate-y-1/2 place-items-center rounded-full border border-white/50 bg-[#14151b]/90 font-mono text-xs font-bold text-white shadow-[0_6px_18px_rgba(0,0,0,0.55)]">
-            ‹ ›
+          <span className="absolute left-1/2 top-1/2 grid size-9 -translate-x-1/2 -translate-y-1/2 place-items-center rounded-full border border-white/50 bg-[#14151b]/90 text-white shadow-[0_6px_18px_rgba(0,0,0,0.55)]">
+            <svg
+              aria-hidden="true"
+              viewBox="0 0 16 16"
+              className="size-4"
+              fill="none"
+              stroke="currentColor"
+              strokeWidth="1.8"
+              strokeLinecap="round"
+              strokeLinejoin="round"
+            >
+              <path d="M6 4.5 2.5 8 6 11.5M10 4.5 13.5 8 10 11.5" />
+            </svg>
           </span>
         </div>
       </div>
@@ -179,11 +200,21 @@ export function MonoColorCurtain({
         >
           {m.snapColor}
         </button>
-        <span className="rounded-full border border-white/12 bg-white/[0.04] px-2.5 py-1 font-mono text-[11px] tabular-nums text-[#a5aab8]">
+        <span
+          className={`rounded-full border px-2.5 py-1 font-mono text-[11px] tabular-nums ${
+            light
+              ? 'border-black/12 bg-black/[0.04] text-[#525663]'
+              : 'border-white/12 bg-white/[0.04] text-[#a5aab8]'
+          }`}
+        >
           {readout}%
         </span>
       </div>
-      <p className="text-center font-mono text-[11px] text-[#7c8192]">{m.hint}</p>
+      <p
+        className={`text-center font-mono text-[11px] ${light ? 'text-[#6c707e]' : 'text-[#7c8192]'}`}
+      >
+        {m.hint}
+      </p>
     </section>
   )
 }
