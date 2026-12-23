@@ -9,6 +9,7 @@ import { IconChevronLeft, IconChevronRight, IconSearch } from '../../ui/icons'
 import { INPUT_CLASSES } from '../../ui/input'
 import { Skeleton } from '../../ui/skeleton'
 import { useAdminData } from '../admin-data'
+import { PageHeader } from '../page-header'
 import { Segmented } from '../segmented'
 import { StudioSurface } from '../studio-surface'
 import { UsersTable } from './users-table'
@@ -78,26 +79,17 @@ export function UsersView() {
   const current = Math.min(page, pages)
 
   return (
-    <div ref={scopeRef} className="flex flex-col gap-6">
-      <header
-        data-reveal
-        className="flex flex-col gap-3 border-b border-border pb-6 sm:flex-row sm:items-end sm:justify-between"
-      >
-        <div className="flex flex-col gap-1">
-          <h1 className="text-2xl font-semibold tracking-tight text-foreground sm:text-3xl">
-            {t.title}
-          </h1>
-          <p className="text-sm text-muted-foreground">{t.intro}</p>
-        </div>
+    <div ref={scopeRef} className="flex flex-col gap-3">
+      <PageHeader title={t.title} intro={t.intro}>
         {data ? (
-          <span className="w-fit rounded-[4px] border border-border bg-muted px-2.5 py-1 font-mono text-xs tabular-nums text-muted-foreground">
+          <span className="w-fit rounded-full border border-border bg-card px-3 py-1 font-mono text-xs tabular-nums text-muted-foreground">
             {t.totalUsers(data.total)}
           </span>
         ) : null}
-      </header>
+      </PageHeader>
 
       <div data-reveal className="flex flex-wrap items-center gap-3">
-        <div className="relative min-w-0 flex-1 sm:max-w-72">
+        <div className="relative min-w-0 basis-full sm:max-w-72 sm:flex-1 sm:basis-auto">
           <IconSearch className="pointer-events-none absolute left-3 top-1/2 size-4 -translate-y-1/2 text-muted-foreground" />
           <input
             type="search"

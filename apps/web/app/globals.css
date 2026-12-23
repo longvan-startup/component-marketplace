@@ -6,6 +6,7 @@
 
 @import "tailwindcss";
 @import "../i18n/switch.css";
+@import "./admin-theme.css";
 @source "../../../packages/registry/src";
 
 @theme {
