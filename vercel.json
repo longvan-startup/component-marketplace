@@ -6,6 +6,7 @@
   "env": {
     "API_MODE": "live"
   },
+  "regions": ["sin1"],
   "services": {
     "api": {
       "root": "apps/api",
