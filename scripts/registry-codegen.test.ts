@@ -41,10 +41,17 @@ describe('registry-codegen', () => {
       'glyph-morph-cube',
       'still-pond-ripple',
       'fluid-ink-ribbon',
+      'mono-color-curtain',
+      'kinetic-otp-vault',
+      'tactile-controls',
+      'sculpted-buttons',
     ]) {
       expect(actualIndex).toContain(`'${slug}'`)
       expect(actualLabels).toContain(`'${slug}'`)
     }
+    const stripFormat = (s: string) => s.replace(/['",;\s]/g, '')
+    expect(stripFormat(actualIndex)).toBe(stripFormat(expectedIndex))
+    expect(stripFormat(actualLabels)).toBe(stripFormat(expectedLabels))
   })
 
   test('includes components with meta.json in GENERATED_CRAFT_RUNTIME and GENERATED_WEB_META', async () => {

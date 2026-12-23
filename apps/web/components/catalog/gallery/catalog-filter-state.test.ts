@@ -9,10 +9,13 @@ import {
 } from './catalog-filter-state'
 
 describe('deriveCatalogView', () => {
+  const freeItems = MOCK_COMPONENTS.filter((i) => i.accessTier === 'free')
+  const proItems = MOCK_COMPONENTS.filter((i) => i.accessTier === 'pro')
+
   test('orders Free components before Pro and starts the reveal veil right before Pro', () => {
     const view = deriveCatalogView(MOCK_COMPONENTS, { query: '', tier: 'all' })
     const firstProIndex = view.visibleItems.findIndex((i) => i.accessTier === 'pro')
-    expect(firstProIndex).toBe(10)
+    expect(firstProIndex).toBe(freeItems.length)
     expect(view.visibleItems.slice(0, firstProIndex).every((i) => i.accessTier === 'free')).toBe(
       true,
     )
@@ -23,26 +26,12 @@ describe('deriveCatalogView', () => {
 
   test('keeps category counts and visible items synchronized when filtering by Pro tier', () => {
     const view = deriveCatalogView(MOCK_COMPONENTS, { query: '', tier: 'pro' })
-    expect(view.visibleItems.map((i) => i.slug)).toEqual([
-      'vernier-ruler',
-      'glass-bubble',
-      'paper-fold',
-      'vinyl-sleeve',
-      'split-flap',
-      'market-candle-chart',
-      'metallic-card',
-      'sand-earth-globe',
-      'glyph-morph-cube',
-      'still-pond-ripple',
-      'fluid-ink-ribbon',
-      'rotary-knob',
-      'live-order-book',
-    ])
+    expect(view.visibleItems.map((i) => i.slug)).toEqual(proItems.map((i) => i.slug))
     expect(view.counts).toEqual({
-      all: 13,
-      animation: 8,
-      'react-component': 4,
-      tool: 1,
+      all: proItems.length,
+      animation: proItems.filter((i) => i.category === 'animation').length,
+      'react-component': proItems.filter((i) => i.category === 'react-component').length,
+      tool: proItems.filter((i) => i.category === 'tool').length,
     })
   })
 
@@ -52,18 +41,14 @@ describe('deriveCatalogView', () => {
       tier: 'free',
       category: 'react-component',
     })
-    expect(view.visibleItems.map((i) => i.slug)).toEqual([
-      'stacked-bars',
-      'kinetic-otp-vault',
-      'tactile-controls',
-      'sculpted-buttons',
-      'hold-to-confirm',
-    ])
+    expect(view.visibleItems.map((i) => i.slug)).toEqual(
+      freeItems.filter((i) => i.category === 'react-component').map((i) => i.slug),
+    )
     expect(view.counts).toEqual({
-      all: 10,
-      animation: 4,
-      'react-component': 5,
-      tool: 1,
+      all: freeItems.length,
+      animation: freeItems.filter((i) => i.category === 'animation').length,
+      'react-component': freeItems.filter((i) => i.category === 'react-component').length,
+      tool: freeItems.filter((i) => i.category === 'tool').length,
     })
   })
 

@@ -36,6 +36,10 @@ export const GENERATED_REGISTRY_SLUGS = [
   'glyph-morph-cube',
   'still-pond-ripple',
   'fluid-ink-ribbon',
+  'mono-color-curtain',
+  'kinetic-otp-vault',
+  'tactile-controls',
+  'sculpted-buttons',
 ] as const
 
 export const GENERATED_CRAFT_RUNTIME: Record<string, GeneratedRuntimeEntry> = {
@@ -118,5 +122,45 @@ export const GENERATED_CRAFT_RUNTIME: Record<string, GeneratedRuntimeEntry> = {
     autoplay: { everyMs: 2400 },
     frame: { maxWidth: '2xl' },
     labels: GENERATED_CRAFT_LABELS['fluid-ink-ribbon'],
+  },
+  'mono-color-curtain': {
+    loader: () =>
+      import('@marketplace/registry/components/mono-color-curtain/mono-color-curtain').then(
+        (mod) => mod.MonoColorCurtain as ComponentType<Record<string, unknown>>,
+      ),
+    defaultProps: { curtainPos: 50, contrast: 116 },
+    autoplay: { everyMs: 1800 },
+    frame: { maxWidth: '2xl' },
+    labels: GENERATED_CRAFT_LABELS['mono-color-curtain'],
+  },
+  'kinetic-otp-vault': {
+    loader: () =>
+      import('@marketplace/registry/components/kinetic-otp-vault/kinetic-otp-vault').then(
+        (mod) => mod.KineticOtpVault as ComponentType<Record<string, unknown>>,
+      ),
+    defaultProps: { vaultSpeed: 100 },
+    autoplay: { everyMs: 2200 },
+    frame: { maxWidth: '2xl' },
+    labels: GENERATED_CRAFT_LABELS['kinetic-otp-vault'],
+  },
+  'tactile-controls': {
+    loader: () =>
+      import('@marketplace/registry/components/tactile-controls/tactile-controls').then(
+        (mod) => mod.TactileControls as ComponentType<Record<string, unknown>>,
+      ),
+    defaultProps: { switchBounce: 16 },
+    autoplay: { everyMs: 1200 },
+    frame: { maxWidth: '2xl' },
+    labels: GENERATED_CRAFT_LABELS['tactile-controls'],
+  },
+  'sculpted-buttons': {
+    loader: () =>
+      import('@marketplace/registry/components/sculpted-buttons/sculpted-buttons').then(
+        (mod) => mod.SculptedButtons as ComponentType<Record<string, unknown>>,
+      ),
+    defaultProps: { magnetic: 10, travel: 4 },
+    autoplay: { everyMs: 1650 },
+    frame: { maxWidth: '2xl' },
+    labels: GENERATED_CRAFT_LABELS['sculpted-buttons'],
   },
 }

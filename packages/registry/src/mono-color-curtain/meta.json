@@ -1,0 +1,50 @@
+{
+  "summary": {
+    "vi": "Màn kéo quang học chuyển mượt giữa ảnh Trắng-Đen film và ảnh Màu thật có lực quán tính.",
+    "en": "Inertial optical divider transitioning smoothly between high-contrast B&W film grading and true color."
+  },
+  "knobs": [
+    {
+      "key": "curtainPos",
+      "label": { "vi": "Vị trí màn kéo (%)", "en": "Curtain position (%)" },
+      "type": "range",
+      "min": 10,
+      "max": 90,
+      "step": 2,
+      "default": 50
+    },
+    {
+      "key": "contrast",
+      "label": { "vi": "Tương phản trắng đen", "en": "B&W contrast" },
+      "type": "range",
+      "min": 95,
+      "max": 145,
+      "step": 5,
+      "default": 116
+    }
+  ],
+  "autoplay": { "everyMs": 1800 },
+  "frame": { "maxWidth": "2xl" },
+  "labels": {
+    "vi": {
+      "stageLabel": "Màn kéo chuyển đổi giữa ảnh Trắng-Đen và ảnh Màu",
+      "badgeBw": "TRẮNG ĐEN · FILM",
+      "badgeColor": "MÀU THẬT · PRO",
+      "handleLabel": "Kéo ngang để chuyển giữa ảnh trắng đen và ảnh màu",
+      "snapBw": "15% Đen trắng",
+      "snapMid": "50% Chia đôi",
+      "snapColor": "85% Màu thật",
+      "hint": "Kéo thanh chia hoặc dùng phím mũi tên trái / phải để so sánh sắc độ"
+    },
+    "en": {
+      "stageLabel": "Monochrome to color editorial reveal curtain",
+      "badgeBw": "B&W · SILVER",
+      "badgeColor": "TRUE COLOR · PRO",
+      "handleLabel": "Drag horizontally to transition between monochrome and color",
+      "snapBw": "15% B&W",
+      "snapMid": "50% Split",
+      "snapColor": "85% Color",
+      "hint": "Drag the optical divider or press left / right arrow keys to compare grades"
+    }
+  }
+}

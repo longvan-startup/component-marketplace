@@ -4,16 +4,54 @@
  * Tactile Switch Studio — Four distinct physical ON/OFF switches (Braun slide,
  * Hi-Fi I/O rocker, Day/Night theme switch, and Safety Breaker) with Web Audio clicks.
  */
-import { type ReactNode, useRef, useState } from 'react'
-import { useMessages } from '../../../i18n/client'
-import { useRuntimeTheme } from '../../demo/runtime-theme'
-import { playTactileClick } from './tactile-click'
+import { type ReactNode, useEffect, useRef, useState } from 'react'
+import { playTactileClick } from '../_shared/tactile-click'
 import {
   BraunSlideSwitch,
   DayNightSwitch,
   SafetyBreakerSwitch,
   StudioRockerSwitch,
 } from './tactile-switch'
+
+export interface TactileControlsLabels {
+  stageLabel: string
+  switchHeading: string
+  braunTitle: string
+  switchOn: string
+  switchOff: string
+  rockerTitle: string
+  rockerOn: string
+  rockerOff: string
+  themeTitle: string
+  themeNight: string
+  themeDay: string
+  breakerTitle: string
+  breakerOn: string
+  breakerOff: string
+  soundOn: string
+  soundOff: string
+  hint: string
+}
+
+const DEFAULT_LABELS: TactileControlsLabels = {
+  stageLabel: 'Specimen tray of four tactile mechanical toggle switches',
+  switchHeading: 'TACTILE SWITCHES · 4 VARIANTS',
+  braunTitle: 'Braun Slide',
+  switchOn: 'Active · ON',
+  switchOff: 'Standby · OFF',
+  rockerTitle: 'Hi-Fi Rocker I/O',
+  rockerOn: 'Powered · I',
+  rockerOff: 'Cutoff · O',
+  themeTitle: 'Day / Night Sky',
+  themeNight: 'Night mode',
+  themeDay: 'Day mode',
+  breakerTitle: 'Safety Breaker',
+  breakerOn: 'Armed · ON',
+  breakerOff: 'Safe · OFF',
+  soundOn: 'Click: On',
+  soundOff: 'Click: Off',
+  hint: 'Toggle each switch or press Space to feel the mechanical spring click',
+}
 
 function SwitchCell({
   index,
@@ -60,9 +98,19 @@ function SwitchCell({
   )
 }
 
-export function TactileControls({ switchBounce = 16 }: { switchBounce?: number }) {
-  const m = useMessages().craft.tactile
-  const light = useRuntimeTheme() === 'light'
+export function TactileControls({
+  switchBounce = 16,
+  autoplayTick,
+  theme = 'dark',
+  labels,
+}: {
+  switchBounce?: number
+  autoplayTick?: number
+  theme?: 'dark' | 'light'
+  labels?: Partial<TactileControlsLabels>
+}) {
+  const m: TactileControlsLabels = { ...DEFAULT_LABELS, ...labels }
+  const light = theme === 'light'
   const [braunOn, setBraunOn] = useState(true)
   const [rockerOn, setRockerOn] = useState(true)
   const [nightOn, setNightOn] = useState(true)
@@ -75,6 +123,15 @@ export function TactileControls({ switchBounce = 16 }: { switchBounce?: number }
     setter(next)
     if (soundOn) playTactileClick(audioRef, latch && next ? 'latch' : next ? 'on' : 'off')
   }
+
+  useEffect(() => {
+    if (!autoplayTick) return
+    const slot = (autoplayTick - 1) % 4
+    if (slot === 0) setBraunOn((v) => !v)
+    else if (slot === 1) setRockerOn((v) => !v)
+    else if (slot === 2) setNightOn((v) => !v)
+    else setBreakerOn((v) => !v)
+  }, [autoplayTick])
 
   return (
     <section

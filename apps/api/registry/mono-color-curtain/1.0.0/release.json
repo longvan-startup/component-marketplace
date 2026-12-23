@@ -1,0 +1,18 @@
+{
+  "slug": "mono-color-curtain",
+  "version": "1.0.0",
+  "dependencies": [],
+  "registryDependencies": [
+    "@luva/frame-loop"
+  ],
+  "files": [
+    {
+      "path": "mono-color-curtain.tsx",
+      "checksumSha256": "30f248e90d8c528d07719e4e8d87505d68c62308851f7209d0b20cd0a1aea3b1"
+    },
+    {
+      "path": "mono-curtain-art.tsx",
+      "checksumSha256": "95c0fd593756094ca1a1a932f275106580a8f6f84a66c97b21dbc8f06f6619d9"
+    }
+  ]
+}

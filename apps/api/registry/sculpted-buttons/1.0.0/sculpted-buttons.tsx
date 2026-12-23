@@ -5,9 +5,7 @@
  * switchable Obsidian / Paper tray with optional micro-switch audio feedback.
  */
 import { type ReactNode, useEffect, useRef, useState } from 'react'
-import { useMessages } from '../../../i18n/client'
-import { useRuntimeTheme } from '../../demo/runtime-theme'
-import { playTactileClick } from '../tactile-controls/tactile-click'
+import { playTactileClick } from '@/lib/luva/tactile-click'
 import {
   type ButtonFinish,
   CncKeyButton,
@@ -15,6 +13,54 @@ import {
   SpecularBorderButton,
 } from './sculpted-button-items'
 import { AsyncMorphButton, OriginInkButton, ShutterRollButton } from './sculpted-button-motion'
+
+export interface SculptedButtonsLabels {
+  stageLabel: string
+  heading: string
+  finishDark: string
+  finishLight: string
+  soundOn: string
+  soundOff: string
+  cncLabel: string
+  cncSub: string
+  magLabel: string
+  magSub: string
+  beamLabel: string
+  beamSub: string
+  inkLabel: string
+  inkSub: string
+  asyncIdle: string
+  asyncBusy: string
+  asyncDone: string
+  asyncSub: string
+  rollLabel: string
+  rollSub: string
+  hint: string
+}
+
+const DEFAULT_LABELS: SculptedButtonsLabels = {
+  stageLabel: 'Specimen tray of six sculpted interactive button styles',
+  heading: 'SCULPTED BUTTONS · 6 VARIANTS',
+  finishDark: 'Obsidian',
+  finishLight: 'Paper light',
+  soundOn: 'Sound: On',
+  soundOff: 'Sound: Off',
+  cncLabel: 'CNC 3D Keycap',
+  cncSub: 'Physical press travel',
+  magLabel: 'Magnetic Pull',
+  magSub: 'Spring cursor pull',
+  beamLabel: 'Specular Border',
+  beamSub: 'Edge light tracking',
+  inkLabel: 'Origin Ink Fill',
+  inkSub: 'Floods from cursor',
+  asyncIdle: 'Publish release',
+  asyncBusy: 'Syncing…',
+  asyncDone: 'Published',
+  asyncSub: 'Morphing async state',
+  rollLabel: 'Shutter Roll',
+  rollSub: 'Dual-layer text roll',
+  hint: 'Hover, click, or Tab through all six button styles across dark and light finishes',
+}
 
 function SpecimenCell({
   index,
@@ -45,20 +91,37 @@ function SpecimenCell({
 export function SculptedButtons({
   magnetic = 10,
   travel = 4,
+  autoplayTick,
+  theme = 'dark',
+  labels,
 }: {
   magnetic?: number
   travel?: number
+  autoplayTick?: number
+  theme?: 'dark' | 'light'
+  labels?: Partial<SculptedButtonsLabels>
 }) {
-  const m = useMessages().craft.buttons
-  const runtimeTheme = useRuntimeTheme()
-  const [finish, setFinish] = useState<ButtonFinish>(runtimeTheme)
+  const m: SculptedButtonsLabels = { ...DEFAULT_LABELS, ...labels }
+  const [finish, setFinish] = useState<ButtonFinish>(theme)
   const [soundOn, setSoundOn] = useState(true)
   const audioRef = useRef<AudioContext | null>(null)
-  useEffect(() => {
-    setFinish(runtimeTheme)
-  }, [runtimeTheme])
-  const dark = finish === 'dark'
+  const sectionRef = useRef<HTMLElement>(null)
 
+  useEffect(() => {
+    setFinish(theme)
+  }, [theme])
+
+  useEffect(() => {
+    if (!autoplayTick) return
+    const root = sectionRef.current
+    if (!root) return
+    const slot = (autoplayTick - 1) % 3
+    if (slot === 0) root.querySelector<HTMLButtonElement>('[data-sculpt-cnc]')?.click()
+    else if (slot === 1) root.querySelector<HTMLButtonElement>('[data-sculpt-async]')?.click()
+    else setFinish((cur) => (cur === 'dark' ? 'light' : 'dark'))
+  }, [autoplayTick])
+
+  const dark = finish === 'dark'
   const clickSfx = (kind: 'on' | 'latch' = 'on') => {
     if (soundOn) playTactileClick(audioRef, kind)
   }
@@ -76,6 +139,7 @@ export function SculptedButtons({
 
   return (
     <section
+      ref={sectionRef}
       aria-label={m.stageLabel}
       className={`flex w-full select-none flex-col gap-4 rounded-[22px] border px-3.5 py-5 shadow-[0_20px_48px_rgba(0,0,0,0.42)] transition-colors duration-250 sm:px-6 sm:py-6 ${
         dark

@@ -1,0 +1,22 @@
+{
+  "slug": "sculpted-buttons",
+  "version": "1.0.0",
+  "dependencies": [],
+  "registryDependencies": [
+    "@luva/tactile-click"
+  ],
+  "files": [
+    {
+      "path": "sculpted-button-items.tsx",
+      "checksumSha256": "c966b191348baa69b604c6d94a5e4a9c583f92a0bfce543bf70921140d570dd6"
+    },
+    {
+      "path": "sculpted-button-motion.tsx",
+      "checksumSha256": "7cdc1512db4ca39aaa67eadca09e234a119a59a37cfa72554af985fa63f15474"
+    },
+    {
+      "path": "sculpted-buttons.tsx",
+      "checksumSha256": "0c632ad2622a91456795cb06e4b1a513f3d4109665352114e4cc3cd7d222aa7a"
+    }
+  ]
+}

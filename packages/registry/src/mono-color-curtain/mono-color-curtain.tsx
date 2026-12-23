@@ -5,25 +5,56 @@
  * smoothly between high-contrast silver B&W film grading and true color.
  */
 import { type PointerEvent, useCallback, useEffect, useRef, useState } from 'react'
-import { useMessages } from '../../../i18n/client'
-import { createFrameLoop, prefersReducedMotion } from '../../../lib/gsap'
-import { useRuntimeTheme } from '../../demo/runtime-theme'
+import { createFrameLoop, prefersReducedMotion } from '../_shared/frame-loop'
 import { EditorialCoastalArt } from './mono-curtain-art'
 
+export interface MonoColorCurtainLabels {
+  stageLabel: string
+  badgeBw: string
+  badgeColor: string
+  handleLabel: string
+  snapBw: string
+  snapMid: string
+  snapColor: string
+  hint: string
+}
+
+const DEFAULT_LABELS: MonoColorCurtainLabels = {
+  stageLabel: 'Monochrome to color editorial reveal curtain',
+  badgeBw: 'B&W · SILVER',
+  badgeColor: 'TRUE COLOR · PRO',
+  handleLabel: 'Drag horizontally to transition between monochrome and color',
+  snapBw: '15% B&W',
+  snapMid: '50% Split',
+  snapColor: '85% Color',
+  hint: 'Drag the optical divider or press left / right arrow keys to compare grades',
+}
+
+const AUTOPLAY_SNAPS = [15, 85, 50] as const
+
 export function MonoColorCurtain({
-  initialPos = 50,
+  initialPos,
+  curtainPos = 50,
   contrast = 116,
+  autoplayTick,
+  theme = 'dark',
+  labels,
 }: {
   initialPos?: number
+  curtainPos?: number
   contrast?: number
+  autoplayTick?: number
+  theme?: 'dark' | 'light'
+  labels?: Partial<MonoColorCurtainLabels>
 }) {
-  const m = useMessages().craft.curtain
-  const light = useRuntimeTheme() === 'light'
-  const [readout, setReadout] = useState(initialPos)
+  const m: MonoColorCurtainLabels = { ...DEFAULT_LABELS, ...labels }
+  const light = theme === 'light'
+  const effectivePos = initialPos ?? curtainPos
+  const [readout, setReadout] = useState(effectivePos)
   const stageRef = useRef<HTMLDivElement>(null)
   const bwRef = useRef<HTMLDivElement>(null)
   const lineRef = useRef<HTMLDivElement>(null)
-  const physRef = useRef({ cur: initialPos, target: initialPos, dragging: false })
+  const physRef = useRef({ cur: effectivePos, target: effectivePos, dragging: false })
   const loopRef = useRef<{ wake: () => void; sleep: () => void } | null>(null)
 
   const paint = useCallback((pct: number) => {
@@ -33,15 +64,29 @@ export function MonoColorCurtain({
     setReadout(Math.round(clamped))
   }, [])
 
+  const jumpTo = useCallback(
+    (next: number) => {
+      const clamped = Math.max(4, Math.min(96, next))
+      physRef.current.target = clamped
+      if (prefersReducedMotion()) {
+        physRef.current.cur = clamped
+        paint(clamped)
+      } else {
+        loopRef.current?.wake()
+      }
+    },
+    [paint],
+  )
+
   useEffect(() => {
-    physRef.current.target = initialPos
-    if (prefersReducedMotion()) {
-      physRef.current.cur = initialPos
-      paint(initialPos)
-    } else {
-      loopRef.current?.wake()
-    }
-  }, [initialPos, paint])
+    jumpTo(effectivePos)
+  }, [effectivePos, jumpTo])
+
+  useEffect(() => {
+    if (!autoplayTick) return
+    const next = AUTOPLAY_SNAPS[(autoplayTick - 1) % AUTOPLAY_SNAPS.length] ?? 50
+    jumpTo(next)
+  }, [autoplayTick, jumpTo])
 
   useEffect(() => {
     const loop = createFrameLoop(() => {
@@ -60,17 +105,6 @@ export function MonoColorCurtain({
     paint(physRef.current.cur)
     return () => loop.sleep()
   }, [paint])
-
-  const jumpTo = (next: number) => {
-    const clamped = Math.max(4, Math.min(96, next))
-    physRef.current.target = clamped
-    if (prefersReducedMotion()) {
-      physRef.current.cur = clamped
-      paint(clamped)
-    } else {
-      loopRef.current?.wake()
-    }
-  }
 
   const updatePointer = (event: PointerEvent<HTMLDivElement>) => {
     const rect = stageRef.current?.getBoundingClientRect()
@@ -128,34 +162,29 @@ export function MonoColorCurtain({
         }}
         className="relative aspect-[16/10] w-full max-w-[540px] cursor-ew-resize touch-none overflow-hidden rounded-2xl border border-white/12 bg-[#0c0d12] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-white/70"
       >
-        {/* True Color layer */}
         <div className="absolute inset-0">
           <EditorialCoastalArt />
         </div>
-        {/* Silver-gelatin B&W film layer clipped dynamically */}
         <div
           ref={bwRef}
           className="absolute inset-0"
           style={{
-            clipPath: `inset(0 ${100 - initialPos}% 0 0)`,
+            clipPath: `inset(0 ${100 - effectivePos}% 0 0)`,
             filter: `grayscale(1) contrast(${contrast}%) brightness(1.02)`,
           }}
         >
           <EditorialCoastalArt />
         </div>
-
         <span className="pointer-events-none absolute left-2.5 top-2.5 rounded-md border border-white/15 bg-black/65 px-2 py-0.5 font-mono text-[9.5px] font-semibold tracking-wider text-white">
           {m.badgeBw}
         </span>
         <span className="pointer-events-none absolute right-2.5 top-2.5 rounded-md border border-white/15 bg-black/65 px-2 py-0.5 font-mono text-[9.5px] font-semibold tracking-wider text-amber-200">
           {m.badgeColor}
         </span>
-
-        {/* Machined optical divider + grip puck */}
         <div
           ref={lineRef}
           aria-hidden="true"
-          style={{ left: `${initialPos}%` }}
+          style={{ left: `${effectivePos}%` }}
           className="pointer-events-none absolute inset-y-0 z-10 w-0.5 -translate-x-1/2 bg-white shadow-[0_0_12px_rgba(0,0,0,0.8)]"
         >
           <span className="absolute left-1/2 top-1/2 grid size-9 -translate-x-1/2 -translate-y-1/2 place-items-center rounded-full border border-white/50 bg-[#14151b]/90 text-white shadow-[0_6px_18px_rgba(0,0,0,0.55)]">
@@ -174,7 +203,6 @@ export function MonoColorCurtain({
           </span>
         </div>
       </div>
-
       <div className="flex flex-wrap items-center justify-center gap-1.5 sm:gap-2">
         <button
           type="button"
