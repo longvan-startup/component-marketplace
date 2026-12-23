@@ -14,6 +14,7 @@ interface CatalogPageProps {
   searchParams: Promise<{
     q?: string | string[]
     category?: string | string[]
+    tag?: string | string[]
     page?: string | string[]
     open?: string | string[]
   }>
@@ -46,6 +47,7 @@ export default async function CatalogPage({ searchParams }: CatalogPageProps) {
         items={result.items}
         demos={demos}
         initialCategory={query.category}
+        initialTag={query.tag}
         initialQuery={query.q}
         initialOpen={parseOpenSlug(params.open, result.items)}
         unavailable={result.unavailable}

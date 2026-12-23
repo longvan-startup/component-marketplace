@@ -27,13 +27,23 @@ type BenchProps = {
  * one (a shared link to a card the filters hide) it opens in place. */
 export function CardBench({
   originRef,
+  onSelectTag,
   onClose,
   ...props
-}: BenchProps & { originRef?: RefObject<HTMLElement | null>; onClose: () => void }) {
+}: BenchProps & {
+  originRef?: RefObject<HTMLElement | null>
+  onSelectTag?: (tag: string) => void
+  onClose: () => void
+}) {
   const noOrigin = useRef<HTMLElement>(null)
   return (
     <Suspense fallback={null}>
-      <DemoBench {...props} originRef={originRef ?? noOrigin} onClose={onClose} />
+      <DemoBench
+        {...props}
+        originRef={originRef ?? noOrigin}
+        onSelectTag={onSelectTag}
+        onClose={onClose}
+      />
     </Suspense>
   )
 }
@@ -45,9 +55,17 @@ export function GalleryCard({
   demo,
   sourceMode,
   open,
+  activeTag,
+  onSelectTag,
   onOpen,
   onClose,
-}: BenchProps & { open: boolean; onOpen: () => void; onClose: () => void }) {
+}: BenchProps & {
+  open: boolean
+  activeTag?: string
+  onSelectTag?: (tag: string) => void
+  onOpen: () => void
+  onClose: () => void
+}) {
   const m = useMessages()
   const openerRef = useRef<HTMLButtonElement>(null)
   const cardRef = useRef<HTMLElement>(null)
@@ -118,13 +136,26 @@ export function GalleryCard({
         <p className="mt-1 truncate text-xs leading-5 text-zinc-300/90">{summary}</p>
 
         <div className="mt-3 flex items-center justify-between gap-2">
-          <span className="min-w-0 truncate font-mono text-[11px] text-zinc-400">
-            @{item.author} ·{' '}
-            {item.tags
-              .slice(0, 2)
-              .map((tag) => `#${tag}`)
-              .join(' ')}
-          </span>
+          <div className="flex min-w-0 items-center gap-1.5 overflow-hidden font-mono text-[11px] text-zinc-400">
+            <span className="shrink-0">@{item.author}</span>
+            {item.tags.length > 0 ? <span aria-hidden="true">·</span> : null}
+            {item.tags.slice(0, 2).map((tag) => {
+              const selected = activeTag?.toLowerCase() === tag.toLowerCase()
+              return (
+                <button
+                  key={tag}
+                  type="button"
+                  aria-label={m.catalog.filterByTag(tag)}
+                  onClick={() => onSelectTag?.(tag)}
+                  className={`pointer-events-auto relative z-30 shrink-0 cursor-pointer rounded px-1 py-0.5 transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring ${
+                    selected ? 'bg-primary/25 text-violet-200' : 'hover:text-violet-300'
+                  }`}
+                >
+                  #{tag}
+                </button>
+              )
+            })}
+          </div>
           <span className="inline-flex h-7 shrink-0 items-center whitespace-nowrap rounded-lg border border-white/20 bg-zinc-900/85 px-3 text-xs font-medium text-white transition-colors duration-200 group-hover:border-violet-300/60 group-hover:bg-violet-600">
             {m.catalog.previewAction}
           </span>
@@ -145,6 +176,7 @@ export function GalleryCard({
           demo={demo}
           sourceMode={sourceMode}
           originRef={openerRef}
+          onSelectTag={onSelectTag}
           onClose={closeBench}
         />
       ) : null}

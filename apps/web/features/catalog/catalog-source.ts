@@ -15,6 +15,7 @@ export type CatalogItem = CatalogComponent
 export interface CatalogListQuery {
   q?: string
   category?: CatalogCategory
+  tag?: string
   page?: number
   pageSize?: number
 }
@@ -36,6 +37,7 @@ export interface CatalogSource {
 interface MockFilterSpec {
   q?: string
   category?: CatalogCategory
+  tag?: string
   page: number
   pageSize: number
 }
@@ -50,12 +52,16 @@ function filterMockComponents(
   spec: MockFilterSpec,
   fixtures: readonly CatalogItem[],
 ): CatalogListResult {
-  const { q, category, page, pageSize } = spec
+  const { q, category, tag, page, pageSize } = spec
   const needle = q?.trim() ?? ''
+  const tagNeedle = tag?.trim().toLowerCase() ?? ''
   const byCategory = category ? fixtures.filter((item) => item.category === category) : fixtures
+  const byTag = tagNeedle
+    ? byCategory.filter((item) => item.tags.some((entry) => entry.toLowerCase() === tagNeedle))
+    : byCategory
   const filtered = needle
-    ? searchCatalogItems(byCategory, needle)
-    : [...byCategory].sort(
+    ? searchCatalogItems(byTag, needle)
+    : [...byTag].sort(
         (a, b) =>
           CATEGORY_WEIGHT[a.category] - CATEGORY_WEIGHT[b.category] ||
           b.latestVersion.localeCompare(a.latestVersion),
@@ -73,6 +79,7 @@ export function createMockCatalogSource(
         {
           q: query.q,
           category: query.category,
+          tag: query.tag,
           page: Math.max(1, query.page ?? 1),
           pageSize: Math.max(1, query.pageSize ?? 12),
         },
@@ -138,6 +145,7 @@ export function createHttpCatalogSource(deps: HttpDeps = {}): CatalogSource {
       const params = new URLSearchParams()
       if (query.q) params.set('q', query.q)
       if (query.category) params.set('category', query.category)
+      if (query.tag?.trim()) params.set('tag', query.tag.trim().toLowerCase())
       params.set('page', String(Math.max(1, query.page ?? 1)))
       params.set('pageSize', String(Math.min(MAX_PAGE_SIZE, Math.max(1, query.pageSize ?? 12))))
       const path = `/components?${params.toString()}`
@@ -184,13 +192,21 @@ export function getCatalogSource(deps: HttpDeps = {}): CatalogSource {
 export function parseCatalogQuery(raw: {
   q?: string | string[]
   category?: string | string[]
+  tag?: string | string[]
   page?: string | string[]
 }): CatalogListQuery & { page: number } {
   const q = typeof raw.q === 'string' ? raw.q : undefined
   const categoryRaw = typeof raw.category === 'string' ? raw.category : undefined
   const parsedCategory = categoryRaw ? catalogCategorySchema.safeParse(categoryRaw) : undefined
   const category = parsedCategory?.success ? parsedCategory.data : undefined
+  const tagRaw = typeof raw.tag === 'string' ? raw.tag.trim().toLowerCase() : ''
+  const tag = tagRaw.length > 0 && tagRaw.length <= 40 ? tagRaw : undefined
   const pageRaw = typeof raw.page === 'string' ? Number.parseInt(raw.page, 10) : NaN
   const page = Number.isNaN(pageRaw) ? 1 : Math.min(Math.max(1, pageRaw), 10_000)
-  return category ? { q, category, page } : { q, page }
+  return {
+    q,
+    ...(category ? { category } : {}),
+    ...(tag ? { tag } : {}),
+    page,
+  }
 }

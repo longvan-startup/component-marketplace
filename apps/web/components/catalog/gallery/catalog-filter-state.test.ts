@@ -3,6 +3,7 @@ import { parseOpenSlug } from '../../../features/catalog/catalog-open'
 import { MOCK_COMPONENTS } from '../../../mocks/components'
 import {
   buildCatalogUrl,
+  collectCatalogTags,
   componentShareUrl,
   deriveCatalogView,
   initialCatalogLimit,
@@ -129,6 +130,33 @@ describe('deriveCatalogView', () => {
       savedSlugs: saved,
     })
     expect(savedPro.visibleItems.map((i) => i.slug)).toEqual(['metallic-card'])
+  })
+
+  test('filters by tag case-insensitively and combines cleanly with category, query, and URL sync', () => {
+    const tags = collectCatalogTags(MOCK_COMPONENTS, 6)
+    expect(tags.length).toBe(6)
+    expect((tags[0]?.count ?? 0) >= (tags[1]?.count ?? 0)).toBe(true)
+
+    const byTag = deriveCatalogView(MOCK_COMPONENTS, { query: '', tag: 'PHYSICS', tier: 'all' })
+    expect(byTag.visibleItems.length).toBeGreaterThan(0)
+    expect(
+      byTag.visibleItems.every((item) => item.tags.some((t) => t.toLowerCase() === 'physics')),
+    ).toBe(true)
+    expect(byTag.counts.all).toBe(byTag.visibleItems.length)
+
+    const combined = deriveCatalogView(MOCK_COMPONENTS, {
+      query: '',
+      category: 'animation',
+      tag: 'odometer',
+      tier: 'all',
+    })
+    expect(combined.visibleItems.map((item) => item.slug)).toEqual(['vernier-ruler'])
+    expect(buildCatalogUrl('ruler', 'animation', undefined, 'Odometer')).toBe(
+      '/components?q=ruler&category=animation&tag=odometer',
+    )
+    expect(buildCatalogUrl('', undefined, 'vernier-ruler', 'odometer')).toBe(
+      '/components?tag=odometer&open=vernier-ruler',
+    )
   })
 
   test('builds a share link without a language prefix', () => {

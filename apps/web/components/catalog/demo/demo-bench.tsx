@@ -45,6 +45,7 @@ export function DemoBench({
   item,
   sourceMode,
   originRef,
+  onSelectTag,
   onClose,
 }: {
   /* null for a component without a live demo: the bench shows its details only */
@@ -53,6 +54,7 @@ export function DemoBench({
   sourceMode: ApiMode
   /* The card button that opened the bench; the bench animates from it. */
   originRef: RefObject<HTMLElement | null>
+  onSelectTag?: (tag: string) => void
   onClose: () => void
 }) {
   const dialogRef = useRef<HTMLDialogElement>(null)
@@ -186,6 +188,7 @@ export function DemoBench({
       isDirty={isDirty}
       stageTheme={stageTheme}
       onToggleTheme={() => setStageTheme((t) => (t === 'dark' ? 'light' : 'dark'))}
+      onSelectTag={onSelectTag}
       onClose={requestClose}
       onBackdropClick={handleBackdropClick}
     />
