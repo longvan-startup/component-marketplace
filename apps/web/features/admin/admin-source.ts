@@ -24,10 +24,12 @@ import type { ApiMode } from '../auth/auth-source'
 import { createMockAdminSource } from './admin-mock'
 
 export type AdminItem = AdminComponentListItem
-export type ComponentDetails = Pick<
-  CatalogComponent,
-  'description' | 'tags' | 'price' | 'requiresPaymentForUpdate'
->
+export type ComponentDetails = Pick<CatalogComponent, 'description' | 'tags'>
+export type CreateComponentInput = Omit<
+  CreateComponentRequest,
+  'price' | 'requiresPaymentForUpdate'
+> &
+  Partial<Pick<CreateComponentRequest, 'price' | 'requiresPaymentForUpdate'>>
 
 /** Why the admin pages cannot load: not signed in, not an admin, or the API is down. */
 export type AdminBlock = 'signin' | 'denied' | 'unavailable'
@@ -60,7 +62,7 @@ export interface AdminSource {
   stats(): Promise<AdminStatsResponse>
   /** Paginated users directory from `/admin/users`. */
   listUsers(query?: AdminUsersListRequest): Promise<AdminUsersListResponse>
-  create(input: CreateComponentRequest): Promise<AdminItem>
+  create(input: CreateComponentInput): Promise<AdminItem>
   update(slug: string, patch: UpdateComponentRequest): Promise<AdminItem>
   setPublished(slug: string, published: boolean): Promise<AdminItem>
   /** Full description and tags for any component, including drafts. */
@@ -167,9 +169,8 @@ export function createHttpAdminSource(deps: HttpDeps = {}): AdminSource {
           `/admin/components/${encodeURIComponent(slug)}`,
           options,
         )
-        const { description, tags, price, requiresPaymentForUpdate } =
-          adminComponentDetailResponseSchema.parse(payload).item
-        return { description, tags, price, requiresPaymentForUpdate }
+        const { description, tags } = adminComponentDetailResponseSchema.parse(payload).item
+        return { description, tags }
       } catch (error) {
         if (error instanceof ApiClientError && (error.status === 401 || error.status === 403)) {
           throw toAccessError(error)

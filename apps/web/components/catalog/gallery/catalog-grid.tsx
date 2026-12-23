@@ -16,6 +16,7 @@ import { getDemoManifest } from '../../../features/demo/demo-source'
 import { useMessages } from '../../../i18n/client'
 import { CardBench, GalleryCard } from './catalog-card'
 import {
+  collectCatalogTags,
   deriveCatalogView,
   hiddenOpenItem,
   initialCatalogLimit,
@@ -26,6 +27,7 @@ import {
 } from './catalog-filter-state'
 import { CatalogFilters } from './catalog-filters'
 import { CatalogHeader, CatalogNotice } from './catalog-header'
+import { CatalogTagBar } from './catalog-tag-bar'
 import { CatalogRevealVeil } from './previews/catalog-reveal-veil'
 
 const CAT_ORDER: readonly (CatalogCategory | undefined)[] = [undefined, ...CATEGORIES_IN_ORDER]
@@ -37,6 +39,7 @@ export function CatalogGrid({
   items,
   demos,
   initialCategory,
+  initialTag,
   initialQuery,
   initialOpen,
   unavailable,
@@ -45,6 +48,7 @@ export function CatalogGrid({
   items: readonly CatalogItem[]
   demos: Record<string, DemoManifest | null>
   initialCategory?: CatalogCategory
+  initialTag?: string
   initialQuery?: string
   /** A valid slug from `?open=`: its popup opens on arrival. */
   initialOpen?: string
@@ -63,6 +67,7 @@ export function CatalogGrid({
   const resolveDemo = (slug: string) => demos[slug] ?? getDemoManifest(slug)
   const [query, setQuery] = useState(initialQuery ?? '')
   const [category, setCategory] = useState<CatalogCategory | undefined>(initialCategory)
+  const [tag, setTag] = useState<string | undefined>(initialTag)
   const [tier, setTier] = useState<TierFilter>('all')
   const [savedOnly, setSavedOnly] = useState(false)
   const [openSlug, setOpenSlug] = useState(initialOpen)
@@ -76,25 +81,37 @@ export function CatalogGrid({
   useEffect(() => {
     setQuery(initialQuery ?? '')
     setCategory(initialCategory)
-  }, [initialQuery, initialCategory])
+    setTag(initialTag)
+  }, [initialQuery, initialCategory, initialTag])
 
-  useCatalogUrlSync(query, category, openSlug)
+  useCatalogUrlSync(query, category, openSlug, tag, (next) => {
+    setQuery(next.q)
+    setCategory(next.category)
+    setTag(next.tag)
+    setOpenSlug(next.open)
+    setExtraShown(0)
+  })
+
+  const availableTags = useMemo(() => collectCatalogTags(liveItems), [liveItems])
 
   const { visibleItems, counts } = useMemo(
     () =>
       deriveCatalogView(liveItems, {
         query,
         category,
+        tag,
         tier,
         savedOnly,
         savedSlugs: favorites.slugSet,
       }),
-    [liveItems, query, category, tier, savedOnly, favorites.slugSet],
+    [liveItems, query, category, tag, tier, savedOnly, favorites.slugSet],
   )
-  const filterKey = `${category ?? 'all'}|${tier}|${savedOnly ? 'saved' : 'all'}|${query.trim()}`
+  const filterKey = `${category ?? 'all'}|${tag ?? 'all'}|${tier}|${savedOnly ? 'saved' : 'all'}|${query.trim()}`
   useCatalogCardMotion(scopeRef, gridRef, filterKey, dirRef)
 
-  const visibleLimit = initialCatalogLimit(visibleItems, tier, query, BATCH_STEP) + extraShown
+  const visibleLimit =
+    initialCatalogLimit(visibleItems, tier, tag ? `${query} ${tag}` : query, BATCH_STEP) +
+    extraShown
   const displayedItems = visibleItems.slice(0, visibleLimit)
   const hiddenItems = visibleItems.slice(visibleLimit)
   const remainingCount = hiddenItems.length
@@ -111,6 +128,14 @@ export function CatalogGrid({
     setCategory(next)
   }
 
+  const selectTag = (next?: string) => {
+    const normalized = next?.trim().toLowerCase() || undefined
+    dirRef.current = normalized ? 1 : -1
+    setExtraShown(0)
+    setOpenSlug(undefined)
+    setTag(normalized)
+  }
+
   const selectTier = (next: TierFilter) => {
     dirRef.current = slideDirection(TIER_ORDER, prevTierRef.current, next)
     prevTierRef.current = next
@@ -125,6 +150,7 @@ export function CatalogGrid({
     setExtraShown(0)
     setQuery('')
     setCategory(undefined)
+    setTag(undefined)
     setTier('all')
     setSavedOnly(false)
   }
@@ -152,6 +178,8 @@ export function CatalogGrid({
         onTierChange={selectTier}
       />
 
+      <CatalogTagBar tags={availableTags} activeTag={tag} onSelectTag={selectTag} />
+
       {recovery.recovering ? (
         <p
           role="status"
@@ -168,7 +196,7 @@ export function CatalogGrid({
       ) : visibleItems.length === 0 ? (
         <CatalogNotice
           message={
-            savedOnly ? m.emptySaved : tier !== 'all' || category ? m.emptyFiltered : m.empty
+            savedOnly ? m.emptySaved : tier !== 'all' || category || tag ? m.emptyFiltered : m.empty
           }
           action={m.resetFilters}
           onAction={resetAll}
@@ -186,6 +214,8 @@ export function CatalogGrid({
                   demo={resolveDemo(item.slug)}
                   sourceMode={sourceMode}
                   open={openSlug === item.slug}
+                  activeTag={tag}
+                  onSelectTag={selectTag}
                   onOpen={() => setOpenSlug(item.slug)}
                   onClose={closeBench}
                 />
@@ -210,6 +240,7 @@ export function CatalogGrid({
           item={hiddenOpen}
           demo={resolveDemo(hiddenOpen.slug)}
           sourceMode={sourceMode}
+          onSelectTag={selectTag}
           onClose={closeBench}
         />
       ) : null}
