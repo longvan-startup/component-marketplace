@@ -7,6 +7,10 @@
     "apps/*",
     "packages/*"
   ],
+  "overrides": {
+    "cross-spawn": "7.1.1",
+    "es-toolkit": "1.53.1"
+  },
   "scripts": {
     "prepare": "if [ -d .git ]; then lefthook install; fi",
     "dev:web": "bun run --cwd apps/web dev",
