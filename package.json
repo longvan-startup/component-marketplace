@@ -9,7 +9,8 @@
   ],
   "overrides": {
     "cross-spawn": "7.1.1",
-    "es-toolkit": "1.53.1"
+    "es-toolkit": "1.53.1",
+    "plist": "5.0.1"
   },
   "scripts": {
     "prepare": "if [ -d .git ]; then lefthook install; fi",
