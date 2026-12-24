@@ -5,87 +5,14 @@
  * mounting preview DOM + GSAP loops until the card scrolls near the viewport
  * (`lazy`) and pauses all looping animations automatically when offscreen.
  */
-import { type ReactNode, useEffect, useRef, useState } from 'react'
+import { useEffect, useRef, useState } from 'react'
 import type { CatalogItem } from '../../../features/catalog/catalog-source'
 import { useGsapScope } from '../../../lib/gsap'
 import { observeMotion } from '../../../lib/viewport-motion'
-import {
-  GlassBubbleCardPoster,
-  ImageAccordionCardPoster,
-  StackedBarsCardPoster,
-  StoneSkipCardPoster,
-} from '../demo/demo-card-posters'
-import {
-  CommandVaultPreview,
-  PaperFoldPreview,
-  SplitFlapPreview,
-  VernierRulerPreview,
-  VinylSleevePreview,
-} from './catalog-stage-previews'
-import {
-  GenericStagePreview,
-  MarketCandlePreview,
-  MetallicCardPreview,
-} from './catalog-stage-pro-previews'
-import {
-  WAVE1_STAGE_SLUGS,
-  Wave1StagePreview,
-  type Wave1StageSlug,
-} from './catalog-stage-wave1-previews'
+import { GenericStagePreview } from './catalog-stage-pro-previews'
+import { renderStageArt, resolveStageKind, type StageKind } from './previews/stage-art'
 
-const KNOWN_STAGE_SLUGS = [
-  'glass-bubble',
-  'image-accordion',
-  'stone-skip',
-  'stacked-bars',
-  'vinyl-sleeve',
-  'vernier-ruler',
-  'paper-fold',
-  'command-vault',
-  'split-flap',
-  'market-candle-chart',
-  'metallic-card',
-  ...WAVE1_STAGE_SLUGS,
-] as const
-
-export type StageKind = (typeof KNOWN_STAGE_SLUGS)[number] | 'generic'
-
-const STAGE_SET = new Set<string>(KNOWN_STAGE_SLUGS)
-const WAVE1_SET = new Set<string>(WAVE1_STAGE_SLUGS)
-
-export function isWave1Stage(kind: StageKind): kind is Wave1StageSlug {
-  return WAVE1_SET.has(kind)
-}
-
-/** Maps a component slug to its dedicated stage poster, or `'generic'` for
- * components without a custom poster so unknown slugs never impersonate
- * Split-Flap Board. */
-export function resolveStageKind(slug: string): StageKind {
-  return STAGE_SET.has(slug) ? (slug as (typeof KNOWN_STAGE_SLUGS)[number]) : 'generic'
-}
-
-const STAGE_PREVIEW_MAP: Record<
-  Exclude<StageKind, Wave1StageSlug | 'generic' | 'stacked-bars'>,
-  () => ReactNode
-> = {
-  'glass-bubble': () => <GlassBubbleCardPoster showHint={false} />,
-  'image-accordion': () => <ImageAccordionCardPoster showHint={false} />,
-  'stone-skip': () => <StoneSkipCardPoster showHint={false} />,
-  'vinyl-sleeve': () => <VinylSleevePreview />,
-  'vernier-ruler': () => <VernierRulerPreview />,
-  'paper-fold': () => <PaperFoldPreview />,
-  'command-vault': () => <CommandVaultPreview />,
-  'split-flap': () => <SplitFlapPreview />,
-  'market-candle-chart': () => <MarketCandlePreview />,
-  'metallic-card': () => <MetallicCardPreview />,
-}
-
-function renderStagePreview(kind: StageKind, item: CatalogItem, inset: 'overlay' | 'flush') {
-  if (isWave1Stage(kind)) return <Wave1StagePreview slug={kind} />
-  if (kind === 'stacked-bars') return <StackedBarsCardPoster showHint={false} bottomInset={inset} />
-  if (kind === 'generic') return <GenericStagePreview item={item} />
-  return STAGE_PREVIEW_MAP[kind]()
-}
+export { isWave1Stage, resolveStageKind, type StageKind } from './previews/stage-art'
 
 type StageProps = {
   item: CatalogItem
@@ -146,7 +73,7 @@ function StageContent({ item, kind, inset, animate }: StageProps) {
       ref={innerRef}
       className="absolute inset-0 transition-transform duration-300 ease-out group-hover:scale-[1.04]"
     >
-      {renderStagePreview(kind, item, inset)}
+      {kind === 'generic' ? <GenericStagePreview item={item} /> : renderStageArt(kind, inset)}
     </div>
   )
 }
