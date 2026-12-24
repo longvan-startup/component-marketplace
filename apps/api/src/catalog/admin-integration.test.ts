@@ -504,15 +504,11 @@ describeIntegration('admin catalog CRUD (integration, requires TEST_DATABASE_URL
     const invalid = await get('/admin/stats/installs?range=99d', adminCookie)
     expect(invalid.status).toBe(422)
 
-    const slug = `install-stats-${Date.now()}`
-    CREATED_SLUGS.push(slug)
-    const created = await post('/admin/components', adminCookie, {
-      name: 'Install Stats Test',
+    const createdItem = await createDraft({
+      name: `Install Stats Test ${Date.now()}`,
       category: 'tool',
-      slug,
     })
-    expect(created.status).toBe(201)
-    const createdItem = (created.body as ItemEnvelope).item
+    const slug = createdItem.slug as string
     const componentId = createdItem.id as string
 
     const now = new Date()
