@@ -29,6 +29,15 @@ jobs:
           --health-interval 5s
           --health-timeout 5s
           --health-retries 10
+      redis:
+        image: redis:7.4-alpine
+        ports:
+          - 6379:6379
+        options: >-
+          --health-cmd "redis-cli PING"
+          --health-interval 5s
+          --health-timeout 5s
+          --health-retries 10
     steps:
       - name: Checkout
         uses: actions/checkout@v7
@@ -96,6 +105,7 @@ jobs:
         env:
           # Chỉ integration suite (#31) đọc biến này; suite khác không phụ thuộc.
           TEST_DATABASE_URL: postgresql://postgres:postgres@127.0.0.1:5432/marketplace_test
+          TEST_REDIS_URL: redis://127.0.0.1:6379
 
       - name: Build shared, database, and API
         run: bun run build:shared && bun run build:db && bun run build:api
