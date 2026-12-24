@@ -551,7 +551,7 @@ describeIntegration('admin catalog CRUD (integration, requires TEST_DATABASE_URL
     const parsed30d = adminInstallStatsResponseSchema.parse(thirtyDays.body)
     expect(parsed30d.series).toHaveLength(30)
 
-    const listRes = await get('/admin/components?pageSize=50', adminCookie)
+    const listRes = await get('/admin/components?pageSize=48', adminCookie)
     expect(listRes.status).toBe(200)
     const listParsed = adminComponentsListResponseSchema.parse(listRes.body)
     const listed = listParsed.items.find((item) => item.slug === slug)
