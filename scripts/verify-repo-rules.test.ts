@@ -2,6 +2,7 @@ import { describe, expect, test } from 'bun:test'
 import {
   checkBuiltApiBundleHasNoModuleExports,
   checkBundleFormatMatchesPackageType,
+  checkExpectedMigrationWhensInJournal,
   checkTrackedEnvFiles,
   checkWildcardCors,
 } from './verify-repo-rules'
@@ -37,5 +38,11 @@ describe('verify-repo-rules', () => {
   test('flags top-level module.exports in built API ESM bundle', () => {
     expect(checkBuiltApiBundleHasNoModuleExports('module.exports = app;\n').ok).toBe(false)
     expect(checkBuiltApiBundleHasNoModuleExports('export { app as default };\n').ok).toBe(true)
+  })
+
+  test('verifies EXPECTED_MIGRATION_WHENS timestamps exist in _journal.json', () => {
+    const src = 'export const EXPECTED_MIGRATION_WHENS: readonly number[] = [1798079247310]'
+    expect(checkExpectedMigrationWhensInJournal(src, [1798079247310]).ok).toBe(true)
+    expect(checkExpectedMigrationWhensInJournal(src, [1792578271271]).ok).toBe(false)
   })
 })

@@ -50,6 +50,7 @@ export async function listAdminComponents(
       accessTier: components.accessTier,
       isPublished: components.isPublished,
       latestVersion: components.latestVersion,
+      installCount: components.installCount,
     })
     .from(components)
     .where(where)

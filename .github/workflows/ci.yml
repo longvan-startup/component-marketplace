@@ -66,8 +66,7 @@ jobs:
             done < <(git diff --name-only --diff-filter=ACMR -z "$BASE_SHA" HEAD)
           fi
 
-      - name: Dependency advisory policy (report-only)
-        continue-on-error: true
+      - name: Dependency advisory policy
         run: bun run audit:policy
 
       - name: Lint (Biome)

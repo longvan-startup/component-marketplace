@@ -10,6 +10,7 @@ import { createDbHandle, type DatabaseHandle, schema } from '@marketplace/db'
 import {
   adminComponentDetailResponseSchema,
   adminComponentsListResponseSchema,
+  adminInstallStatsResponseSchema,
   adminStatsResponseSchema,
   adminUsersListResponseSchema,
   apiErrorSchema,
@@ -491,5 +492,73 @@ describeIntegration('admin catalog CRUD (integration, requires TEST_DATABASE_URL
     expect(proOnly.status).toBe(200)
     const parsedPro = adminUsersListResponseSchema.parse(proOnly.body)
     expect(parsedPro.items.every((u) => u.plan === 'pro')).toBe(true)
+  })
+
+  test('GET /admin/stats/installs enforces 401/403 and aggregates hourly/daily UTC buckets (#459)', async () => {
+    const unauth = await get('/admin/stats/installs')
+    expect(unauth.status).toBe(401)
+
+    const forbidden = await get('/admin/stats/installs', userCookie)
+    expect(forbidden.status).toBe(403)
+
+    const invalid = await get('/admin/stats/installs?range=99d', adminCookie)
+    expect(invalid.status).toBe(422)
+
+    const slug = `install-stats-${Date.now()}`
+    CREATED_SLUGS.push(slug)
+    const created = await post(
+      '/admin/components',
+      { name: 'Install Stats Test', category: 'tool', slug },
+      adminCookie,
+    )
+    expect(created.status).toBe(201)
+    const createdItem = (created.body as ItemEnvelope).item
+    const componentId = createdItem.id as string
+
+    const now = new Date()
+    const currentUtcHour = new Date(
+      Date.UTC(now.getUTCFullYear(), now.getUTCMonth(), now.getUTCDate(), now.getUTCHours()),
+    )
+    const yesterdayUtcHour = new Date(currentUtcHour.getTime() - 24 * 60 * 60 * 1000)
+
+    await dbHandle.db.insert(schema.componentInstallHourly).values([
+      { componentId, bucketHour: currentUtcHour, source: 'shadcn', count: 3 },
+      { componentId, bucketHour: currentUtcHour, source: 'registry', count: 2 },
+      { componentId, bucketHour: yesterdayUtcHour, source: 'shadcn', count: 4 },
+    ])
+
+    const today = await get('/admin/stats/installs?range=today', adminCookie)
+    expect(today.status).toBe(200)
+    const parsedToday = adminInstallStatsResponseSchema.parse(today.body)
+    expect(parsedToday.granularity).toBe('hour')
+    expect(parsedToday.timezone).toBe('UTC')
+    expect(parsedToday.series).toHaveLength(24)
+    expect(parsedToday.bySource.shadcn).toBeGreaterThanOrEqual(3)
+    expect(parsedToday.bySource.registry).toBeGreaterThanOrEqual(2)
+    expect(parsedToday.byComponent.find((c) => c.slug === slug)?.installs).toBe(5)
+
+    const yesterday = await get('/admin/stats/installs?range=yesterday', adminCookie)
+    expect(yesterday.status).toBe(200)
+    const parsedYesterday = adminInstallStatsResponseSchema.parse(yesterday.body)
+    expect(parsedYesterday.series).toHaveLength(24)
+    expect(parsedYesterday.byComponent.find((c) => c.slug === slug)?.installs).toBe(4)
+
+    const sevenDays = await get('/admin/stats/installs?range=7d', adminCookie)
+    expect(sevenDays.status).toBe(200)
+    const parsed7d = adminInstallStatsResponseSchema.parse(sevenDays.body)
+    expect(parsed7d.granularity).toBe('day')
+    expect(parsed7d.series).toHaveLength(7)
+    expect(parsed7d.byComponent.find((c) => c.slug === slug)?.installs).toBe(9)
+
+    const thirtyDays = await get('/admin/stats/installs?range=30d', adminCookie)
+    expect(thirtyDays.status).toBe(200)
+    const parsed30d = adminInstallStatsResponseSchema.parse(thirtyDays.body)
+    expect(parsed30d.series).toHaveLength(30)
+
+    const listRes = await get('/admin/components?pageSize=100', adminCookie)
+    expect(listRes.status).toBe(200)
+    const listParsed = adminComponentsListResponseSchema.parse(listRes.body)
+    const listed = listParsed.items.find((item) => item.slug === slug)
+    expect(listed?.installCount).toBe(0)
   })
 })

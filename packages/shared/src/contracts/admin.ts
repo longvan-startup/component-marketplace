@@ -61,8 +61,45 @@ export const adminUsersListResponseSchema = z.object({
   total: z.number().int().min(0),
 })
 
+export const componentInstallSourceSchema = z.enum(['registry', 'shadcn'])
+export const adminInstallStatsRangeSchema = z.enum(['today', 'yesterday', '7d', '30d'])
+
+export const adminInstallStatsQuerySchema = z.object({
+  range: adminInstallStatsRangeSchema.default('7d'),
+})
+
+export const adminInstallStatsSeriesPointSchema = z.object({
+  bucket: z.iso.datetime(),
+  count: z.number().int().min(0),
+})
+
+export const adminInstallStatsByComponentSchema = z.object({
+  slug: z.string(),
+  name: z.string(),
+  installs: z.number().int().min(0),
+})
+
+export const adminInstallStatsResponseSchema = z.object({
+  range: adminInstallStatsRangeSchema,
+  granularity: z.enum(['hour', 'day']),
+  timezone: z.literal('UTC'),
+  total: z.number().int().min(0),
+  bySource: z.object({
+    registry: z.number().int().min(0),
+    shadcn: z.number().int().min(0),
+  }),
+  series: z.array(adminInstallStatsSeriesPointSchema),
+  byComponent: z.array(adminInstallStatsByComponentSchema),
+})
+
 export type AdminComponentDetailResponse = z.infer<typeof adminComponentDetailResponseSchema>
 export type AdminStatsResponse = z.infer<typeof adminStatsResponseSchema>
+export type ComponentInstallSource = z.infer<typeof componentInstallSourceSchema>
+export type AdminInstallStatsRange = z.infer<typeof adminInstallStatsRangeSchema>
+export type AdminInstallStatsQuery = z.output<typeof adminInstallStatsQuerySchema>
+export type AdminInstallStatsSeriesPoint = z.infer<typeof adminInstallStatsSeriesPointSchema>
+export type AdminInstallStatsByComponent = z.infer<typeof adminInstallStatsByComponentSchema>
+export type AdminInstallStatsResponse = z.infer<typeof adminInstallStatsResponseSchema>
 export type AdminUsersListRequest = z.input<typeof adminUsersListRequestSchema>
 export type AdminUsersListQuery = z.output<typeof adminUsersListRequestSchema>
 export type AdminUserListItem = z.infer<typeof adminUserListItemSchema>
