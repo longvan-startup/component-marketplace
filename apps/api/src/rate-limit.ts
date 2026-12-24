@@ -1,6 +1,7 @@
 import type { NextFunction, Request, RequestHandler, Response } from 'express'
 
 import { sendError } from './errors'
+import type { RedisHandle } from './infra/redis'
 
 export interface RateLimitRule {
   /** Bucket name included in the rate-limit key so auth/registry/api limits are isolated. */
@@ -14,6 +15,8 @@ export interface RateLimiterOptions {
   now?: () => number
   /** Cap stored keys to bound memory under IP-spoof floods. */
   maxKeys?: number
+  /** Optional Redis handle for shared cross-instance rate limiting. Falls back to in-memory on errors. */
+  redis?: RedisHandle | undefined
   rules?: {
     auth?: RateLimitRule
     deviceCode?: RateLimitRule
@@ -80,6 +83,7 @@ function resolveClientKey(req: Request): string {
 export function createRateLimiter(options: RateLimiterOptions = {}): RequestHandler {
   const now = options.now ?? Date.now
   const maxKeys = options.maxKeys ?? DEFAULT_MAX_KEYS
+  const redis = options.redis
   const rules: Required<NonNullable<RateLimiterOptions['rules']>> = {
     auth: options.rules?.auth ?? DEFAULT_RULES.auth,
     deviceCode: options.rules?.deviceCode ?? DEFAULT_RULES.deviceCode,
@@ -104,34 +108,19 @@ export function createRateLimiter(options: RateLimiterOptions = {}): RequestHand
     }
   }
 
-  return (req: Request, res: Response, next: NextFunction) => {
-    if (req.method === 'OPTIONS' || isHealthPath(req.path)) {
-      next()
-      return
-    }
-
-    const rule = selectRule(req.path, rules)
-    const timestamp = now()
-    const key = `${rule.bucket}:${resolveClientKey(req)}`
-
-    let entry = store.get(key)
-    if (!entry || entry.resetAt <= timestamp) {
-      if (!entry && store.size >= maxKeys) {
-        pruneExpired(timestamp)
-      }
-      entry = { count: 0, resetAt: timestamp + rule.windowMs }
-      store.set(key, entry)
-    }
-
-    entry.count += 1
-    const remaining = Math.max(0, rule.maxRequests - entry.count)
-    const resetSeconds = Math.max(1, Math.ceil((entry.resetAt - timestamp) / 1000))
-
-    res.setHeader('RateLimit-Limit', String(rule.maxRequests))
+  const applyHeadersAndRespond = (
+    res: Response,
+    next: NextFunction,
+    limit: number,
+    count: number,
+    resetSeconds: number,
+  ) => {
+    const remaining = Math.max(0, limit - count)
+    res.setHeader('RateLimit-Limit', String(limit))
     res.setHeader('RateLimit-Remaining', String(remaining))
     res.setHeader('RateLimit-Reset', String(resetSeconds))
 
-    if (entry.count > rule.maxRequests) {
+    if (count > limit) {
       res.setHeader('Retry-After', String(resetSeconds))
       sendError(res, {
         code: 'RATE_LIMITED',
@@ -142,5 +131,47 @@ export function createRateLimiter(options: RateLimiterOptions = {}): RequestHand
     }
 
     next()
+  }
+
+  return (req: Request, res: Response, next: NextFunction) => {
+    if (req.method === 'OPTIONS' || isHealthPath(req.path)) {
+      next()
+      return
+    }
+
+    const rule = selectRule(req.path, rules)
+    const timestamp = now()
+    const key = `${rule.bucket}:${resolveClientKey(req)}`
+
+    const runInMemory = () => {
+      let entry = store.get(key)
+      if (!entry || entry.resetAt <= timestamp) {
+        if (!entry && store.size >= maxKeys) {
+          pruneExpired(timestamp)
+        }
+        entry = { count: 0, resetAt: timestamp + rule.windowMs }
+        store.set(key, entry)
+      }
+
+      entry.count += 1
+      const resetSeconds = Math.max(1, Math.ceil((entry.resetAt - timestamp) / 1000))
+      applyHeadersAndRespond(res, next, rule.maxRequests, entry.count, resetSeconds)
+    }
+
+    if (!redis) {
+      runInMemory()
+      return
+    }
+
+    const windowSeconds = Math.max(1, Math.ceil(rule.windowMs / 1000))
+    redis
+      .incrWithExpiry(`cmp:rl:${key}`, windowSeconds)
+      .then(({ count, ttlSeconds }) => {
+        applyHeadersAndRespond(res, next, rule.maxRequests, count, ttlSeconds)
+      })
+      .catch(() => {
+        // Fail-open to in-memory limiter if Redis is temporarily unavailable.
+        runInMemory()
+      })
   }
 }

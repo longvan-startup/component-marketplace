@@ -256,7 +256,9 @@ export function createServer(options: ServerOptions = {}) {
   })
 
   if (env.NODE_ENV !== 'test' || options.rateLimit) {
-    app.use(createRateLimiter(options.rateLimit))
+    app.use(
+      createRateLimiter({ ...options.rateLimit, redis: options.rateLimit?.redis ?? redisHandle }),
+    )
   }
 
   /* --- Better Auth owns its route contract and must receive the raw body --- */
@@ -413,7 +415,8 @@ export function createServer(options: ServerOptions = {}) {
       }
 
       const allowed =
-        callerRole === 'admin' || (await hasActiveProSubscription(requireDb(), callerUserId, now))
+        callerRole === 'admin' ||
+        (await hasActiveProSubscription(requireDb(), callerUserId, now, redisHandle))
       if (!allowed) {
         throw new ApiHttpError(403, 'MEMBERSHIP_REQUIRED', 'Active Pro membership is required')
       }
@@ -657,7 +660,7 @@ export function createServer(options: ServerOptions = {}) {
     const session = req.authSession
     if (!session) throw new ApiHttpError(401, 'UNAUTHENTICATED', 'Authentication is required')
     const now = new Date()
-    const membership = await getMembership(requireDb(), session.user.id, now)
+    const membership = await getMembership(requireDb(), session.user.id, now, redisHandle)
     res.status(200).json(membership)
   })
 
@@ -673,7 +676,13 @@ export function createServer(options: ServerOptions = {}) {
     }
     const now = new Date()
     try {
-      const result = await checkoutMock(requireDb(), session.user.id, body.interval, now)
+      const result = await checkoutMock(
+        requireDb(),
+        session.user.id,
+        body.interval,
+        now,
+        redisHandle,
+      )
       res.status(200).json(result)
     } catch (error) {
       if (error instanceof Error && error.message === 'INTERVAL_CHANGE_NOT_ALLOWED') {
@@ -691,7 +700,7 @@ export function createServer(options: ServerOptions = {}) {
     const session = req.authSession
     if (!session) throw new ApiHttpError(401, 'UNAUTHENTICATED', 'Authentication is required')
     const now = new Date()
-    const result = await cancelMembership(requireDb(), session.user.id, now)
+    const result = await cancelMembership(requireDb(), session.user.id, now, redisHandle)
     if (!result) {
       throw new ApiHttpError(404, 'NOT_FOUND', 'No active subscription')
     }
