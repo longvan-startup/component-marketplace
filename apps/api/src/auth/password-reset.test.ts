@@ -14,6 +14,7 @@ import { createDbHandle, type DatabaseHandle, schema } from '@marketplace/db'
 import { apiErrorSchema } from '@marketplace/shared'
 import { eq, inArray, like } from 'drizzle-orm'
 import { createServer, shutdown } from '../index'
+import { makeTestEnv } from '../test-env'
 import { registerVerifiedUser } from './test-helpers'
 
 const TEST_DB_URL = process.env.TEST_DATABASE_URL
@@ -46,14 +47,13 @@ describeIntegration('forgot/reset password (integration, requires TEST_DATABASE_
     dbHandle = createDbHandle(TEST_DB_URL, { connectTimeout: 10 })
 
     const { app } = createServer({
-      env: {
+      env: makeTestEnv({
         PORT: 0,
-        NODE_ENV: 'test',
         DATABASE_URL: TEST_DB_URL,
         CORS_ORIGINS: undefined,
         BETTER_AUTH_SECRET: AUTH_TEST_SECRET,
         BETTER_AUTH_URL: 'http://127.0.0.1:4000',
-      },
+      }),
       db: dbHandle,
     })
     const server = app.listen(0)
@@ -211,7 +211,9 @@ describeIntegration('forgot/reset password (integration, requires TEST_DATABASE_
     const currentSession = await fetch(`${baseUrl}/api/auth/get-session`, {
       headers: { cookie: currentCookie as string },
     })
-    expect((await currentSession.json()).user.email).toBe(user.email)
+    expect(((await currentSession.json()) as { user: { email: string } }).user.email).toBe(
+      user.email,
+    )
 
     for (const cookie of [user.cookie, otherSessionCookie]) {
       const revokedSession = await fetch(`${baseUrl}/api/auth/get-session`, {
@@ -256,7 +258,7 @@ describeIntegration('forgot/reset password (integration, requires TEST_DATABASE_
 
     for (const cookie of [user.cookie, otherSessionCookie]) {
       const session = await fetch(`${baseUrl}/api/auth/get-session`, { headers: { cookie } })
-      expect((await session.json()).user.email).toBe(user.email)
+      expect(((await session.json()) as { user: { email: string } }).user.email).toBe(user.email)
     }
 
     const originalPasswordSignIn = await fetch(`${baseUrl}/api/auth/sign-in/email`, {

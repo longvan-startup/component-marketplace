@@ -13,6 +13,7 @@ import { afterAll, beforeAll, describe, expect, test } from 'bun:test'
 import { createDbHandle, type DatabaseHandle, schema } from '@marketplace/db'
 import { inArray } from 'drizzle-orm'
 import { createServer, shutdown } from '../index'
+import { makeTestEnv } from '../test-env'
 import { captureConsoleLogs, extractUrl, registerVerifiedUser } from './test-helpers'
 
 const TEST_DB_URL = process.env.TEST_DATABASE_URL
@@ -45,14 +46,13 @@ describeIntegration(
       dbHandle = createDbHandle(TEST_DB_URL, { connectTimeout: 10 })
 
       const { app } = createServer({
-        env: {
+        env: makeTestEnv({
           PORT: 0,
-          NODE_ENV: 'test',
           DATABASE_URL: TEST_DB_URL,
           CORS_ORIGINS: undefined,
           BETTER_AUTH_SECRET: AUTH_TEST_SECRET,
           BETTER_AUTH_URL: 'http://127.0.0.1:4000',
-        },
+        }),
         db: dbHandle,
       })
       const server = app.listen(0)
@@ -83,7 +83,10 @@ describeIntegration(
           body: JSON.stringify({ name: 'Verify Flow User', email, password }),
         })
         signUpStatus = response.status
-        signUpBody = await response.json()
+        signUpBody = (await response.json()) as {
+          token: string | null
+          user: { emailVerified: boolean }
+        }
       })
       const verifyUrl = extractUrl(logs, `verification link for ${email}`)
       return { email, password, signUpStatus, signUpBody, verifyUrl }

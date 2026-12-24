@@ -4,6 +4,7 @@ import type { NextFunction, Request, Response } from 'express'
 import { errorHandler } from './errors'
 import { createServer } from './index'
 import { getRequestId, resolveRequestId } from './request-id'
+import { makeTestEnv } from './test-env'
 
 const UUID_V4_REGEX = /^[0-9a-f]{8}-[0-9a-f]{4}-4[0-9a-f]{3}-[89ab][0-9a-f]{3}-[0-9a-f]{12}$/i
 
@@ -32,13 +33,11 @@ describe('resolveRequestId', () => {
 describe('X-Request-Id HTTP correlation', () => {
   test('generates X-Request-Id when missing and echoes safe incoming IDs including CORS errors', async () => {
     const { app } = createServer({
-      env: {
-        NODE_ENV: 'test',
+      env: makeTestEnv({
         PORT: 4000,
         CORS_ORIGINS: ['https://web.example.test'],
-        ADMIN_EMAILS: [],
-        MOCK_CHECKOUT_ENABLED: false,
-      },
+        MEMBERSHIP_MOCK_CHECKOUT_ENABLED: false,
+      }),
       db: undefined,
     })
 

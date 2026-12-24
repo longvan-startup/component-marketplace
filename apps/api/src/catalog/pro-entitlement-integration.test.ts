@@ -18,6 +18,7 @@ import { apiErrorSchema, registryResponseSchema } from '@marketplace/shared'
 import { eq, inArray } from 'drizzle-orm'
 import { registerVerifiedUser } from '../auth/test-helpers'
 import { createServer, shutdown } from '../index'
+import { makeTestEnv } from '../test-env'
 
 const TEST_DB_URL = process.env.TEST_DATABASE_URL
 const describeIntegration = TEST_DB_URL ? describe : describe.skip
@@ -60,6 +61,7 @@ describeIntegration('end-to-end Pro entitlement across auth and registry (#359)'
       .values({ componentId, version: RELEASE_VERSION })
       .returning()
 
+    if (!release) throw new Error('Expected release row to be created')
     await dbHandle.db.insert(schema.componentReleaseFiles).values({
       releaseId: release.id,
       path: FILE_PATH,
@@ -155,6 +157,7 @@ describeIntegration('end-to-end Pro entitlement across auth and registry (#359)'
       .values({ email: AUTHOR_EMAIL, name: 'entitlement-author' })
       .returning()
 
+    if (!author) throw new Error('Expected fixture author row')
     const [proComponent, freeComponent] = await dbHandle.db
       .insert(schema.components)
       .values([
@@ -183,19 +186,19 @@ describeIntegration('end-to-end Pro entitlement across auth and registry (#359)'
       ])
       .returning()
 
+    if (!proComponent || !freeComponent) throw new Error('Expected fixture component rows')
     await seedRelease(proComponent.id, PRO_SLUG, PRO_SOURCE)
     await seedRelease(freeComponent.id, FREE_SLUG, FREE_SOURCE)
 
     const { app } = createServer({
-      env: {
+      env: makeTestEnv({
         PORT: 0,
-        NODE_ENV: 'test',
         DATABASE_URL: TEST_DB_URL,
         CORS_ORIGINS: undefined,
         BETTER_AUTH_SECRET: AUTH_TEST_SECRET,
         BETTER_AUTH_URL: 'http://127.0.0.1:4000',
         MEMBERSHIP_MOCK_CHECKOUT_ENABLED: true,
-      },
+      }),
       db: dbHandle,
       registryRoot,
     })

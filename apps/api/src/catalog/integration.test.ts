@@ -31,6 +31,7 @@ import type { MarketplaceAuth } from '../auth/config'
 import { requireAuth, requireRole } from '../auth/guards'
 import { type AuthUserPayload, registerVerifiedUser } from '../auth/test-helpers'
 import { createServer, shutdown } from '../index'
+import { makeTestEnv } from '../test-env'
 
 const TEST_DB_URL = process.env.TEST_DATABASE_URL
 const describeIntegration = TEST_DB_URL ? describe : describe.skip
@@ -114,7 +115,7 @@ describeIntegration('catalog endpoints (integration, requires TEST_DATABASE_URL)
         tags: ['ui', 'hero'],
         latestVersion: '1.2.3',
         isPublished: true,
-        authorId: author.id,
+        authorId: author?.id,
       },
       {
         slug: 'giant-tooltip',
@@ -128,7 +129,7 @@ describeIntegration('catalog endpoints (integration, requires TEST_DATABASE_URL)
         priceCurrency: 'USD',
         requiresPaymentForUpdate: true,
         accessTier: 'pro',
-        authorId: author.id,
+        authorId: author?.id,
       },
       {
         slug: 'anonymous-row',
@@ -148,7 +149,7 @@ describeIntegration('catalog endpoints (integration, requires TEST_DATABASE_URL)
         tags: [],
         latestVersion: '1.0.0',
         isPublished: true,
-        authorId: author.id,
+        authorId: author?.id,
       },
       {
         slug: 'hidden-draft',
@@ -158,7 +159,7 @@ describeIntegration('catalog endpoints (integration, requires TEST_DATABASE_URL)
         tags: [],
         latestVersion: '0.1.0',
         isPublished: false,
-        authorId: author.id,
+        authorId: author?.id,
       },
     ])
 
@@ -234,14 +235,13 @@ describeIntegration('catalog endpoints (integration, requires TEST_DATABASE_URL)
 
     // 3. HTTP thật trên port ephemeral (pattern #29).
     const { app, auth: configuredAuth } = createServer({
-      env: {
+      env: makeTestEnv({
         PORT: 0,
-        NODE_ENV: 'test',
         DATABASE_URL: TEST_DB_URL,
         CORS_ORIGINS: undefined,
         BETTER_AUTH_SECRET: AUTH_TEST_SECRET,
         BETTER_AUTH_URL: 'http://127.0.0.1:4000',
-      },
+      }),
       db: dbHandle,
       registryRoot: testRegistryRoot,
     })
@@ -486,7 +486,7 @@ describeIntegration('catalog endpoints (integration, requires TEST_DATABASE_URL)
       version: string
       dependencies?: string[]
       registryDependencies?: string[]
-      files: Array<{ path: string; type: string }>
+      files: Array<{ path: string; content: string; type: string }>
     }
     expect(item.name).toBe('hero-section')
     expect(item.version).toBe('1.2.3')
