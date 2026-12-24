@@ -87,6 +87,35 @@ export function checkBuiltApiBundleHasNoModuleExports(bundleContent: string): Ru
   }
 }
 
+export function checkExpectedMigrationWhensInJournal(
+  dbIndexSource: string,
+  journalWhens: number[],
+): RuleResult {
+  const match = dbIndexSource.match(/EXPECTED_MIGRATION_WHENS[^=]*=\s*\[([\s\S]*?)\]/)
+  if (!match?.[1]) {
+    return {
+      rule: 'db-migration-whens-sync',
+      ok: false,
+      message: 'Could not locate EXPECTED_MIGRATION_WHENS in packages/db/src/index.ts.',
+    }
+  }
+  const declared = [...match[1].matchAll(/\b\d{13}\b/g)].map((m) => Number(m[0]))
+  const known = new Set(journalWhens)
+  const missing = declared.filter((when) => !known.has(when))
+  if (missing.length > 0) {
+    return {
+      rule: 'db-migration-whens-sync',
+      ok: false,
+      message: `EXPECTED_MIGRATION_WHENS contains timestamp(s) missing from _journal.json: ${missing.join(', ')}.`,
+    }
+  }
+  return {
+    rule: 'db-migration-whens-sync',
+    ok: true,
+    message: `All ${declared.length} EXPECTED_MIGRATION_WHENS timestamps match _journal.json.`,
+  }
+}
+
 export function runAllChecks(rootDir: string = ROOT_DIR): RuleResult[] {
   const results: RuleResult[] = []
 
@@ -119,6 +148,20 @@ export function runAllChecks(rootDir: string = ROOT_DIR): RuleResult[] {
     if (apiPkg.type === 'module' && existsSync(distPath)) {
       results.push(checkBuiltApiBundleHasNoModuleExports(readFileSync(distPath, 'utf8')))
     }
+  }
+
+  const dbIndexPath = join(rootDir, 'packages/db/src/index.ts')
+  const journalPath = join(rootDir, 'packages/db/drizzle/meta/_journal.json')
+  if (existsSync(dbIndexPath) && existsSync(journalPath)) {
+    const journal = JSON.parse(readFileSync(journalPath, 'utf8')) as {
+      entries: Array<{ when: number }>
+    }
+    results.push(
+      checkExpectedMigrationWhensInJournal(
+        readFileSync(dbIndexPath, 'utf8'),
+        journal.entries.map((entry) => entry.when),
+      ),
+    )
   }
 
   return results
