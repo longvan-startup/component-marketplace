@@ -21,6 +21,7 @@ import {
 import { eq, inArray } from 'drizzle-orm'
 import { registerVerifiedUser } from '../auth/test-helpers'
 import { createServer, shutdown } from '../index'
+import { makeTestEnv } from '../test-env'
 
 const TEST_DB_URL = process.env.TEST_DATABASE_URL
 const describeIntegration = TEST_DB_URL ? describe : describe.skip
@@ -54,14 +55,13 @@ describeIntegration('admin catalog CRUD (integration, requires TEST_DATABASE_URL
     dbHandle = createDbHandle(TEST_DB_URL, { connectTimeout: 10 })
 
     const { app } = createServer({
-      env: {
+      env: makeTestEnv({
         PORT: 0,
-        NODE_ENV: 'test',
         DATABASE_URL: TEST_DB_URL,
         CORS_ORIGINS: undefined,
         BETTER_AUTH_SECRET: AUTH_TEST_SECRET,
         BETTER_AUTH_URL: 'http://127.0.0.1:4000',
-      },
+      }),
       db: dbHandle,
     })
     const server = app.listen(0)
@@ -435,10 +435,10 @@ describeIntegration('admin catalog CRUD (integration, requires TEST_DATABASE_URL
   test('Duplicate 80-char slug — suffixed slug still fits the 80-char contract limit', async () => {
     const longName = 'A'.repeat(100) // slugify() caps the base at 80 chars
     const first = await createDraft({ name: longName })
-    expect(first.slug.length).toBe(80)
+    expect((first.slug as string).length).toBe(80)
 
     const second = await createDraft({ name: longName }) // 201, not 500
-    expect(second.slug.length).toBeLessThanOrEqual(80)
+    expect((second.slug as string).length).toBeLessThanOrEqual(80)
     expect(second.slug).toBe(`${'a'.repeat(78)}-2`)
   })
 

@@ -101,7 +101,7 @@ describeIntegration(
           },
         },
       })
-      const server = app.listen(0)
+      const server = app.listen()
       const address = server.address()
       if (!address || typeof address === 'string') {
         server.close()
@@ -340,13 +340,13 @@ describeIntegration(
           method: 'POST',
           headers: { cookie: userCookie },
         })
-      ).json()) as { upvoteCount: number; upvoted: boolean }
+      ).json()) as { threadId: string; upvoteCount: number; upvoted: boolean }
       const react2 = (await (
         await fetch(`${baseUrl}/community/threads/${thread.id}/reactions`, {
           method: 'POST',
           headers: { cookie: userCookie },
         })
-      ).json()) as { upvoteCount: number; upvoted: boolean }
+      ).json()) as { threadId: string; upvoteCount: number; upvoted: boolean }
       expect(react1).toEqual({ threadId: thread.id, upvoteCount: 1, upvoted: true })
       expect(react2).toEqual({ threadId: thread.id, upvoteCount: 1, upvoted: true })
 
@@ -355,7 +355,7 @@ describeIntegration(
           method: 'DELETE',
           headers: { cookie: userCookie },
         })
-      ).json()) as { upvoteCount: number; upvoted: boolean }
+      ).json()) as { threadId: string; upvoteCount: number; upvoted: boolean }
       expect(unreact1).toEqual({ threadId: thread.id, upvoteCount: 0, upvoted: false })
 
       // Soft-delete thread keeps body in DB and returns 404 on subsequent GET

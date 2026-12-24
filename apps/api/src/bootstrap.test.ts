@@ -12,15 +12,15 @@ import { afterAll, describe, expect, test } from 'bun:test'
 import type { DatabaseHandle } from '@marketplace/db'
 import type { ApiEnv } from './env'
 import { createServer, resolveMountPaths, shutdown } from './index'
+import { makeTestEnv } from './test-env'
 
-const NO_CORS_ENV: ApiEnv = {
+const NO_CORS_ENV: ApiEnv = makeTestEnv({
   PORT: 0,
-  NODE_ENV: 'test',
   DATABASE_URL: undefined,
   CORS_ORIGINS: undefined,
   BETTER_AUTH_SECRET: undefined,
   BETTER_AUTH_URL: undefined,
-}
+})
 
 /** Boot nhanh trên port ephemeral; trả helpers cho từng test. */
 function boot(env: Partial<ApiEnv> = {}, db?: DatabaseHandle | undefined) {
@@ -41,7 +41,7 @@ function boot(env: Partial<ApiEnv> = {}, db?: DatabaseHandle | undefined) {
 }
 
 const boots: Array<{ close: () => Promise<void> }> = []
-function track(booted: { close: () => Promise<void> }) {
+function track<T extends { close: () => Promise<void> }>(booted: T): T {
   boots.push(booted)
   return booted
 }
