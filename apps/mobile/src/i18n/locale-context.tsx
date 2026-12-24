@@ -13,19 +13,24 @@ const LocaleContext = createContext<LocaleContextValue | null>(null)
 export function LocaleProvider({
   children,
   initialLocale = 'vi',
+  onChange,
 }: {
   children: ReactNode
   initialLocale?: Locale
+  onChange?: (next: Locale) => void
 }) {
   const [locale, setLocale] = useState<Locale>(initialLocale)
 
   const value = useMemo<LocaleContextValue>(
     () => ({
       locale,
-      setLocale,
+      setLocale: (next) => {
+        setLocale(next)
+        onChange?.(next)
+      },
       t: (key) => translate(locale, key),
     }),
-    [locale],
+    [locale, onChange],
   )
 
   return <LocaleContext.Provider value={value}>{children}</LocaleContext.Provider>

@@ -1,163 +1,118 @@
-import type { CatalogCategory, CatalogComponent } from '@marketplace/shared'
-import { useCallback, useMemo, useState } from 'react'
-import { PanResponder, SafeAreaView, StyleSheet, View } from 'react-native'
-import Animated, { FadeIn } from 'react-native-reanimated'
+/** The app frame: one header over the tabs and pages, then search and the popup. */
+import { StyleSheet, View } from 'react-native'
+import { useDerivedValue, useSharedValue } from 'react-native-reanimated'
 
-import { AccountScreen } from '../features/account/account-screen'
-import { CatalogScreen } from '../features/catalog/catalog-screen'
-import { ComponentSheet } from '../features/catalog/component-sheet'
-import { CommunityScreen } from '../features/community/community-screen'
-import { ExploreScreen } from '../features/explore/explore-screen'
-import { useLocale } from '../i18n/locale-context'
-import { resolveSwipeTabDelta } from '../motion/springs'
+import { AuthScreen } from '../features/auth/auth-screen'
+import { Bench } from '../features/catalog/bench/bench'
+import { CommunityProvider } from '../features/community/state/community-context'
+import { AppPage } from '../features/pages/app-page'
+import { SearchDialog } from '../features/search/search-dialog'
+import { CrashGuard } from '../features/status/crash-guard'
+import { NotFoundPage } from '../features/status/not-found-page'
 import { useTheme } from '../theme/theme-context'
 import { LAYOUT } from '../theme/tokens'
-import { FloatingTabBar, type MobileTabId, type TabDescriptor } from '../ui/floating-tab-bar'
-import { useMobileAppState } from './app-state'
+import { FloatingTabBar } from '../ui/floating-tab-bar'
+import { TopBar } from '../ui/header/top-bar'
+import { useAmbientLock } from './audio/ambient-context'
+import { BlurProvider, BlurStage } from './blur-behind'
+import { NavProvider } from './nav/nav-context'
+import { isAuthRoute } from './nav/routes'
+import { useNavState } from './nav/use-nav-state'
+import { MembershipProvider } from './session/membership-context'
+import { SessionProvider } from './session/session-context'
+import { SessionFeedback } from './session/session-feedback'
+import { TabStage } from './tab-stage'
+import { type CatalogState, useCatalogState } from './use-catalog-state'
 
-const TAB_ORDER: readonly MobileTabId[] = ['explore', 'catalog', 'community', 'account']
-
-interface MobileShellProps {
-  apiBaseUrl: string
+export function MobileShell({ apiBaseUrl }: { apiBaseUrl: string }) {
+  const catalog = useCatalogState(apiBaseUrl)
+  return (
+    <SessionProvider apiBaseUrl={apiBaseUrl} mode={catalog.demo ? 'demo' : 'live'}>
+      <MembershipProvider>
+        <CommunityProvider>
+          <BlurProvider>
+            <ShellFrame apiBaseUrl={apiBaseUrl} catalog={catalog} />
+          </BlurProvider>
+        </CommunityProvider>
+      </MembershipProvider>
+    </SessionProvider>
+  )
 }
 
-export function MobileShell({ apiBaseUrl }: MobileShellProps) {
+function ShellFrame({ apiBaseUrl, catalog }: { apiBaseUrl: string; catalog: CatalogState }) {
   const { palette } = useTheme()
-  const { t } = useLocale()
-  const state = useMobileAppState(apiBaseUrl)
+  const state = useNavState(catalog)
+  const { nav, tabs, bench, search } = state
+  const { route } = nav
+  useAmbientLock(bench?.item.slug ?? null)
 
-  const [activeTab, setActiveTab] = useState<MobileTabId>('explore')
-  const [selectedComponent, setSelectedComponent] = useState<CatalogComponent | null>(null)
+  /* a page scrolls on its own, so the tab under it keeps its place */
+  const pageScrollY = useSharedValue(0)
+  const paged = route !== null
+  const headerScrollY = useDerivedValue(() => (paged ? pageScrollY.value : tabs.scrollY.value))
 
-  const totalUnread = state.channels.reduce((sum, ch) => sum + ch.unreadCount, 0)
-
-  const tabs: TabDescriptor[] = useMemo(
-    () => [
-      { id: 'explore', label: t('tabExplore'), icon: 'explore' },
-      { id: 'catalog', label: t('tabCatalog'), icon: 'catalog' },
-      { id: 'community', label: t('tabCommunity'), icon: 'community', badgeCount: totalUnread },
-      { id: 'account', label: t('tabAccount'), icon: 'account' },
-    ],
-    [t, totalUnread],
-  )
-
-  const openCatalog = useCallback(
-    (category?: CatalogCategory) => {
-      if (category) {
-        state.setFilter({ ...state.filter, category })
-      }
-      setActiveTab('catalog')
-    },
-    [state],
-  )
-
-  const inspectBySlug = useCallback(
-    (slug: string) => {
-      const found = state.items.find((item) => item.slug === slug)
-      if (found) setSelectedComponent(found)
-    },
-    [state.items],
-  )
-
-  const swipeResponder = useMemo(
-    () =>
-      PanResponder.create({
-        onMoveShouldSetPanResponder: (_, gesture) =>
-          Math.abs(gesture.dx) > 26 && Math.abs(gesture.dx) > Math.abs(gesture.dy) * 1.8,
-        onPanResponderRelease: (_, gesture) => {
-          const delta = resolveSwipeTabDelta(gesture.dx, gesture.vx)
-          if (delta === 0) return
-          const currentIndex = TAB_ORDER.indexOf(activeTab)
-          const nextTab = TAB_ORDER[currentIndex + delta]
-          if (nextTab) setActiveTab(nextTab)
-        },
-      }),
-    [activeTab],
-  )
+  const home = () => {
+    state.closeBench()
+    state.closeSearch()
+    nav.goTab('explore')
+  }
 
   return (
-    <SafeAreaView style={[styles.safe, { backgroundColor: palette.background }]}>
-      <View {...swipeResponder.panHandlers} style={styles.frame}>
-        <Animated.View key={activeTab} entering={FadeIn.duration(180)} style={styles.stage}>
-          {activeTab === 'explore' ? (
-            <ExploreScreen
-              items={state.items}
-              sourceMode={state.sourceMode}
-              onOpenCatalog={openCatalog}
-              onOpenComponent={setSelectedComponent}
-            />
+    <NavProvider value={nav}>
+      <CrashGuard onHome={home}>
+        <View style={[styles.safe, { backgroundColor: palette.background }]}>
+          <BlurStage style={styles.frame}>
+            <View {...tabs.panHandlers} style={styles.stage}>
+              <TabStage scrollY={tabs.scrollY} catalog={catalog} community={state.community} />
+            </View>
+            {paged ? null : (
+              <FloatingTabBar tabs={tabs.tabs} activeTab={nav.tab} onSelect={nav.goTab} />
+            )}
+            {route && !isAuthRoute(route) && route.name !== 'not-found' ? (
+              <AppPage key={route.name} route={route} items={catalog.items} scrollY={pageScrollY} />
+            ) : null}
+            <TopBar scrollY={headerScrollY} />
+            <SessionFeedback />
+          </BlurStage>
+          {isAuthRoute(route) ? <AuthScreen route={route} /> : null}
+          {route?.name === 'not-found' ? (
+            <NotFoundPage path={route.path} items={catalog.items} />
           ) : null}
-
-          {activeTab === 'catalog' ? (
-            <CatalogScreen
-              items={state.items}
-              status={state.catalogStatus}
-              sourceMode={state.sourceMode}
-              filter={state.filter}
-              onChangeFilter={state.setFilter}
-              onRetry={() => {
-                void state.loadCatalog()
+          {bench ? (
+            <Bench
+              key={bench.item.slug}
+              target={bench}
+              saved={catalog.savedSlugs.includes(bench.item.slug)}
+              access={{
+                apiBaseUrl,
+                live: !catalog.demo,
+                onSignIn: () => nav.open({ name: 'login' }),
+                onOpenPricing: () => nav.open({ name: 'pricing' }),
               }}
-              onSelectComponent={setSelectedComponent}
+              onToggleSave={catalog.toggleSave}
+              onSelectTag={(tag) => nav.openCatalog({ tag })}
+              onOpenCommunity={(slug) => nav.openCommunity({ slug })}
+              onOpenSecurity={() => nav.open({ name: 'security' })}
+              onClosed={state.closeBench}
             />
           ) : null}
-
-          {activeTab === 'community' ? (
-            <CommunityScreen
-              threads={state.threads}
-              channels={state.channels}
-              messages={state.messages}
-              activeChannelId={state.activeChannelId}
-              communityMode={state.communityMode}
-              socketState={state.socketState}
-              onSelectChannel={state.selectChannel}
-              onOpenThreadDetail={state.openThreadDetail}
-              onUpvoteThread={state.upvoteThread}
-              onReplyThread={state.replyThread}
-              onCreateThread={state.createThread}
-              onSendMessage={state.sendMessage}
-              onReconnect={state.reconnectChat}
-              onInspectComponentSlug={inspectBySlug}
+          {search ? (
+            <SearchDialog
+              items={catalog.items}
+              status={catalog.status}
+              origin={search.origin}
+              onRetry={catalog.load}
+              onClosed={state.closeSearch}
             />
           ) : null}
-
-          {activeTab === 'account' ? (
-            <AccountScreen
-              apiBaseUrl={apiBaseUrl}
-              user={state.user}
-              isDemoSession={state.isDemoSession}
-              signingIn={state.signingIn}
-              authError={state.authError}
-              onSignIn={state.signIn}
-              onDemoSignIn={state.demoSignIn}
-              onSignOut={state.signOut}
-            />
-          ) : null}
-        </Animated.View>
-      </View>
-
-      <FloatingTabBar tabs={tabs} activeTab={activeTab} onSelect={setActiveTab} />
-
-      <ComponentSheet
-        item={selectedComponent}
-        onClose={() => setSelectedComponent(null)}
-        onOpenCommunity={() => setActiveTab('community')}
-      />
-    </SafeAreaView>
+        </View>
+      </CrashGuard>
+    </NavProvider>
   )
 }
 
 const styles = StyleSheet.create({
-  safe: {
-    flex: 1,
-    alignItems: 'center',
-  },
-  frame: {
-    flex: 1,
-    width: '100%',
-    maxWidth: LAYOUT.tabletMaxWidth,
-  },
-  stage: {
-    flex: 1,
-  },
+  safe: { flex: 1, alignItems: 'center' },
+  frame: { flex: 1, width: '100%', maxWidth: LAYOUT.tabletMaxWidth },
+  stage: { flex: 1 },
 })

@@ -11,10 +11,13 @@ export interface MobilePalette {
   surface: string
   surfaceElevated: string
   muted: string
+  mutedHover: string
   border: string
   foreground: string
   mutedForeground: string
   primary: string
+  primaryLight: string
+  primaryDark: string
   primaryForeground: string
   primarySoft: string
   accent: string
@@ -35,10 +38,13 @@ export const LIGHT_PALETTE: MobilePalette = {
   surface: '#FFFFFF',
   surfaceElevated: '#FFFFFF',
   muted: '#F4F4F5',
+  mutedHover: '#EBEBED',
   border: '#E4E4E7',
   foreground: '#18181B',
   mutedForeground: '#52525B',
   primary: '#7C3AED',
+  primaryLight: '#A78BFA',
+  primaryDark: '#5B21B6',
   primaryForeground: '#FFFFFF',
   primarySoft: '#F3EEFF',
   accent: '#047857',
@@ -59,10 +65,13 @@ export const DARK_PALETTE: MobilePalette = {
   surface: '#131316',
   surfaceElevated: '#1A1A1F',
   muted: '#1C1C21',
+  mutedHover: '#25252B',
   border: '#2A2A31',
   foreground: '#F4F4F5',
   mutedForeground: '#A1A1AA',
   primary: '#A78BFA',
+  primaryLight: '#C4B5FD',
+  primaryDark: '#7C3AED',
   primaryForeground: '#14082E',
   primarySoft: '#221A38',
   accent: '#34D399',

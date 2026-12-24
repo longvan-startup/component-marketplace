@@ -1,0 +1,574 @@
+{
+  "knobs": {
+    "glass-bubble": [
+      {
+        "key": "size",
+        "label": "Kích thước",
+        "type": "range",
+        "min": 100,
+        "max": 280,
+        "step": 1,
+        "default": 180
+      },
+      {
+        "key": "bend",
+        "label": "Độ khúc xạ",
+        "type": "range",
+        "min": 0,
+        "max": 100,
+        "step": 1,
+        "default": 60
+      },
+      {
+        "key": "corner",
+        "label": "Độ bo góc cảnh",
+        "type": "range",
+        "min": 0,
+        "max": 60,
+        "step": 1,
+        "default": 20
+      }
+    ],
+    "vinyl-sleeve": [
+      {
+        "key": "rpm",
+        "label": "Tốc độ đĩa (RPM)",
+        "type": "range",
+        "min": 24,
+        "max": 78,
+        "step": 1,
+        "default": 33
+      },
+      {
+        "key": "lift",
+        "label": "Độ nhô đĩa (px)",
+        "type": "range",
+        "min": 12,
+        "max": 38,
+        "step": 1,
+        "default": 24
+      }
+    ],
+    "vernier-ruler": [
+      {
+        "key": "friction",
+        "label": "Độ mượt quán tính",
+        "type": "range",
+        "min": 80,
+        "max": 96,
+        "step": 1,
+        "default": 90
+      },
+      {
+        "key": "magnify",
+        "label": "Độ phóng kim đo",
+        "type": "range",
+        "min": 6,
+        "max": 24,
+        "step": 1,
+        "default": 14
+      }
+    ],
+    "paper-fold": [
+      {
+        "key": "shade",
+        "label": "Độ sâu bóng gập",
+        "type": "range",
+        "min": 10,
+        "max": 60,
+        "step": 2,
+        "default": 34
+      },
+      {
+        "key": "stiffness",
+        "label": "Độ đàn hồi giấy",
+        "type": "range",
+        "min": 8,
+        "max": 30,
+        "step": 1,
+        "default": 16
+      }
+    ],
+    "command-vault": [
+      {
+        "key": "scramble",
+        "label": "Nhịp giải mã ký tự",
+        "type": "range",
+        "min": 4,
+        "max": 18,
+        "step": 1,
+        "default": 9
+      },
+      {
+        "key": "holdMs",
+        "label": "Thời gian giữ soi (ms)",
+        "type": "range",
+        "min": 200,
+        "max": 800,
+        "step": 50,
+        "default": 360
+      }
+    ],
+    "split-flap": [
+      {
+        "key": "flipMs",
+        "label": "Tốc độ lật lá (ms)",
+        "type": "range",
+        "min": 45,
+        "max": 140,
+        "step": 5,
+        "default": 75
+      },
+      {
+        "key": "cascade",
+        "label": "Độ trễ dây chuyền (ms)",
+        "type": "range",
+        "min": 10,
+        "max": 70,
+        "step": 5,
+        "default": 32
+      }
+    ],
+    "market-candle-chart": [
+      {
+        "key": "volatility",
+        "label": "Biên độ dao động",
+        "type": "range",
+        "min": 15,
+        "max": 90,
+        "step": 5,
+        "default": 50
+      },
+      {
+        "key": "candles",
+        "label": "Số lượng nến",
+        "type": "range",
+        "min": 24,
+        "max": 64,
+        "step": 2,
+        "default": 42
+      }
+    ],
+    "metallic-card": [
+      {
+        "key": "tilt",
+        "label": "Góc nghiêng 3D (°)",
+        "type": "range",
+        "min": 6,
+        "max": 26,
+        "step": 1,
+        "default": 15
+      },
+      {
+        "key": "sheen",
+        "label": "Độ bắt sáng kim loại",
+        "type": "range",
+        "min": 20,
+        "max": 100,
+        "step": 5,
+        "default": 78
+      }
+    ],
+    "sand-earth-globe": [
+      {
+        "key": "spinSpeed",
+        "label": "Tốc độ tự xoay",
+        "type": "range",
+        "min": 0,
+        "max": 60,
+        "step": 2,
+        "default": 18
+      },
+      {
+        "key": "grainSize",
+        "label": "Kích thước hạt cát",
+        "type": "range",
+        "min": 10,
+        "max": 30,
+        "step": 1,
+        "default": 18
+      }
+    ],
+    "glyph-morph-cube": [
+      {
+        "key": "morphRadius",
+        "label": "Bán kính biến hình (px)",
+        "type": "range",
+        "min": 40,
+        "max": 140,
+        "step": 4,
+        "default": 86
+      },
+      {
+        "key": "density",
+        "label": "Mật độ chấm ma trận",
+        "type": "range",
+        "min": 7,
+        "max": 15,
+        "step": 1,
+        "default": 11
+      }
+    ],
+    "still-pond-ripple": [
+      {
+        "key": "damping",
+        "label": "Độ dịu sóng nước",
+        "type": "range",
+        "min": 90,
+        "max": 99,
+        "step": 1,
+        "default": 97
+      },
+      {
+        "key": "refraction",
+        "label": "Độ khúc xạ đáy hồ",
+        "type": "range",
+        "min": 8,
+        "max": 32,
+        "step": 2,
+        "default": 18
+      }
+    ],
+    "fluid-ink-ribbon": [
+      {
+        "key": "flowSpeed",
+        "label": "Tốc độ dòng mực",
+        "type": "range",
+        "min": 10,
+        "max": 100,
+        "step": 2,
+        "default": 42
+      },
+      {
+        "key": "swirl",
+        "label": "Độ xoáy lụa mực",
+        "type": "range",
+        "min": 20,
+        "max": 100,
+        "step": 2,
+        "default": 62
+      }
+    ],
+    "mono-color-curtain": [
+      {
+        "key": "curtainPos",
+        "label": "Vị trí màn kéo (%)",
+        "type": "range",
+        "min": 10,
+        "max": 90,
+        "step": 2,
+        "default": 50
+      },
+      {
+        "key": "contrast",
+        "label": "Tương phản trắng đen",
+        "type": "range",
+        "min": 95,
+        "max": 145,
+        "step": 5,
+        "default": 116
+      }
+    ],
+    "kinetic-otp-vault": [
+      {
+        "key": "vaultSpeed",
+        "label": "Nhịp hiệu ứng mở khóa",
+        "type": "range",
+        "min": 60,
+        "max": 150,
+        "step": 10,
+        "default": 100
+      }
+    ],
+    "tactile-controls": [
+      {
+        "key": "switchBounce",
+        "label": "Độ nảy công tắc (%)",
+        "type": "range",
+        "min": 0,
+        "max": 30,
+        "step": 2,
+        "default": 16
+      }
+    ],
+    "sculpted-buttons": [
+      {
+        "key": "magnetic",
+        "label": "Lực hút từ tính (px)",
+        "type": "range",
+        "min": 4,
+        "max": 18,
+        "step": 1,
+        "default": 10
+      },
+      {
+        "key": "travel",
+        "label": "Độ lún phím CNC (px)",
+        "type": "range",
+        "min": 2,
+        "max": 6,
+        "step": 1,
+        "default": 4
+      }
+    ],
+    "rotary-knob": [
+      {
+        "key": "detents",
+        "label": "Số nấc chia vòng xoay",
+        "type": "range",
+        "min": 12,
+        "max": 36,
+        "step": 2,
+        "default": 24
+      },
+      {
+        "key": "knobSpring",
+        "label": "Độ nảy lò xo núm",
+        "type": "range",
+        "min": 8,
+        "max": 24,
+        "step": 1,
+        "default": 16
+      }
+    ],
+    "hold-to-confirm": [
+      {
+        "key": "holdDuration",
+        "label": "Thời gian giữ xác nhận (ms)",
+        "type": "range",
+        "min": 600,
+        "max": 2400,
+        "step": 100,
+        "default": 1200
+      }
+    ],
+    "live-order-book": [
+      {
+        "key": "tickMs",
+        "label": "Nhịp khớp lệnh (ms)",
+        "type": "range",
+        "min": 250,
+        "max": 1200,
+        "step": 50,
+        "default": 550
+      },
+      {
+        "key": "levels",
+        "label": "Số mức giá hiển thị",
+        "type": "range",
+        "min": 4,
+        "max": 8,
+        "step": 1,
+        "default": 6
+      }
+    ],
+    "spring-file-stack": [
+      {
+        "key": "stackSpread",
+        "label": "Độ xòe quạt thẻ",
+        "type": "range",
+        "min": 6,
+        "max": 22,
+        "step": 1,
+        "default": 13
+      },
+      {
+        "key": "stackLift",
+        "label": "Độ nâng tầng thẻ (px)",
+        "type": "range",
+        "min": 10,
+        "max": 30,
+        "step": 2,
+        "default": 20
+      }
+    ],
+    "image-accordion": [
+      {
+        "key": "open",
+        "label": "Độ mở",
+        "type": "range",
+        "min": 20,
+        "max": 80,
+        "step": 1,
+        "default": 50
+      },
+      {
+        "key": "reach",
+        "label": "Độ ảnh hưởng",
+        "type": "range",
+        "min": 0,
+        "max": 100,
+        "step": 1,
+        "default": 35
+      },
+      {
+        "key": "bounce",
+        "label": "Độ nảy",
+        "type": "range",
+        "min": 0,
+        "max": 20,
+        "step": 1,
+        "default": 10
+      },
+      {
+        "key": "gap",
+        "label": "Khoảng cách (px)",
+        "type": "range",
+        "min": 0,
+        "max": 20,
+        "step": 1,
+        "default": 8
+      }
+    ],
+    "stone-skip": [
+      {
+        "key": "power",
+        "label": "Lực ném",
+        "type": "range",
+        "min": 50,
+        "max": 160,
+        "step": 1,
+        "default": 100
+      },
+      {
+        "key": "skips",
+        "label": "Số lần nảy",
+        "type": "range",
+        "min": 0,
+        "max": 4,
+        "step": 1,
+        "default": 3
+      }
+    ],
+    "stacked-bars": [
+      {
+        "key": "bars",
+        "label": "Số cột",
+        "type": "range",
+        "min": 4,
+        "max": 12,
+        "step": 1,
+        "default": 12
+      },
+      {
+        "key": "gap",
+        "label": "Khoảng cách (px)",
+        "type": "range",
+        "min": 0,
+        "max": 16,
+        "step": 1,
+        "default": 6
+      }
+    ]
+  },
+  "text": {
+    "vi": {
+      "labels": {
+        "size": "Kích thước",
+        "bend": "Độ khúc xạ",
+        "corner": "Độ bo góc cảnh",
+        "open": "Độ mở",
+        "reach": "Độ ảnh hưởng",
+        "bounce": "Độ nảy",
+        "gap": "Khoảng cách (px)",
+        "power": "Lực ném",
+        "skips": "Số lần nảy",
+        "bars": "Số cột",
+        "rpm": "Tốc độ đĩa (RPM)",
+        "lift": "Độ nhô đĩa (px)",
+        "friction": "Độ mượt quán tính",
+        "magnify": "Độ phóng kim đo",
+        "shade": "Độ sâu bóng gập",
+        "stiffness": "Độ đàn hồi giấy",
+        "scramble": "Nhịp giải mã ký tự",
+        "holdMs": "Thời gian giữ soi (ms)",
+        "flipMs": "Tốc độ lật lá (ms)",
+        "cascade": "Độ trễ dây chuyền (ms)",
+        "volatility": "Biên độ biến động",
+        "candles": "Số cây nến",
+        "tilt": "Góc nghiêng 3D (°)",
+        "sheen": "Độ phản xạ kim loại (%)",
+        "spinSpeed": "Tốc độ tự xoay",
+        "grainSize": "Kích thước hạt cát",
+        "morphRadius": "Bán kính biến hình (px)",
+        "density": "Mật độ chấm ma trận",
+        "damping": "Độ dịu sóng nước",
+        "refraction": "Độ khúc xạ đáy hồ",
+        "flowSpeed": "Tốc độ dòng mực",
+        "swirl": "Độ xoáy lụa mực",
+        "curtainPos": "Vị trí màn kéo (%)",
+        "contrast": "Tương phản trắng đen",
+        "vaultSpeed": "Nhịp hiệu ứng mở khóa",
+        "holdConfirmMs": "Thời gian giữ chốt (ms)",
+        "magnetic": "Lực hút từ tính (px)",
+        "travel": "Độ lún phím CNC (px)",
+        "detents": "Số nấc chia vòng xoay",
+        "knobSpring": "Độ nảy lò xo núm",
+        "holdDuration": "Thời gian giữ xác nhận (ms)",
+        "switchBounce": "Độ nảy công tắc (%)",
+        "tickMs": "Nhịp khớp lệnh (ms)",
+        "levels": "Số mức giá hiển thị",
+        "stackSpread": "Độ xòe quạt thẻ",
+        "stackLift": "Độ nâng tầng thẻ (px)"
+      },
+      "options": {
+        "soft": "Mềm",
+        "strong": "Đậm"
+      }
+    },
+    "en": {
+      "labels": {
+        "size": "Size",
+        "bend": "Refraction",
+        "corner": "Scene corner radius",
+        "open": "Expand width",
+        "reach": "Neighbor reach",
+        "bounce": "Bounce",
+        "gap": "Gap (px)",
+        "power": "Throw power",
+        "skips": "Skip count",
+        "bars": "Columns",
+        "rpm": "Platter speed (RPM)",
+        "lift": "Sleeve lift (px)",
+        "friction": "Inertia glide",
+        "magnify": "Needle magnification",
+        "shade": "Crease shadow depth",
+        "stiffness": "Paper spring",
+        "scramble": "Cipher steps",
+        "holdMs": "Reveal hold time (ms)",
+        "flipMs": "Flap flip speed (ms)",
+        "cascade": "Column stagger (ms)",
+        "volatility": "Price volatility",
+        "candles": "Candle count",
+        "tilt": "Max 3D tilt (°)",
+        "sheen": "Metallic sheen (%)",
+        "spinSpeed": "Orbit speed",
+        "grainSize": "Sand grain size",
+        "morphRadius": "Morph radius (px)",
+        "density": "Matrix density",
+        "damping": "Wave damping",
+        "refraction": "Refraction strength",
+        "flowSpeed": "Fluid flow speed",
+        "swirl": "Ink swirl depth",
+        "curtainPos": "Divider position (%)",
+        "contrast": "B&W film contrast",
+        "vaultSpeed": "Unlock cadence",
+        "holdConfirmMs": "Hold lock time (ms)",
+        "magnetic": "Magnetic pull (px)",
+        "travel": "CNC press travel (px)",
+        "detents": "Mechanical detents",
+        "knobSpring": "Dial spring tension",
+        "holdDuration": "Hold confirm time (ms)",
+        "switchBounce": "Switch spring bounce (%)",
+        "tickMs": "Feed cadence (ms)",
+        "levels": "Depth levels per side",
+        "stackSpread": "Fan spread angle",
+        "stackLift": "Stack vertical lift (px)"
+      },
+      "options": {
+        "soft": "Soft",
+        "strong": "Strong"
+      }
+    }
+  }
+}

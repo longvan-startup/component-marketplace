@@ -1,0 +1,22 @@
+{
+  "series": [
+    { "label": "Direct", "color": "#a78bfa" },
+    { "label": "Search", "color": "#2dd4bf" },
+    { "label": "Referral", "color": "#fbbf24" }
+  ],
+  "data": [
+    { "label": "Jan", "values": [1240, 980, 420] },
+    { "label": "Feb", "values": [1310, 1120, 460] },
+    { "label": "Mar", "values": [1180, 1290, 510] },
+    { "label": "Apr", "values": [1420, 1360, 480] },
+    { "label": "May", "values": [1530, 1580, 620] },
+    { "label": "Jun", "values": [1490, 1710, 590] },
+    { "label": "Jul", "values": [1610, 1650, 700] },
+    { "label": "Aug", "values": [1720, 1830, 680] },
+    { "label": "Sep", "values": [1680, 2010, 760] },
+    { "label": "Oct", "values": [1840, 2140, 810] },
+    { "label": "Nov", "values": [1960, 2080, 870] },
+    { "label": "Dec", "values": [2120, 2290, 940] }
+  ],
+  "ceiling": 6000
+}

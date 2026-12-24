@@ -5,15 +5,14 @@ import {
   type PressableProps,
   type StyleProp,
   StyleSheet,
-  Text,
   View,
   type ViewStyle,
 } from 'react-native'
 import Animated, { useAnimatedStyle, useSharedValue, withSpring } from 'react-native-reanimated'
-
 import { TACTILE_SPRING } from '../motion/springs'
 import { useTheme } from '../theme/theme-context'
 import { LAYOUT, RADII, SPACING } from '../theme/tokens'
+import { Text } from './typography/text'
 
 const AnimatedPressable = Animated.createAnimatedComponent(Pressable)
 
@@ -39,6 +38,8 @@ export function ScalePressable({
 
   return (
     <AnimatedPressable
+      /* fades the box and its text as one, like CSS opacity */
+      needsOffscreenAlphaCompositing={Boolean(rest.disabled)}
       {...rest}
       onPressIn={(event) => {
         scale.value = withSpring(scaleTo, TACTILE_SPRING)
@@ -150,6 +151,7 @@ const styles = StyleSheet.create({
   },
   badgeText: {
     fontSize: 11,
+    lineHeight: 16.5,
     fontWeight: '700',
     letterSpacing: 0.2,
   },
@@ -168,6 +170,7 @@ const styles = StyleSheet.create({
   },
   noticeTitle: {
     fontSize: 15,
+    lineHeight: 22.5,
     fontWeight: '700',
     textAlign: 'center',
   },
@@ -186,6 +189,7 @@ const styles = StyleSheet.create({
   },
   noticeButtonText: {
     fontSize: 13,
+    lineHeight: 19.5,
     fontWeight: '700',
   },
 })

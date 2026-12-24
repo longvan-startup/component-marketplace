@@ -1,11 +1,11 @@
 import { useEffect, useState } from 'react'
-import { Platform, Pressable, StyleSheet, Text, Vibration, View } from 'react-native'
+import { Platform, Pressable, StyleSheet, Vibration, View } from 'react-native'
 import Animated, { useAnimatedStyle, useSharedValue, withSpring } from 'react-native-reanimated'
-
 import { TAB_SPRING } from '../motion/springs'
 import { useTheme } from '../theme/theme-context'
 import { LAYOUT, RADII, SPACING } from '../theme/tokens'
 import { type IconName, LuvaIcon } from './icons'
+import { Text } from './typography/text'
 
 export type MobileTabId = 'explore' | 'catalog' | 'community' | 'account'
 
@@ -13,7 +13,6 @@ export interface TabDescriptor {
   id: MobileTabId
   label: string
   icon: IconName
-  badgeCount?: number
 }
 
 interface FloatingTabBarProps {
@@ -87,17 +86,7 @@ export function FloatingTabBar({ tabs, activeTab, onSelect }: FloatingTabBarProp
               accessibilityLabel={tab.label}
               style={styles.tabButton}
             >
-              <View style={styles.iconWrap}>
-                <LuvaIcon name={tab.icon} color={tint} size={20} />
-                {tab.badgeCount && tab.badgeCount > 0 ? (
-                  <View
-                    style={[
-                      styles.unreadDot,
-                      { backgroundColor: palette.accent, borderColor: palette.surface },
-                    ]}
-                  />
-                ) : null}
-              </View>
+              <LuvaIcon name={tab.icon} color={tint} size={20} />
               <Text
                 numberOfLines={1}
                 style={[styles.tabLabel, { color: tint, fontWeight: isActive ? '700' : '500' }]}
@@ -150,19 +139,8 @@ const styles = StyleSheet.create({
     justifyContent: 'center',
     gap: 3,
   },
-  iconWrap: {
-    position: 'relative',
-  },
-  unreadDot: {
-    position: 'absolute',
-    top: -2,
-    right: -4,
-    width: 8,
-    height: 8,
-    borderRadius: 4,
-    borderWidth: 1.5,
-  },
   tabLabel: {
     fontSize: 11,
+    lineHeight: 16.5,
   },
 })

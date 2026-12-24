@@ -1,175 +1,97 @@
-import { useEffect, useState } from 'react'
-import { Pressable, ScrollView, StyleSheet, Text, View } from 'react-native'
-import Animated, { useAnimatedStyle, useSharedValue, withSpring } from 'react-native-reanimated'
+/** The community tab: the web's hub, with its drawer and member list as side sheets. */
+import type { CatalogComponent } from '@marketplace/shared'
+import { useEffect, useRef } from 'react'
+import { BackHandler, ScrollView, StyleSheet, View } from 'react-native'
 
-import type { ChatSocketState } from '../../data/chat-realtime'
-import type {
-  ForumCategorySlug,
-  MobileChatChannel,
-  MobileChatMessage,
-  MobileThread,
-} from '../../data/community-fixtures'
-import { useLocale } from '../../i18n/locale-context'
-import { TAB_SPRING } from '../../motion/springs'
+import { useNav } from '../../shell/nav/nav-context'
+import { alpha } from '../../theme/scale'
 import { useTheme } from '../../theme/theme-context'
-import { LAYOUT, RADII, SPACING } from '../../theme/tokens'
-import { ChatView } from './chat-view'
-import { CommunityHeader } from './community-header'
-import { ForumList } from './forum-list'
-import { NewThreadSheet } from './new-thread-sheet'
-import { ThreadSheet } from './thread-sheet'
+import { LAYOUT } from '../../theme/tokens'
+import { useKeyboardHeight } from '../../ui/use-keyboard-height'
+import { type ScrollRef, useRevealInput } from '../../ui/use-reveal-input'
+import { ChatPane } from './chat/chat-pane'
+import { ForumPane } from './forum/forum-pane'
+import { ExplorePane } from './groups/explore-pane'
+import { GuidePane } from './groups/guide-pane'
+import { Topbar } from './hub/topbar'
+import { MemberSheet } from './nav/member-sheet'
+import { NavDrawer } from './nav/nav-drawer'
+import { type HubStart, useHub } from './state/use-hub'
+import { ThreadView } from './thread/thread-view'
 
-interface CommunityScreenProps {
-  threads: readonly MobileThread[]
-  channels: readonly MobileChatChannel[]
-  messages: readonly MobileChatMessage[]
-  activeChannelId: string
-  communityMode: 'live' | 'demo'
-  socketState: ChatSocketState
-  onSelectChannel: (channelId: string) => void
-  onOpenThreadDetail: (threadId: string) => void
-  onUpvoteThread: (threadId: string) => void
-  onReplyThread: (threadId: string, body: string) => void
-  onCreateThread: (input: { title: string; body: string; categorySlug: ForumCategorySlug }) => void
-  onSendMessage: (channelId: string, body: string) => void
-  onReconnect: () => void
-  onInspectComponentSlug: (slug: string) => void
-}
-
-export function CommunityScreen(props: CommunityScreenProps) {
+export function CommunityScreen({
+  items,
+  topInset,
+  start,
+}: {
+  items: readonly CatalogComponent[]
+  topInset: number
+  start: HubStart
+}) {
   const { palette } = useTheme()
-  const { t } = useLocale()
-  const [mode, setMode] = useState<'forum' | 'chat'>('forum')
-  const [category, setCategory] = useState<ForumCategorySlug | 'all'>('all')
-  const [openThreadId, setOpenThreadId] = useState<string | null>(null)
-  const [composerOpen, setComposerOpen] = useState(false)
-  const [segWidth, setSegWidth] = useState(0)
-
-  const sliderX = useSharedValue(0)
-  const slotWidth = segWidth > 0 ? (segWidth - 8) / 2 : 0
+  const nav = useNav()
+  const hub = useHub(items, start)
+  const keyboard = useKeyboardHeight()
+  const scroll = useRef<ScrollRef>(null)
+  useRevealInput(scroll, keyboard)
+  const { threadId, setThreadId } = hub
 
   useEffect(() => {
-    if (slotWidth <= 0) return
-    sliderX.value = withSpring(mode === 'forum' ? 0 : slotWidth, TAB_SPRING)
-  }, [mode, sliderX, slotWidth])
+    if (!threadId) return
+    const subscription = BackHandler.addEventListener('hardwareBackPress', () => {
+      setThreadId(null)
+      return true
+    })
+    return () => subscription.remove()
+  }, [threadId, setThreadId])
 
-  const sliderStyle = useAnimatedStyle(() => ({
-    transform: [{ translateX: sliderX.value }],
-  }))
-
-  const activeThread = props.threads.find((item) => item.id === openThreadId) ?? null
-
+  const closeSheet = () => hub.setSheet(null)
   return (
-    <ScrollView
-      showsVerticalScrollIndicator={false}
-      keyboardShouldPersistTaps="handled"
-      contentContainerStyle={styles.scrollContent}
-    >
-      <CommunityHeader
-        mode={mode}
-        communityMode={props.communityMode}
-        socketState={props.socketState}
-        onNewThread={() => setComposerOpen(true)}
-        onReconnect={props.onReconnect}
-      />
-
-      <View
-        onLayout={(event) => setSegWidth(event.nativeEvent.layout.width)}
-        style={[styles.segmented, { backgroundColor: palette.muted, borderColor: palette.border }]}
-      >
-        {slotWidth > 0 ? (
-          <Animated.View
-            pointerEvents="none"
-            style={[
-              styles.slider,
-              { width: slotWidth, backgroundColor: palette.surface },
-              sliderStyle,
-            ]}
-          />
+    <View style={[styles.stage, { paddingTop: topInset }]}>
+      <View style={[styles.hub, { borderTopColor: alpha(palette.border, 0.8) }]}>
+        <Topbar hub={hub} />
+        {hub.pane === 'explore' ? <ExplorePane items={items} onOpen={hub.openGroup} /> : null}
+        {hub.pane === 'guide' && hub.group ? (
+          <GuidePane item={hub.group} onOpenChannel={hub.openChannel} />
         ) : null}
-        {(['forum', 'chat'] as const).map((entry) => {
-          const active = mode === entry
-          return (
-            <Pressable
-              key={entry}
-              onPress={() => setMode(entry)}
-              accessibilityRole="tab"
-              accessibilityState={{ selected: active }}
-              style={styles.segButton}
-            >
-              <Text
-                style={[
-                  styles.segText,
-                  { color: active ? palette.foreground : palette.mutedForeground },
-                ]}
-              >
-                {entry === 'forum' ? t('communityForum') : t('communityChat')}
-              </Text>
-            </Pressable>
-          )
-        })}
+        {hub.pane === 'chat' ? <ChatPane hub={hub} /> : null}
+        {hub.pane === 'forum' && !threadId ? <ForumPane hub={hub} /> : null}
+        {hub.pane === 'forum' && threadId ? (
+          <ScrollView
+            ref={scroll}
+            keyboardShouldPersistTaps="handled"
+            showsVerticalScrollIndicator={false}
+            contentContainerStyle={[
+              styles.thread,
+              { paddingBottom: Math.max(LAYOUT.tabBarClearance, keyboard + 16) },
+            ]}
+          >
+            <ThreadView
+              threadId={threadId}
+              onOpenGroup={hub.openGroup}
+              onBack={() => setThreadId(null)}
+            />
+          </ScrollView>
+        ) : null}
       </View>
-
-      {mode === 'forum' ? (
-        <ForumList
-          threads={props.threads}
-          category={category}
-          onSelectCategory={setCategory}
-          onUpvote={props.onUpvoteThread}
-          onOpenThread={(thread) => {
-            setOpenThreadId(thread.id)
-            props.onOpenThreadDetail(thread.id)
+      {hub.sheet === 'nav' ? <NavDrawer items={items} hub={hub} /> : null}
+      {hub.sheet === 'info' && hub.hasMembers ? (
+        <MemberSheet
+          messages={hub.messages}
+          threads={hub.feed.threads}
+          onClose={closeSheet}
+          onOpenComponent={(slug) => {
+            closeSheet()
+            nav.openComponent(slug)
           }}
-          onOpenNewThread={() => setComposerOpen(true)}
-          onInspectComponentSlug={props.onInspectComponentSlug}
         />
-      ) : (
-        <ChatView
-          channels={props.channels}
-          activeChannelId={props.activeChannelId}
-          messages={props.messages}
-          onSelectChannel={props.onSelectChannel}
-          onSendMessage={props.onSendMessage}
-          onInspectComponentSlug={props.onInspectComponentSlug}
-        />
-      )}
-
-      <ThreadSheet
-        thread={activeThread}
-        onClose={() => setOpenThreadId(null)}
-        onUpvote={props.onUpvoteThread}
-        onReply={props.onReplyThread}
-      />
-      <NewThreadSheet
-        visible={composerOpen}
-        onClose={() => setComposerOpen(false)}
-        onPublish={props.onCreateThread}
-      />
-    </ScrollView>
+      ) : null}
+    </View>
   )
 }
 
 const styles = StyleSheet.create({
-  scrollContent: {
-    paddingHorizontal: SPACING.lg,
-    paddingTop: SPACING.lg,
-    paddingBottom: LAYOUT.tabBarClearance,
-    gap: SPACING.md,
-  },
-  segmented: {
-    height: LAYOUT.minTapTarget + 4,
-    borderRadius: RADII.control,
-    borderWidth: 1,
-    padding: 4,
-    flexDirection: 'row',
-    alignItems: 'center',
-  },
-  slider: { position: 'absolute', left: 4, top: 4, bottom: 4, borderRadius: RADII.control - 3 },
-  segButton: {
-    flex: 1,
-    minHeight: LAYOUT.minTapTarget,
-    alignItems: 'center',
-    justifyContent: 'center',
-  },
-  segText: { fontSize: 13, fontWeight: '700' },
+  stage: { flex: 1 },
+  hub: { flex: 1, borderTopWidth: 1 },
+  thread: { padding: 16 },
 })

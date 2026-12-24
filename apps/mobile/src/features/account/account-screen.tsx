@@ -1,72 +1,41 @@
-import type { AuthUser } from '@marketplace/shared'
-import { ScrollView, StyleSheet, Text, View } from 'react-native'
+/** The account tab: the web's /account page. */
+import { StyleSheet, View } from 'react-native'
+import Animated, { type SharedValue } from 'react-native-reanimated'
+import { useSafeAreaFrame } from 'react-native-safe-area-context'
 
-import { useLocale } from '../../i18n/locale-context'
-import { useTheme } from '../../theme/theme-context'
-import { LAYOUT, SPACING } from '../../theme/tokens'
-import { AuthCard } from './auth-card'
-import { PreferencesCard } from './preferences-card'
+import { ScrollProvider } from '../../effects/in-view'
+import { useTabScroll } from '../../shell/nav/use-tab-scroll'
+import { Footer } from '../../ui/footer/footer'
+import { useKeyboardHeight } from '../../ui/use-keyboard-height'
+import { useRevealInput } from '../../ui/use-reveal-input'
+import { ProfileView } from './profile/profile-view'
 
-interface AccountScreenProps {
-  apiBaseUrl: string
-  user: AuthUser | null
-  isDemoSession: boolean
-  signingIn: boolean
-  authError: string | null
-  onSignIn: (email: string, password: string) => Promise<void>
-  onDemoSignIn: () => void
-  onSignOut: () => Promise<void>
-}
-
-export function AccountScreen(props: AccountScreenProps) {
-  const { palette } = useTheme()
-  const { t } = useLocale()
-
+export function AccountScreen({
+  scrollY,
+  topInset,
+}: {
+  scrollY: SharedValue<number>
+  topInset: number
+}) {
+  const { height } = useSafeAreaFrame()
+  const keyboard = useKeyboardHeight()
+  const scroll = useTabScroll(scrollY)
+  useRevealInput(scroll.ref, keyboard)
   return (
-    <ScrollView
-      showsVerticalScrollIndicator={false}
-      keyboardShouldPersistTaps="handled"
-      contentContainerStyle={styles.scrollContent}
-    >
-      <View style={styles.header}>
-        <Text style={[styles.title, { color: palette.foreground }]}>{t('accountTitle')}</Text>
-        <Text style={[styles.subtitle, { color: palette.mutedForeground }]}>
-          {t('accountSubtitle')}
-        </Text>
-      </View>
-
-      <AuthCard
-        user={props.user}
-        isDemoSession={props.isDemoSession}
-        signingIn={props.signingIn}
-        authError={props.authError}
-        onSignIn={props.onSignIn}
-        onDemoSignIn={props.onDemoSignIn}
-        onSignOut={props.onSignOut}
-      />
-
-      <PreferencesCard apiBaseUrl={props.apiBaseUrl} />
-    </ScrollView>
+    <ScrollProvider value={scrollY}>
+      <Animated.ScrollView
+        {...scroll}
+        keyboardShouldPersistTaps="handled"
+        showsVerticalScrollIndicator={false}
+        contentContainerStyle={{ paddingTop: topInset, paddingBottom: keyboard }}
+      >
+        <View style={[styles.page, { minHeight: height - topInset }]}>
+          <ProfileView />
+        </View>
+        <Footer />
+      </Animated.ScrollView>
+    </ScrollProvider>
   )
 }
 
-const styles = StyleSheet.create({
-  scrollContent: {
-    paddingHorizontal: SPACING.lg,
-    paddingTop: SPACING.lg,
-    paddingBottom: LAYOUT.tabBarClearance,
-    gap: SPACING.md,
-  },
-  header: {
-    gap: 4,
-  },
-  title: {
-    fontSize: 24,
-    fontWeight: '800',
-    letterSpacing: -0.4,
-  },
-  subtitle: {
-    fontSize: 12,
-    lineHeight: 18,
-  },
-})
+const styles = StyleSheet.create({ page: { paddingHorizontal: 16, paddingVertical: 32 } })

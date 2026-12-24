@@ -18,9 +18,17 @@ interface ThemeContextValue {
 
 const ThemeContext = createContext<ThemeContextValue | null>(null)
 
-export function ThemeProvider({ children }: { children: ReactNode }) {
+export function ThemeProvider({
+  children,
+  initialPreference = 'system',
+  onChange,
+}: {
+  children: ReactNode
+  initialPreference?: ThemePreference
+  onChange?: (next: ThemePreference) => void
+}) {
   const systemScheme = useColorScheme()
-  const [preference, setPreference] = useState<ThemePreference>('system')
+  const [preference, setPreference] = useState<ThemePreference>(initialPreference)
 
   const value = useMemo<ThemeContextValue>(() => {
     const resolved = resolveTheme(preference, systemScheme)
@@ -28,9 +36,12 @@ export function ThemeProvider({ children }: { children: ReactNode }) {
       preference,
       resolved,
       palette: getPalette(resolved),
-      setPreference,
+      setPreference: (next) => {
+        setPreference(next)
+        onChange?.(next)
+      },
     }
-  }, [preference, systemScheme])
+  }, [preference, systemScheme, onChange])
 
   return <ThemeContext.Provider value={value}>{children}</ThemeContext.Provider>
 }
