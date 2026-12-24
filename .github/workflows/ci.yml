@@ -78,6 +78,13 @@ jobs:
       - name: Dependency advisory policy
         run: bun run audit:policy
 
+      - name: Dead code check (knip, report-only)
+        continue-on-error: true
+        run: bun run knip
+
+      - name: Duplication check (jscpd)
+        run: bun run duplication
+
       - name: Lint (Biome)
         run: bun run lint
 
