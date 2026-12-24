@@ -28,6 +28,8 @@ import { fileURLToPath } from 'node:url'
 import { createDbHandle, type DatabaseHandle, EXPECTED_MIGRATION_WHENS } from '@marketplace/db'
 import {
   adminComponentDetailResponseSchema,
+  adminInstallStatsQuerySchema,
+  adminInstallStatsResponseSchema,
   adminStatsResponseSchema,
   adminUsersListResponseSchema,
   checkoutRequestSchema,
@@ -42,6 +44,7 @@ import { fromNodeHeaders, toNodeHandler } from 'better-auth/node'
 import { sql } from 'drizzle-orm'
 import express from 'express'
 import { z } from 'zod'
+import { getAdminInstallStats } from './admin/install-stats'
 import { getAdminStats, listAdminUsers } from './admin/queries'
 import { configuredSocialProviderIds, createAuth } from './auth/config'
 import {
@@ -451,7 +454,7 @@ export function createServer(options: ServerOptions = {}) {
         checksums: verified.checksums,
       },
     })
-    await incrementComponentInstallCount(requireDb(), row.id)
+    await incrementComponentInstallCount(requireDb(), row.id, 'registry')
     res.status(200).json(response)
   })
 
@@ -511,7 +514,7 @@ export function createServer(options: ServerOptions = {}) {
     const requestedVersion = parseRegistryVersionQuery(req.query)
     const { row, targetVersion, verified, dependencies, registryDependencies } =
       await resolveVerifiedRelease(req, slug, requestedVersion)
-    await incrementComponentInstallCount(requireDb(), row.id)
+    await incrementComponentInstallCount(requireDb(), row.id, 'shadcn')
     res.status(200).json(
       toShadcnRegistryItem({
         slug: row.slug,
@@ -569,6 +572,16 @@ export function createServer(options: ServerOptions = {}) {
   apiRouter.get('/admin/stats', ...adminGuard, async (_req, res) => {
     const stats = await getAdminStats(requireDb(), new Date())
     res.status(200).json(adminStatsResponseSchema.parse(stats))
+  })
+
+  // GET /admin/stats/installs — lượt cài theo giờ (today/yesterday) hoặc theo ngày (7d/30d) UTC.
+  apiRouter.get('/admin/stats/installs', ...adminGuard, async (req, res) => {
+    const parsed = adminInstallStatsQuerySchema.safeParse(req.query)
+    if (!parsed.success) {
+      throw new ApiHttpError(422, 'VALIDATION_QUERY', 'Invalid query parameters')
+    }
+    const stats = await getAdminInstallStats(requireDb(), parsed.data.range, new Date())
+    res.status(200).json(adminInstallStatsResponseSchema.parse(stats))
   })
 
   // GET /admin/users — danh sách người dùng có phân trang, tìm theo email/tên, role, plan.

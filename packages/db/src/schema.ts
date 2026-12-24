@@ -26,6 +26,7 @@ import {
 export const userRole = pgEnum('user_role', ['user', 'seller', 'admin'])
 export const catalogCategory = pgEnum('catalog_category', ['animation', 'react-component', 'tool'])
 export const componentAccessTier = pgEnum('component_access_tier', ['free', 'pro'])
+export const componentInstallSource = pgEnum('component_install_source', ['registry', 'shadcn'])
 
 export const membershipPlan = pgEnum('membership_plan', ['pro'])
 export const membershipBillingInterval = pgEnum('membership_billing_interval', ['month', 'year'])
@@ -230,6 +231,24 @@ export const componentReleaseFiles = pgTable(
       'component_release_files_checksum_sha256_check',
       sql`${table.checksumSha256} ~ '^[0-9a-f]{64}$'`,
     ),
+  ],
+)
+
+export const componentInstallHourly = pgTable(
+  'component_install_hourly',
+  {
+    componentId: uuid('component_id')
+      .notNull()
+      .references(() => components.id, { onDelete: 'cascade' }),
+    // Always truncated to the start of the UTC hour.
+    bucketHour: timestamp('bucket_hour', { withTimezone: true }).notNull(),
+    source: componentInstallSource('source').notNull().default('shadcn'),
+    count: integer('count').notNull().default(1),
+  },
+  (table) => [
+    primaryKey({ columns: [table.componentId, table.bucketHour, table.source] }),
+    index('component_install_hourly_bucket_idx').on(table.bucketHour),
+    check('component_install_hourly_count_check', sql`${table.count} >= 1`),
   ],
 )
 
@@ -517,6 +536,8 @@ export type ComponentRelease = typeof componentReleases.$inferSelect
 export type NewComponentRelease = typeof componentReleases.$inferInsert
 export type ComponentReleaseFile = typeof componentReleaseFiles.$inferSelect
 export type NewComponentReleaseFile = typeof componentReleaseFiles.$inferInsert
+export type ComponentInstallHourly = typeof componentInstallHourly.$inferSelect
+export type NewComponentInstallHourly = typeof componentInstallHourly.$inferInsert
 export type Subscription = typeof subscriptions.$inferSelect
 export type NewSubscription = typeof subscriptions.$inferInsert
 export type PersonalAccessToken = typeof personalAccessTokens.$inferSelect
