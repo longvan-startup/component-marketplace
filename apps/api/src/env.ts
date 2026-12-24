@@ -83,6 +83,14 @@ const envConfigSchema = z
         (url) => url === undefined || /^postgres(ql)?:\/\//.test(url),
         'DATABASE_URL must be a postgres:// URL',
       ),
+    REDIS_URL: z
+      .string()
+      .optional()
+      .transform((raw) => (raw && raw.trim() !== '' ? raw.trim() : undefined))
+      .refine(
+        (url) => url === undefined || /^rediss?:\/\//.test(url),
+        'REDIS_URL must be a redis:// or rediss:// URL',
+      ),
     /** CSV list of exact-match origins, e.g. `CORS_ORIGINS=http://localhost:3000`. */
     CORS_ORIGINS: z
       .string()
