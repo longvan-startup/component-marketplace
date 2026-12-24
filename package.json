@@ -27,6 +27,8 @@
     "lint:fix": "biome check --write .",
     "boundary": "bun scripts/check-boundaries.mjs",
     "audit:policy": "bun scripts/audit-policy.ts",
+    "knip": "knip",
+    "duplication": "jscpd",
     "test:verification": "bun test packages/db/migration-journal.test.ts scripts/check-boundaries.test.ts scripts/verify-repo-rules.test.ts scripts/audit-policy.test.ts",
     "verify:rules": "bun scripts/verify-repo-rules.ts && bun run test:verification",
     "verify": "bash scripts/verify.sh",
@@ -50,6 +52,8 @@
     "@commitlint/config-conventional": "^21.3.0",
     "@marketplace/db": "workspace:*",
     "@marketplace/registry": "workspace:*",
+    "jscpd": "^5.4.4",
+    "knip": "^6.58.0",
     "lefthook": "^2.3.3",
     "typescript": "^7.0.2"
   }

@@ -1,0 +1,33 @@
+{
+  "$schema": "https://unpkg.com/knip@5/overview/configuration-schema.json",
+  "ignore": ["apps/api/registry/**", "packages/registry/**"],
+  "workspaces": {
+    ".": {
+      "entry": ["scripts/*.ts", "scripts/*.mjs"],
+      "project": ["scripts/**/*.{ts,mjs}"]
+    },
+    "apps/api": {
+      "entry": ["src/index.ts", "src/**/*.test.ts", "scripts/*.mjs"],
+      "project": ["src/**/*.ts", "scripts/**/*.mjs"]
+    },
+    "apps/web": {
+      "next": true,
+      "project": [
+        "app/**/*.{ts,tsx}",
+        "components/**/*.{ts,tsx}",
+        "features/**/*.{ts,tsx}",
+        "lib/**/*.{ts,tsx}"
+      ]
+    },
+    "apps/mobile": {
+      "entry": ["app/**/*.{ts,tsx}", "src/**/*.{ts,tsx}"],
+      "project": ["app/**/*.{ts,tsx}", "src/**/*.{ts,tsx}"]
+    },
+    "packages/shared": {
+      "project": ["src/**/*.ts"]
+    },
+    "packages/db": {
+      "project": ["src/**/*.ts"]
+    }
+  }
+}
