@@ -26,16 +26,21 @@ export function CategoryCard({
     >
       <Card className="flex h-full flex-col gap-4 p-3 shadow-lg transition-colors group-hover:border-primary/60">
         <div
+          data-deck-stage=""
           aria-hidden="true"
           className="relative flex h-44 items-center justify-center overflow-hidden rounded-xl bg-primary/8 bg-[radial-gradient(color-mix(in_srgb,var(--color-primary)_22%,transparent)_1px,transparent_1px)] bg-size-[16px_16px]"
         >
-          <CategoryArt category={category} />
+          <div data-deck-art={category === 'animation' ? '' : 'narrow'}>
+            <CategoryArt category={category} />
+          </div>
           <span className="absolute right-3 top-2 font-mono text-xs font-medium text-primary">
             {String(index + 1).padStart(2, '0')}
           </span>
         </div>
         <div className="flex flex-col items-end gap-2 px-3 pb-2 text-right">
-          <span className="text-xl font-semibold tracking-tight">{name}</span>
+          <span data-deck-title="" className="text-xl font-semibold tracking-tight">
+            {name}
+          </span>
           <span className="inline-flex h-7 items-center whitespace-nowrap rounded-badge bg-primary/12 px-3 text-xs font-medium text-primary">
             {count}
           </span>

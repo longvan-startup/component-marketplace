@@ -129,7 +129,10 @@ export function useWhyMotion(listRef: RefObject<HTMLOListElement | null>) {
     const onScreen = new IntersectionObserver(
       ([entry]) => {
         if (!entry) return
-        if (!shown && entry.intersectionRatio >= 0.3) {
+        /* on phones the list is taller than the screen, so 30% of the screen is enough */
+        const screen = entry.rootBounds?.height ?? window.innerHeight
+        const needed = 0.3 * Math.min(entry.boundingClientRect.height, screen)
+        if (!shown && entry.intersectionRect.height >= needed) {
           shown = true
           reveal()
         } else if (shown && entry.intersectionRatio === 0) {
@@ -137,7 +140,7 @@ export function useWhyMotion(listRef: RefObject<HTMLOListElement | null>) {
           hide()
         }
       },
-      { threshold: [0, 0.3] },
+      { threshold: [0, 0.05, 0.1, 0.15, 0.2, 0.25, 0.3] },
     )
     onScreen.observe(list)
 

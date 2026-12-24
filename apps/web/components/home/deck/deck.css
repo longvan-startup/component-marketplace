@@ -1,0 +1,65 @@
+/* Phones only: a card fills the screen below its stop, so just one shows at first,
+   and the next one comes up from the bottom edge and slides over it.
+   use-card-deck.ts watches the same condition. Without script, with reduced
+   motion or on a very short screen the cards stay a plain column. */
+@media (max-width: 767px) and (min-height: 560px) and (prefers-reduced-motion: no-preference) and (
+    scripting: enabled
+  ) {
+  .card-deck-list {
+    --deck-stop: max(5.25rem, 14svh);
+    --deck-end: 1.25rem;
+    --deck-zoom: 1.15;
+    grid-auto-rows: 1fr;
+    /* up to the bottom edge even when the browser hides its address bar */
+    row-gap: calc(100lvh - 100svh + var(--deck-end));
+  }
+
+  .card-deck-list > li {
+    position: sticky;
+    top: var(--deck-stop);
+    min-height: calc(100svh - var(--deck-stop) - var(--deck-end));
+    /* Safari sorts neighbours by depth: in a layer of its own, a leaning card
+       stays behind the next one */
+    will-change: transform;
+  }
+
+  .card-deck-list [data-deck-card] {
+    transform-origin: 50% 0;
+    will-change: transform;
+  }
+
+  .card-deck-list [data-deck-stage] {
+    flex: 1;
+  }
+
+  .card-deck-list [data-deck-art] {
+    scale: var(--deck-zoom);
+  }
+
+  /* the narrower drawings have room to grow more */
+  .card-deck-list [data-deck-art="narrow"] {
+    scale: calc(var(--deck-zoom) * 1.2);
+  }
+
+  .card-deck-list [data-deck-title] {
+    font-size: 1.75rem;
+    line-height: 2.25rem;
+  }
+
+  .card-deck-list [data-deck-text] {
+    font-size: 1rem;
+    line-height: 1.75rem;
+  }
+}
+
+@media (min-width: 360px) {
+  .card-deck-list {
+    --deck-zoom: 1.35;
+  }
+}
+
+@media (min-width: 390px) {
+  .card-deck-list {
+    --deck-zoom: 1.5;
+  }
+}
