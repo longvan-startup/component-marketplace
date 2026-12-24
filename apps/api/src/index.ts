@@ -27,12 +27,6 @@ import { dirname } from 'node:path'
 import { fileURLToPath } from 'node:url'
 import { createDbHandle, type DatabaseHandle, EXPECTED_MIGRATION_WHENS } from '@marketplace/db'
 import {
-  adminComponentDetailResponseSchema,
-  adminInstallStatsQuerySchema,
-  adminInstallStatsResponseSchema,
-  adminStatsResponseSchema,
-  adminUsersListResponseSchema,
-  checkoutRequestSchema,
   createPatRequestSchema,
   createPatResponseSchema,
   getAppInfo,
@@ -44,8 +38,7 @@ import { fromNodeHeaders, toNodeHandler } from 'better-auth/node'
 import { sql } from 'drizzle-orm'
 import express from 'express'
 import { z } from 'zod'
-import { getAdminInstallStats } from './admin/install-stats'
-import { getAdminStats, listAdminUsers } from './admin/queries'
+import { registerAdminRoutes } from './admin/routes'
 import { configuredSocialProviderIds, createAuth } from './auth/config'
 import {
   createDeviceAuthorization,
@@ -69,22 +62,9 @@ import {
   parseBearerToken,
   revokePersonalAccessToken,
 } from './auth/pat'
-import {
-  insertComponent,
-  listAdminComponents,
-  setPublished,
-  updateComponent,
-} from './catalog/admin-queries'
-import {
-  parseAdminComponentsListRequest,
-  parseAdminUsersListRequest,
-  parseCreateComponentRequest,
-  parseUpdateComponentRequest,
-} from './catalog/admin-requests'
 import { parseShadcnSlugMdParam, toComponentMarkdown, toLlmsTxt } from './catalog/llms-adapter'
 import { toCatalogComponent } from './catalog/mapper'
 import {
-  getComponentAnyStatus,
   getComponentBySlug,
   getRegistryReleaseByVersion,
   incrementComponentInstallCount,
@@ -109,13 +89,8 @@ import { createCommunityRouter } from './community/routes'
 import { type ApiEnv, applyDotEnvFile, parseApiEnv, resolveRootDotEnvPath } from './env'
 import { ApiHttpError, errorHandler, notFoundHandler, sendError } from './errors'
 import { createRedisHandle, type RedisHandle } from './infra/redis'
-import {
-  cancelMembership,
-  checkoutMock,
-  getMembership,
-  hasActiveProSubscription,
-  listPlans,
-} from './membership/service'
+import { registerMembershipRoutes } from './membership/routes'
+import { hasActiveProSubscription } from './membership/service'
 import { createRateLimiter, type RateLimiterOptions, resolveClientIp } from './rate-limit'
 import { getRequestId, REQUEST_ID_HEADER, resolveRequestId } from './request-id'
 
@@ -558,94 +533,9 @@ export function createServer(options: ServerOptions = {}) {
         },
       ]
 
-  apiRouter.get('/admin/components', ...adminGuard, async (req, res) => {
-    const request = parseAdminComponentsListRequest(req.query as unknown as Record<string, unknown>)
-    const { rows, total } = await listAdminComponents(requireDb(), request)
-    res.status(200).json({
-      items: rows,
-      page: request.page,
-      pageSize: request.pageSize,
-      total,
-    })
-  })
-
-  // GET /admin/components/:slug — chi tiết đầy đủ cho form sửa admin (gồm cả bản nháp).
-  apiRouter.get('/admin/components/:slug', ...adminGuard, async (req, res) => {
-    const slug = parseSlugParam(req.params.slug)
-    const row = await getComponentAnyStatus(requireDb(), slug)
-    if (!row) {
-      throw new ApiHttpError(404, 'NOT_FOUND', 'Component not found')
-    }
-    res
-      .status(200)
-      .json(adminComponentDetailResponseSchema.parse({ item: toCatalogComponent(row) }))
-  })
-
-  // GET /admin/stats — thống kê tổng quan cho trang quản trị.
-  apiRouter.get('/admin/stats', ...adminGuard, async (_req, res) => {
-    const stats = await getAdminStats(requireDb(), new Date())
-    res.status(200).json(adminStatsResponseSchema.parse(stats))
-  })
-
-  // GET /admin/stats/installs — lượt cài theo giờ (today/yesterday) hoặc theo ngày (7d/30d) UTC.
-  apiRouter.get('/admin/stats/installs', ...adminGuard, async (req, res) => {
-    const parsed = adminInstallStatsQuerySchema.safeParse(req.query)
-    if (!parsed.success) {
-      throw new ApiHttpError(422, 'VALIDATION_QUERY', 'Invalid query parameters')
-    }
-    const stats = await getAdminInstallStats(requireDb(), parsed.data.range, new Date())
-    res.status(200).json(adminInstallStatsResponseSchema.parse(stats))
-  })
-
-  // GET /admin/users — danh sách người dùng có phân trang, tìm theo email/tên, role, plan.
-  apiRouter.get('/admin/users', ...adminGuard, async (req, res) => {
-    const request = parseAdminUsersListRequest(req.query as unknown as Record<string, unknown>)
-    const { rows, total } = await listAdminUsers(requireDb(), request, new Date())
-    res.status(200).json(
-      adminUsersListResponseSchema.parse({
-        items: rows,
-        page: request.page,
-        pageSize: request.pageSize,
-        total,
-      }),
-    )
-  })
-
-  // POST /admin/components — tạo draft; isPublished luôn false bất kể body.
-  apiRouter.post('/admin/components', ...adminGuard, async (req, res) => {
-    const body = parseCreateComponentRequest(req.body)
-    const authorId = req.authSession?.user.id
-    if (!authorId) throw new ApiHttpError(401, 'UNAUTHENTICATED', 'Authentication is required')
-    const row = await insertComponent(requireDb(), body, authorId)
-    res.status(201).json({ item: toCatalogComponent(row) })
-  })
-
-  // PATCH /admin/components/:slug — sửa metadata; không đổi isPublished.
-  apiRouter.patch('/admin/components/:slug', ...adminGuard, async (req, res) => {
-    const slug = parseSlugParam(req.params.slug)
-    const body = parseUpdateComponentRequest(req.body)
-    const row = await updateComponent(requireDb(), slug, body)
-    res.status(200).json({ item: toCatalogComponent(row) })
-  })
-
-  // POST /admin/components/:slug/publish | /unpublish — idempotent toggle.
-  apiRouter.post('/admin/components/:slug/publish', ...adminGuard, async (req, res) => {
-    const slug = parseSlugParam(req.params.slug)
-    const row = await setPublished(requireDb(), slug, true)
-    res.status(200).json({ item: toCatalogComponent(row) })
-  })
-
-  apiRouter.post('/admin/components/:slug/unpublish', ...adminGuard, async (req, res) => {
-    const slug = parseSlugParam(req.params.slug)
-    const row = await setPublished(requireDb(), slug, false)
-    res.status(200).json({ item: toCatalogComponent(row) })
-  })
+  registerAdminRoutes(apiRouter, { adminGuard, requireDb, now })
 
   /* --- Membership (issue #203) ---------------------------------------- */
-  apiRouter.get('/plans', async (_req, res) => {
-    res.status(200).json({ plans: listPlans() })
-  })
-
   const membershipGuard: express.RequestHandler[] = auth
     ? [requireAuth(auth)]
     : [
@@ -656,55 +546,13 @@ export function createServer(options: ServerOptions = {}) {
             status: 503,
           }),
       ]
-  apiRouter.get('/me/membership', ...membershipGuard, async (req, res) => {
-    const session = req.authSession
-    if (!session) throw new ApiHttpError(401, 'UNAUTHENTICATED', 'Authentication is required')
-    const now = new Date()
-    const membership = await getMembership(requireDb(), session.user.id, now, redisHandle)
-    res.status(200).json(membership)
-  })
 
-  apiRouter.post('/membership/checkout', ...membershipGuard, async (req, res) => {
-    const session = req.authSession
-    if (!session) throw new ApiHttpError(401, 'UNAUTHENTICATED', 'Authentication is required')
-    if (!env.MEMBERSHIP_MOCK_CHECKOUT_ENABLED) {
-      throw new ApiHttpError(403, 'MOCK_CHECKOUT_DISABLED', 'Mock checkout is disabled')
-    }
-    const body = checkoutRequestSchema.parse(req.body ?? {})
-    if (body.provider !== 'mock') {
-      throw new ApiHttpError(400, 'INVALID_PROVIDER', 'Unsupported provider')
-    }
-    const now = new Date()
-    try {
-      const result = await checkoutMock(
-        requireDb(),
-        session.user.id,
-        body.interval,
-        now,
-        redisHandle,
-      )
-      res.status(200).json(result)
-    } catch (error) {
-      if (error instanceof Error && error.message === 'INTERVAL_CHANGE_NOT_ALLOWED') {
-        throw new ApiHttpError(
-          409,
-          'INTERVAL_CHANGE_NOT_ALLOWED',
-          'Cannot change billing interval while subscription is active',
-        )
-      }
-      throw error
-    }
-  })
-
-  apiRouter.post('/membership/cancel', ...membershipGuard, async (req, res) => {
-    const session = req.authSession
-    if (!session) throw new ApiHttpError(401, 'UNAUTHENTICATED', 'Authentication is required')
-    const now = new Date()
-    const result = await cancelMembership(requireDb(), session.user.id, now, redisHandle)
-    if (!result) {
-      throw new ApiHttpError(404, 'NOT_FOUND', 'No active subscription')
-    }
-    res.status(200).json(result)
+  registerMembershipRoutes(apiRouter, {
+    membershipGuard,
+    requireDb,
+    redisHandle,
+    mockCheckoutEnabled: env.MEMBERSHIP_MOCK_CHECKOUT_ENABLED,
+    now,
   })
 
   /* --- Personal Access Tokens for registry / CI (issue #318) ------------- */

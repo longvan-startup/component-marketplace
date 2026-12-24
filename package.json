@@ -31,6 +31,7 @@
     "duplication": "jscpd",
     "test:verification": "bun test packages/db/migration-journal.test.ts scripts/check-boundaries.test.ts scripts/verify-repo-rules.test.ts scripts/audit-policy.test.ts",
     "verify:rules": "bun scripts/verify-repo-rules.ts && bun run test:verification",
+    "preflight": "bash scripts/preflight.sh",
     "verify": "bash scripts/verify.sh",
     "dev:mobile": "bun run --cwd apps/mobile start",
     "typecheck": "bun run --cwd packages/shared typecheck && bun run --cwd packages/db typecheck && bun run --cwd apps/api typecheck && bun run --cwd apps/web typecheck && bun run --cwd apps/mobile typecheck",

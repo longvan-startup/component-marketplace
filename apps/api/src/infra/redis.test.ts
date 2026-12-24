@@ -1,5 +1,6 @@
 import { afterAll, describe, expect, test } from 'bun:test'
-import { createRedisHandle, isValidRedisUrl } from './redis'
+import { createServer, type Server, type Socket } from 'node:net'
+import { createRedisHandle, isValidRedisUrl, redisRetryDelay } from './redis'
 
 const TEST_REDIS_URL = process.env.TEST_REDIS_URL
 const describeRedis = TEST_REDIS_URL ? describe : describe.skip
@@ -23,6 +24,89 @@ describe('redis helper (unit)', () => {
     const handle = createRedisHandle('redis://127.0.0.1:6399')
     await handle.close()
   })
+
+  test('redisRetryDelay never stops retrying and caps backoff at 5s', () => {
+    expect(redisRetryDelay(1)).toBe(200)
+    expect(redisRetryDelay(3)).toBe(600)
+    expect(redisRetryDelay(10)).toBe(2_000)
+    expect(redisRetryDelay(100)).toBe(5_000)
+  })
+
+  test('reconnects after Redis restarts beyond the previous 3-attempt limit', async () => {
+    const sockets = new Set<Socket>()
+    const startMockRedis = (port: number) =>
+      new Promise<Server>((resolve) => {
+        const server = createServer((socket) => {
+          sockets.add(socket)
+          socket.on('close', () => sockets.delete(socket))
+          let buffer = ''
+          socket.on('data', (chunk) => {
+            buffer += chunk.toString('utf8')
+            // Parse pipelined RESP arrays so every command receives its own reply.
+            while (buffer.length > 0) {
+              const lines = buffer.split('\r\n')
+              if (!lines[0]?.startsWith('*')) {
+                buffer = ''
+                return
+              }
+              const argCount = Number(lines[0].slice(1))
+              const neededLines = 1 + argCount * 2
+              if (lines.length < neededLines + 1) return
+              const cmd = (lines[2] ?? '').toUpperCase()
+              const consumed = `${lines.slice(0, neededLines).join('\r\n')}\r\n`
+              buffer = buffer.slice(consumed.length)
+              if (cmd === 'INFO') {
+                socket.write('$0\r\n\r\n')
+              } else if (cmd === 'PING') {
+                socket.write('+PONG\r\n')
+              } else if (cmd === 'GET') {
+                socket.write('$2\r\nok\r\n')
+              } else {
+                socket.write('+OK\r\n')
+              }
+            }
+          })
+        })
+        server.listen(port, '127.0.0.1', () => resolve(server))
+      })
+
+    const stopMockRedis = (server: Server) =>
+      new Promise<void>((resolve) => {
+        for (const s of sockets) s.destroy()
+        server.close(() => resolve())
+      })
+
+    let server = await startMockRedis(0)
+    const port = (server.address() as { port: number }).port
+    const handle = createRedisHandle(`redis://127.0.0.1:${port}`)
+
+    try {
+      expect(await handle.get('k')).toBe('ok')
+      await stopMockRedis(server)
+
+      // Wait past the old 3-retry (~1.2s) cutoff while Redis is down.
+      await new Promise((r) => setTimeout(r, 1_500))
+      await expect(handle.get('k')).rejects.toThrow()
+
+      server = await startMockRedis(port)
+      let recovered = false
+      for (let i = 0; i < 20; i += 1) {
+        try {
+          if ((await handle.get('k')) === 'ok') {
+            recovered = true
+            break
+          }
+        } catch {
+          // Still reconnecting with backoff.
+        }
+        await new Promise((r) => setTimeout(r, 200))
+      }
+      expect(recovered).toBe(true)
+    } finally {
+      await handle.close()
+      await stopMockRedis(server)
+    }
+  }, 15_000)
 })
 
 describeRedis('redis integration (requires TEST_REDIS_URL)', () => {
