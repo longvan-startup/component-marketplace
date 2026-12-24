@@ -504,16 +504,9 @@ describeIntegration('admin catalog CRUD (integration, requires TEST_DATABASE_URL
     const invalid = await get('/admin/stats/installs?range=99d', adminCookie)
     expect(invalid.status).toBe(422)
 
-    const slug = `install-stats-${Date.now()}`
-    CREATED_SLUGS.push(slug)
-    const created = await post(
-      '/admin/components',
-      { name: 'Install Stats Test', category: 'tool', slug },
-      adminCookie,
-    )
-    expect(created.status).toBe(201)
-    const createdItem = (created.body as ItemEnvelope).item
-    const componentId = createdItem.id as string
+    const created = await createDraft()
+    const slug = created.slug as string
+    const componentId = created.id as string
 
     const now = new Date()
     const currentUtcHour = new Date(
@@ -555,7 +548,7 @@ describeIntegration('admin catalog CRUD (integration, requires TEST_DATABASE_URL
     const parsed30d = adminInstallStatsResponseSchema.parse(thirtyDays.body)
     expect(parsed30d.series).toHaveLength(30)
 
-    const listRes = await get('/admin/components?pageSize=100', adminCookie)
+    const listRes = await get('/admin/components?pageSize=48', adminCookie)
     expect(listRes.status).toBe(200)
     const listParsed = adminComponentsListResponseSchema.parse(listRes.body)
     const listed = listParsed.items.find((item) => item.slug === slug)
