@@ -1,0 +1,21 @@
+{
+  "threshold": 3,
+  "minTokens": 75,
+  "minLines": 12,
+  "path": ["apps", "packages"],
+  "ignore": [
+    "**/node_modules/**",
+    "**/.next/**",
+    "**/dist/**",
+    "**/coverage/**",
+    "**/*.test.ts",
+    "**/*.test.tsx",
+    "**/*.spec.ts",
+    "**/next-env.d.ts",
+    "**/apps/api/registry/**",
+    "**/packages/registry/**",
+    "**/apps/web/features/craft/generated/**"
+  ],
+  "reporters": ["console"],
+  "format": ["typescript", "javascript", "tsx", "jsx"]
+}

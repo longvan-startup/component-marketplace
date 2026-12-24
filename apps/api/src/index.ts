@@ -108,6 +108,7 @@ import { attachChatWebSocket } from './chat/ws'
 import { createCommunityRouter } from './community/routes'
 import { type ApiEnv, applyDotEnvFile, parseApiEnv, resolveRootDotEnvPath } from './env'
 import { ApiHttpError, errorHandler, notFoundHandler, sendError } from './errors'
+import { createRedisHandle, type RedisHandle } from './infra/redis'
 import {
   cancelMembership,
   checkoutMock,
@@ -142,6 +143,8 @@ export interface ServerOptions {
   rateLimit?: RateLimiterOptions
   /** Optional device verify lockout guard overrides (used by tests). */
   deviceVerifyGuard?: DeviceVerifyAttemptGuardOptions
+  /** Optional Redis handle override (used by tests). */
+  redis?: RedisHandle | undefined
   /** Optional clock override for deterministic tests. */
   now?: () => Date
 }
@@ -170,6 +173,12 @@ export function createServer(options: ServerOptions = {}) {
               ? { idleTimeout: env.DB_POOL_IDLE_TIMEOUT }
               : {}),
           })
+        : undefined
+  const redisHandle =
+    'redis' in options
+      ? options.redis
+      : env.REDIS_URL
+        ? createRedisHandle(env.REDIS_URL)
         : undefined
   const auth =
     dbHandle && env.BETTER_AUTH_SECRET && env.BETTER_AUTH_URL
@@ -247,7 +256,9 @@ export function createServer(options: ServerOptions = {}) {
   })
 
   if (env.NODE_ENV !== 'test' || options.rateLimit) {
-    app.use(createRateLimiter(options.rateLimit))
+    app.use(
+      createRateLimiter({ ...options.rateLimit, redis: options.rateLimit?.redis ?? redisHandle }),
+    )
   }
 
   /* --- Better Auth owns its route contract and must receive the raw body --- */
@@ -283,6 +294,7 @@ export function createServer(options: ServerOptions = {}) {
       app: info.name,
       version: info.version,
       db: dbHandle !== undefined,
+      redis: redisHandle !== undefined,
       uptime: process.uptime(),
     })
   })
@@ -403,7 +415,8 @@ export function createServer(options: ServerOptions = {}) {
       }
 
       const allowed =
-        callerRole === 'admin' || (await hasActiveProSubscription(requireDb(), callerUserId, now))
+        callerRole === 'admin' ||
+        (await hasActiveProSubscription(requireDb(), callerUserId, now, redisHandle))
       if (!allowed) {
         throw new ApiHttpError(403, 'MEMBERSHIP_REQUIRED', 'Active Pro membership is required')
       }
@@ -647,7 +660,7 @@ export function createServer(options: ServerOptions = {}) {
     const session = req.authSession
     if (!session) throw new ApiHttpError(401, 'UNAUTHENTICATED', 'Authentication is required')
     const now = new Date()
-    const membership = await getMembership(requireDb(), session.user.id, now)
+    const membership = await getMembership(requireDb(), session.user.id, now, redisHandle)
     res.status(200).json(membership)
   })
 
@@ -663,7 +676,13 @@ export function createServer(options: ServerOptions = {}) {
     }
     const now = new Date()
     try {
-      const result = await checkoutMock(requireDb(), session.user.id, body.interval, now)
+      const result = await checkoutMock(
+        requireDb(),
+        session.user.id,
+        body.interval,
+        now,
+        redisHandle,
+      )
       res.status(200).json(result)
     } catch (error) {
       if (error instanceof Error && error.message === 'INTERVAL_CHANGE_NOT_ALLOWED') {
@@ -681,7 +700,7 @@ export function createServer(options: ServerOptions = {}) {
     const session = req.authSession
     if (!session) throw new ApiHttpError(401, 'UNAUTHENTICATED', 'Authentication is required')
     const now = new Date()
-    const result = await cancelMembership(requireDb(), session.user.id, now)
+    const result = await cancelMembership(requireDb(), session.user.id, now, redisHandle)
     if (!result) {
       throw new ApiHttpError(404, 'NOT_FOUND', 'No active subscription')
     }
@@ -955,6 +974,7 @@ export function createServer(options: ServerOptions = {}) {
       return server
     },
     dbHandle,
+    redisHandle,
     auth,
     env,
   }
@@ -968,12 +988,16 @@ export function createServer(options: ServerOptions = {}) {
 export async function shutdown(options: {
   server: { close: (callback?: () => void) => void }
   db?: DatabaseHandle | undefined
+  redis?: RedisHandle | undefined
 }): Promise<void> {
   await new Promise<void>((resolve) => {
     options.server.close(() => resolve())
   })
   if (options.db) {
     await options.db.close()
+  }
+  if (options.redis) {
+    await options.redis.close()
   }
 }
 
@@ -996,7 +1020,7 @@ if (process.env.NODE_ENV !== 'production' && process.env.NODE_ENV !== 'test') {
   }
 }
 
-const { app, listen, dbHandle, env } = createServer()
+const { app, listen, dbHandle, redisHandle, env } = createServer()
 
 /** Vercel Express runtime entry — chỉ cung cấp app, không listen. */
 export default app
@@ -1015,8 +1039,8 @@ if (import.meta.main) {
     }
     shuttingDown = true
     console.log(`[api] ${signal} received — draining connections`)
-    void shutdown({ server, db: dbHandle }).then(() => {
-      console.log('[api] shutdown complete (http + db pool closed)')
+    void shutdown({ server, db: dbHandle, redis: redisHandle }).then(() => {
+      console.log('[api] shutdown complete (http + db pool + redis closed)')
       process.exit(0)
     })
   }

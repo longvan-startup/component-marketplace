@@ -7,6 +7,7 @@
 import { afterAll, beforeAll, describe, expect, test } from 'bun:test'
 import { createDbHandle, type DatabaseHandle } from '@marketplace/db'
 import { createServer, shutdown } from '../index'
+import { makeTestEnv } from '../test-env'
 
 const TEST_DB_URL = process.env.TEST_DATABASE_URL
 const describeIntegration = TEST_DB_URL ? describe : describe.skip
@@ -35,9 +36,8 @@ describeIntegration('social sign-in (integration, requires TEST_DATABASE_URL)', 
 
     dbHandle = createDbHandle(TEST_DB_URL, { connectTimeout: 10 })
     const { app } = createServer({
-      env: {
+      env: makeTestEnv({
         PORT: 0,
-        NODE_ENV: 'test',
         DATABASE_URL: TEST_DB_URL,
         CORS_ORIGINS: undefined,
         BETTER_AUTH_SECRET: AUTH_TEST_SECRET,
@@ -46,7 +46,7 @@ describeIntegration('social sign-in (integration, requires TEST_DATABASE_URL)', 
         GOOGLE_CLIENT_SECRET: GOOGLE_SECRET,
         GITHUB_CLIENT_ID: 'test-github-client',
         GITHUB_CLIENT_SECRET: GITHUB_SECRET,
-      },
+      }),
       db: dbHandle,
     })
     const server = app.listen(0)

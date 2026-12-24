@@ -158,7 +158,7 @@ describeIntegration(
           },
         },
       })
-      const server = app.listen(0)
+      const server = app.listen()
       const address = server.address()
       if (!address || typeof address === 'string') {
         server.close()
