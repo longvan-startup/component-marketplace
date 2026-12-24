@@ -1,0 +1,59 @@
+{
+  "summary": {
+    "vi": "Khay 4 kiểu công tắc tắt mở chế tác: trượt nhôm Braun, bập bênh I/O, gạt Sáng/Tối và cầu dao bảo mật.",
+    "en": "Four physical mechanical ON/OFF toggle switches with spring bounce and synthesized Web Audio clicks."
+  },
+  "knobs": [
+    {
+      "key": "switchBounce",
+      "label": { "vi": "Độ nảy công tắc (%)", "en": "Switch spring bounce (%)" },
+      "type": "range",
+      "min": 0,
+      "max": 30,
+      "step": 2,
+      "default": 16
+    }
+  ],
+  "autoplay": { "everyMs": 1200 },
+  "frame": { "maxWidth": "2xl" },
+  "labels": {
+    "vi": {
+      "stageLabel": "Khay 4 kiểu công tắc tắt mở cơ khí chế tác",
+      "switchHeading": "MẪU CÔNG TẮC TẮT MỞ · 4 KIỂU",
+      "braunTitle": "Trượt nhôm Braun",
+      "switchOn": "Đang bật · ON",
+      "switchOff": "Đang tắt · OFF",
+      "rockerTitle": "Bập bênh Hi-Fi I/O",
+      "rockerOn": "Cấp nguồn · I",
+      "rockerOff": "Ngắt mạch · O",
+      "themeTitle": "Gạt Sáng / Tối",
+      "themeNight": "Chế độ tối",
+      "themeDay": "Chế độ sáng",
+      "breakerTitle": "Cầu dao bảo mật",
+      "breakerOn": "Đã mở chốt",
+      "breakerOff": "Khóa an toàn",
+      "soundOn": "Click: Bật",
+      "soundOff": "Click: Tắt",
+      "hint": "Bấm từng công tắc hoặc dùng phím Space để nghe âm chốt cơ học"
+    },
+    "en": {
+      "stageLabel": "Specimen tray of four tactile mechanical toggle switches",
+      "switchHeading": "TACTILE SWITCHES · 4 VARIANTS",
+      "braunTitle": "Braun Slide",
+      "switchOn": "Active · ON",
+      "switchOff": "Standby · OFF",
+      "rockerTitle": "Hi-Fi Rocker I/O",
+      "rockerOn": "Powered · I",
+      "rockerOff": "Cutoff · O",
+      "themeTitle": "Day / Night Sky",
+      "themeNight": "Night mode",
+      "themeDay": "Day mode",
+      "breakerTitle": "Safety Breaker",
+      "breakerOn": "Armed · ON",
+      "breakerOff": "Safe · OFF",
+      "soundOn": "Click: On",
+      "soundOff": "Click: Off",
+      "hint": "Toggle each switch or press Space to feel the mechanical spring click"
+    }
+  }
+}

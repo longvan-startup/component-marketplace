@@ -3,46 +3,36 @@ import { parseOpenSlug } from '../../../features/catalog/catalog-open'
 import { MOCK_COMPONENTS } from '../../../mocks/components'
 import {
   buildCatalogUrl,
+  collectCatalogTags,
   componentShareUrl,
   deriveCatalogView,
   initialCatalogLimit,
 } from './catalog-filter-state'
 
 describe('deriveCatalogView', () => {
+  const freeItems = MOCK_COMPONENTS.filter((i) => i.accessTier === 'free')
+  const proItems = MOCK_COMPONENTS.filter((i) => i.accessTier === 'pro')
+
   test('orders Free components before Pro and starts the reveal veil right before Pro', () => {
     const view = deriveCatalogView(MOCK_COMPONENTS, { query: '', tier: 'all' })
     const firstProIndex = view.visibleItems.findIndex((i) => i.accessTier === 'pro')
-    expect(firstProIndex).toBe(10)
+    expect(firstProIndex).toBe(freeItems.length)
     expect(view.visibleItems.slice(0, firstProIndex).every((i) => i.accessTier === 'free')).toBe(
       true,
     )
     expect(view.visibleItems.slice(firstProIndex).every((i) => i.accessTier === 'pro')).toBe(true)
-    expect(initialCatalogLimit(view.visibleItems, 'all', '')).toBe(10)
-    expect(initialCatalogLimit(view.visibleItems, 'pro', '')).toBe(8)
+    expect(initialCatalogLimit(view.visibleItems, 'all', '')).toBe(6)
+    expect(initialCatalogLimit(view.visibleItems, 'pro', '')).toBe(6)
   })
 
   test('keeps category counts and visible items synchronized when filtering by Pro tier', () => {
     const view = deriveCatalogView(MOCK_COMPONENTS, { query: '', tier: 'pro' })
-    expect(view.visibleItems.map((i) => i.slug)).toEqual([
-      'vernier-ruler',
-      'glass-bubble',
-      'paper-fold',
-      'vinyl-sleeve',
-      'split-flap',
-      'market-candle-chart',
-      'metallic-card',
-      'sand-earth-globe',
-      'glyph-morph-cube',
-      'still-pond-ripple',
-      'fluid-ink-ribbon',
-      'rotary-knob',
-      'live-order-book',
-    ])
+    expect(view.visibleItems.map((i) => i.slug)).toEqual(proItems.map((i) => i.slug))
     expect(view.counts).toEqual({
-      all: 13,
-      animation: 8,
-      'react-component': 4,
-      tool: 1,
+      all: proItems.length,
+      animation: proItems.filter((i) => i.category === 'animation').length,
+      'react-component': proItems.filter((i) => i.category === 'react-component').length,
+      tool: proItems.filter((i) => i.category === 'tool').length,
     })
   })
 
@@ -52,18 +42,14 @@ describe('deriveCatalogView', () => {
       tier: 'free',
       category: 'react-component',
     })
-    expect(view.visibleItems.map((i) => i.slug)).toEqual([
-      'stacked-bars',
-      'kinetic-otp-vault',
-      'tactile-controls',
-      'sculpted-buttons',
-      'hold-to-confirm',
-    ])
+    expect(view.visibleItems.map((i) => i.slug)).toEqual(
+      freeItems.filter((i) => i.category === 'react-component').map((i) => i.slug),
+    )
     expect(view.counts).toEqual({
-      all: 10,
-      animation: 4,
-      'react-component': 5,
-      tool: 1,
+      all: freeItems.length,
+      animation: freeItems.filter((i) => i.category === 'animation').length,
+      'react-component': freeItems.filter((i) => i.category === 'react-component').length,
+      tool: freeItems.filter((i) => i.category === 'tool').length,
     })
   })
 
@@ -104,6 +90,58 @@ describe('deriveCatalogView', () => {
     expect(parseOpenSlug('Glass Bubble', items)).toBeUndefined()
     expect(parseOpenSlug(['glass-bubble', 'x'], items)).toBeUndefined()
     expect(parseOpenSlug(undefined, items)).toBeUndefined()
+  })
+
+  test('filters by saved favorites toggle and combines cleanly with tier/category filters', () => {
+    const saved = new Set(['stone-skip', 'metallic-card'])
+    const view = deriveCatalogView(MOCK_COMPONENTS, {
+      query: '',
+      tier: 'all',
+      savedOnly: true,
+      savedSlugs: saved,
+    })
+    expect(view.visibleItems.map((i) => i.slug)).toEqual(['stone-skip', 'metallic-card'])
+    expect(view.counts).toEqual({
+      all: 2,
+      animation: 2,
+      'react-component': 0,
+      tool: 0,
+    })
+
+    const savedPro = deriveCatalogView(MOCK_COMPONENTS, {
+      query: '',
+      tier: 'pro',
+      savedOnly: true,
+      savedSlugs: saved,
+    })
+    expect(savedPro.visibleItems.map((i) => i.slug)).toEqual(['metallic-card'])
+  })
+
+  test('filters by tag case-insensitively and combines cleanly with category, query, and URL sync', () => {
+    const tags = collectCatalogTags(MOCK_COMPONENTS, 6)
+    expect(tags.length).toBe(6)
+    expect((tags[0]?.count ?? 0) >= (tags[1]?.count ?? 0)).toBe(true)
+
+    const byTag = deriveCatalogView(MOCK_COMPONENTS, { query: '', tag: 'PHYSICS', tier: 'all' })
+    expect(byTag.visibleItems.length).toBeGreaterThan(0)
+    expect(
+      byTag.visibleItems.every((item) => item.tags.some((t) => t.toLowerCase() === 'physics')),
+    ).toBe(true)
+    expect(byTag.counts.all).toBe(byTag.visibleItems.length)
+
+    const combined = deriveCatalogView(MOCK_COMPONENTS, {
+      query: '',
+      category: 'animation',
+      tag: 'odometer',
+      tier: 'all',
+    })
+    expect(combined.visibleItems.map((item) => item.slug)).toEqual(['vernier-ruler'])
+    expect(buildCatalogUrl('ruler', 'animation', undefined, 'Odometer')).toBe(
+      '/components?q=ruler&category=animation&tag=odometer',
+    )
+    expect(buildCatalogUrl('', undefined, 'vernier-ruler', 'odometer')).toBe(
+      '/components?tag=odometer&open=vernier-ruler',
+    )
   })
 
   test('builds a share link without a language prefix', () => {

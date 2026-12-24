@@ -8,7 +8,7 @@ const build = spawnSync(
     './src/index.ts',
     '--outfile=dist/index.js',
     '--target=node',
-    '--format=cjs',
+    '--format=esm',
     '--env=disable',
   ],
   { stdio: 'inherit' },
@@ -19,8 +19,9 @@ if (build.status !== 0) {
 }
 
 const outfile = 'dist/index.js'
-// Vercel copies dist/index.js to /var/task/index.js and loads it as CommonJS.
-// The service entry scan also requires this file to mention express.
+// apps/api/package.json declares "type": "module" and Vercel places the bundle
+// at /var/task/apps/api/index.js, so Node loads it as ESM. Keep the comment
+// referencing express because Vercel's service entry scan looks for it.
 const source = readFileSync(outfile)
 writeFileSync(outfile, Buffer.concat([Buffer.from('// require("express")\n'), source]))
 

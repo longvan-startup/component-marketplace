@@ -2,15 +2,18 @@
 
 import Link from 'next/link'
 import { type ReactNode, useRef } from 'react'
+import { isAdminUser } from '../../../../features/admin/admin-access'
 import { useMessages } from '../../../../i18n/client'
 import { stripLocale } from '../../../../i18n/config'
 import { useGsapScope } from '../../../../lib/gsap'
 import { IconShield, IconSignOut, IconUser } from '../../../account/account-icons'
+import { IconOverview } from '../../../admin/admin-icons'
 import { buttonClasses } from '../../../ui/button'
 import { IconChevronRight, IconSearch } from '../../../ui/icons'
 import { useNavSearch } from '../../search/search-context'
 import { NAV_ACTIONS, NAV_LINKS, NAV_SOON } from '../nav-items'
 import { useNavSession } from '../nav-session'
+import { NavPreferences } from './nav-preferences'
 import { UserAvatar } from './user-avatar'
 
 const ROW =
@@ -145,6 +148,19 @@ export function MobileMenuPanel({ pathname, onClose }: { pathname: string; onClo
               active={here === '/account/security'}
             />
           </Link>
+          {isAdminUser(user) ? (
+            <Link
+              href="/admin"
+              data-menu-row=""
+              className={`${ROW} text-foreground hover:bg-muted`}
+            >
+              <Row
+                icon={<IconOverview className="size-4" />}
+                label={m.admin}
+                active={here === '/admin' || here.startsWith('/admin/')}
+              />
+            </Link>
+          ) : null}
           <button
             type="button"
             data-menu-row=""
@@ -173,6 +189,9 @@ export function MobileMenuPanel({ pathname, onClose }: { pathname: string; onClo
           </Link>
         </div>
       )}
+      <div data-menu-row="" className="mt-3 border-t border-border pt-2">
+        <NavPreferences onAction={onClose} />
+      </div>
     </div>
   )
 }

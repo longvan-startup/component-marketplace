@@ -3,8 +3,11 @@
 import type { AuthUser } from '@marketplace/shared'
 import Link from 'next/link'
 import { type KeyboardEvent, useEffect, useId, useRef, useState } from 'react'
+import { isAdminUser } from '../../../../features/admin/admin-access'
 import { useMessages } from '../../../../i18n/client'
 import { IconChevronRight } from '../../../ui/icons'
+import { useDropdownMotion } from './dropdown-motion'
+import { NavPreferences } from './nav-preferences'
 import { UserAvatar } from './user-avatar'
 
 const ITEM =
@@ -26,12 +29,16 @@ export function UserMenu({
   const m = useMessages().layout
   const [open, setOpen] = useState(false)
   const rootRef = useRef<HTMLDivElement>(null)
+  const menuRef = useRef<HTMLDivElement>(null)
   const buttonRef = useRef<HTMLButtonElement>(null)
   const menuId = useId()
+
+  useDropdownMotion(open, menuRef)
 
   useEffect(() => {
     if (!open) return
     const onPointer = (event: PointerEvent) => {
+      if ('themeSwitch' in document.documentElement.dataset) return
       if (!rootRef.current?.contains(event.target as Node)) setOpen(false)
     }
     document.addEventListener('pointerdown', onPointer)
@@ -79,16 +86,16 @@ export function UserMenu({
       </button>
 
       <div
+        ref={menuRef}
         id={menuId}
         role="menu"
         aria-label={m.accountMenu}
         inert={!open}
         onKeyDown={onKeyDown}
-        className={`absolute right-0 top-full z-50 mt-3 w-64 origin-top-right rounded-card border border-border bg-card p-1.5 shadow-[0_28px_64px_-16px_rgba(0,0,0,0.7),0_0_0_1px_color-mix(in_srgb,var(--color-primary)_14%,transparent)] transition-[opacity,transform,visibility] duration-150 ease-out ${
-          open ? 'visible scale-100 opacity-100' : 'invisible scale-95 opacity-0'
-        }`}
+        style={{ visibility: 'hidden', opacity: 0 }}
+        className="absolute right-0 top-full z-50 mt-2.5 w-64 origin-top-right rounded-card border border-border bg-card p-1.5 shadow-[0_28px_64px_-16px_rgba(0,0,0,0.7),0_0_0_1px_color-mix(in_srgb,var(--color-primary)_14%,transparent)] will-change-transform"
       >
-        <div className="px-3 pb-2 pt-1.5">
+        <div data-dd-item="" className="px-3 pb-2 pt-1.5">
           <p className="truncate text-sm font-semibold text-foreground">
             {user.name || user.email}
           </p>
@@ -98,6 +105,7 @@ export function UserMenu({
         <Link
           href="/account"
           role="menuitem"
+          data-dd-item=""
           className={`${ITEM} text-foreground`}
           onClick={() => setOpen(false)}
         >
@@ -106,15 +114,30 @@ export function UserMenu({
         <Link
           href="/account/security"
           role="menuitem"
+          data-dd-item=""
           className={`${ITEM} text-foreground`}
           onClick={() => setOpen(false)}
         >
           {m.security}
         </Link>
+        {isAdminUser(user) ? (
+          <Link
+            href="/admin"
+            role="menuitem"
+            data-dd-item=""
+            className={`${ITEM} text-foreground`}
+            onClick={() => setOpen(false)}
+          >
+            {m.admin}
+          </Link>
+        ) : null}
+        <div className="my-1 h-px bg-border" />
+        <NavPreferences onAction={() => setOpen(false)} />
         <div className="my-1 h-px bg-border" />
         <button
           type="button"
           role="menuitem"
+          data-dd-item=""
           className={`${ITEM} text-danger`}
           disabled={busy}
           onClick={() => {

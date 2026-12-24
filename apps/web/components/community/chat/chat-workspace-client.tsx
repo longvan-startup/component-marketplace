@@ -1,48 +1,47 @@
 'use client'
 
-/**
- * Interactive Community Live Chat workspace (/chat). Keeps channels and seq-sorted
- * messages strictly aligned with RFC-01 while offering a responsive channel rail
- * (sidebar on desktop, pill strip on mobile) and instant local preview sending.
- */
+/** Interactive Community Live Chat workspace (/chat) wired to `useChatWorkspace`. */
 import Link from 'next/link'
-import { type FormEvent, useEffect, useMemo, useRef, useState } from 'react'
-import {
-  appendChatMessage,
-  type CommunityState,
-  createInitialCommunityState,
-  listChatChannels,
-  loadCommunityState,
-  messagesForChannel,
-  saveCommunityState,
-} from '../../../features/community/community-store'
+import { type FormEvent, useEffect, useRef, useState } from 'react'
+import type { ApiMode } from '../../../features/catalog/catalog-source'
+import type { ChatChannel, ChatMessage } from '../../../features/community/community-types'
+import { useChatWorkspace } from '../../../features/community/use-chat-workspace'
 import { useMessages } from '../../../i18n/client'
 import { buttonClasses } from '../../ui/button'
+import { CommunityAuthBanner } from '../forum/community-auth-banner'
 import { CommunityHeader } from '../forum/community-header'
+import { ChatChannelRail } from './chat-channel-rail'
 import { ChatMessageRow } from './chat-message-row'
 
-export function ChatWorkspaceClient() {
+export function ChatWorkspaceClient({
+  sourceMode = 'mock',
+  initialChannels,
+  initialMessages,
+}: {
+  sourceMode?: ApiMode
+  initialChannels?: readonly ChatChannel[]
+  initialMessages?: readonly ChatMessage[]
+}) {
   const forumM = useMessages().community
   const chatM = useMessages().communityChat
-  const channels = useMemo(() => listChatChannels(), [])
-  const [state, setState] = useState<CommunityState>(() => createInitialCommunityState())
-  const [activeId, setActiveId] = useState<string>(() => channels[0]?.id ?? '')
   const [draft, setDraft] = useState('')
-  const [notice, setNotice] = useState(false)
   const listRef = useRef<HTMLDivElement>(null)
-
-  useEffect(() => {
-    setState(loadCommunityState())
-  }, [])
-
-  const activeChannel = useMemo(
-    () => channels.find((c) => c.id === activeId) ?? channels[0],
-    [channels, activeId],
-  )
-  const messages = useMemo(
-    () => (activeChannel ? messagesForChannel(state.messages, activeChannel.id) : []),
-    [state.messages, activeChannel],
-  )
+  const {
+    channels,
+    activeChannel,
+    messages,
+    wsStatus,
+    notice,
+    authPrompt,
+    loadFailed,
+    selectChannel,
+    sendMessage,
+  } = useChatWorkspace({
+    sourceMode,
+    initialChannels,
+    initialMessages,
+    guestAuthorName: forumM.guestAuthor,
+  })
 
   const messageCount = messages.length
   useEffect(() => {
@@ -51,62 +50,30 @@ export function ChatWorkspaceClient() {
     if (el) el.scrollTop = el.scrollHeight
   }, [messageCount])
 
-  const handleSend = (e: FormEvent) => {
+  const handleSend = async (e: FormEvent) => {
     e.preventDefault()
-    if (!activeChannel || !draft.trim()) return
-    setState((prev) => {
-      const { state: next } = appendChatMessage(prev, {
-        channelId: activeChannel.id,
-        body: draft,
-        author: { id: '10000000-0000-4000-8000-000000000099', name: forumM.guestAuthor },
-      })
-      saveCommunityState(next)
-      return next
-    })
-    setDraft('')
-    setNotice(true)
+    if (await sendMessage(draft)) setDraft('')
   }
 
   return (
     <div className="flex flex-col gap-6 pb-8">
       <CommunityHeader
         mode="chat"
+        sourceMode={sourceMode}
+        wsStatus={sourceMode === 'live' ? wsStatus : undefined}
         eyebrow={chatM.eyebrow}
         title={chatM.title}
         subtitle={chatM.subtitle}
       />
+      {authPrompt ? <CommunityAuthBanner message={chatM.signInToChat} /> : null}
+      {loadFailed ? <p className="text-sm text-muted-foreground">{forumM.loadError}</p> : null}
 
       <div className="grid grid-cols-1 gap-4 lg:grid-cols-[240px_1fr]">
-        <aside aria-label={chatM.channelsLabel} className="flex flex-col gap-2">
-          <p className="hidden font-mono text-[11px] font-medium uppercase tracking-[0.18em] text-muted-foreground lg:block">
-            {chatM.channelsLabel}
-          </p>
-          <div className="flex gap-1.5 overflow-x-auto pb-1 lg:flex-col lg:overflow-visible lg:pb-0">
-            {channels.map((ch) => {
-              const active = ch.id === activeChannel?.id
-              return (
-                <button
-                  key={ch.id}
-                  type="button"
-                  data-chat-channel={ch.slug}
-                  aria-pressed={active}
-                  onClick={() => {
-                    setActiveId(ch.id)
-                    setNotice(false)
-                  }}
-                  className={`flex shrink-0 cursor-pointer items-center justify-between gap-2 rounded-xl border px-3 py-2 text-left text-xs font-medium transition-colors sm:text-sm ${
-                    active
-                      ? 'border-primary/45 bg-primary/12 text-primary'
-                      : 'border-border/80 bg-card text-muted-foreground hover:border-border hover:text-foreground'
-                  }`}
-                >
-                  <span className="font-mono">{ch.displayName}</span>
-                  <span className="font-mono text-[10.5px] opacity-75">{ch.onlineCount}</span>
-                </button>
-              )
-            })}
-          </div>
-        </aside>
+        <ChatChannelRail
+          channels={channels}
+          activeId={activeChannel?.id ?? ''}
+          onSelect={selectChannel}
+        />
 
         {activeChannel ? (
           <section
@@ -142,14 +109,14 @@ export function ChatWorkspaceClient() {
               ))}
             </div>
 
-            {notice ? (
+            {notice && sourceMode === 'mock' ? (
               <p className="border-t border-border/60 bg-muted/40 px-4 py-2 text-[11px] text-muted-foreground">
                 {chatM.autoReply}
               </p>
             ) : null}
 
             <form
-              onSubmit={handleSend}
+              onSubmit={(e) => void handleSend(e)}
               className="flex items-center gap-2 border-t border-border/80 bg-background/70 p-3"
             >
               <input

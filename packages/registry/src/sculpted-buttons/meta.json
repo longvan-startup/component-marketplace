@@ -1,0 +1,76 @@
+{
+  "summary": {
+    "vi": "Bộ sưu tập 6 kiểu nút bấm chế tác: phím cơ CNC, hút từ tính, viền sáng, mực loang, async morph và cuộn chữ.",
+    "en": "Specimen tray of six crafted interactive button styles with CNC press depth, magnetic pull, and tactile clicks."
+  },
+  "knobs": [
+    {
+      "key": "magnetic",
+      "label": { "vi": "Lực hút từ tính (px)", "en": "Magnetic pull (px)" },
+      "type": "range",
+      "min": 4,
+      "max": 18,
+      "step": 1,
+      "default": 10
+    },
+    {
+      "key": "travel",
+      "label": { "vi": "Độ lún phím CNC (px)", "en": "CNC press travel (px)" },
+      "type": "range",
+      "min": 2,
+      "max": 6,
+      "step": 1,
+      "default": 4
+    }
+  ],
+  "autoplay": { "everyMs": 1650 },
+  "frame": { "maxWidth": "2xl" },
+  "labels": {
+    "vi": {
+      "stageLabel": "Bộ sưu tập 6 kiểu nút bấm chế tác tương tác vật lý",
+      "heading": "MẪU NÚT BẤM CHẾ TÁC · 6 KIỂU",
+      "finishDark": "Nền tối",
+      "finishLight": "Giấy sáng",
+      "soundOn": "Âm bấm: Bật",
+      "soundOff": "Âm bấm: Tắt",
+      "cncLabel": "Phím CNC lún sâu",
+      "cncSub": "Độ lún 3D thật",
+      "magLabel": "Hút từ tính",
+      "magSub": "Kéo nhẹ theo trỏ",
+      "beamLabel": "Viền bắt sáng",
+      "beamSub": "Ánh sáng chạy cạnh",
+      "inkLabel": "Mực loang điểm chạm",
+      "inkSub": "Tràn từ góc bấm",
+      "asyncIdle": "Xuất bản bản mới",
+      "asyncBusy": "Đang đồng bộ…",
+      "asyncDone": "Đã xuất bản",
+      "asyncSub": "Chuyển trạng thái mượt",
+      "rollLabel": "Cuộn chữ biên tập",
+      "rollSub": "Lật chữ 2 tầng",
+      "hint": "Rê chuột, bấm hoặc dùng phím Tab để thử từng kiểu nút bấm ở cả nền tối và nền sáng"
+    },
+    "en": {
+      "stageLabel": "Specimen tray of six sculpted interactive button styles",
+      "heading": "SCULPTED BUTTONS · 6 VARIANTS",
+      "finishDark": "Obsidian",
+      "finishLight": "Paper light",
+      "soundOn": "Sound: On",
+      "soundOff": "Sound: Off",
+      "cncLabel": "CNC 3D Keycap",
+      "cncSub": "Physical press travel",
+      "magLabel": "Magnetic Pull",
+      "magSub": "Spring cursor pull",
+      "beamLabel": "Specular Border",
+      "beamSub": "Edge light tracking",
+      "inkLabel": "Origin Ink Fill",
+      "inkSub": "Floods from cursor",
+      "asyncIdle": "Publish release",
+      "asyncBusy": "Syncing…",
+      "asyncDone": "Published",
+      "asyncSub": "Morphing async state",
+      "rollLabel": "Shutter Roll",
+      "rollSub": "Dual-layer text roll",
+      "hint": "Hover, click, or Tab through all six button styles across dark and light finishes"
+    }
+  }
+}

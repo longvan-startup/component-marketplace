@@ -2,25 +2,54 @@
 
 /**
  * Shared editorial header for /community and /chat. Uses the signature Luva UI
- * mono-violet eyebrow kicker, a clean Forum / Live Chat segmented switcher, and
- * a primary New Thread action.
+ * mono-violet eyebrow kicker, a clean Forum / Live Chat segmented switcher,
+ * primary New Thread CTA, and live/mock connection status pill.
  */
 import Link from 'next/link'
+import type { ApiMode } from '../../../features/catalog/catalog-source'
+import type { ChatSocketStatus } from '../../../features/community/chat-socket'
 import { useMessages } from '../../../i18n/client'
 import { buttonClasses } from '../../ui/button'
 
 export function CommunityHeader({
   mode,
+  sourceMode = 'mock',
+  wsStatus,
   eyebrow,
   title,
   subtitle,
 }: {
   mode: 'forum' | 'chat'
+  sourceMode?: ApiMode
+  wsStatus?: ChatSocketStatus
   eyebrow: string
   title: string
   subtitle: string
 }) {
   const m = useMessages().community
+  const chatM = useMessages().communityChat
+
+  const statusText =
+    sourceMode === 'mock'
+      ? m.mockBadge
+      : mode === 'chat' && wsStatus
+        ? wsStatus === 'connected'
+          ? chatM.wsConnected
+          : wsStatus === 'reconnecting'
+            ? chatM.wsReconnecting
+            : wsStatus === 'connecting'
+              ? chatM.wsConnecting
+              : chatM.wsOffline
+        : m.liveBadge
+
+  const dotTone =
+    sourceMode === 'mock'
+      ? 'bg-primary'
+      : wsStatus === 'reconnecting' || wsStatus === 'connecting'
+        ? 'bg-amber-500'
+        : wsStatus === 'offline'
+          ? 'bg-muted-foreground'
+          : 'bg-emerald-500'
 
   return (
     <header className="flex flex-col gap-5 border-b border-border/80 pb-6">
@@ -72,9 +101,12 @@ export function CommunityHeader({
       </div>
 
       <div className="flex items-center gap-2">
-        <span className="inline-flex items-center gap-1.5 rounded-full border border-border/80 bg-muted/50 px-2.5 py-1 font-mono text-[11px] text-muted-foreground">
-          <span aria-hidden="true" className="size-1.5 rounded-full bg-primary" />
-          {m.mockBadge}
+        <span
+          data-community-status={sourceMode}
+          className="inline-flex items-center gap-1.5 rounded-full border border-border/80 bg-muted/50 px-2.5 py-1 font-mono text-[11px] text-muted-foreground"
+        >
+          <span aria-hidden="true" className={`size-1.5 rounded-full ${dotTone}`} />
+          {statusText}
         </span>
       </div>
     </header>

@@ -18,6 +18,18 @@ const FACE_GLYPH_COLOR: Record<GlyphFace, string> = {
   right: '#93c5fd',
 }
 
+const LIGHT_DOT_COLOR: Record<GlyphFace, string> = {
+  top: '#18181b',
+  left: '#52525b',
+  right: '#8b8f9c',
+}
+
+const LIGHT_GLYPH_COLOR: Record<GlyphFace, string> = {
+  top: '#09090b',
+  left: '#6d28d9',
+  right: '#1d4ed8',
+}
+
 export function drawGlyphCubeFrame(
   canvas: HTMLCanvasElement,
   dots: CubeLatticeDot[],
@@ -29,6 +41,7 @@ export function drawGlyphCubeFrame(
     pointer: { x: number; y: number; active: boolean }
     pulse: number
     clock: number
+    theme?: 'dark' | 'light'
   },
 ): boolean {
   const rect = canvas.getBoundingClientRect()
@@ -42,13 +55,17 @@ export function drawGlyphCubeFrame(
   const ctx = canvas.getContext('2d')
   if (!ctx) return false
 
+  const isLight = opts.theme === 'light'
+  const dotColors = isLight ? LIGHT_DOT_COLOR : FACE_DOT_COLOR
+  const glyphColors = isLight ? LIGHT_GLYPH_COLOR : FACE_GLYPH_COLOR
+
   ctx.clearRect(0, 0, w, h)
   const cx = w * 0.5
   const cy = h * 0.5
   const span = Math.min(w, h) * 0.41
   const rad = opts.morphRadius * dpr
 
-  ctx.strokeStyle = 'rgba(255,255,255,0.07)'
+  ctx.strokeStyle = isLight ? 'rgba(24,24,27,0.1)' : 'rgba(255,255,255,0.07)'
   ctx.lineWidth = dpr
   const dx = span * 0.866
   ctx.beginPath()
@@ -92,12 +109,12 @@ export function drawGlyphCubeFrame(
     if (dot.energy > 0.14) {
       const scale = 0.78 + dot.energy * 0.48
       ctx.font = `700 ${Math.round(13.5 * dpr * scale)}px ui-monospace, monospace`
-      ctx.fillStyle = FACE_GLYPH_COLOR[dot.face]
+      ctx.fillStyle = glyphColors[dot.face]
       ctx.globalAlpha = 0.48 + dot.energy * 0.52
       ctx.fillText(pickCubeGlyph(opts.mode, dot.seed, tick), px, py)
       ctx.globalAlpha = 1
     } else {
-      ctx.fillStyle = FACE_DOT_COLOR[dot.face]
+      ctx.fillStyle = dotColors[dot.face]
       ctx.beginPath()
       ctx.arc(px, py, (dot.face === 'top' ? 2.4 : 2.1) * dpr, 0, Math.PI * 2)
       ctx.fill()

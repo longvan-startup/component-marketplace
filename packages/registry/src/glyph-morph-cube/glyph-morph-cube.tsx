@@ -28,6 +28,7 @@ export interface GlyphMorphCubeProps {
   morphRadius?: number
   density?: number
   autoplayTick?: number
+  theme?: 'dark' | 'light'
   labels?: Partial<GlyphCubeLabels>
 }
 
@@ -35,9 +36,11 @@ export function GlyphMorphCube({
   morphRadius = 86,
   density = 11,
   autoplayTick = 0,
+  theme = 'dark',
   labels,
 }: GlyphMorphCubeProps): ReactElement {
   const m: GlyphCubeLabels = { ...DEFAULT_GLYPH_CUBE_LABELS, ...labels }
+  const isLight = theme === 'light'
   const [mode, setMode] = useState<GlyphSetMode>('symbols')
   const canvasRef = useRef<HTMLCanvasElement>(null)
   const dotsRef = useRef<CubeLatticeDot[]>([])
@@ -45,8 +48,8 @@ export function GlyphMorphCube({
   const pulseRef = useRef(-1)
   const clockRef = useRef(0)
   const wasAutoplayingRef = useRef(false)
-  const cfgRef = useRef({ morphRadius, mode })
-  cfgRef.current = { morphRadius, mode }
+  const cfgRef = useRef({ morphRadius, mode, theme })
+  cfgRef.current = { morphRadius, mode, theme }
   const loopRef = useRef<{ wake: () => void; sleep: () => void } | null>(null)
 
   const renderFrame = useCallback((step: boolean, dt = 0.016) => {
@@ -67,6 +70,7 @@ export function GlyphMorphCube({
       pointer: pointerRef.current,
       pulse: pulseRef.current,
       clock: clockRef.current,
+      theme: cfgRef.current.theme,
     })
   }, [])
 
@@ -74,6 +78,11 @@ export function GlyphMorphCube({
     dotsRef.current = buildIsometricCubeDots(density)
     renderFrame(false)
   }, [density, renderFrame])
+
+  // biome-ignore lint/correctness/useExhaustiveDependencies: repaint immediately when theme switches at rest
+  useEffect(() => {
+    renderFrame(false)
+  }, [theme, renderFrame])
 
   useEffect(() => {
     if (!autoplayTick) {
@@ -134,14 +143,22 @@ export function GlyphMorphCube({
   const chip = (active: boolean) =>
     `cursor-pointer whitespace-nowrap rounded-full border px-3 py-1.5 font-mono text-[11px] font-medium transition-[background-color,transform] duration-150 active:scale-[0.96] ${
       active
-        ? 'border-[#f4f4f6] bg-[#f4f4f6] text-[#111216]'
-        : 'border-white/15 bg-white/[0.04] text-[#b4b8c6] hover:bg-white/[0.1] hover:text-white'
+        ? isLight
+          ? 'border-[#18181b] bg-[#18181b] text-white'
+          : 'border-[#f4f4f6] bg-[#f4f4f6] text-[#111216]'
+        : isLight
+          ? 'border-black/12 bg-black/[0.04] text-[#525663] hover:bg-black/[0.08] hover:text-[#18181b]'
+          : 'border-white/15 bg-white/[0.04] text-[#b4b8c6] hover:bg-white/[0.1] hover:text-white'
     }`
 
   return (
     <section
       aria-label={m.stageLabel}
-      className="flex w-full select-none flex-col items-center gap-4 rounded-[22px] border border-white/10 bg-[#111218] px-3 py-5 text-[#f4f4f6] shadow-[0_20px_48px_rgba(0,0,0,0.45)] sm:px-5 sm:py-6"
+      className={`flex w-full select-none flex-col items-center gap-4 rounded-[22px] border px-3 py-5 transition-colors duration-200 sm:px-5 sm:py-6 ${
+        isLight
+          ? 'border-black/10 bg-[#faf9f6] text-[#18181b] shadow-[0_20px_48px_rgba(24,24,27,0.09)]'
+          : 'border-white/10 bg-[#111218] text-[#f4f4f6] shadow-[0_20px_48px_rgba(0,0,0,0.45)]'
+      }`}
     >
       <div className="relative h-[248px] w-full max-w-[440px] sm:h-[296px]">
         <canvas

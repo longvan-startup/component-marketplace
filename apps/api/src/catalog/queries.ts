@@ -25,7 +25,8 @@ import { and, arrayContains, asc, count, desc, eq, ilike, or, type SQL, sql } fr
 
 import type { CatalogRow } from './mapper'
 
-const { components, users, componentReleases, componentReleaseFiles } = schema
+const { components, users, componentReleases, componentReleaseFiles, componentInstallHourly } =
+  schema
 
 export interface RegistryReleaseLedger {
   files: Array<{ path: string; checksumSha256: string }>
@@ -94,17 +95,26 @@ export async function listComponents(
       ? [order, desc(components.createdAt), asc(components.name)]
       : [order, asc(components.name)]
 
-  const rows = (await db.db
-    .select(rowShape)
+  const rawRows = await db.db
+    .select({
+      ...rowShape,
+      totalCount: sql<number>`count(*) over()::int`,
+    })
     .from(components)
     .leftJoin(users, eq(components.authorId, users.id))
     .where(where)
     .orderBy(...orderBy)
     .limit(request.pageSize)
-    .offset((request.page - 1) * request.pageSize)) as unknown as CatalogRow[]
+    .offset((request.page - 1) * request.pageSize)
 
-  const countRows = await db.db.select({ value: count() }).from(components).where(where)
-  const total = countRows[0]?.value ?? 0
+  const rows = rawRows.map(({ totalCount: _totalCount, ...row }) => row) as unknown as CatalogRow[]
+  let total = rawRows[0]?.totalCount ?? 0
+
+  // Window functions return no rows when OFFSET exceeds the matching set.
+  if (rawRows.length === 0 && request.page > 1) {
+    const countRows = await db.db.select({ value: count() }).from(components).where(where)
+    total = countRows[0]?.value ?? 0
+  }
 
   return { rows, total: Number(total) }
 }
@@ -123,21 +133,46 @@ export async function getComponentBySlug(
   return rows[0] ?? null
 }
 
+/** Truncates a timestamp to the start of its UTC hour for hourly rollups. */
+export function truncateToUtcHour(date: Date): Date {
+  return new Date(
+    Date.UTC(date.getUTCFullYear(), date.getUTCMonth(), date.getUTCDate(), date.getUTCHours()),
+  )
+}
+
 /**
- * Atomically increments `install_count` after a verified registry download.
- * Best-effort / non-blocking: a telemetry write failure must not break `200` responses.
+ * Atomically increments `install_count` and upserts the UTC hourly rollup bucket
+ * after a verified registry download. Best-effort: telemetry write failures
+ * never break `200` responses.
  */
 export async function incrementComponentInstallCount(
   db: DatabaseHandle,
   componentId: string,
+  source: 'registry' | 'shadcn' = 'shadcn',
+  now: Date = new Date(),
 ): Promise<void> {
+  const bucketHour = truncateToUtcHour(now)
   try {
-    await db.db
-      .update(components)
-      .set({ installCount: sql`${components.installCount} + 1` })
-      .where(eq(components.id, componentId))
+    await db.db.transaction(async (tx) => {
+      await tx
+        .update(components)
+        .set({ installCount: sql`${components.installCount} + 1` })
+        .where(eq(components.id, componentId))
+
+      await tx
+        .insert(componentInstallHourly)
+        .values({ componentId, bucketHour, source, count: 1 })
+        .onConflictDoUpdate({
+          target: [
+            componentInstallHourly.componentId,
+            componentInstallHourly.bucketHour,
+            componentInstallHourly.source,
+          ],
+          set: { count: sql`${componentInstallHourly.count} + 1` },
+        })
+    })
   } catch {
-    // Non-blocking telemetry: ignore transient DB write failures.
+    // Best-effort telemetry: ignore transient DB write failures.
   }
 }
 
@@ -153,24 +188,26 @@ export async function getRegistryReleaseByVersion(
   componentId: string,
   version: string,
 ): Promise<RegistryReleaseLedger | null> {
-  const [release] = await db.db
-    .select({ id: componentReleases.id })
-    .from(componentReleases)
-    .where(
-      and(eq(componentReleases.componentId, componentId), eq(componentReleases.version, version)),
-    )
-    .limit(1)
-
-  if (!release) return null
-
-  const files = await db.db
+  const rows = await db.db
     .select({
+      releaseId: componentReleases.id,
       path: componentReleaseFiles.path,
       checksumSha256: componentReleaseFiles.checksumSha256,
     })
-    .from(componentReleaseFiles)
-    .where(eq(componentReleaseFiles.releaseId, release.id))
+    .from(componentReleases)
+    .leftJoin(componentReleaseFiles, eq(componentReleaseFiles.releaseId, componentReleases.id))
+    .where(
+      and(eq(componentReleases.componentId, componentId), eq(componentReleases.version, version)),
+    )
     .orderBy(asc(componentReleaseFiles.path))
+
+  if (rows.length === 0) return null
+
+  const files = rows.flatMap((row) =>
+    row.path !== null && row.checksumSha256 !== null
+      ? [{ path: row.path, checksumSha256: row.checksumSha256 }]
+      : [],
+  )
 
   return { files }
 }

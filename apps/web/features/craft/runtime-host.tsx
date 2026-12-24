@@ -3,6 +3,7 @@
 import { type ComponentType, useEffect, useState } from 'react'
 import { useLocale } from '../../i18n/client'
 import { DEMO_CHANNEL, DEMO_PROTOCOL_VERSION, parseDemoMessage } from '../demo/demo-bridge'
+import { useRuntimeTheme } from '../demo/runtime-theme'
 import { useDemoAutoplay } from '../demo/use-demo-autoplay'
 import { GENERATED_CRAFT_RUNTIME } from './generated/registry-index'
 
@@ -15,6 +16,7 @@ const MAX_WIDTH_CLASS = {
 /** Generic DemoBench iframe host for components registered via `packages/registry`. */
 export function CraftRuntimeHost({ slug }: { slug: string }) {
   const locale = useLocale()
+  const theme = useRuntimeTheme()
   const entry = GENERATED_CRAFT_RUNTIME[slug]
   const [values, setValues] = useState<Record<string, number | string>>(
     () => entry?.defaultProps ?? {},
@@ -70,6 +72,7 @@ export function CraftRuntimeHost({ slug }: { slug: string }) {
         {Loaded ? (
           <Loaded
             {...values}
+            theme={theme}
             {...(labels ? { labels } : {})}
             {...(entry?.autoplay ? { autoplayTick } : {})}
           />

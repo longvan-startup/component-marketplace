@@ -13,7 +13,14 @@ const SANDBOX_RUNTIME_STYLES = `
   body { background: #09090b; color: #fafafa; font-family: system-ui, sans-serif; }
   .luva-image-accordion-runtime {
     display: flex; min-height: 100svh; align-items: center; justify-content: center;
-    padding: 16px; background: #09090b;
+    padding: 16px; background: #09090b; color: #fafafa;
+    transition: background-color 200ms ease, color 200ms ease;
+  }
+  [data-stage-theme="light"] .luva-image-accordion-runtime {
+    background: #f3f2ed; color: #18181b;
+  }
+  [data-stage-theme="light"] .luva-image-accordion__panel {
+    background: #e4e4e7;
   }
   .luva-image-accordion-runtime__frame {
     width: 100%; height: min(560px, calc(100svh - 32px)); max-width: 80rem;

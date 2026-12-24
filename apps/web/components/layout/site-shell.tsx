@@ -12,7 +12,7 @@ import {
   resolveApiMode as resolveCatalogApiMode,
 } from '../../features/catalog/catalog-source'
 import { Footer } from './footer/footer'
-import { AmbientMusicButton } from './nav/ambient-music-button'
+import { FooterVisibility, SiteFrame, SiteMain } from './footer/footer-visibility'
 import { NavBar } from './nav/nav-bar'
 import { NavSessionFeedback, NavSessionProvider } from './nav/nav-session'
 import { NavSearchProvider } from './search/search-context'
@@ -28,17 +28,14 @@ export async function SiteShell({ children }: { children: ReactNode }) {
     <AmbientProvider>
       <NavSessionProvider apiMode={resolveAuthApiMode()}>
         <NavSearchProvider initialItems={initialSearch} sourceMode={catalogMode}>
-          <div className="flex min-h-screen flex-col bg-background text-foreground">
+          <SiteFrame>
             <NavBar />
             <NavSessionFeedback />
-            {/* min-h: the viewport minus the navbar (72px), so a short page still
-                pushes the footer below the first screen; it shows after scrolling. */}
-            <main className="mx-auto min-h-[calc(100svh-4.5rem)] w-full max-w-5xl flex-1 px-4 py-8">
-              {children}
-            </main>
-            <Footer />
-            <AmbientMusicButton />
-          </div>
+            <SiteMain>{children}</SiteMain>
+            <FooterVisibility>
+              <Footer />
+            </FooterVisibility>
+          </SiteFrame>
         </NavSearchProvider>
       </NavSessionProvider>
     </AmbientProvider>

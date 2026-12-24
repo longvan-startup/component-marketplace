@@ -47,6 +47,28 @@ jobs:
       - name: Boundary checks (workspace imports)
         run: bun run boundary
 
+      - name: Repository rules
+        run: bun run verify:rules
+
+      - name: Check changed shell scripts
+        run: |
+          if [ "${{ github.event_name }}" = "pull_request" ]; then
+            git fetch --no-tags --depth=1 origin "${{ github.event.pull_request.base.sha }}"
+            BASE_SHA="${{ github.event.pull_request.base.sha }}"
+          else
+            BASE_SHA="${{ github.event.before }}"
+          fi
+          if [ -n "$BASE_SHA" ] && [ "$BASE_SHA" != "0000000000000000000000000000000000000000" ]; then
+            while IFS= read -r -d '' file; do
+              if [[ "$file" == *.sh && -f "$file" ]]; then
+                bash -n "$file"
+              fi
+            done < <(git diff --name-only --diff-filter=ACMR -z "$BASE_SHA" HEAD)
+          fi
+
+      - name: Dependency advisory policy
+        run: bun run audit:policy
+
       - name: Lint (Biome)
         run: bun run lint
 
@@ -77,6 +99,9 @@ jobs:
 
       - name: Build shared, database, and API
         run: bun run build:shared && bun run build:db && bun run build:api
+
+      - name: Verify built API bundle matches ESM package type
+        run: bun run verify:rules
 
       - name: Build Web (Next.js)
         run: bun run build:web

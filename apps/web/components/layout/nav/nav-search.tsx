@@ -21,12 +21,17 @@ export function NavSearch({ className = '' }: { className?: string }) {
       aria-haspopup="dialog"
       aria-expanded={open}
       onClick={() => openSearch({ originRef: triggerRef, viaKeyboard: false })}
-      className={`relative inline-flex h-8 min-w-8 shrink-0 items-center justify-center gap-1.5 rounded-badge border border-border bg-card/90 px-2.5 text-xs font-medium text-muted-foreground transition-all duration-200 after:absolute after:-inset-x-1 after:-inset-y-1.5 hover:border-primary/60 hover:text-foreground focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring active:scale-[0.96] ${
-        open ? 'pointer-events-none scale-90 opacity-0' : 'scale-100 opacity-100'
+      className={`relative inline-flex h-9 shrink-0 cursor-pointer items-center gap-4 rounded-badge border border-border/80 bg-muted/65 px-3.5 text-[13px] font-medium text-muted-foreground transition-[background-color,border-color,color,transform,opacity] duration-200 hover:border-border hover:bg-muted hover:text-foreground focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring active:scale-[0.98] ${
+        open ? 'pointer-events-none scale-95 opacity-0' : 'scale-100 opacity-100'
       } ${className}`}
     >
-      <IconSearch className="size-3.5 shrink-0" />
-      <span className="sr-only xl:not-sr-only">{m.search.triggerLabel}</span>
+      <span className="inline-flex items-center gap-2">
+        <IconSearch className="size-3.5 shrink-0" />
+        <span>{m.search.triggerLabel}</span>
+      </span>
+      <kbd className="shrink-0 font-mono text-[11px] font-medium text-muted-foreground/75">
+        {m.search.shortcutHint}
+      </kbd>
     </button>
   )
 }

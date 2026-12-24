@@ -1,7 +1,7 @@
 'use client'
 
 /** Studio modal popup chrome, split preview/code + tuning sidebar, and details footer. */
-import type { MouseEvent, RefObject } from 'react'
+import { type MouseEvent, type RefObject, useRef } from 'react'
 import type { ApiMode, CatalogItem } from '../../../features/catalog/catalog-source'
 import { type DemoTheme, demoFrameSandbox } from '../../../features/demo/demo-bridge'
 import {
@@ -13,6 +13,7 @@ import { useLocale, useMessages } from '../../../i18n/client'
 import { localizedDemoSrc } from '../../../i18n/config'
 import { IconButton } from '../../ui/icon-button'
 import { IconClose } from '../../ui/icons'
+import { FavoriteButton } from '../favorite-button'
 import { BenchHeading } from '../popup/bench-heading'
 import { BenchTabs, type BenchView } from '../popup/bench-tabs'
 import { CommunityButton } from '../popup/community-button'
@@ -38,6 +39,7 @@ interface DemoBenchContentProps {
   isDirty?: boolean
   stageTheme?: DemoTheme
   onToggleTheme?: () => void
+  onSelectTag?: (tag: string) => void
   onClose: () => void
   onBackdropClick: (
     event: Pick<MouseEvent<HTMLDialogElement>, 'target' | 'currentTarget' | 'clientX' | 'clientY'>,
@@ -60,17 +62,20 @@ export function DemoBenchContent({
   isDirty = false,
   stageTheme = 'dark',
   onToggleTheme,
+  onSelectTag,
   onClose,
   onBackdropClick,
 }: DemoBenchContentProps) {
   const messages = useMessages()
   const { frameTitle, none, popup: m, runtime } = messages.demo
   const locale = useLocale()
+  const initialThemeRef = useRef(stageTheme)
   const summary = messages.catalog.componentCopy[item.slug]?.summary ?? item.summary
   const frameSrc =
     demo?.slug === 'glass-bubble'
       ? `${demo.src}?${new URLSearchParams({
           lang: locale,
+          theme: initialThemeRef.current,
           title: frameTitle(item.name),
           label: runtime.glassBubbleLabel,
           instructions: runtime.glassBubbleInstructions,
@@ -78,7 +83,7 @@ export function DemoBenchContent({
           position: runtime.glassBubblePositionTemplate,
         })}`
       : demo
-        ? localizedDemoSrc(demo.src, locale)
+        ? `${localizedDemoSrc(demo.src, locale)}?theme=${initialThemeRef.current}`
         : undefined
   const knobs = demo ? localizeKnobs(demo.knobs, m.knobLabels, m.knobOptions) : []
 
@@ -115,6 +120,7 @@ export function DemoBenchContent({
             {demo && onToggleTheme ? (
               <StageThemeButton theme={stageTheme} onToggle={onToggleTheme} />
             ) : null}
+            <FavoriteButton slug={item.slug} name={item.name} variant="bench" />
             <ShareLinkButton item={item} />
             <CommunityButton item={item} />
           </div>
@@ -190,7 +196,7 @@ export function DemoBenchContent({
 
         {/* Integrated details footer band */}
         <div className="border-t border-border bg-muted/15 px-5 py-4 sm:px-6">
-          <ComponentDetails item={item} />
+          <ComponentDetails item={item} onSelectTag={onSelectTag} />
         </div>
       </div>
     </dialog>

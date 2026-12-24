@@ -119,6 +119,7 @@ export const adminComponentListItemSchema = z.object({
   accessTier: componentAccessTierSchema,
   isPublished: z.boolean(),
   latestVersion: semverSchema,
+  installCount: z.number().int().min(0).optional(),
 })
 
 /** Admin list filter and pagination. `published` arrives as a query string. */

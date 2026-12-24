@@ -8,7 +8,7 @@ import { AdminStageThumb } from '../admin-stage-thumb'
 import { PublishSwitch } from '../publish-switch'
 
 /* Precision component ledger: displays authentic miniature visual stages for
-   every row alongside tier tags, semver, status-labeled mechanical switches,
+   every row alongside tier tags, semver, status-labeled switches,
    and quick preview/edit triggers. */
 export function CatalogTable({ rows }: { rows: AdminItem[] }) {
   const m = useMessages()
@@ -73,12 +73,10 @@ export function CatalogTable({ rows }: { rows: AdminItem[] }) {
                 v{item.latestVersion}
               </td>
               <td className="px-4 py-1.5">
-                <PublishSwitch
-                  slug={item.slug}
-                  name={item.name}
-                  published={item.isPublished}
-                  showStatus
-                />
+                <span className="flex items-center gap-2 whitespace-nowrap text-xs">
+                  <PublishSwitch slug={item.slug} name={item.name} published={item.isPublished} />
+                  <StatusText published={item.isPublished} />
+                </span>
               </td>
               <td className="px-5 py-2 text-right">
                 <div className="inline-flex items-center justify-end gap-1">
@@ -124,6 +122,18 @@ function TierTag({ tier }: { tier: AdminItem['accessTier'] }) {
       className={`inline-flex items-center rounded-[4px] border px-2 py-0.5 font-mono text-[11px] font-medium uppercase tracking-wider ${tier === 'pro' ? 'border-primary/35 bg-primary/10 text-primary' : 'border-border bg-muted text-muted-foreground'}`}
     >
       {TIER_LABEL[tier]}
+    </span>
+  )
+}
+
+function StatusText({ published }: { published: boolean }) {
+  const t = useMessages().admin.catalog
+  return (
+    <span
+      className={`inline-flex shrink-0 items-center gap-1.5 ${published ? 'text-accent' : 'text-muted-foreground'}`}
+    >
+      <span aria-hidden="true" className="size-1.5 rounded-full bg-current" />
+      {published ? t.statusLive : t.statusDraft}
     </span>
   )
 }

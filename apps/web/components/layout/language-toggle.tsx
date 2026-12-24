@@ -14,7 +14,13 @@ import { tweenTo } from '../../lib/gsap'
 
 const SLIDE_S = 0.24
 
-export function LanguageToggle({ className = '' }: { className?: string }) {
+export function LanguageToggle({
+  className = '',
+  compact = false,
+}: {
+  className?: string
+  compact?: boolean
+}) {
   const router = useRouter()
   const locale = useLocale()
   const label = useMessages().layout.language
@@ -55,13 +61,19 @@ export function LanguageToggle({ className = '' }: { className?: string }) {
 
   return (
     <fieldset
-      className={`relative inline-flex h-8 shrink-0 items-center rounded-badge bg-muted p-0.5 ${className}`}
+      className={`relative inline-flex shrink-0 items-center rounded-badge ${
+        compact ? 'h-8 bg-transparent p-0' : 'h-8 bg-muted p-0.5'
+      } ${className}`}
     >
       <legend className="sr-only">{label}</legend>
       <span
         ref={thumbRef}
         aria-hidden="true"
-        className={`absolute inset-y-0.5 w-9 rounded-badge bg-card shadow-sm ${locale === 'en' ? 'left-[calc(0.125rem+2.25rem)]' : 'left-0.5'}`}
+        className={`absolute rounded-badge bg-card shadow-xs ${
+          compact
+            ? `inset-y-0.5 w-7 ${locale === 'en' ? 'left-7' : 'left-0'}`
+            : `inset-y-0.5 w-9 ${locale === 'en' ? 'left-[calc(0.125rem+2.25rem)]' : 'left-0.5'}`
+        }`}
       />
       {LOCALES.map((option) => (
         <button
@@ -70,7 +82,9 @@ export function LanguageToggle({ className = '' }: { className?: string }) {
           lang={option}
           aria-pressed={option === locale}
           onClick={() => choose(option)}
-          className={`relative inline-flex h-7 w-9 items-center justify-center rounded-badge text-xs font-semibold uppercase transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring active:scale-[0.95] ${option === locale ? 'text-foreground' : 'text-muted-foreground hover:text-foreground'}`}
+          className={`relative inline-flex items-center justify-center rounded-badge font-semibold uppercase transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring active:scale-[0.95] ${
+            compact ? 'h-7 w-7 text-[11px]' : 'h-7 w-9 text-xs'
+          } ${option === locale ? 'text-foreground' : 'text-muted-foreground hover:text-foreground'}`}
         >
           {option}
         </button>

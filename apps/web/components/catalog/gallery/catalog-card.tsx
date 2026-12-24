@@ -10,6 +10,7 @@ import { TIER_LABEL } from '../../../features/catalog/catalog-labels'
 import type { ApiMode, CatalogItem } from '../../../features/catalog/catalog-source'
 import type { DemoManifest } from '../../../features/demo/demo-manifest'
 import { useMessages } from '../../../i18n/client'
+import { FavoriteButton } from '../favorite-button'
 import { CatalogStage } from './catalog-stage'
 
 const DemoBench = lazy(() =>
@@ -26,13 +27,23 @@ type BenchProps = {
  * one (a shared link to a card the filters hide) it opens in place. */
 export function CardBench({
   originRef,
+  onSelectTag,
   onClose,
   ...props
-}: BenchProps & { originRef?: RefObject<HTMLElement | null>; onClose: () => void }) {
+}: BenchProps & {
+  originRef?: RefObject<HTMLElement | null>
+  onSelectTag?: (tag: string) => void
+  onClose: () => void
+}) {
   const noOrigin = useRef<HTMLElement>(null)
   return (
     <Suspense fallback={null}>
-      <DemoBench {...props} originRef={originRef ?? noOrigin} onClose={onClose} />
+      <DemoBench
+        {...props}
+        originRef={originRef ?? noOrigin}
+        onSelectTag={onSelectTag}
+        onClose={onClose}
+      />
     </Suspense>
   )
 }
@@ -44,9 +55,17 @@ export function GalleryCard({
   demo,
   sourceMode,
   open,
+  activeTag,
+  onSelectTag,
   onOpen,
   onClose,
-}: BenchProps & { open: boolean; onOpen: () => void; onClose: () => void }) {
+}: BenchProps & {
+  open: boolean
+  activeTag?: string
+  onSelectTag?: (tag: string) => void
+  onOpen: () => void
+  onClose: () => void
+}) {
   const m = useMessages()
   const openerRef = useRef<HTMLButtonElement>(null)
   const cardRef = useRef<HTMLElement>(null)
@@ -79,7 +98,7 @@ export function GalleryCard({
         className="pointer-events-none absolute inset-0 z-10 opacity-0 transition-opacity duration-200 group-hover:opacity-100 [background:radial-gradient(260px_circle_at_var(--mx,50%)_var(--my,50%),rgba(167,139,250,0.22),transparent_70%)]"
       />
 
-      <div className="pointer-events-none absolute inset-x-3.5 top-3.5 z-10 flex items-center justify-between gap-2">
+      <div className="pointer-events-none absolute inset-x-3.5 top-3.5 z-30 flex items-center justify-between gap-2">
         <span className="inline-flex h-6 items-center whitespace-nowrap rounded-badge border border-white/15 bg-zinc-950/80 px-2.5 text-[11px] font-medium text-white/95">
           {m.catalog.categories[item.category]}
         </span>
@@ -100,6 +119,7 @@ export function GalleryCard({
               {TIER_LABEL[item.accessTier]}
             </span>
           ) : null}
+          <FavoriteButton slug={item.slug} name={item.name} variant="card" />
         </div>
       </div>
 
@@ -116,13 +136,26 @@ export function GalleryCard({
         <p className="mt-1 truncate text-xs leading-5 text-zinc-300/90">{summary}</p>
 
         <div className="mt-3 flex items-center justify-between gap-2">
-          <span className="min-w-0 truncate font-mono text-[11px] text-zinc-400">
-            @{item.author} ·{' '}
-            {item.tags
-              .slice(0, 2)
-              .map((tag) => `#${tag}`)
-              .join(' ')}
-          </span>
+          <div className="flex min-w-0 items-center gap-1.5 overflow-hidden font-mono text-[11px] text-zinc-400">
+            <span className="shrink-0">@{item.author}</span>
+            {item.tags.length > 0 ? <span aria-hidden="true">·</span> : null}
+            {item.tags.slice(0, 2).map((tag) => {
+              const selected = activeTag?.toLowerCase() === tag.toLowerCase()
+              return (
+                <button
+                  key={tag}
+                  type="button"
+                  aria-label={m.catalog.filterByTag(tag)}
+                  onClick={() => onSelectTag?.(tag)}
+                  className={`pointer-events-auto relative z-30 shrink-0 cursor-pointer rounded px-1 py-0.5 transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring ${
+                    selected ? 'bg-primary/25 text-violet-200' : 'hover:text-violet-300'
+                  }`}
+                >
+                  #{tag}
+                </button>
+              )
+            })}
+          </div>
           <span className="inline-flex h-7 shrink-0 items-center whitespace-nowrap rounded-lg border border-white/20 bg-zinc-900/85 px-3 text-xs font-medium text-white transition-colors duration-200 group-hover:border-violet-300/60 group-hover:bg-violet-600">
             {m.catalog.previewAction}
           </span>
@@ -143,6 +176,7 @@ export function GalleryCard({
           demo={demo}
           sourceMode={sourceMode}
           originRef={openerRef}
+          onSelectTag={onSelectTag}
           onClose={closeBench}
         />
       ) : null}

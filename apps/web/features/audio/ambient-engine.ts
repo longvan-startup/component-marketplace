@@ -26,6 +26,14 @@ export class AmbientEngine {
     this.onStateChange = onStateChange
   }
 
+  setOnStateChange(cb?: (playing: boolean) => void): void {
+    this.onStateChange = cb
+  }
+
+  isPlaying(): boolean {
+    return this.active && this.ctx?.state === 'running'
+  }
+
   private ensureContext(): AudioContext | null {
     if (typeof window === 'undefined') return null
     if (!this.ctx) {
@@ -55,30 +63,24 @@ export class AmbientEngine {
     const ctx = this.ctx
     const target = this.filter
     if (!ctx || !target) return
-
     const osc = ctx.createOscillator()
     const overtone = ctx.createOscillator()
     const gain = ctx.createGain()
     const overGain = ctx.createGain()
-
     osc.type = 'sine'
     osc.frequency.setValueAtTime(freq, now)
     overtone.type = 'triangle'
     overtone.frequency.setValueAtTime(freq * 2, now)
-
     gain.gain.setValueAtTime(0.0001, now)
     gain.gain.linearRampToValueAtTime(peak, now + 0.012)
     gain.gain.exponentialRampToValueAtTime(0.0001, now + decay)
-
     overGain.gain.setValueAtTime(0.0001, now)
     overGain.gain.linearRampToValueAtTime(peak * 0.22, now + 0.008)
     overGain.gain.exponentialRampToValueAtTime(0.0001, now + decay * 0.45)
-
     osc.connect(gain)
     overtone.connect(overGain)
     gain.connect(target)
     overGain.connect(target)
-
     osc.start(now)
     overtone.start(now)
     osc.stop(now + decay + 0.04)
@@ -134,18 +136,18 @@ export class AmbientEngine {
     const ctx = this.ctx
     const master = this.master
     if (!ctx || !master || ctx.state !== 'running') return
-
+    if (this.active) {
+      this.onStateChange?.(true)
+      return
+    }
     const now = ctx.currentTime
     master.gain.cancelScheduledValues(now)
     master.gain.setValueAtTime(Math.max(0.0001, master.gain.value), now)
     master.gain.linearRampToValueAtTime(AMBIENT_MASTER_VOLUME, now + 0.55)
-
-    if (!this.active) {
-      this.active = true
-      this.playStep()
-      this.timer = setInterval(() => this.playStep(), AMBIENT_STEP_MS)
-      this.onStateChange?.(true)
-    }
+    this.active = true
+    this.playStep()
+    this.timer = setInterval(() => this.playStep(), AMBIENT_STEP_MS)
+    this.onStateChange?.(true)
   }
 
   start(): boolean {

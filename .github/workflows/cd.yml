@@ -147,7 +147,7 @@ jobs:
 
       - name: Install pinned Vercel CLI
         if: steps.configuration.outputs.configured == 'true' && steps.existing.outputs.exists != 'true'
-        run: npm install --global vercel@65.12.1
+        run: npm install --global vercel@69.7.0
 
       - name: Pull production settings and build staged artifact
         if: steps.configuration.outputs.configured == 'true' && steps.existing.outputs.exists != 'true'

@@ -57,6 +57,12 @@ describe('observeMotion', () => {
     }
 
     const cleanup = observeMotion({} as Element, [anim])
+    // Starts paused until IntersectionObserver confirms element is in viewport.
+    expect(paused).toBe(true)
+
+    ioCallback?.([{ isIntersecting: true } as IntersectionObserverEntry])
+    expect(paused).toBe(false)
+
     ioCallback?.([{ isIntersecting: false } as IntersectionObserverEntry])
     expect(paused).toBe(true)
 

@@ -1,0 +1,200 @@
+/* GPU-composited Prism Chromatic Converge + Scramble language transition veil.
+   Uses transform and opacity only with zero backdrop-filter so Chromium keeps
+   the transition locked at 60/120fps on the compositor thread while Next.js
+   refreshes the [lang] route invisibly underneath. */
+
+.luva-lang-veil {
+  --lv-bg: radial-gradient(50% 45% at 50% 50%, rgba(124, 58, 237, 0.13), transparent 72%), #f9f8fe;
+  --lv-ink: #1e1038;
+  --lv-accent: #7c3aed;
+  --lv-ghost-l: rgba(124, 58, 237, 0.48);
+  --lv-ghost-r: rgba(56, 189, 248, 0.44);
+
+  position: fixed;
+  inset: 0;
+  overflow: hidden;
+  z-index: 2147483647;
+  pointer-events: none;
+  display: grid;
+  place-items: center;
+  isolation: isolate;
+  contain: strict;
+}
+
+.luva-lang-veil[data-veil-theme="dark"] {
+  --lv-bg: radial-gradient(50% 45% at 50% 50%, rgba(124, 58, 237, 0.24), transparent 72%), #07060c;
+  --lv-ink: #f5f3ff;
+  --lv-accent: #a78bfa;
+  --lv-ghost-l: rgba(167, 139, 250, 0.68);
+  --lv-ghost-r: rgba(125, 211, 252, 0.56);
+}
+
+.luva-lang-veil__bg {
+  position: absolute;
+  inset: 0;
+  background: var(--lv-bg);
+  will-change: opacity;
+  animation: luvaLangFadeIn 260ms cubic-bezier(0.22, 1, 0.36, 1) forwards;
+}
+
+.luva-lang-veil__stack {
+  position: relative;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 14px;
+  padding: 0 24px;
+}
+
+.luva-lang-veil__prism {
+  position: relative;
+  display: grid;
+  place-items: center;
+  will-change: transform, opacity;
+}
+
+.luva-lang-veil__layer {
+  grid-area: 1 / 1;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  font-family: var(--font-sans, system-ui);
+  font-weight: 400;
+  font-size: clamp(26px, 5.8vw, 54px);
+  line-height: 1.05;
+  white-space: nowrap;
+  will-change: transform, opacity;
+}
+
+.luva-lang-veil__ch {
+  display: inline-block;
+  width: 0.86em;
+  text-align: center;
+}
+
+.luva-lang-veil__ch[data-space="true"] {
+  width: 0.44em;
+}
+
+.luva-lang-veil__main {
+  color: var(--lv-ink);
+  animation: luvaPrismMain 620ms 60ms cubic-bezier(0.16, 1, 0.3, 1) both;
+}
+
+.luva-lang-veil__ghost-l {
+  color: var(--lv-ghost-l);
+  animation: luvaPrismLeft 740ms 40ms cubic-bezier(0.16, 1, 0.3, 1) both;
+}
+
+.luva-lang-veil__ghost-r {
+  color: var(--lv-ghost-r);
+  animation: luvaPrismRight 740ms 40ms cubic-bezier(0.16, 1, 0.3, 1) both;
+}
+
+.luva-lang-veil__sub {
+  font-family: var(--font-mono, monospace);
+  font-weight: 500;
+  font-size: 11px;
+  line-height: 1;
+  letter-spacing: 0.28em;
+  padding-left: 0.28em;
+  color: var(--lv-accent);
+  text-transform: uppercase;
+  will-change: transform, opacity;
+  animation: luvaLangSubIn 420ms 220ms ease-out both;
+}
+
+.luva-lang-veil[data-phase="exit"] .luva-lang-veil__prism {
+  animation: luvaLangMistOut 320ms cubic-bezier(0.4, 0, 0.2, 1) forwards;
+}
+
+.luva-lang-veil[data-phase="exit"] .luva-lang-veil__sub {
+  animation: luvaLangFadeOut 220ms ease forwards;
+}
+
+.luva-lang-veil[data-phase="exit"] .luva-lang-veil__bg {
+  animation: luvaLangFadeOut 380ms 70ms cubic-bezier(0.22, 1, 0.36, 1) forwards;
+}
+
+@keyframes luvaLangFadeIn {
+  from {
+    opacity: 0;
+  }
+  to {
+    opacity: 1;
+  }
+}
+@keyframes luvaLangFadeOut {
+  from {
+    opacity: 1;
+  }
+  to {
+    opacity: 0;
+  }
+}
+@keyframes luvaLangSubIn {
+  from {
+    opacity: 0;
+    transform: translate3d(0, 6px, 0);
+  }
+  to {
+    opacity: 0.9;
+    transform: translate3d(0, 0, 0);
+  }
+}
+@keyframes luvaLangMistOut {
+  from {
+    opacity: 1;
+    transform: translate3d(0, 0, 0) scale(1);
+  }
+  to {
+    opacity: 0;
+    transform: translate3d(0, -10px, 0) scale(0.97);
+  }
+}
+@keyframes luvaPrismMain {
+  from {
+    opacity: 0;
+    transform: scale(1.045);
+  }
+  to {
+    opacity: 1;
+    transform: scale(1);
+  }
+}
+
+@keyframes luvaPrismLeft {
+  0% {
+    opacity: 0;
+    transform: translate3d(-18px, 0, 0);
+  }
+  42% {
+    opacity: 0.82;
+    transform: translate3d(-6px, 0, 0);
+  }
+  100% {
+    opacity: 0;
+    transform: translate3d(0, 0, 0);
+  }
+}
+
+@keyframes luvaPrismRight {
+  0% {
+    opacity: 0;
+    transform: translate3d(18px, 0, 0);
+  }
+  42% {
+    opacity: 0.82;
+    transform: translate3d(6px, 0, 0);
+  }
+  100% {
+    opacity: 0;
+    transform: translate3d(0, 0, 0);
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .luva-lang-veil {
+    display: none;
+  }
+}

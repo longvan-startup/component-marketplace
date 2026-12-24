@@ -1,0 +1,49 @@
+{
+  "summary": {
+    "vi": "Ô nhập mã OTP 6 số có khung focus trượt từ tính, sóng mở khóa và quét laser khi sai mã.",
+    "en": "Six-digit kinetic OTP vault with staggered domino unlock wave and crimson error laser sweep."
+  },
+  "knobs": [
+    {
+      "key": "vaultSpeed",
+      "label": { "vi": "Nhịp hiệu ứng mở khóa", "en": "Unlock cadence" },
+      "type": "range",
+      "min": 60,
+      "max": 150,
+      "step": 10,
+      "default": 100
+    }
+  ],
+  "autoplay": { "everyMs": 2200 },
+  "frame": { "maxWidth": "2xl" },
+  "labels": {
+    "vi": {
+      "stageLabel": "Ô nhập mã xác thực OTP 6 chữ số có hiệu ứng mở khóa và báo lỗi",
+      "kicker": "XÁC THỰC HAI LỚP · VAULT",
+      "title": "Nhập mã OTP 6 chữ số",
+      "digitPrefix": "Chữ số OTP thứ",
+      "statusIdle": "Thử nhập 123456 để mở khóa hoặc nhập mã khác",
+      "statusOk": "Đã xác thực · Mở chốt bảo mật thành công",
+      "statusErr": "Mã không khớp · Đã quét xóa để nhập lại",
+      "demoOk": "Thử mã đúng",
+      "demoErr": "Thử mã sai",
+      "resetBtn": "Nhập lại",
+      "soundOn": "Âm phím: Bật",
+      "soundOff": "Âm phím: Tắt"
+    },
+    "en": {
+      "stageLabel": "Kinetic 6-digit OTP passcode input with unlock and error choreography",
+      "kicker": "TWO-FACTOR AUTH · VAULT",
+      "title": "Enter 6-digit OTP code",
+      "digitPrefix": "OTP digit",
+      "statusIdle": "Try 123456 to unlock or enter any other code",
+      "statusOk": "Verified · Security latch unlocked cleanly",
+      "statusErr": "Code mismatch · Laser sweep cleared digits",
+      "demoOk": "Try valid code",
+      "demoErr": "Try wrong code",
+      "resetBtn": "Reset",
+      "soundOn": "Key sound: On",
+      "soundOff": "Key sound: Off"
+    }
+  }
+}

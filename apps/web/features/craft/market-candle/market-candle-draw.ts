@@ -9,9 +9,12 @@ export function drawMarketCanvas(
   candles: readonly Candle[],
   mode: 'candles' | 'line',
   hoverIndex: number | null,
+  light = false,
 ): void {
   const ctx = canvas.getContext('2d')
   if (!ctx || candles.length === 0) return
+  const bullColor = light ? '#16a34a' : BULL
+  const bearColor = light ? '#dc2626' : BEAR
   const width = canvas.clientWidth || 560
   const height = canvas.clientHeight || 228
   const dpr = Math.min(2, window.devicePixelRatio || 1)
@@ -53,13 +56,13 @@ export function drawMarketCanvas(
     const ratio = i / 4
     const y = padT + ratio * priceH
     const p = maxP - ratio * (maxP - minP)
-    ctx.strokeStyle = 'rgba(255,255,255,0.06)'
+    ctx.strokeStyle = light ? 'rgba(24,24,27,0.08)' : 'rgba(255,255,255,0.06)'
     ctx.lineWidth = 1
     ctx.beginPath()
     ctx.moveTo(padL, Math.round(y) + 0.5)
     ctx.lineTo(width - padR, Math.round(y) + 0.5)
     ctx.stroke()
-    ctx.fillStyle = '#717680'
+    ctx.fillStyle = light ? '#71717a' : '#717680'
     ctx.fillText(p.toFixed(2), width - padR + 6, y + 3.5)
   }
 
@@ -70,7 +73,13 @@ export function drawMarketCanvas(
     if (!c) continue
     const bull = c.close >= c.open
     const h = (c.volume / maxV) * volH
-    ctx.fillStyle = bull ? 'rgba(34,197,94,0.22)' : 'rgba(239,68,68,0.22)'
+    ctx.fillStyle = bull
+      ? light
+        ? 'rgba(22,163,74,0.2)'
+        : 'rgba(34,197,94,0.22)'
+      : light
+        ? 'rgba(220,38,38,0.2)'
+        : 'rgba(239,68,68,0.22)'
     ctx.fillRect(xOf(i) - barW / 2, padT + plotH - h, barW, h)
   }
 
@@ -82,7 +91,7 @@ export function drawMarketCanvas(
       if (!c) continue
       const x = xOf(i)
       const bull = c.close >= c.open
-      const color = bull ? BULL : BEAR
+      const color = bull ? bullColor : bearColor
       ctx.strokeStyle = color
       ctx.lineWidth = 1.25
       ctx.beginPath()
@@ -99,7 +108,7 @@ export function drawMarketCanvas(
     const first = candles[0]
     const last = candles[candles.length - 1]
     const up = (last?.close ?? 0) >= (first?.open ?? 0)
-    const stroke = up ? BULL : BEAR
+    const stroke = up ? bullColor : bearColor
     ctx.beginPath()
     candles.forEach((c, i) => {
       const x = xOf(i)
@@ -115,7 +124,7 @@ export function drawMarketCanvas(
     ctx.closePath()
     const grad = ctx.createLinearGradient(0, padT, 0, padT + priceH)
     grad.addColorStop(0, up ? 'rgba(34,197,94,0.22)' : 'rgba(239,68,68,0.22)')
-    grad.addColorStop(1, 'rgba(14,16,19,0)')
+    grad.addColorStop(1, light ? 'rgba(255,255,255,0)' : 'rgba(14,16,19,0)')
     ctx.fillStyle = grad
     ctx.fill()
   }
@@ -129,7 +138,7 @@ export function drawMarketCanvas(
     if (i === 0) ctx.moveTo(x, y)
     else ctx.lineTo(x, y)
   })
-  ctx.strokeStyle = 'rgba(245,158,11,0.75)'
+  ctx.strokeStyle = light ? 'rgba(217,119,6,0.85)' : 'rgba(245,158,11,0.75)'
   ctx.lineWidth = 1.25
   ctx.stroke()
 
@@ -143,7 +152,7 @@ export function drawMarketCanvas(
       const cy = yOf(c.close)
       ctx.save()
       ctx.setLineDash([3, 3])
-      ctx.strokeStyle = 'rgba(228,228,231,0.45)'
+      ctx.strokeStyle = light ? 'rgba(24,24,27,0.38)' : 'rgba(228,228,231,0.45)'
       ctx.lineWidth = 1
       ctx.beginPath()
       ctx.moveTo(cx, padT)
@@ -153,12 +162,12 @@ export function drawMarketCanvas(
       ctx.stroke()
       ctx.restore()
 
-      ctx.fillStyle = '#e4e4e7'
+      ctx.fillStyle = light ? '#18181b' : '#e4e4e7'
       ctx.fillRect(width - padR + 2, cy - 8, padR - 4, 16)
-      ctx.fillStyle = '#0e1013'
+      ctx.fillStyle = light ? '#ffffff' : '#0e1013'
       ctx.fillText(c.close.toFixed(2), width - padR + 6, cy + 3.5)
 
-      ctx.fillStyle = '#a1a1aa'
+      ctx.fillStyle = light ? '#52525b' : '#a1a1aa'
       ctx.textAlign = 'center'
       ctx.fillText(c.label, Math.max(36, Math.min(width - padR - 28, cx)), height - 7)
     }

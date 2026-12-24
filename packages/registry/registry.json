@@ -256,5 +256,57 @@
     "exportName": "FluidInkRibbon",
     "dependencies": [],
     "registryDependencies": ["@luva/frame-loop"]
+  },
+  {
+    "slug": "mono-color-curtain",
+    "name": "Mono Color Curtain",
+    "description": "Thanh gạt chuyển sắc độ theo thời gian thực giữa ảnh trắng đen tương phản cao và ảnh màu rực rỡ. Hỗ trợ kéo chuột, chạm mobile, mốc snap 15/50/85% và phím mũi tên.",
+    "category": "animation",
+    "tags": ["compare", "curtain", "editorial", "photo"],
+    "accessTier": "free",
+    "latestVersion": "1.0.0",
+    "entry": "mono-color-curtain.tsx",
+    "exportName": "MonoColorCurtain",
+    "dependencies": [],
+    "registryDependencies": ["@luva/frame-loop"]
+  },
+  {
+    "slug": "kinetic-otp-vault",
+    "name": "Kinetic OTP Vault",
+    "description": "Trải nghiệm nhập OTP cao cấp: nhảy ô mượt, dán 6 số tức thì, bật sóng nâng từng ô kèm hợp âm mở chốt khi nhập đúng 123456, hoặc quét tia đỏ xóa mã theo lò xo khi nhập sai.",
+    "category": "react-component",
+    "tags": ["otp", "auth", "passcode", "input"],
+    "accessTier": "free",
+    "latestVersion": "1.0.0",
+    "entry": "kinetic-otp-vault.tsx",
+    "exportName": "KineticOtpVault",
+    "dependencies": [],
+    "registryDependencies": ["@luva/frame-loop"]
+  },
+  {
+    "slug": "tactile-controls",
+    "name": "Tactile Switch Studio",
+    "description": "Bộ sưu tập 4 công tắc ON/OFF tương tác vật lý dành riêng cho giao diện thực chiến: công tắc trượt nhôm Braun kèm LED, công tắc bập bênh 3D I/O, nút gạt Sáng/Tối và cầu dao khóa an toàn kèm âm click cơ học.",
+    "category": "react-component",
+    "tags": ["switch", "toggle", "rocker", "micro-ui"],
+    "accessTier": "free",
+    "latestVersion": "1.0.0",
+    "entry": "tactile-controls.tsx",
+    "exportName": "TactileControls",
+    "dependencies": [],
+    "registryDependencies": ["@luva/tactile-click"]
+  },
+  {
+    "slug": "sculpted-buttons",
+    "name": "Sculpted Button Studio",
+    "description": "Khay mẫu 6 kiểu button thực chiến cho mọi giao diện: phím CNC có độ lún vật lý 3D, nút hút từ tính theo chuột, nút viền ánh sáng trượt cạnh, nút mực loang từ điểm chạm, nút chuyển trạng thái tải và nút cuộn chữ 2 tầng.",
+    "category": "react-component",
+    "tags": ["button", "magnetic", "micro-ui", "cnc"],
+    "accessTier": "free",
+    "latestVersion": "1.0.0",
+    "entry": "sculpted-buttons.tsx",
+    "exportName": "SculptedButtons",
+    "dependencies": [],
+    "registryDependencies": ["@luva/tactile-click"]
   }
 ]

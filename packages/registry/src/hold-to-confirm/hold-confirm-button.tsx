@@ -44,6 +44,7 @@ const CIRCUMFERENCE = 2 * Math.PI * 10
 
 interface HoldButtonProps {
   scenario: HoldScenario
+  theme?: 'dark' | 'light'
   pct: number
   holding: boolean
   locked: boolean
@@ -60,6 +61,7 @@ interface HoldButtonProps {
 
 export function HoldConfirmButton({
   scenario,
+  theme = 'dark',
   pct,
   holding,
   locked,
@@ -73,6 +75,7 @@ export function HoldConfirmButton({
   onStart,
   onEnd,
 }: HoldButtonProps) {
+  const isLight = theme === 'light'
   const accent = ACCENTS[scenario]
   const displayPct = locked ? 1 : pct
   const dashOffset = CIRCUMFERENCE * (1 - displayPct)
@@ -102,7 +105,13 @@ export function HoldConfirmButton({
             cy="12"
             r="10"
             fill="none"
-            stroke={inverted ? 'rgba(255,255,255,0.35)' : 'rgba(255,255,255,0.14)'}
+            stroke={
+              inverted
+                ? 'rgba(255,255,255,0.35)'
+                : isLight
+                  ? 'rgba(24,24,27,0.14)'
+                  : 'rgba(255,255,255,0.14)'
+            }
             strokeWidth="2"
           />
           <circle
@@ -159,9 +168,11 @@ export function HoldConfirmButton({
             ? 'translateX(-4px)'
             : `scale(${(1 - displayPct * 0.025).toFixed(4)})`,
       }}
-      className={`relative flex h-[60px] w-full cursor-pointer select-none touch-none items-center overflow-hidden rounded-2xl border bg-[#171923] text-[#f4f4f6] shadow-[0_8px_24px_rgba(0,0,0,0.4),inset_0_1px_0_rgba(255,255,255,0.1)] transition-[transform,border-color] duration-100 outline-none focus-visible:ring-2 focus-visible:ring-white/70 ${
-        locked ? accent.borderDone : accent.borderIdle
-      }`}
+      className={`relative flex h-[60px] w-full cursor-pointer select-none touch-none items-center overflow-hidden rounded-2xl border transition-[transform,border-color,background-color] duration-100 outline-none ${
+        isLight
+          ? 'bg-white text-[#18181b] shadow-[0_8px_22px_rgba(24,24,27,0.08)] focus-visible:ring-2 focus-visible:ring-black/40'
+          : 'bg-[#171923] text-[#f4f4f6] shadow-[0_8px_24px_rgba(0,0,0,0.4),inset_0_1px_0_rgba(255,255,255,0.1)] focus-visible:ring-2 focus-visible:ring-white/70'
+      } ${locked ? accent.borderDone : accent.borderIdle}`}
     >
       {/* Base resting layer */}
       <span className="relative z-10 flex w-full items-center">{renderContent(false)}</span>

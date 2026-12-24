@@ -1,14 +1,17 @@
 'use client'
 
-import { useMemo, useRef, useState } from 'react'
+import { useSearchParams } from 'next/navigation'
+import { useEffect, useMemo, useRef, useState } from 'react'
+import { catalogHref, narrowItems, parseCatalogScope } from '../../../features/admin/admin-filters'
 import { filterItems, type StatusFilter } from '../../../features/admin/admin-stats'
+import { TIER_LABEL } from '../../../features/catalog/catalog-labels'
 import { useMessages } from '../../../i18n/client'
 import { useGsapScope } from '../../../lib/gsap'
-import { Button } from '../../ui/button'
-import { IconChevronLeft, IconChevronRight } from '../../ui/icons'
+import { IconChevronLeft, IconChevronRight, IconClose } from '../../ui/icons'
 import { Skeleton } from '../../ui/skeleton'
 import { useAdminData } from '../admin-data'
 import { IconPlus } from '../admin-icons'
+import { INK_BUTTON, PageHeader, QUIET_BUTTON } from '../page-header'
 import { StudioSurface } from '../studio-surface'
 import { CatalogGrid } from './catalog-grid'
 import { CatalogTable } from './catalog-table'
@@ -19,19 +22,29 @@ const PAGE_SIZE = 10
 /* The components workbench: editorial masthead, status/search/view toolbar,
    toggleable Table Ledger or Visual Studio Grid, and compact pagination. */
 export function CatalogView() {
-  const t = useMessages().admin.catalog
+  const m = useMessages()
+  const t = m.admin.catalog
   const { status, items, openEditor } = useAdminData()
-  const [filter, setFilter] = useState<StatusFilter>('all')
+  const scope = parseCatalogScope(useSearchParams())
+  const filter = scope.status
+  const narrowed = scope.tier !== null || scope.category !== null
   const [query, setQuery] = useState('')
   const [view, setView] = useState<CatalogViewMode>('table')
   const [page, setPage] = useState(1)
+  // A new address (sidebar or dot chart) starts again from the first page.
+  const address = catalogHref(scope)
+  useEffect(() => setPage(address ? 1 : 0), [address])
+  const show = (next: Parameters<typeof catalogHref>[0]) => {
+    const prefix = window.location.pathname.split('/admin')[0]
+    window.history.replaceState(null, '', `${prefix}${catalogHref(next)}`)
+  }
   const scopeRef = useRef<HTMLDivElement>(null)
 
   const counts = useMemo(() => {
     const published = items.filter((item) => item.isPublished).length
     return { all: items.length, published, draft: items.length - published }
   }, [items])
-  const rows = useMemo(() => filterItems(items, filter, query), [items, filter, query])
+  const rows = narrowItems(filterItems(items, filter, query), scope)
   const pages = Math.max(1, Math.ceil(rows.length / PAGE_SIZE))
   const current = Math.min(page, pages)
   const shown = rows.slice((current - 1) * PAGE_SIZE, current * PAGE_SIZE)
@@ -49,29 +62,29 @@ export function CatalogView() {
   })
 
   return (
-    <div ref={scopeRef} className="flex flex-col gap-6">
-      <header
-        data-reveal
-        className="flex flex-col gap-4 border-b border-border pb-6 sm:flex-row sm:items-end sm:justify-between"
-      >
-        <div className="flex flex-col gap-1">
-          <h1 className="text-2xl font-semibold tracking-tight text-foreground sm:text-3xl">
-            {t.title}
-          </h1>
-          <p className="text-sm text-muted-foreground">{t.intro}</p>
-        </div>
-        <Button onClick={() => openEditor(null)} className="h-10 w-fit gap-2 rounded-md! px-4">
+    <div ref={scopeRef} className="flex flex-col gap-3">
+      <PageHeader title={t.title} intro={t.intro}>
+        <button type="button" onClick={() => openEditor(null)} className={INK_BUTTON}>
           <IconPlus className="size-4" />
-          <span>{t.create}</span>
-        </Button>
-      </header>
+          {t.create}
+        </button>
+      </PageHeader>
+      {narrowed ? (
+        <button type="button" onClick={() => show({ status: filter })} className={QUIET_BUTTON}>
+          {[
+            scope.category && m.catalog.categories[scope.category],
+            scope.tier && TIER_LABEL[scope.tier],
+          ]
+            .filter(Boolean)
+            .join(' · ')}
+          <IconClose className="size-3" />
+          <span className="sr-only">{t.clearScope}</span>
+        </button>
+      ) : null}
       <div data-reveal>
         <CatalogToolbar
           status={filter}
-          onStatus={(next) => {
-            setFilter(next)
-            setPage(1)
-          }}
+          onStatus={(next: StatusFilter) => show({ ...scope, status: next })}
           query={query}
           onQuery={(next) => {
             setQuery(next)

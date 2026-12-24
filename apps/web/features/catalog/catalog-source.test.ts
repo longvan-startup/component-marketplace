@@ -39,6 +39,16 @@ describe('mock catalog source', () => {
     expect(result.total).toBe(2)
   })
 
+  test('filters by tag case-insensitively like GET /components?tag=', async () => {
+    const result = await mockSource.list({ tag: 'ODOMETER' })
+    expect(result.items.map((item) => item.slug)).toEqual(['vernier-ruler'])
+    expect(result.total).toBe(1)
+
+    const combined = await mockSource.list({ category: 'tool', tag: 'odometer' })
+    expect(combined.items).toEqual([])
+    expect(combined.total).toBe(0)
+  })
+
   test('paginates deterministically', async () => {
     const page1 = await mockSource.list({ pageSize: 4, page: 1 })
     const page2 = await mockSource.list({ pageSize: 4, page: 2 })
@@ -93,6 +103,9 @@ describe('source selection + query parsing', () => {
     expect(parseCatalogQuery({ category: 'tool' })).toEqual({ category: 'tool', page: 1 })
     expect(parseCatalogQuery({ category: 'nope' })).toEqual({ page: 1 })
     expect(parseCatalogQuery({ category: ['tool'] })).toEqual({ page: 1 })
+    expect(parseCatalogQuery({ tag: ' GSAP ' })).toEqual({ tag: 'gsap', page: 1 })
+    expect(parseCatalogQuery({ tag: '   ' })).toEqual({ page: 1 })
+    expect(parseCatalogQuery({ tag: ['gsap'] })).toEqual({ page: 1 })
   })
 })
 
@@ -122,8 +135,9 @@ describe('http catalog source (API_MODE=live only)', () => {
       },
       publicApiUrl: 'https://api.example.test',
     })
-    await source.list({ pageSize: 99 })
+    await source.list({ pageSize: 99, tag: 'GSAP' })
     expect(requested).toContain('pageSize=48')
+    expect(requested).toContain('tag=gsap')
   })
 
   test('list turns a missing database into an empty unavailable catalog', async () => {

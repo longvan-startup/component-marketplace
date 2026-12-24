@@ -46,28 +46,6 @@ export function IconUsers({ className }: IconProps) {
   )
 }
 
-export function IconChart({ className }: IconProps) {
-  return (
-    <Icon className={className}>
-      <path d="M3 16.5h14" {...STROKE} />
-      <path d="m4.5 12.5 3.5-4 3 2.5 4.5-6" {...STROKE} />
-      <path d="M12.5 5h3v3" {...STROKE} />
-    </Icon>
-  )
-}
-
-export function IconSettings({ className }: IconProps) {
-  return (
-    <Icon className={className}>
-      <circle cx="10" cy="10" r="2.5" {...STROKE} />
-      <path
-        d="M10 2.75v2m0 10.5v2m7.25-7.25h-2m-10.5 0h-2m12.4-5.15-1.4 1.4m-7.5 7.5-1.4 1.4m10.3 0-1.4-1.4m-7.5-7.5-1.4-1.4"
-        {...STROKE}
-      />
-    </Icon>
-  )
-}
-
 export function IconSidebar({ className }: IconProps) {
   return (
     <Icon className={className}>
@@ -171,6 +149,22 @@ export function IconPlay({ className }: IconProps) {
   return (
     <Icon className={className}>
       <path d="M6.5 4.75 15.25 10 6.5 15.25V4.75Z" {...STROKE} />
+    </Icon>
+  )
+}
+
+export function IconDraft({ className }: IconProps) {
+  return (
+    <Icon className={className}>
+      <path d="M5 2.5h6.5L15 6v11.5H5zM11.5 2.5V6H15M7.5 10h5M7.5 13.500h3" {...STROKE} />
+    </Icon>
+  )
+}
+
+export function IconFolder({ className }: IconProps) {
+  return (
+    <Icon className={className}>
+      <path d="M2.5 5h5l1.5 2h8.5v9h-15z" {...STROKE} />
     </Icon>
   )
 }

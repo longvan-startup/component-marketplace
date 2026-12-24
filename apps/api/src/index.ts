@@ -28,6 +28,8 @@ import { fileURLToPath } from 'node:url'
 import { createDbHandle, type DatabaseHandle, EXPECTED_MIGRATION_WHENS } from '@marketplace/db'
 import {
   adminComponentDetailResponseSchema,
+  adminInstallStatsQuerySchema,
+  adminInstallStatsResponseSchema,
   adminStatsResponseSchema,
   adminUsersListResponseSchema,
   checkoutRequestSchema,
@@ -42,6 +44,7 @@ import { fromNodeHeaders, toNodeHandler } from 'better-auth/node'
 import { sql } from 'drizzle-orm'
 import express from 'express'
 import { z } from 'zod'
+import { getAdminInstallStats } from './admin/install-stats'
 import { getAdminStats, listAdminUsers } from './admin/queries'
 import { configuredSocialProviderIds, createAuth } from './auth/config'
 import {
@@ -337,11 +340,14 @@ export function createServer(options: ServerOptions = {}) {
     return dbHandle
   }
 
+  const PUBLIC_CATALOG_CACHE_CONTROL = 'public, s-maxage=60, stale-while-revalidate=300'
+
   // GET /components — list công khai; query: q, category, sort, page, pageSize
   // (định dạng + biên nằm trong `listRequestSchema` của shared, sai = 422).
   apiRouter.get('/components', async (req, res) => {
     const request = parseListRequest(req.query as unknown as Record<string, unknown>)
     const { rows, total } = await listComponents(requireDb(), request)
+    res.setHeader('Cache-Control', PUBLIC_CATALOG_CACHE_CONTROL)
     res.status(200).json({
       items: rows.map(toCatalogComponent),
       page: request.page,
@@ -358,6 +364,7 @@ export function createServer(options: ServerOptions = {}) {
     if (!row) {
       throw new ApiHttpError(404, 'NOT_FOUND', 'Component not found')
     }
+    res.setHeader('Cache-Control', PUBLIC_CATALOG_CACHE_CONTROL)
     res.status(200).json({ item: toCatalogComponent(row) })
   })
 
@@ -447,7 +454,7 @@ export function createServer(options: ServerOptions = {}) {
         checksums: verified.checksums,
       },
     })
-    void incrementComponentInstallCount(requireDb(), row.id)
+    await incrementComponentInstallCount(requireDb(), row.id, 'registry')
     res.status(200).json(response)
   })
 
@@ -507,7 +514,7 @@ export function createServer(options: ServerOptions = {}) {
     const requestedVersion = parseRegistryVersionQuery(req.query)
     const { row, targetVersion, verified, dependencies, registryDependencies } =
       await resolveVerifiedRelease(req, slug, requestedVersion)
-    void incrementComponentInstallCount(requireDb(), row.id)
+    await incrementComponentInstallCount(requireDb(), row.id, 'shadcn')
     res.status(200).json(
       toShadcnRegistryItem({
         slug: row.slug,
@@ -565,6 +572,16 @@ export function createServer(options: ServerOptions = {}) {
   apiRouter.get('/admin/stats', ...adminGuard, async (_req, res) => {
     const stats = await getAdminStats(requireDb(), new Date())
     res.status(200).json(adminStatsResponseSchema.parse(stats))
+  })
+
+  // GET /admin/stats/installs — lượt cài theo giờ (today/yesterday) hoặc theo ngày (7d/30d) UTC.
+  apiRouter.get('/admin/stats/installs', ...adminGuard, async (req, res) => {
+    const parsed = adminInstallStatsQuerySchema.safeParse(req.query)
+    if (!parsed.success) {
+      throw new ApiHttpError(422, 'VALIDATION_QUERY', 'Invalid query parameters')
+    }
+    const stats = await getAdminInstallStats(requireDb(), parsed.data.range, new Date())
+    res.status(200).json(adminInstallStatsResponseSchema.parse(stats))
   })
 
   // GET /admin/users — danh sách người dùng có phân trang, tìm theo email/tên, role, plan.

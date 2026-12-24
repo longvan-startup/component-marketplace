@@ -1,58 +1,41 @@
 'use client'
 
-/**
- * Interactive Community Forum feed client. Hydrates from localStorage mock store
- * so newly created threads, replies, and upvotes reflect immediately.
- */
+/** Interactive Community Forum feed UI wired to `useForumFeed`. */
 import Link from 'next/link'
-import { useEffect, useMemo, useRef, useState } from 'react'
-import {
-  type CommunityState,
-  createInitialCommunityState,
-  filterThreads,
-  loadCommunityState,
-  saveCommunityState,
-  toggleThreadUpvote,
-} from '../../../features/community/community-store'
-import type { ForumCategorySlug, ForumSort } from '../../../features/community/community-types'
+import { useRef } from 'react'
+import type { ApiMode } from '../../../features/catalog/catalog-source'
+import type { ForumCategorySlug, ThreadSummary } from '../../../features/community/community-types'
+import { useForumFeed } from '../../../features/community/use-forum-feed'
 import { useMessages } from '../../../i18n/client'
 import { useGsapScope } from '../../../lib/gsap'
 import { buttonClasses } from '../../ui/button'
+import { CommunityAuthBanner } from './community-auth-banner'
 import { CommunityHeader } from './community-header'
 import { ForumFilters } from './forum-filters'
 import { ThreadRow } from './thread-row'
 
 export function ForumFeedClient({
+  sourceMode = 'mock',
+  initialThreads,
   initialCategory = 'all',
   initialComponent = '',
   initialQuery = '',
 }: {
+  sourceMode?: ApiMode
+  initialThreads?: readonly ThreadSummary[]
   initialCategory?: ForumCategorySlug | 'all'
   initialComponent?: string
   initialQuery?: string
 }) {
   const m = useMessages().community
-  const [state, setState] = useState<CommunityState>(() => createInitialCommunityState())
-  const [category, setCategory] = useState<ForumCategorySlug | 'all'>(initialCategory)
-  const [componentSlug, setComponentSlug] = useState(initialComponent)
-  const [query, setQuery] = useState(initialQuery)
-  const [sort, setSort] = useState<ForumSort>('active')
   const listRef = useRef<HTMLDivElement>(null)
-
-  useEffect(() => {
-    setState(loadCommunityState())
-  }, [])
-
-  const visible = useMemo(
-    () =>
-      filterThreads(state.threads, {
-        category,
-        componentSlug: componentSlug || undefined,
-        q: query,
-        sort,
-      }),
-    [state.threads, category, componentSlug, query, sort],
-  )
+  const feed = useForumFeed({
+    sourceMode,
+    initialThreads,
+    initialCategory,
+    initialComponent,
+    initialQuery,
+  })
 
   useGsapScope(listRef, ({ gsap, qa }) => {
     const rows = qa('[data-thread-row]')
@@ -71,38 +54,51 @@ export function ForumFeedClient({
     )
   })
 
-  const onToggleUpvote = (id: string) => {
-    setState((prev) => {
-      const next = toggleThreadUpvote(prev, id)
-      saveCommunityState(next)
-      return next
-    })
-  }
-
   return (
     <div className="flex flex-col gap-6 pb-8">
-      <CommunityHeader mode="forum" eyebrow={m.eyebrow} title={m.title} subtitle={m.subtitle} />
-
-      <ForumFilters
-        category={category}
-        sort={sort}
-        query={query}
-        componentSlug={componentSlug}
-        onCategory={setCategory}
-        onSort={setSort}
-        onQuery={setQuery}
-        onClearComponent={() => setComponentSlug('')}
+      <CommunityHeader
+        mode="forum"
+        sourceMode={sourceMode}
+        eyebrow={m.eyebrow}
+        title={m.title}
+        subtitle={m.subtitle}
       />
 
+      <ForumFilters
+        category={feed.category}
+        sort={feed.sort}
+        query={feed.query}
+        componentSlug={feed.componentSlug}
+        onCategory={feed.setCategory}
+        onSort={feed.setSort}
+        onQuery={feed.setQuery}
+        onClearComponent={() => feed.setComponentSlug('')}
+      />
+
+      {feed.authPrompt ? <CommunityAuthBanner /> : null}
+
       <div ref={listRef}>
-        {visible.length === 0 ? (
+        {feed.loadFailed ? (
+          <div className="flex flex-col items-center gap-3 rounded-2xl border border-dashed border-border bg-card/50 px-6 py-10 text-center">
+            <p className="text-sm text-muted-foreground">{m.loadError}</p>
+            <button
+              type="button"
+              onClick={() => void feed.reload()}
+              className={buttonClasses({ variant: 'secondary', size: 'sm' })}
+            >
+              {m.retryAction}
+            </button>
+          </div>
+        ) : feed.loading ? (
+          <p className="py-10 text-center text-sm text-muted-foreground">{m.loading}</p>
+        ) : feed.visible.length === 0 ? (
           <div className="flex flex-col items-center gap-3 rounded-2xl border border-dashed border-border bg-card/50 px-6 py-12 text-center">
             <p className="text-base font-semibold text-foreground">{m.emptyTitle}</p>
             <p className="max-w-md text-sm text-muted-foreground">{m.emptyBody}</p>
             <Link
               href={
-                componentSlug
-                  ? `/community/new?component=${encodeURIComponent(componentSlug)}`
+                feed.componentSlug
+                  ? `/community/new?component=${encodeURIComponent(feed.componentSlug)}`
                   : '/community/new'
               }
               className={buttonClasses({ variant: 'primary', size: 'sm' })}
@@ -111,15 +107,29 @@ export function ForumFeedClient({
             </Link>
           </div>
         ) : (
-          <div className="divide-y divide-border/80 border-y border-border/80">
-            {visible.map((thread) => (
-              <ThreadRow
-                key={thread.id}
-                thread={thread}
-                upvoted={state.upvotedIds.includes(thread.id)}
-                onToggleUpvote={onToggleUpvote}
-              />
-            ))}
+          <div className="flex flex-col gap-4">
+            <div className="divide-y divide-border/80 border-y border-border/80">
+              {feed.visible.map((thread) => (
+                <ThreadRow
+                  key={thread.id}
+                  thread={thread}
+                  upvoted={feed.upvotedIds.includes(thread.id)}
+                  onToggleUpvote={(id) => void feed.toggleUpvote(id)}
+                />
+              ))}
+            </div>
+            {feed.hasMore ? (
+              <div className="flex justify-center pt-1">
+                <button
+                  type="button"
+                  disabled={feed.loadingMore}
+                  onClick={() => void feed.loadMore()}
+                  className={buttonClasses({ variant: 'secondary', size: 'sm' })}
+                >
+                  {feed.loadingMore ? m.loadingMore : m.loadMoreThreads(feed.remainingCount)}
+                </button>
+              </div>
+            ) : null}
           </div>
         )}
       </div>

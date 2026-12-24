@@ -30,6 +30,7 @@ export function RotaryDetentKnob({
   knobSpring = 16,
   autoplayPreset,
   autoplayTick,
+  theme = 'dark',
   labels,
 }: {
   detents?: number
@@ -37,9 +38,11 @@ export function RotaryDetentKnob({
   knobSpring?: number
   autoplayPreset?: number | null
   autoplayTick?: number
+  theme?: 'dark' | 'light'
   labels?: Partial<RotaryKnobLabels>
 }) {
   const m: RotaryKnobLabels = { ...DEFAULT_ROTARY_LABELS, ...labels }
+  const isLight = theme === 'light'
   const effectiveStiffness = stiffness ?? knobSpring
   const derivedPreset =
     autoplayTick && autoplayTick > 0
@@ -130,17 +133,31 @@ export function RotaryDetentKnob({
   const pill = (active: boolean) =>
     `cursor-pointer whitespace-nowrap rounded-full border px-2.5 py-1 font-mono text-[11px] font-medium transition-colors ${
       active
-        ? 'border-amber-400/75 bg-amber-400 text-[#111216]'
-        : 'border-white/14 bg-white/[0.04] text-[#b4b9c8] hover:bg-white/[0.1] hover:text-white'
+        ? isLight
+          ? 'border-amber-500 bg-amber-500 text-white'
+          : 'border-amber-400/75 bg-amber-400 text-[#111216]'
+        : isLight
+          ? 'border-black/12 bg-black/[0.04] text-[#525663] hover:bg-black/[0.08] hover:text-[#18181b]'
+          : 'border-white/14 bg-white/[0.04] text-[#b4b9c8] hover:bg-white/[0.1] hover:text-white'
     }`
 
   return (
     <section
       aria-label={m.stageLabel}
-      className="flex w-full select-none flex-col gap-5 rounded-[22px] border border-white/10 bg-[#121319] px-3.5 py-5 text-[#f4f4f6] shadow-[0_20px_48px_rgba(0,0,0,0.48)] sm:px-6 sm:py-6"
+      className={`flex w-full select-none flex-col gap-5 rounded-[22px] border px-3.5 py-5 transition-colors duration-200 sm:px-6 sm:py-6 ${
+        isLight
+          ? 'border-black/10 bg-[#f6f5f0] text-[#18181b] shadow-[0_20px_48px_rgba(24,24,27,0.1)]'
+          : 'border-white/10 bg-[#121319] text-[#f4f4f6] shadow-[0_20px_48px_rgba(0,0,0,0.48)]'
+      }`}
     >
       <div className="flex flex-wrap items-center justify-between gap-2">
-        <p className="font-mono text-[10.5px] tracking-[0.14em] text-[#848a9c]">{m.heading}</p>
+        <p
+          className={`font-mono text-[10.5px] tracking-[0.14em] ${
+            isLight ? 'text-[#6c707e]' : 'text-[#848a9c]'
+          }`}
+        >
+          {m.heading}
+        </p>
         <button
           type="button"
           aria-pressed={soundOn}
@@ -176,6 +193,7 @@ export function RotaryDetentKnob({
           angleDeg={displayAngle}
           norm={snapped.norm}
           detents={detents}
+          theme={theme}
           label={m.dialLabel}
           valueText={readout}
           onChangeNorm={(n) => applyNorm(n, true)}
@@ -185,13 +203,20 @@ export function RotaryDetentKnob({
           step={snapped.step}
           detents={detents}
           norm={snapped.norm}
+          theme={theme}
           readout={readout}
           stepLabel={m.stepLabel}
           onSnap={(stop) => applyNorm(stop, true)}
         />
       </div>
 
-      <p className="text-center font-mono text-[11px] text-[#7c8192]">{m.hint}</p>
+      <p
+        className={`text-center font-mono text-[11px] ${
+          isLight ? 'text-[#6c707e]' : 'text-[#7c8192]'
+        }`}
+      >
+        {m.hint}
+      </p>
     </section>
   )
 }

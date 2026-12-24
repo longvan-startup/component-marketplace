@@ -5,10 +5,10 @@ import { useGsapScope } from '../../lib/gsap'
 import { observeMotion } from '../../lib/viewport-motion'
 import { type Bubble, driftPath, makeBubbles } from './hero-bubble-motion'
 
-/* One GSAP tween per step of the drift path. A shorter step follows the bounces
-   more closely, at the cost of more tweens. */
-const STEP_S = 0.25
-const PATH_S = 60
+/* One GSAP tween per step of the drift path. Keep the step coarse enough to
+   avoid allocating hundreds of timeline children during initial hydration. */
+const STEP_S = 1.5
+const PATH_S = 36
 
 /* The purple bubbles behind the hero text. GSAP swells each bubble on its own
    rhythm and moves it along a precomputed path that bounces off the hero edges.

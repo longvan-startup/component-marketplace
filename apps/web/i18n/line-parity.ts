@@ -13,13 +13,11 @@ import { spawn } from 'node:child_process'
 import { existsSync, mkdtempSync } from 'node:fs'
 import { tmpdir } from 'node:os'
 import { join } from 'node:path'
+import { GENERATED_REGISTRY_SLUGS } from '../features/craft/generated/registry-index'
 import { LOCALE_COOKIE, LOCALES, type Locale } from './config'
 
 const BASE = process.argv[2] ?? 'http://localhost:3000'
-const RUNTIME_SLUGS =
-  'glass-bubble vernier-ruler vinyl-sleeve paper-fold command-vault split-flap market-candle-chart metallic-card sand-earth-globe glyph-morph-cube still-pond-ripple fluid-ink-ribbon mono-color-curtain kinetic-otp-vault tactile-controls sculpted-buttons rotary-knob hold-to-confirm live-order-book spring-file-stack stone-skip stacked-bars'.split(
-    ' ',
-  )
+const RUNTIME_SLUGS = GENERATED_REGISTRY_SLUGS.filter((slug) => slug !== 'image-accordion')
 const PAGES = [
   '/',
   '/components',
@@ -40,6 +38,7 @@ const PAGES = [
   '/account/security',
   '/admin',
   '/admin/components',
+  '/admin/users',
   '/verify-email/success?error=x',
   '/page-that-does-not-exist',
 ]

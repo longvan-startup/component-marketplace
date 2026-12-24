@@ -1,0 +1,22 @@
+{
+  "slug": "kinetic-otp-vault",
+  "version": "1.0.0",
+  "dependencies": [],
+  "registryDependencies": [
+    "@luva/frame-loop"
+  ],
+  "files": [
+    {
+      "path": "kinetic-otp-vault.tsx",
+      "checksumSha256": "f8a933ed5210d7b83f56716339887bf9a549bc137a92c2e3f5bb86301d829432"
+    },
+    {
+      "path": "otp-vault-audio.ts",
+      "checksumSha256": "63fc12e34b4eb9e69bbb4024330ab9f267d66889b804e2ae56fb97465adf384c"
+    },
+    {
+      "path": "otp-vault-parts.tsx",
+      "checksumSha256": "e223a43ac31b756dd5048a5d22acda2fff264a3ac04663527e69af5fac30cde2"
+    }
+  ]
+}

@@ -42,7 +42,7 @@ export function CatalogRevealVeil({
             key={item.id}
             className="relative flex min-h-[240px] flex-col justify-between overflow-hidden rounded-[24px] border border-border/60 bg-zinc-950"
           >
-            <CatalogStage item={item} inset="overlay" />
+            <CatalogStage item={item} inset="overlay" lazy animate={false} />
             {item.accessTier === 'pro' ? (
               <div className="relative z-10 flex justify-end p-3.5">
                 <span className="rounded-full bg-primary px-2.5 py-0.5 font-mono text-[11px] font-semibold uppercase text-primary-foreground">

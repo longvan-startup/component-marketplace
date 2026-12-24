@@ -18,6 +18,8 @@ export interface VipPointer {
   /* the pointer's place inside the card, in px, and the card's size */
   move: (x: number, y: number, width: number, height: number) => void
   leave: () => void
+  /** Looping tweens created for the VIP card, ready for `observeMotion()`. */
+  animations: readonly { pause: () => unknown; resume: () => unknown }[]
 }
 
 const TILT_DEG = 7
@@ -28,40 +30,44 @@ export function playVip(
   options: { tiltDeg?: number } = {},
 ): VipPointer {
   const tiltDeg = options.tiltDeg ?? TILT_DEG
-  gsap.to(parts.beam, { rotation: 360, duration: 4.5, ease: 'none', repeat: -1 })
-  gsap.fromTo(
-    parts.halo,
-    { opacity: 0.25, scale: 0.98 },
-    { opacity: 0.6, scale: 1.02, duration: 2.2, ease: 'sine.inOut', repeat: -1, yoyo: true },
-  )
-  gsap.fromTo(
-    parts.shine,
-    { opacity: 1, xPercent: -180, skewX: -18 },
-    { xPercent: 420, duration: 1.5, ease: 'power2.inOut', repeat: -1, repeatDelay: 2.6 },
-  )
-  gsap.to(parts.crown, {
-    y: -6,
-    rotation: 8,
-    duration: 1.8,
-    ease: 'sine.inOut',
-    repeat: -1,
-    yoyo: true,
-  })
-  parts.sparks.forEach((spark, index) => {
+  const animations: { pause: () => unknown; resume: () => unknown }[] = [
+    gsap.to(parts.beam, { rotation: 360, duration: 4.5, ease: 'none', repeat: -1 }),
     gsap.fromTo(
-      spark,
-      { opacity: 0, scale: 0.3, rotation: 0, transformOrigin: '50% 50%' },
-      {
-        opacity: 1,
-        scale: 1,
-        rotation: 90,
-        duration: 0.8,
-        delay: index * 0.37,
-        ease: 'sine.inOut',
-        repeat: -1,
-        yoyo: true,
-        repeatDelay: 0.5 + (index % 3) * 0.4,
-      },
+      parts.halo,
+      { opacity: 0.25, scale: 0.98 },
+      { opacity: 0.6, scale: 1.02, duration: 2.2, ease: 'sine.inOut', repeat: -1, yoyo: true },
+    ),
+    gsap.fromTo(
+      parts.shine,
+      { opacity: 1, xPercent: -180, skewX: -18 },
+      { xPercent: 420, duration: 1.5, ease: 'power2.inOut', repeat: -1, repeatDelay: 2.6 },
+    ),
+    gsap.to(parts.crown, {
+      y: -6,
+      rotation: 8,
+      duration: 1.8,
+      ease: 'sine.inOut',
+      repeat: -1,
+      yoyo: true,
+    }),
+  ]
+  parts.sparks.forEach((spark, index) => {
+    animations.push(
+      gsap.fromTo(
+        spark,
+        { opacity: 0, scale: 0.3, rotation: 0, transformOrigin: '50% 50%' },
+        {
+          opacity: 1,
+          scale: 1,
+          rotation: 90,
+          duration: 0.8,
+          delay: index * 0.37,
+          ease: 'sine.inOut',
+          repeat: -1,
+          yoyo: true,
+          repeatDelay: 0.5 + (index % 3) * 0.4,
+        },
+      ),
     )
   })
 
@@ -74,6 +80,7 @@ export function playVip(
   const spotY = gsap.quickTo(parts.spot, 'y', follow)
 
   return {
+    animations,
     move: (x, y, width, height) => {
       tiltX((0.5 - y / height) * tiltDeg)
       tiltY((x / width - 0.5) * tiltDeg)

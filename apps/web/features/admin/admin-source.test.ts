@@ -1,4 +1,5 @@
 import { describe, expect, test } from 'bun:test'
+import { isAdminUser, resolveSessionAdminGate } from './admin-access'
 import { createMockAdminSource, slugify } from './admin-mock'
 import {
   AdminAccessError,
@@ -6,7 +7,7 @@ import {
   AdminRequestError,
   createHttpAdminSource,
 } from './admin-source'
-import { adminStats, filterItems } from './admin-stats'
+import { adminStats, adminStatsFromApi, filterItems } from './admin-stats'
 
 function fakeFetch(responses: { status: number; body: unknown }[]) {
   const calls: { url: string; init?: RequestInit }[] = []
@@ -156,5 +157,151 @@ describe('admin stats', () => {
     expect(filterItems(items, 'draft', '').map((i) => i.slug)).toEqual(['orbit-loader'])
     expect(filterItems(items, 'all', 'ORB').length).toBe(2)
     expect(filterItems(items, 'published', 'loader').length).toBe(0)
+  })
+
+  test('maps /admin/stats into overview stats including user counts', () => {
+    const stats = adminStatsFromApi(
+      {
+        components: {
+          total: 10,
+          published: 7,
+          draft: 3,
+          byCategory: { animation: 5, 'react-component': 3, tool: 2 },
+          byTier: { free: 6, pro: 4 },
+        },
+        users: { total: 42, proMembers: 9 },
+      },
+      [row('a'), row('b', false)],
+    )
+    expect(stats.total).toBe(10)
+    expect(stats.published).toBe(7)
+    expect(stats.drafts).toBe(3)
+    expect(stats.pro).toBe(4)
+    expect(stats.users).toEqual({ total: 42, proMembers: 9 })
+    expect(stats.byCategory[0]).toEqual({ category: 'animation', count: 5, published: 1 })
+  })
+})
+
+describe('admin v2 endpoints & role gate', () => {
+  test('details() calls GET /admin/components/:slug with credentials for drafts', async () => {
+    const { calls, fetchImpl } = fakeFetch([
+      {
+        status: 200,
+        body: {
+          item: {
+            id: '0d6c1f8e-5b0a-4f7e-9d3c-2a1b8c7d6e5f',
+            slug: 'draft-widget',
+            name: 'Draft Widget',
+            summary: 'Draft summary',
+            description: 'Draft full description',
+            category: 'tool',
+            tags: ['draft', 'beta'],
+            latestVersion: '0.1.0',
+            author: 'van',
+            isPublished: false,
+            accessTier: 'free',
+          },
+        },
+      },
+    ])
+    const details = await createHttpAdminSource({ ...deps, fetchImpl }).details('draft-widget')
+    expect(calls[0]?.url).toBe('https://api.test/admin/components/draft-widget')
+    expect(calls[0]?.init?.credentials).toBe('include')
+    expect(details?.description).toBe('Draft full description')
+    expect(details?.tags).toEqual(['draft', 'beta'])
+  })
+
+  test('stats() and listUsers() query the admin v2 routes with filters', async () => {
+    const { calls, fetchImpl } = fakeFetch([
+      {
+        status: 200,
+        body: {
+          components: {
+            total: 4,
+            published: 3,
+            draft: 1,
+            byCategory: { animation: 2, 'react-component': 1, tool: 1 },
+            byTier: { free: 3, pro: 1 },
+          },
+          users: { total: 12, proMembers: 3 },
+        },
+      },
+      {
+        status: 200,
+        body: {
+          items: [
+            {
+              id: '10000000-0000-4000-8000-000000000001',
+              email: 'van@luva-ui.dev',
+              name: 'Dao Dung Van',
+              role: 'admin',
+              emailVerified: true,
+              plan: 'pro',
+              createdAt: '2026-08-01T08:00:00.000Z',
+            },
+          ],
+          page: 2,
+          pageSize: 10,
+          total: 11,
+        },
+      },
+    ])
+    const source = createHttpAdminSource({ ...deps, fetchImpl })
+    const stats = await source.stats()
+    expect(calls[0]?.url).toBe('https://api.test/admin/stats')
+    expect(stats.users).toEqual({ total: 12, proMembers: 3 })
+
+    const users = await source.listUsers({
+      q: 'van',
+      role: 'admin',
+      plan: 'pro',
+      page: 2,
+      pageSize: 10,
+    })
+    expect(calls[1]?.url).toBe(
+      'https://api.test/admin/users?q=van&role=admin&plan=pro&page=2&pageSize=10',
+    )
+    expect(users.items[0]?.email).toBe('van@luva-ui.dev')
+    expect(users.total).toBe(11)
+  })
+
+  test('mock source supports stats and paginated user search', async () => {
+    const source = createMockAdminSource()
+    const stats = await source.stats()
+    expect(stats.users.total).toBeGreaterThan(10)
+    expect(stats.users.proMembers).toBeGreaterThan(0)
+
+    const admins = await source.listUsers({ role: 'admin', page: 1, pageSize: 5 })
+    expect(admins.items.length).toBeGreaterThan(0)
+    expect(admins.items.every((user) => user.role === 'admin')).toBe(true)
+
+    const page2 = await source.listUsers({ page: 2, pageSize: 10 })
+    expect(page2.items.length).toBeGreaterThan(0)
+    expect(page2.page).toBe(2)
+  })
+
+  test('session role gate blocks non-admins immediately in live mode and opens in mock mode', () => {
+    const baseUser = {
+      id: 'u1',
+      email: 'u@test.dev',
+      name: 'User',
+      emailVerified: true,
+    }
+    expect(resolveSessionAdminGate('mock', 'guest', null)).toBe('allow')
+    expect(resolveSessionAdminGate('live', 'loading', null)).toBe('loading')
+    expect(resolveSessionAdminGate('live', 'unavailable', null)).toBe('unavailable')
+    expect(resolveSessionAdminGate('live', 'guest', null)).toBe('signin')
+    expect(resolveSessionAdminGate('live', 'authenticated', { ...baseUser, role: 'user' })).toBe(
+      'denied',
+    )
+    expect(resolveSessionAdminGate('live', 'authenticated', { ...baseUser, role: 'seller' })).toBe(
+      'denied',
+    )
+    expect(resolveSessionAdminGate('live', 'authenticated', { ...baseUser, role: 'admin' })).toBe(
+      'allow',
+    )
+    expect(isAdminUser(null)).toBe(false)
+    expect(isAdminUser({ ...baseUser, role: 'user' })).toBe(false)
+    expect(isAdminUser({ ...baseUser, role: 'admin' })).toBe(true)
   })
 })
