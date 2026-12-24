@@ -36,6 +36,11 @@ export function isValidRedisUrl(url: string): boolean {
   return /^rediss?:\/\/.+/.test(url)
 }
 
+/** Always returns a bounded backoff delay so ioredis never permanently closes after transient outages. */
+export function redisRetryDelay(attempt: number): number {
+  return Math.min(Math.max(1, attempt) * 200, 5_000)
+}
+
 export function createRedisHandle(url: string): RedisHandle {
   if (!isValidRedisUrl(url)) {
     throw new Error('REDIS_URL must be a valid redis:// or rediss:// URL')
@@ -46,7 +51,7 @@ export function createRedisHandle(url: string): RedisHandle {
     enableOfflineQueue: false,
     maxRetriesPerRequest: 2,
     connectTimeout: 3_000,
-    retryStrategy: (attempt) => (attempt <= 3 ? Math.min(attempt * 200, 1_000) : null),
+    retryStrategy: redisRetryDelay,
   })
 
   // Prevent unhandled 'error' events from crashing the process when Redis is down.
