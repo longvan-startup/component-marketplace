@@ -1,37 +1,7 @@
 'use client'
 
 import type { CatalogCategory } from '@marketplace/shared'
-import {
-  GlassBubbleCardPoster,
-  ImageAccordionCardPoster,
-  StackedBarsCardPoster,
-  StoneSkipCardPoster,
-} from '../catalog/demo/demo-card-posters'
-import {
-  CommandVaultPreview,
-  PaperFoldPreview,
-  SplitFlapPreview,
-  VernierRulerPreview,
-  VinylSleevePreview,
-} from '../catalog/gallery/catalog-stage-previews'
-import {
-  MarketCandlePreview,
-  MetallicCardPreview,
-} from '../catalog/gallery/catalog-stage-pro-previews'
-
-const KNOWN_RUNTIME_SLUGS = new Set([
-  'glass-bubble',
-  'image-accordion',
-  'stone-skip',
-  'stacked-bars',
-  'vinyl-sleeve',
-  'vernier-ruler',
-  'paper-fold',
-  'command-vault',
-  'split-flap',
-  'market-candle-chart',
-  'metallic-card',
-])
+import { renderStageArt, resolveStageKind } from '../catalog/gallery/previews/stage-art'
 
 const UPPER_WEIGHTED_SLUGS = new Set([
   'vinyl-sleeve',
@@ -43,8 +13,9 @@ const UPPER_WEIGHTED_SLUGS = new Set([
   'metallic-card',
 ])
 
+/** A slug with catalog art is a shipped component, so /admin can also run it. */
 export function hasRuntimeStage(slug: string): boolean {
-  return KNOWN_RUNTIME_SLUGS.has(slug)
+  return resolveStageKind(slug) !== 'generic'
 }
 
 /* Renders an authentic miniature visual specimen of any Luva UI component.
@@ -95,32 +66,9 @@ export function AdminStageThumb({
 }
 
 function renderPoster(slug: string, category?: CatalogCategory) {
-  switch (slug) {
-    case 'glass-bubble':
-      return <GlassBubbleCardPoster showHint={false} />
-    case 'image-accordion':
-      return <ImageAccordionCardPoster showHint={false} />
-    case 'stone-skip':
-      return <StoneSkipCardPoster showHint={false} />
-    case 'stacked-bars':
-      return <StackedBarsCardPoster showHint={false} bottomInset="flush" />
-    case 'vinyl-sleeve':
-      return <VinylSleevePreview />
-    case 'vernier-ruler':
-      return <VernierRulerPreview />
-    case 'paper-fold':
-      return <PaperFoldPreview />
-    case 'command-vault':
-      return <CommandVaultPreview />
-    case 'split-flap':
-      return <SplitFlapPreview />
-    case 'market-candle-chart':
-      return <MarketCandlePreview />
-    case 'metallic-card':
-      return <MetallicCardPreview />
-    default:
-      return <DraftSchematic slug={slug} category={category} />
-  }
+  const kind = resolveStageKind(slug)
+  if (kind === 'generic') return <DraftSchematic slug={slug} category={category} />
+  return renderStageArt(kind, 'flush')
 }
 
 /* Handcrafted studio schematic posters for draft components so drafts look
