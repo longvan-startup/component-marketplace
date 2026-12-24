@@ -43,5 +43,13 @@ describeRedis('redis integration (requires TEST_REDIS_URL)', () => {
     expect(await handle.get(key)).toBe('ok')
     await handle.del(key)
     expect(await handle.get(key)).toBeNull()
+
+    const rlKey = `${key}:rl`
+    const first = await handle.incrWithExpiry(rlKey, 30)
+    const second = await handle.incrWithExpiry(rlKey, 30)
+    expect(first.count).toBe(1)
+    expect(second.count).toBe(2)
+    expect(second.ttlSeconds).toBeGreaterThan(0)
+    await handle.del(rlKey)
   })
 })

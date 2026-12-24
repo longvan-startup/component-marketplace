@@ -7,12 +7,64 @@ import { type DatabaseHandle, schema } from '@marketplace/db'
 import type { MembershipBillingInterval } from '@marketplace/shared'
 import { and, eq, inArray, sql } from 'drizzle-orm'
 
+import type { RedisHandle } from '../infra/redis'
 import {
   getCachedMembership,
   invalidateMembershipCache,
+  MEMBERSHIP_CACHE_TTL_MS,
   type MembershipSnapshot,
   setCachedMembership,
 } from './cache'
+
+const REDIS_MEMBERSHIP_PREFIX = 'cmp:membership:'
+
+function redisMembershipKey(userId: string): string {
+  return `${REDIS_MEMBERSHIP_PREFIX}${userId}`
+}
+
+async function readMembershipFromRedis(
+  redis: RedisHandle,
+  userId: string,
+  now: Date,
+): Promise<MembershipSnapshot | null> {
+  try {
+    const raw = await redis.get(redisMembershipKey(userId))
+    if (!raw) return null
+    const parsed = JSON.parse(raw) as MembershipSnapshot
+    if (parsed.plan !== 'free' && parsed.plan !== 'pro') return null
+    if (
+      parsed.plan === 'pro' &&
+      parsed.currentPeriodEnd !== undefined &&
+      Date.parse(parsed.currentPeriodEnd) <= now.getTime()
+    ) {
+      return null
+    }
+    return parsed
+  } catch {
+    return null
+  }
+}
+
+async function writeMembershipToRedis(
+  redis: RedisHandle,
+  userId: string,
+  snapshot: MembershipSnapshot,
+): Promise<void> {
+  const ttlMs = snapshot.plan === 'pro' ? MEMBERSHIP_CACHE_TTL_MS.pro : MEMBERSHIP_CACHE_TTL_MS.free
+  try {
+    await redis.set(redisMembershipKey(userId), JSON.stringify(snapshot), Math.ceil(ttlMs / 1000))
+  } catch {
+    // Best-effort cache write.
+  }
+}
+
+async function deleteMembershipFromRedis(redis: RedisHandle, userId: string): Promise<void> {
+  try {
+    await redis.del(redisMembershipKey(userId))
+  } catch {
+    // Best-effort cache invalidation.
+  }
+}
 
 const { subscriptions } = schema
 
@@ -35,8 +87,9 @@ export async function hasActiveProSubscription(
   db: DatabaseHandle,
   userId: string,
   now: Date,
+  redis?: RedisHandle,
 ): Promise<boolean> {
-  const snapshot = await getMembership(db, userId, now)
+  const snapshot = await getMembership(db, userId, now, redis)
   return snapshot.plan === 'pro'
 }
 
@@ -44,9 +97,18 @@ export async function getMembership(
   db: DatabaseHandle,
   userId: string,
   now: Date,
+  redis?: RedisHandle,
 ): Promise<MembershipSnapshot> {
   const cached = getCachedMembership(db, userId, now)
   if (cached) return cached
+
+  if (redis) {
+    const fromRedis = await readMembershipFromRedis(redis, userId, now)
+    if (fromRedis) {
+      setCachedMembership(db, userId, fromRedis, now)
+      return fromRedis
+    }
+  }
 
   const rows = await db.db
     .select()
@@ -68,6 +130,9 @@ export async function getMembership(
         }
 
   setCachedMembership(db, userId, snapshot, now)
+  if (redis) {
+    await writeMembershipToRedis(redis, userId, snapshot)
+  }
   return snapshot
 }
 
@@ -92,6 +157,7 @@ export async function checkoutMock(
   userId: string,
   interval: MembershipBillingInterval,
   now: Date,
+  redis?: RedisHandle,
 ): Promise<CheckoutResult> {
   const result = await db.db.transaction(async (tx) => {
     // Lock existing rows for this user.
@@ -152,6 +218,7 @@ export async function checkoutMock(
     return { status: 'active' as const, currentPeriodEnd: end.toISOString() }
   })
   invalidateMembershipCache(db, userId)
+  if (redis) await deleteMembershipFromRedis(redis, userId)
   return result
 }
 
@@ -159,6 +226,7 @@ export async function cancelMembership(
   db: DatabaseHandle,
   userId: string,
   now: Date,
+  redis?: RedisHandle,
 ): Promise<{ status: 'canceled'; currentPeriodEnd: string } | null> {
   const rows = await db.db
     .select()
@@ -179,5 +247,6 @@ export async function cancelMembership(
       .where(eq(subscriptions.id, row.id))
   }
   invalidateMembershipCache(db, userId)
+  if (redis) await deleteMembershipFromRedis(redis, userId)
   return { status: 'canceled', currentPeriodEnd: row.currentPeriodEnd.toISOString() }
 }

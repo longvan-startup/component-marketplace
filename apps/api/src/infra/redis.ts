@@ -12,8 +12,25 @@ export interface RedisHandle {
   get: (key: string) => Promise<string | null>
   set: (key: string, value: string, ttlSeconds?: number) => Promise<void>
   del: (key: string) => Promise<void>
+  incrWithExpiry: (
+    key: string,
+    windowSeconds: number,
+  ) => Promise<{ count: number; ttlSeconds: number }>
   close: () => Promise<void>
 }
+
+const INCR_WITH_EXPIRY_LUA = `
+local current = redis.call('INCR', KEYS[1])
+if current == 1 then
+  redis.call('EXPIRE', KEYS[1], ARGV[1])
+end
+local ttl = redis.call('TTL', KEYS[1])
+if ttl < 0 then
+  redis.call('EXPIRE', KEYS[1], ARGV[1])
+  ttl = tonumber(ARGV[1])
+end
+return { current, ttl }
+`
 
 export function isValidRedisUrl(url: string): boolean {
   return /^rediss?:\/\/.+/.test(url)
@@ -67,6 +84,12 @@ export function createRedisHandle(url: string): RedisHandle {
     del: async (key: string) => {
       await ensureConnected()
       await client.del(key)
+    },
+    incrWithExpiry: async (key: string, windowSeconds: number) => {
+      await ensureConnected()
+      const ttlArg = Math.max(1, Math.ceil(windowSeconds))
+      const res = (await client.eval(INCR_WITH_EXPIRY_LUA, 1, key, ttlArg)) as [number, number]
+      return { count: Number(res[0]), ttlSeconds: Math.max(1, Number(res[1])) }
     },
     close: async () => {
       if (client.status === 'wait' || client.status === 'end') {
