@@ -7,7 +7,7 @@ const config: ExpoConfig = {
   version: '0.1.0',
   orientation: 'portrait',
   icon: './assets/icon.png',
-  userInterfaceStyle: 'light',
+  userInterfaceStyle: 'automatic',
   ios: {
     supportsTablet: true,
     bundleIdentifier: 'ui.luva.marketplace',
@@ -28,7 +28,13 @@ const config: ExpoConfig = {
   extra: {
     apiUrl: process.env.EXPO_PUBLIC_API_URL ?? 'http://localhost:4000',
   },
-  plugins: ['expo-secure-store'],
+  plugins: [
+    'expo-secure-store',
+    'expo-font',
+    'expo-video',
+    ['expo-audio', { microphonePermission: false, recordAudioAndroid: false }],
+    ['expo-image-picker', { cameraPermission: false, microphonePermission: false }],
+  ],
 }
 
 export default config

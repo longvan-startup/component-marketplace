@@ -27,6 +27,8 @@ function playCategoryArt(category: CatalogCategory, { gsap, q, qa, scope }: Gsap
   if (category === 'animation') {
     const blocks = qa('[data-cat-block]')
     if (!blocks.length) return
+    /* without a start value the brightness grows from 0 and a block turns dark first */
+    gsap.set(blocks, { filter: 'brightness(1)' })
     const tl = gsap
       .timeline({ repeat: -1, repeatDelay: 0.45 })
       .to(blocks, {

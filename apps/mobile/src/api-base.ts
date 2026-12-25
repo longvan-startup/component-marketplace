@@ -14,3 +14,8 @@ export function resolveApiBaseUrl(value: string | undefined): string {
   }
   return candidate.replace(/\/$/, '')
 }
+
+/** Auth paths already start with /api, so the deployed base (.../api) drops it. */
+export function authBaseUrl(apiBaseUrl: string): string {
+  return apiBaseUrl.replace(/\/api$/, '')
+}

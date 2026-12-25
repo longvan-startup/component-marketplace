@@ -2,6 +2,7 @@
 
 import { Children, isValidElement, type ReactNode, useEffect, useRef } from 'react'
 import { type GsapScopeApi, useGsapScope } from '../../../lib/gsap'
+import { useCardDeck } from '../deck/use-card-deck'
 
 type Gsap = GsapScopeApi['gsap']
 
@@ -30,9 +31,9 @@ const DESKTOP = '(min-width: 768px)'
 
 type Target = { x: number; y: number; rotation: number; scale: number }
 
-/* The fan only exists on desktop widths and with motion on. Without script, on
-   phones, or under prefers-reduced-motion it stays the plain grid of cards. Each
-   child is one card. */
+/* The fan only exists on desktop widths and with motion on; on phones each
+   card slides over the one before it (useCardDeck). Without script or under
+   prefers-reduced-motion it stays the plain grid of cards. Each child is one card. */
 export function CategoryFan({ children, label }: { children: ReactNode; label: string }) {
   const cards = Children.toArray(children)
   const listRef = useRef<HTMLUListElement>(null)
@@ -191,6 +192,8 @@ export function CategoryFan({ children, label }: { children: ReactNode; label: s
       gsap.killTweensOf(items())
     }
   }, [])
+  /* after the fan, which clears the cards when the screen turns phone-sized */
+  useCardDeck(listRef)
 
   const hover = (index: number | null) => {
     if (phase.current !== 'fan' || index === active.current) return
@@ -221,10 +224,12 @@ export function CategoryFan({ children, label }: { children: ReactNode; label: s
         if (!event.currentTarget.contains(event.relatedTarget)) hover(null)
       }}
     >
-      <ul ref={listRef} className="grid grid-cols-1 gap-6 md:grid-cols-3">
+      <ul ref={listRef} className="card-deck-list grid grid-cols-1 gap-6 md:grid-cols-3">
         {cards.map((card) => (
           <li key={isValidElement(card) ? card.key : undefined} className="min-w-0">
-            {card}
+            <div data-deck-card="" className="h-full">
+              {card}
+            </div>
           </li>
         ))}
       </ul>

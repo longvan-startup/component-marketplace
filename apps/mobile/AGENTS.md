@@ -11,9 +11,10 @@ only. Owner: @DaoDungVan. Changes to `scripts/`, workflows, or
   from the monorepo. Do not import `apps/web`, `apps/api`, or `packages/db`.
 - Do not redeclare catalog or auth payloads. Parse them with the zod schemas
   from `@marketplace/shared`.
-- Session tokens go through `src/session-token.ts` (Expo SecureStore). The API
-  still authenticates the web with cookies. A bearer token on the API is a
-  separate backend task, not a second user table.
+- Sign-in uses the same HTTP-only session cookie as the web. All requests go
+  through `src/data/http/api-client.ts` (cookie jar of the platform). Never read,
+  store, or log the cookie. A bearer token on the API is a separate backend
+  task, not a second user table.
 
 ## Animation and UI
 
