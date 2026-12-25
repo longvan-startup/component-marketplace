@@ -21,7 +21,7 @@ Audit và các ADR còn **PROPOSED** nằm ở [`docs/HARNESS_AUDIT.md`](docs/HA
 - Phạm vi không rõ thì hỏi. Không refactor, không đổi style, không sửa file ngoài phạm vi. Bug ngoài phạm vi thì báo, không sửa hộ domain của người khác. Owner nằm ở `docs/ENGINEERING.md`.
 - Không báo xong khi gate chưa chạy. Nhãn chỉ là **PASS**, **FAIL**, hoặc **UNVERIFIED**. UNVERIFIED phải có lý do. FAIL hoặc UNVERIFIED còn lại phải có trong báo cáo cuối, kèm nguyên nhân.
 - Sửa lỗi deterministic và chỉ chạy lại gate bị ảnh hưởng; lỗi transient chỉ retry tối đa 1 lần kèm bằng chứng. Sau 2 lần sửa có chủ đích mà không tiến triển thì dừng lại, đánh giá lại nguyên nhân và báo blocker.
-- Trước khi sửa contract dùng chung (`packages/shared`), DB schema (`packages/db`), hoặc infra/compose, rà toàn bộ caller liên quan (*blast radius*: `apps/api`, `apps/web`, `apps/mobile`, `packages/cli`).
+- Trước khi sửa contract dùng chung (`packages/shared`), DB schema (`packages/db`), hoặc infra/compose, rà toàn bộ caller liên quan (_blast radius_: `apps/api`, `apps/web`, `apps/mobile`, `packages/cli`).
 - Bug/sai sót lặp lại phải được khóa bằng cấu trúc (`scripts/verify-repo-rules.ts` hoặc test hồi quy), không chỉ viết thêm ghi chú vào `AGENTS.md`. Chi tiết mở rộng ở [`docs/HARNESS.md`](docs/HARNESS.md).
 - Khi nói một PR đã khớp issue: đối chiếu từng acceptance criterion với code và test thật. Thiếu bằng chứng thì ghi UNVERIFIED. CI xanh, hoặc review im lặng, không thay bước này.
 
