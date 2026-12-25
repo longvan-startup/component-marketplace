@@ -124,8 +124,8 @@ interface MutateJsonOptions extends FetchJsonOptions {
    * reads never do. */
   credentials?: RequestCredentials
   /** `DELETE` sends no body (the token revoke call); `PATCH` edits an admin
-   * record; the default is `POST`. */
-  method?: 'POST' | 'PATCH' | 'DELETE'
+   * record; `PUT` toggles idempotent resources; the default is `POST`. */
+  method?: 'POST' | 'PUT' | 'PATCH' | 'DELETE'
 }
 
 /**
@@ -150,7 +150,7 @@ export async function apiMutateJson<T>(
 
   let response: Response
   try {
-    const hasBody = options.method !== 'DELETE'
+    const hasBody = options.method !== 'DELETE' && body !== undefined
     response = await doFetch(url, {
       method: options.method ?? 'POST',
       headers: {

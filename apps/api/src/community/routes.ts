@@ -1,9 +1,12 @@
-import type { DatabaseHandle } from '@marketplace/db'
+import { type DatabaseHandle, schema } from '@marketplace/db'
 import {
+  catalogSlugSchema,
   createReplySchema,
   createThreadSchema,
   FORUM_LIMITS,
   forumCategoriesResponseSchema,
+  joinedComponentMutationResponseSchema,
+  joinedComponentsResponseSchema,
   pageNumberSchema,
   pageSizeNumberSchema,
   replyListResponseSchema,
@@ -13,6 +16,7 @@ import {
   threadReactionResponseSchema,
   updateThreadSchema,
 } from '@marketplace/shared'
+import { and, desc, eq } from 'drizzle-orm'
 import express from 'express'
 import { z } from 'zod'
 import { ApiHttpError } from '../errors'
@@ -297,6 +301,71 @@ export function createCommunityRouter(options: CommunityRouterOptions): express.
     const result = await removeThreadReaction(requireDb(), threadId, session.user.id)
     if (!result) throw new ApiHttpError(404, 'NOT_FOUND', 'Thread not found')
     res.status(200).json(threadReactionResponseSchema.parse(result))
+  })
+
+  router.get('/memberships', ...authGuard, async (req, res) => {
+    const session = req.authSession
+    if (!session) throw new ApiHttpError(401, 'UNAUTHENTICATED', 'Authentication is required')
+
+    const rows = await requireDb()
+      .db.select({ slug: schema.userJoinedComponents.componentSlug })
+      .from(schema.userJoinedComponents)
+      .where(eq(schema.userJoinedComponents.userId, session.user.id))
+      .orderBy(desc(schema.userJoinedComponents.joinedAt))
+
+    res
+      .status(200)
+      .json(joinedComponentsResponseSchema.parse({ slugs: rows.map((row) => row.slug) }))
+  })
+
+  router.put('/memberships/:slug', ...authGuard, async (req, res) => {
+    const session = req.authSession
+    if (!session) throw new ApiHttpError(401, 'UNAUTHENTICATED', 'Authentication is required')
+
+    const parsedSlug = catalogSlugSchema.safeParse(req.params.slug)
+    if (!parsedSlug.success) {
+      throw new ApiHttpError(404, 'NOT_FOUND', 'Component not found')
+    }
+    const slug = parsedSlug.data
+    const db = requireDb().db
+
+    const existing = await db
+      .select({ slug: schema.components.slug })
+      .from(schema.components)
+      .where(and(eq(schema.components.slug, slug), eq(schema.components.isPublished, true)))
+      .limit(1)
+    if (existing.length === 0) {
+      throw new ApiHttpError(404, 'NOT_FOUND', 'Component not found')
+    }
+
+    await db
+      .insert(schema.userJoinedComponents)
+      .values({ userId: session.user.id, componentSlug: slug })
+      .onConflictDoNothing()
+
+    res.status(200).json(joinedComponentMutationResponseSchema.parse({ slug, joined: true }))
+  })
+
+  router.delete('/memberships/:slug', ...authGuard, async (req, res) => {
+    const session = req.authSession
+    if (!session) throw new ApiHttpError(401, 'UNAUTHENTICATED', 'Authentication is required')
+
+    const parsedSlug = catalogSlugSchema.safeParse(req.params.slug)
+    if (!parsedSlug.success) {
+      throw new ApiHttpError(404, 'NOT_FOUND', 'Component not found')
+    }
+    const slug = parsedSlug.data
+
+    await requireDb()
+      .db.delete(schema.userJoinedComponents)
+      .where(
+        and(
+          eq(schema.userJoinedComponents.userId, session.user.id),
+          eq(schema.userJoinedComponents.componentSlug, slug),
+        ),
+      )
+
+    res.status(200).json(joinedComponentMutationResponseSchema.parse({ slug, joined: false }))
   })
 
   return router

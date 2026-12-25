@@ -39,6 +39,7 @@ const EXPECTED_MIGRATION_WHENS: ReadonlyArray<{ tag: string; when: number }> = [
   { tag: '0019_silky_thaddeus_ross', when: 1798079247310 },
   { tag: '0020_conscious_gorilla_man', when: 1798165488694 },
   { tag: '0021_modern_tomorrow_man', when: 1798171653017 },
+  { tag: '0022_chemical_deathstrike', when: 1798173891830 },
 ]
 
 describe('drizzle migration journal', () => {
