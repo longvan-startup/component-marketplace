@@ -313,6 +313,35 @@ describe('accessTier — additive contract', () => {
   test('patch may set pro without a price', () => {
     expect(updateComponentRequestSchema.parse({ accessTier: 'pro' }).accessTier).toBe('pro')
   })
+
+  test('deprecation fields are optional on read and trimmed/bounded on patch (#316)', () => {
+    expect(componentSchema.parse(VALID_COMPONENT).isDeprecated).toBeUndefined()
+    expect(
+      componentSchema.parse({
+        ...VALID_COMPONENT,
+        isDeprecated: true,
+        deprecationMessage: 'Use Button v2',
+      }),
+    ).toMatchObject({ isDeprecated: true, deprecationMessage: 'Use Button v2' })
+
+    expect(updateComponentRequestSchema.parse({ name: 'Renamed' })).toEqual({ name: 'Renamed' })
+    expect(
+      updateComponentRequestSchema.parse({
+        isDeprecated: true,
+        deprecationMessage: '  Use NewCard  ',
+      }),
+    ).toEqual({ isDeprecated: true, deprecationMessage: 'Use NewCard' })
+    expect(updateComponentRequestSchema.parse({ deprecationMessage: null })).toEqual({
+      deprecationMessage: null,
+    })
+
+    expect(updateComponentRequestSchema.safeParse({ deprecationMessage: '   ' }).success).toBe(
+      false,
+    )
+    expect(
+      updateComponentRequestSchema.safeParse({ deprecationMessage: 'x'.repeat(501) }).success,
+    ).toBe(false)
+  })
 })
 
 describe('type inference parity (no duplicated interface)', () => {
