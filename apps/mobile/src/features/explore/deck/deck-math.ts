@@ -41,3 +41,10 @@ export function coveredPose(share: number): CoveredPose {
     drop: (DROP * Math.max(0, share - DROP_FROM)) / (1 - DROP_FROM),
   }
 }
+
+/** Still copies of a drawing that fill a tall card: rows from the drawing, and how strong. */
+export function echoRows(step: number): { row: number; opacity: number }[] {
+  const near = [-1, 1].map((row) => ({ row, opacity: 0.4 }))
+  /* tall drawings already reach the edge of the card with one row */
+  return step > 110 ? near : [...near, ...[-2, 2].map((row) => ({ row, opacity: 0.16 }))]
+}

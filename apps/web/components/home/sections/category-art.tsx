@@ -183,9 +183,9 @@ function ToolArt() {
   )
 }
 
-export function CategoryArt({ category }: { category: CatalogCategory }) {
+export function CategoryArt({ category, still }: { category: CatalogCategory; still?: boolean }) {
   const scopeRef = useRef<HTMLDivElement>(null)
-  useGsapScope(scopeRef, (api) => playCategoryArt(category, api))
+  useGsapScope(scopeRef, (api) => (still ? undefined : playCategoryArt(category, api)))
   return (
     <div ref={scopeRef} className="flex items-center justify-center">
       {category === 'animation' ? (

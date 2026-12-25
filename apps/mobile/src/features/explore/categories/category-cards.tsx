@@ -3,9 +3,8 @@
  * components it holds. Each card slides over the one before it, like the web on phones.
  */
 import type { CatalogCategory, CatalogComponent } from '@marketplace/shared'
-import { type ComponentType, useState } from 'react'
+import { useState } from 'react'
 import { StyleSheet, View } from 'react-native'
-import type { SharedValue } from 'react-native-reanimated'
 
 import { DotBackdrop } from '../../../effects/dot-backdrop'
 import { useSectionView } from '../../../effects/in-view'
@@ -19,6 +18,7 @@ import { ScalePressable } from '../../../ui/primitives'
 import { MONO } from '../../../ui/typography/fonts'
 import { Text } from '../../../ui/typography/text'
 import { CardDeck, narrowZoom } from '../deck/card-deck'
+import { DeckArt, type DeckDrawing } from '../deck/deck-art'
 import { ComponentArt } from './component-art'
 import { MotionArt } from './motion-art'
 import { ToolArt } from './tool-art'
@@ -30,11 +30,13 @@ interface CategoryCardsProps {
 
 const CATEGORIES: readonly {
   id: CatalogCategory
-  Art: ComponentType<{ clock: SharedValue<number>; zoom: number }>
+  Art: DeckDrawing
+  /** distance between the rows of drawings in a tall card */
+  step: number
 }[] = [
-  { id: 'animation', Art: MotionArt },
-  { id: 'react-component', Art: ComponentArt },
-  { id: 'tool', Art: ToolArt },
+  { id: 'animation', Art: MotionArt, step: 100 },
+  { id: 'react-component', Art: ComponentArt, step: 114 },
+  { id: 'tool', Art: ToolArt, step: 114 },
 ]
 const STAGE_HEIGHT = 176
 
@@ -49,7 +51,7 @@ export function CategoryCards({ items, onOpenCatalog }: CategoryCardsProps) {
     <CardDeck
       title={t('exploreCategoriesHeading')}
       gap={32}
-      cards={CATEGORIES.map(({ id, Art }, index) => {
+      cards={CATEGORIES.map(({ id, Art, step }, index) => {
         const count = items.filter((item) => item.category === id).length
         const name = catalogCopy[locale].categories[id]
         const total = `${count} ${t(count === 1 ? 'exploreComponentCountOne' : 'exploreComponentCountSuffix')}`
@@ -79,7 +81,12 @@ export function CategoryCards({ items, onOpenCatalog }: CategoryCardsProps) {
                     color={alpha(palette.primary, 0.22)}
                   />
                 ) : null}
-                <Art clock={clock} zoom={id === 'animation' ? zoom : narrowZoom(zoom)} />
+                <DeckArt
+                  Art={Art}
+                  clock={clock}
+                  zoom={id === 'animation' ? zoom : narrowZoom(zoom)}
+                  step={step}
+                />
                 <Text style={[styles.index, { color: palette.primary }]}>
                   {String(index + 1).padStart(2, '0')}
                 </Text>

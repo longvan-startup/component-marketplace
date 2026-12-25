@@ -1,5 +1,5 @@
 /** Why Luva UI: three cards that slide over each other, each with its own looping stage. */
-import { type ComponentType, useEffect, useState } from 'react'
+import { useEffect, useState } from 'react'
 import { StyleSheet, View } from 'react-native'
 import Animated, {
   Easing,
@@ -21,6 +21,7 @@ import { useTheme } from '../../theme/theme-context'
 import { MONO } from '../../ui/typography/fonts'
 import { Text } from '../../ui/typography/text'
 import { CardDeck, narrowZoom } from './deck/card-deck'
+import { DeckArt, type DeckDrawing } from './deck/deck-art'
 import { WhyCurve } from './why/why-curve'
 import { WhyPacket } from './why/why-packet'
 import { WhyThemes } from './why/why-themes'
@@ -29,13 +30,16 @@ interface Pillar {
   num: string
   title: TranslationKey
   body: TranslationKey
-  Stage: ComponentType<{ clock: SharedValue<number>; zoom: number }>
+  Stage: DeckDrawing
+  /** distance between the rows of drawings in a tall card */
+  step: number
+  stillAt?: number
 }
 
 const PILLARS: readonly Pillar[] = [
-  { num: '01', title: 'why1Title', body: 'why1Body', Stage: WhyPacket },
-  { num: '02', title: 'why2Title', body: 'why2Body', Stage: WhyCurve },
-  { num: '03', title: 'why3Title', body: 'why3Body', Stage: WhyThemes },
+  { num: '01', title: 'why1Title', body: 'why1Body', Stage: WhyPacket, step: 80 },
+  { num: '02', title: 'why2Title', body: 'why2Body', Stage: WhyCurve, step: 72, stillAt: 1.25 },
+  { num: '03', title: 'why3Title', body: 'why3Body', Stage: WhyThemes, step: 84 },
 ]
 const STAGE_HEIGHT = 112
 const RISE = 28
@@ -98,7 +102,13 @@ function WhyCard({
             color={alpha(palette.primary, 0.2)}
           />
         ) : null}
-        <pillar.Stage clock={clock} zoom={index === 0 ? zoom : narrowZoom(zoom)} />
+        <DeckArt
+          Art={pillar.Stage}
+          clock={clock}
+          zoom={index === 1 ? narrowZoom(zoom) : zoom}
+          step={pillar.step}
+          stillAt={pillar.stillAt}
+        />
         <View
           style={[
             styles.badge,

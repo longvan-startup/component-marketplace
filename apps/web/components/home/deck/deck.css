@@ -38,7 +38,16 @@
 
   /* the narrower drawings have room to grow more */
   .card-deck-list [data-deck-art="narrow"] {
-    scale: calc(var(--deck-zoom) * 1.2);
+    scale: calc(var(--deck-zoom) * 1.1);
+  }
+
+  .card-deck-list [data-deck-echo] {
+    display: block;
+  }
+
+  /* the still curve is drawn to its end */
+  .card-deck-list [data-deck-echo] [data-why-path] {
+    stroke-dashoffset: 0;
   }
 
   .card-deck-list [data-deck-title] {
@@ -54,12 +63,12 @@
 
 @media (min-width: 360px) {
   .card-deck-list {
-    --deck-zoom: 1.35;
+    --deck-zoom: 1.28;
   }
 }
 
 @media (min-width: 390px) {
   .card-deck-list {
-    --deck-zoom: 1.5;
+    --deck-zoom: 1.4;
   }
 }

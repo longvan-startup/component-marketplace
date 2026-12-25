@@ -2,9 +2,13 @@
 
 import { useRef } from 'react'
 import { Card } from '../../ui/card'
+import { DeckArt } from '../deck/deck-art'
 import { useCardDeck } from '../deck/use-card-deck'
 import { useWhyMotion } from '../why/why-motion'
 import { WhyStage } from '../why/why-stage'
+
+/* distance between the rows of drawings on phones */
+const ROW_STEPS = [80, 72, 84]
 
 export type WhyItem = { title: string; body: string }
 
@@ -34,9 +38,14 @@ export function WhyGrid({ items }: { items: readonly WhyItem[] }) {
                 aria-hidden="true"
                 className="relative h-28 overflow-hidden rounded-xl border border-border/70 bg-primary/6 bg-[radial-gradient(color-mix(in_srgb,var(--color-primary)_20%,transparent)_1px,transparent_1px)] bg-size-[14px_14px]"
               >
-                <div data-deck-art={index === 0 ? '' : 'narrow'} className="h-full">
+                <DeckArt
+                  step={ROW_STEPS[index] ?? 80}
+                  narrow={index === 1}
+                  still={<WhyStage index={index} />}
+                  className="h-full"
+                >
                   <WhyStage index={index} />
-                </div>
+                </DeckArt>
                 <span className="absolute right-2.5 top-2 rounded-[6px] border border-primary/25 bg-card/85 px-1.5 py-0.5 font-mono text-[11px] font-semibold text-primary backdrop-blur-xs">
                   {String(index + 1).padStart(2, '0')}
                 </span>

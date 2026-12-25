@@ -6,6 +6,7 @@
 import type { CatalogCategory } from '@marketplace/shared'
 import Link from 'next/link'
 import { Card } from '../../ui/card'
+import { DeckArt } from '../deck/deck-art'
 import { CategoryArt } from './category-art'
 
 export function CategoryCard({
@@ -30,9 +31,13 @@ export function CategoryCard({
           aria-hidden="true"
           className="relative flex h-44 items-center justify-center overflow-hidden rounded-xl bg-primary/8 bg-[radial-gradient(color-mix(in_srgb,var(--color-primary)_22%,transparent)_1px,transparent_1px)] bg-size-[16px_16px]"
         >
-          <div data-deck-art={category === 'animation' ? '' : 'narrow'}>
+          <DeckArt
+            step={category === 'animation' ? 100 : 114}
+            narrow={category !== 'animation'}
+            still={<CategoryArt category={category} still />}
+          >
             <CategoryArt category={category} />
-          </div>
+          </DeckArt>
           <span className="absolute right-3 top-2 font-mono text-xs font-medium text-primary">
             {String(index + 1).padStart(2, '0')}
           </span>
