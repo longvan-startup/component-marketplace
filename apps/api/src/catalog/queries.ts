@@ -49,6 +49,8 @@ export const rowShape = {
   priceCurrency: components.priceCurrency,
   requiresPaymentForUpdate: components.requiresPaymentForUpdate,
   accessTier: components.accessTier,
+  isDeprecated: components.isDeprecated,
+  deprecationMessage: components.deprecationMessage,
   installCount: components.installCount,
   authorName: users.name,
 }

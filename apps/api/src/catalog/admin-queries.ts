@@ -76,6 +76,7 @@ export async function listAdminComponents(
       category: components.category,
       accessTier: components.accessTier,
       isPublished: components.isPublished,
+      isDeprecated: components.isDeprecated,
       latestVersion: components.latestVersion,
       installCount: components.installCount,
       totalCount: sql<number>`count(*) over()::int`,
@@ -204,6 +205,20 @@ export async function updateComponent(
     )
   }
 
+  const mergedIsDeprecated = patch.isDeprecated ?? row.isDeprecated ?? false
+  if (!mergedIsDeprecated && patch.deprecationMessage != null) {
+    throw new ApiHttpError(
+      422,
+      'VALIDATION_BODY',
+      'Deprecation message requires isDeprecated to be true',
+    )
+  }
+  const mergedDeprecationMessage = mergedIsDeprecated
+    ? Object.hasOwn(patch, 'deprecationMessage')
+      ? (patch.deprecationMessage ?? null)
+      : (row.deprecationMessage ?? null)
+    : null
+
   await db.db
     .update(components)
     .set({
@@ -216,6 +231,8 @@ export async function updateComponent(
       priceCurrency: mergedPrice?.currency ?? null,
       requiresPaymentForUpdate: mergedFlag,
       accessTier: patch.accessTier ?? row.accessTier,
+      isDeprecated: mergedIsDeprecated,
+      deprecationMessage: mergedDeprecationMessage,
       updatedAt: new Date(),
     })
     .where(eq(components.slug, slug))

@@ -44,6 +44,8 @@ export interface CatalogRow {
   priceCurrency: string | null
   requiresPaymentForUpdate: boolean
   accessTier: 'free' | 'pro'
+  isDeprecated?: boolean
+  deprecationMessage?: string | null
   installCount?: number
   /** Tên hiển thị từ LEFT JOIN users — null khi component không có author. */
   authorName: string | null
@@ -76,6 +78,8 @@ export function toCatalogComponent(row: CatalogRow): CatalogComponent {
         : { amountMinor: row.priceAmountMinor, currency: row.priceCurrency },
     requiresPaymentForUpdate: row.requiresPaymentForUpdate,
     accessTier: row.accessTier,
+    isDeprecated: row.isDeprecated ?? false,
+    deprecationMessage: row.isDeprecated ? (row.deprecationMessage ?? null) : null,
     installCount: row.installCount ?? 0,
   })
 }

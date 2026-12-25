@@ -618,4 +618,58 @@ describeIntegration('admin catalog CRUD (integration, requires TEST_DATABASE_URL
     expect(invalidSort.status).toBe(422)
     expect(apiErrorSchema.parse(invalidSort.body).code).toBe('VALIDATION_QUERY')
   })
+
+  test('PATCH /admin/components/:slug manages deprecation flag and message (#316)', async () => {
+    const draft = await createDraft({
+      name: `Legacy Button ${crypto.randomUUID().slice(0, 8)}`,
+      category: 'react-component',
+    })
+    const slug = draft.slug as string
+    expect(draft.isDeprecated).toBe(false)
+    expect(draft.deprecationMessage).toBeNull()
+
+    const orphanMsg = await patch(`/admin/components/${slug}`, adminCookie, {
+      deprecationMessage: 'Use Button v2',
+    })
+    expect(orphanMsg.status).toBe(422)
+    expect(apiErrorSchema.parse(orphanMsg.body).code).toBe('VALIDATION_BODY')
+
+    const deprecated = await patch(`/admin/components/${slug}`, adminCookie, {
+      isDeprecated: true,
+      deprecationMessage: 'Use Button v2 instead.',
+    })
+    expect(deprecated.status).toBe(200)
+    const depItem = adminComponentDetailResponseSchema.parse(deprecated.body).item
+    expect(depItem.isDeprecated).toBe(true)
+    expect(depItem.deprecationMessage).toBe('Use Button v2 instead.')
+
+    const renamed = await patch(`/admin/components/${slug}`, adminCookie, {
+      name: `${draft.name as string} Renamed`,
+    })
+    expect(renamed.status).toBe(200)
+    const renamedItem = adminComponentDetailResponseSchema.parse(renamed.body).item
+    expect(renamedItem.isDeprecated).toBe(true)
+    expect(renamedItem.deprecationMessage).toBe('Use Button v2 instead.')
+
+    const adminList = await get(`/admin/components?q=${encodeURIComponent(slug)}`, adminCookie)
+    expect(adminList.status).toBe(200)
+    const listItem = adminComponentsListResponseSchema.parse(adminList.body).items[0]
+    expect(listItem?.isDeprecated).toBe(true)
+
+    const pub = await post(`/admin/components/${slug}/publish`, adminCookie)
+    expect(pub.status).toBe(200)
+    const publicDetail = await get(`/components/${slug}`)
+    expect(publicDetail.status).toBe(200)
+    const pubItem = detailResponseSchema.parse(publicDetail.body).item
+    expect(pubItem.isDeprecated).toBe(true)
+    expect(pubItem.deprecationMessage).toBe('Use Button v2 instead.')
+
+    const cleared = await patch(`/admin/components/${slug}`, adminCookie, {
+      isDeprecated: false,
+    })
+    expect(cleared.status).toBe(200)
+    const clearedItem = adminComponentDetailResponseSchema.parse(cleared.body).item
+    expect(clearedItem.isDeprecated).toBe(false)
+    expect(clearedItem.deprecationMessage).toBeNull()
+  })
 })

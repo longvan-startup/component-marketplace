@@ -41,6 +41,8 @@ describe('toCatalogComponent', () => {
       price: null,
       requiresPaymentForUpdate: false,
       accessTier: 'free',
+      isDeprecated: false,
+      deprecationMessage: null,
       installCount: 0,
     })
   })
@@ -96,9 +98,11 @@ describe('toCatalogComponent', () => {
         'accessTier',
         'author',
         'category',
+        'deprecationMessage',
         'description',
         'id',
         'installCount',
+        'isDeprecated',
         'isPublished',
         'latestVersion',
         'name',
@@ -114,5 +118,23 @@ describe('toCatalogComponent', () => {
   test('maps installCount from DB row and defaults to 0 when omitted', () => {
     expect(toCatalogComponent(BASE_ROW).installCount).toBe(0)
     expect(toCatalogComponent({ ...BASE_ROW, installCount: 42 }).installCount).toBe(42)
+  })
+
+  test('maps deprecation fields and suppresses message when not deprecated', () => {
+    expect(
+      toCatalogComponent({
+        ...BASE_ROW,
+        isDeprecated: true,
+        deprecationMessage: 'Use Hero v2',
+      }),
+    ).toMatchObject({ isDeprecated: true, deprecationMessage: 'Use Hero v2' })
+
+    expect(
+      toCatalogComponent({
+        ...BASE_ROW,
+        isDeprecated: false,
+        deprecationMessage: 'Stale message',
+      }),
+    ).toMatchObject({ isDeprecated: false, deprecationMessage: null })
   })
 })

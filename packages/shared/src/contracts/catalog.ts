@@ -44,6 +44,8 @@ const semverSchema = catalogVersionSchema
 
 export const componentAccessTierSchema = z.enum(['free', 'pro'])
 
+const deprecationMessageSchema = z.string().trim().min(1).max(500).nullable()
+
 /** Monetary values use the currency's minor unit and an uppercase 3-letter code. */
 export const catalogPriceSchema = z.object({
   amountMinor: z.number().int().nonnegative(),
@@ -71,6 +73,9 @@ export const componentSchema = z
     requiresPaymentForUpdate: z.boolean().optional(),
     /** Optional during the additive rollout; the API always emits it. */
     accessTier: componentAccessTierSchema.optional(),
+    /** Optional during the additive rollout; the API always emits both fields. */
+    isDeprecated: z.boolean().optional(),
+    deprecationMessage: deprecationMessageSchema.optional(),
     /** Total verified registry downloads; additive field. */
     installCount: z.number().int().nonnegative().optional(),
   })
@@ -118,6 +123,7 @@ export const adminComponentListItemSchema = z.object({
   category: catalogCategorySchema,
   accessTier: componentAccessTierSchema,
   isPublished: z.boolean(),
+  isDeprecated: z.boolean().optional(),
   latestVersion: semverSchema,
   installCount: z.number().int().min(0).optional(),
 })
@@ -289,6 +295,8 @@ export const updateComponentRequestSchema = z.object({
   requiresPaymentForUpdate: z.boolean().optional(),
   // No `.default()` — same Zod 4 optional-default trap as `tags` above.
   accessTier: componentAccessTierSchema.optional(),
+  isDeprecated: z.boolean().optional(),
+  deprecationMessage: deprecationMessageSchema.optional(),
 })
 
 export type CreateComponentRequest = z.infer<typeof createComponentRequestSchema>
