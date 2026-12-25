@@ -85,7 +85,71 @@ describe('http admin source', () => {
       category: 'animation',
       accessTier: 'pro',
       isPublished: true,
+      isDeprecated: false,
       latestVersion: '0.1.0',
+      installCount: 0,
+    })
+  })
+
+  test('lists components with server-side search, filter, sort, and pagination (#482)', async () => {
+    const { calls, fetchImpl } = fakeFetch([
+      { status: 200, body: { items: [row('btn', false)], page: 2, pageSize: 24, total: 25 } },
+    ])
+    const res = await createHttpAdminSource({ ...deps, fetchImpl }).list({
+      published: 'false',
+      q: '  btn  ',
+      category: 'react-component',
+      accessTier: 'pro',
+      sort: 'popular',
+      page: 2,
+      pageSize: 24,
+    })
+    expect(calls[0]?.url).toBe(
+      'https://api.test/admin/components?published=false&q=btn&category=react-component&accessTier=pro&sort=popular&page=2&pageSize=24',
+    )
+    expect(res.total).toBe(25)
+    expect(res.items[0]?.slug).toBe('btn')
+  })
+
+  test('fetches install rollup stats with the requested range (#459)', async () => {
+    const body = {
+      range: '30d',
+      granularity: 'day',
+      timezone: 'UTC',
+      total: 12,
+      bySource: { registry: 5, shadcn: 7 },
+      series: [{ bucket: '2026-12-01T00:00:00.000Z', count: 12 }],
+      byComponent: [{ slug: 'btn', name: 'Button', installs: 12 }],
+    }
+    const { calls, fetchImpl } = fakeFetch([{ status: 200, body }])
+    const res = await createHttpAdminSource({ ...deps, fetchImpl }).installStats('30d')
+    expect(calls[0]?.url).toBe('https://api.test/admin/stats/installs?range=30d')
+    expect(res.total).toBe(12)
+  })
+
+  test('details returns deprecation state alongside description and tags (#485)', async () => {
+    const item = {
+      id: '0d6c1f8e-5b0a-4f7e-9d3c-2a1b8c7d6e5f',
+      slug: 'old-btn',
+      name: 'Old Button',
+      summary: 's',
+      description: 'Legacy button',
+      category: 'react-component',
+      tags: ['legacy'],
+      latestVersion: '1.0.0',
+      author: 'van',
+      isPublished: true,
+      accessTier: 'free',
+      isDeprecated: true,
+      deprecationMessage: 'Use Button v2',
+    }
+    const { fetchImpl } = fakeFetch([{ status: 200, body: { item } }])
+    const details = await createHttpAdminSource({ ...deps, fetchImpl }).details('old-btn')
+    expect(details).toEqual({
+      description: 'Legacy button',
+      tags: ['legacy'],
+      isDeprecated: true,
+      deprecationMessage: 'Use Button v2',
     })
   })
 

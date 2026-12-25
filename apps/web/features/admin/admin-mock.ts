@@ -5,7 +5,10 @@
  * the network would, so loading states can be seen.
  */
 import {
+  type AdminInstallStatsRange,
+  type AdminInstallStatsResponse,
   type AdminStatsResponse,
+  adminComponentsListRequestSchema,
   adminUsersListRequestSchema,
   type CatalogComponent,
 } from '@marketplace/shared'
@@ -75,8 +78,76 @@ function find(slug: string): CatalogComponent {
 
 const pause = () => new Promise((resolve) => setTimeout(resolve, PAUSE_MS))
 
+function buildMockInstallStats(range: AdminInstallStatsRange): AdminInstallStatsResponse {
+  const granularity = range === 'today' || range === 'yesterday' ? 'hour' : 'day'
+  const points = granularity === 'hour' ? 24 : range === '7d' ? 7 : 30
+  const stepMs = granularity === 'hour' ? 3_600_000 : 86_400_000
+  const now = new Date()
+  const endUtc =
+    granularity === 'hour'
+      ? Date.UTC(now.getUTCFullYear(), now.getUTCMonth(), now.getUTCDate(), now.getUTCHours())
+      : Date.UTC(now.getUTCFullYear(), now.getUTCMonth(), now.getUTCDate())
+  const startUtc = endUtc - (points - 1) * stepMs
+
+  const series = Array.from({ length: points }, (_, index) => ({
+    bucket: new Date(startUtc + index * stepMs).toISOString(),
+    count: (index * 3) % 7,
+  }))
+  const total = series.reduce((sum, point) => sum + point.count, 0)
+  const shadcn = Math.round(total * 0.6)
+  const byComponent = rows()
+    .slice(0, 5)
+    .map((row, index) => ({
+      slug: row.slug,
+      name: row.name,
+      installs: Math.max(0, Math.round(total / (index + 2))),
+    }))
+
+  return {
+    range,
+    granularity,
+    timezone: 'UTC',
+    total,
+    bySource: { registry: total - shadcn, shadcn },
+    series,
+    byComponent,
+  }
+}
+
 export function createMockAdminSource(): AdminSource {
   return {
+    list: async (query = {}) => {
+      await pause()
+      const parsed = adminComponentsListRequestSchema.parse(query)
+      const needle = parsed.q?.trim().toLowerCase() ?? ''
+      const filtered = rows().filter((item) => {
+        if (parsed.published !== undefined && item.isPublished !== parsed.published) return false
+        if (parsed.category && item.category !== parsed.category) return false
+        if (parsed.accessTier && (item.accessTier ?? 'free') !== parsed.accessTier) return false
+        if (!needle) return true
+        return (
+          item.name.toLowerCase().includes(needle) ||
+          item.slug.toLowerCase().includes(needle) ||
+          item.description.toLowerCase().includes(needle)
+        )
+      })
+      const sorted = [...filtered].sort((a, b) => {
+        if (parsed.sort === 'name') {
+          return a.name.localeCompare(b.name) || a.slug.localeCompare(b.slug)
+        }
+        if (parsed.sort === 'popular') {
+          return (b.installCount ?? 0) - (a.installCount ?? 0) || a.slug.localeCompare(b.slug)
+        }
+        return 0
+      })
+      const start = (parsed.page - 1) * parsed.pageSize
+      return {
+        items: sorted.slice(start, start + parsed.pageSize).map(toAdminItem),
+        page: parsed.page,
+        pageSize: parsed.pageSize,
+        total: sorted.length,
+      }
+    },
     listAll: async () => {
       await pause()
       return rows().map(toAdminItem)
@@ -84,6 +155,10 @@ export function createMockAdminSource(): AdminSource {
     stats: async () => {
       await pause()
       return buildMockStats()
+    },
+    installStats: async (range = '7d') => {
+      await pause()
+      return buildMockInstallStats(range)
     },
     listUsers: async (query = {}) => {
       await pause()
@@ -134,9 +209,23 @@ export function createMockAdminSource(): AdminSource {
     update: async (slug, patch) => {
       await pause()
       const row = find(slug)
+      const nextDeprecated = patch.isDeprecated ?? row.isDeprecated ?? false
+      if (!nextDeprecated && patch.deprecationMessage != null) {
+        throw new AdminRequestError(
+          422,
+          'Deprecation message requires isDeprecated to be true',
+          'VALIDATION_BODY',
+        )
+      }
+      const nextMessage = nextDeprecated
+        ? Object.hasOwn(patch, 'deprecationMessage')
+          ? (patch.deprecationMessage ?? null)
+          : (row.deprecationMessage ?? null)
+        : null
       Object.assign(
         row,
         Object.fromEntries(Object.entries(patch).filter(([, value]) => value !== undefined)),
+        { isDeprecated: nextDeprecated, deprecationMessage: nextMessage },
       )
       return toAdminItem(row)
     },
@@ -150,8 +239,13 @@ export function createMockAdminSource(): AdminSource {
       await pause()
       const row = rows().find((item) => item.slug === slug)
       if (!row) return null
-      const { description, tags } = row
-      return { description, tags }
+      const { description, tags, isDeprecated, deprecationMessage } = row
+      return {
+        description,
+        tags,
+        isDeprecated: isDeprecated ?? false,
+        deprecationMessage: isDeprecated ? (deprecationMessage ?? null) : null,
+      }
     },
   }
 }
