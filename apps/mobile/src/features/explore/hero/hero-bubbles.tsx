@@ -8,9 +8,6 @@ import { lerp, sineInOut, yoyo } from '../../../effects/timeline'
 import { mix, VIOLET, WHITE } from '../../../theme/scale'
 import { type Bubble, driftAt, driftOffsets, makeBubbles, PATH_S } from './bubble-motion'
 
-const BLUR = 16
-const PAD = BLUR * 3
-
 function BubbleBlock({
   bubble,
   width,
@@ -22,7 +19,8 @@ function BubbleBlock({
   height: number
   clock: SharedValue<number>
 }) {
-  const { size, color } = bubble
+  const { size, color, blur } = bubble
+  const pad = blur * 3
   const offsets = useMemo(() => driftOffsets(width, height, bubble), [width, height, bubble])
   const colors = useMemo(
     () => [mix(color, 90, WHITE, 22), color, mix(color, 72, VIOLET[800], 28)],
@@ -49,23 +47,23 @@ function BubbleBlock({
       style={[
         styles.bubble,
         {
-          left: (bubble.left / 100) * width - PAD,
-          top: (bubble.top / 100) * height - PAD,
-          width: size + PAD * 2,
-          height: size + PAD * 2,
+          left: (bubble.left / 100) * width - pad,
+          top: (bubble.top / 100) * height - pad,
+          width: size + pad * 2,
+          height: size + pad * 2,
         },
         style,
       ]}
     >
       <Canvas style={styles.canvas}>
-        <RoundedRect x={PAD} y={PAD} width={size} height={size} r={Math.round(size * 0.22)}>
+        <RoundedRect x={pad} y={pad} width={size} height={size} r={Math.round(size * 0.22)}>
           <LinearGradient
-            start={vec(PAD, PAD)}
-            end={vec(PAD + size, PAD + size)}
+            start={vec(pad, pad)}
+            end={vec(pad + size, pad + size)}
             colors={colors}
             positions={[0, 0.56, 1]}
           />
-          <BlurMask blur={BLUR} style="normal" />
+          <BlurMask blur={blur} style="normal" />
         </RoundedRect>
       </Canvas>
     </Animated.View>
@@ -83,7 +81,7 @@ export function HeroBubbles({
   clock: SharedValue<number>
   dark: boolean
 }) {
-  const [bubbles] = useState(() => makeBubbles())
+  const [bubbles] = useState(() => makeBubbles(width))
   return (
     <View pointerEvents="none" style={[StyleSheet.absoluteFill, { opacity: dark ? 0.55 : 1 }]}>
       {bubbles.map((bubble) => (

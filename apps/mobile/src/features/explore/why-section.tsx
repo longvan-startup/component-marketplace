@@ -98,7 +98,7 @@ function WhyCard({
             color={alpha(palette.primary, 0.2)}
           />
         ) : null}
-        <pillar.Stage clock={clock} zoom={index === 0 ? zoom : narrowZoom(zoom)} />
+        <pillar.Stage clock={clock} zoom={index === 1 ? narrowZoom(zoom) : zoom} />
         <View
           style={[
             styles.badge,

@@ -22,7 +22,7 @@ export function HeroBubbles() {
   useLayoutEffect(() => {
     /* keep the first list: React's dev double-run of this effect would otherwise swap
        the bubbles after GSAP had already bound to the first ones */
-    setBubbles((current) => (current.length > 0 ? current : makeBubbles()))
+    setBubbles((current) => (current.length > 0 ? current : makeBubbles(window.innerWidth)))
   }, [])
 
   /* The layer mounts only once the bubbles exist. useGsapScope runs its setup
@@ -92,13 +92,14 @@ function BubbleLayer({ bubbles }: { bubbles: Bubble[] }) {
       {bubbles.map((bubble) => (
         <span
           key={`${bubble.left}-${bubble.top}`}
-          className="hero-bubble absolute opacity-55 blur-[16px] will-change-transform"
+          className="hero-bubble absolute opacity-55 will-change-transform"
           style={
             {
               left: `${bubble.left}%`,
               top: `${bubble.top}%`,
               width: bubble.size,
               height: bubble.size,
+              filter: `blur(${bubble.blur}px)`,
               borderRadius: Math.round(bubble.size * 0.22),
               transform: `rotate(${bubble.rotate}deg)`,
               backgroundImage: `linear-gradient(135deg, color-mix(in srgb, ${bubble.color} 90%, white 22%), ${bubble.color} 56%, color-mix(in srgb, ${bubble.color} 72%, var(--color-violet-800)))`,

@@ -13,10 +13,24 @@ export interface Bubble {
   pulseDuration: number
   pulseOffset: number
   pulseMax: number
+  blur: number
+  speed: number
+  /* the part of the hero's height it may drift in, in percent from the top */
+  zoneTop: number
+  zoneBottom: number
 }
 
 const BUBBLE_COLORS = [VIOLET[300], VIOLET[400], VIOLET[500]] as const
 const BUBBLE_COUNT = 5
+
+/* Narrower than FULL_WIDTH the blocks shrink with the hero. On a phone each one also
+   keeps to its own band of the height, so that they never pile up into one blob. */
+const FULL_WIDTH = 900
+const SCALE_MIN = 0.45
+const PHONE_WIDTH = 640
+const BLUR = 16
+const BLUR_MIN = 10
+
 const SPEED_MIN = 30
 const SPEED_MAX = 50
 const TURN_WAIT_MIN = 1.5
@@ -29,15 +43,19 @@ type Random = () => number
 
 const between = (random: Random, min: number, max: number) => min + random() * (max - min)
 
-export function makeBubbles(random: Random = Math.random): Bubble[] {
+export function makeBubbles(heroWidth: number, random: Random = Math.random): Bubble[] {
   const slot = 100 / BUBBLE_COUNT
+  const scale = Math.min(1, Math.max(SCALE_MIN, heroWidth / FULL_WIDTH))
+  const phone = heroWidth < PHONE_WIDTH
   return Array.from({ length: BUBBLE_COUNT }, (_, index) => {
     const sign = index % 2 === 0 ? 1 : -1
     return {
       id: `bubble-${index}`,
-      size: between(random, 155, 250),
-      left: index * slot + between(random, 0, slot * 0.6) - slot * 0.3,
-      top: between(random, -10, 75),
+      size: between(random, 155, 250) * scale,
+      left: phone
+        ? between(random, 0, 25) + (index % 2) * 45
+        : index * slot + between(random, 0, slot * 0.6) - slot * 0.3,
+      top: phone ? index * slot + between(random, 0, 4) : between(random, -10, 75),
       color: BUBBLE_COLORS[Math.floor(random() * BUBBLE_COLORS.length)] ?? VIOLET[400],
       rotate: Math.round(sign * between(random, 8, 24)),
       rotateDelta: Math.round(-sign * between(random, 10, 18)),
@@ -45,6 +63,10 @@ export function makeBubbles(random: Random = Math.random): Bubble[] {
       pulseDuration: between(random, 4, 6),
       pulseOffset: between(random, 0, 6),
       pulseMax: between(random, 1.05, 1.15),
+      blur: Math.max(BLUR_MIN, BLUR * scale),
+      speed: between(random, SPEED_MIN, SPEED_MAX) * scale,
+      zoneTop: phone ? Math.max(0, index * slot - 5) : 0,
+      zoneBottom: phone ? Math.min(100, (index + 1) * slot + 5) : 100,
     }
   })
 }
@@ -61,7 +83,7 @@ export function driftOffsets(
 ): number[] {
   const startX = (bubble.left / 100) * width
   const startY = (bubble.top / 100) * height
-  const speed = between(random, SPEED_MIN, SPEED_MAX)
+  const { speed } = bubble
   const angle = random() * Math.PI * 2
   let vx = Math.cos(angle) * speed
   let vy = Math.sin(angle) * speed
@@ -69,7 +91,8 @@ export function driftOffsets(
   let y = startY
   let turnIn = between(random, TURN_WAIT_MIN, TURN_WAIT_MAX)
   const maxX = Math.max(0, width - bubble.size)
-  const maxY = Math.max(0, height - bubble.size)
+  const minY = (bubble.zoneTop / 100) * height
+  const maxY = Math.max(minY, (bubble.zoneBottom / 100) * height - bubble.size)
   const offsets = [0, 0]
   for (let t = 0; t < PATH_S; t += STEP_S) {
     turnIn -= STEP_S
@@ -88,11 +111,11 @@ export function driftOffsets(
       x = 2 * maxX - x
       vx = -Math.abs(vx)
     }
-    if (y < 0) {
-      y = -y
+    if (y < minY) {
+      y = Math.min(maxY, 2 * minY - y)
       vy = Math.abs(vy)
     } else if (y > maxY) {
-      y = 2 * maxY - y
+      y = Math.max(minY, 2 * maxY - y)
       vy = -Math.abs(vy)
     }
     offsets.push(x - startX, y - startY)

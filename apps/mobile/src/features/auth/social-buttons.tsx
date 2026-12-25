@@ -19,7 +19,7 @@ import { Text } from '../../ui/typography/text'
 import { GoogleMark } from './google-mark'
 import { SIGNED_IN_URL, signInInBrowser } from './social-browser'
 
-type Problem = 'notConfiguredOnServer' | 'cannotOpen' | 'failed' | 'notInApp'
+type Problem = 'notConfiguredOnServer' | 'cannotOpen' | 'notInApp' | { error: string }
 
 /* `INVALID_CALLBACK_URL`: this API does not know the address of the app */
 const PROBLEMS: Record<string, Problem> = {
@@ -41,7 +41,7 @@ export function SocialButtons() {
     setPending(provider)
     try {
       const result = await signInInBrowser(await source.signInSocial(provider, SIGNED_IN_URL))
-      if (result === 'failed') setProblem('failed')
+      if (typeof result === 'object') setProblem(result)
       if (result !== 'done') return
       await refresh()
       nav.goTab('explore')
@@ -51,6 +51,10 @@ export function SocialButtons() {
     } finally {
       setPending(null)
     }
+  }
+  const explain = (what: Problem) => {
+    if (typeof what === 'string') return m[what]
+    return what.error === 'account_not_linked' ? m.notVerified : `${m.failed} (${what.error})`
   }
   const button = (provider: SocialProvider, name: string, icon: ReactNode) => (
     <ScalePressable
@@ -70,7 +74,7 @@ export function SocialButtons() {
   const rule = <View style={[styles.rule, { backgroundColor: palette.border }]} />
   return (
     <>
-      {problem ? <StatusBanner variant="error">{m[problem]}</StatusBanner> : null}
+      {problem ? <StatusBanner variant="error">{explain(problem)}</StatusBanner> : null}
       <View style={styles.or}>
         {rule}
         <Text style={[styles.orText, { color: palette.mutedForeground }]}>{m.or}</Text>

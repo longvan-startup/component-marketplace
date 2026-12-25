@@ -12,6 +12,11 @@ export type Bubble = {
   pulseDuration: number
   pulseDelay: number
   pulseMax: number
+  blur: number
+  speed: number
+  /* the part of the hero's height it may drift in, in percent from the top */
+  zoneTop: number
+  zoneBottom: number
 }
 
 /* Only purple tones that stay visible on white. The very light #ddd6fe made
@@ -22,6 +27,14 @@ const BUBBLE_COLORS = [
   'var(--color-violet-500)',
 ] as const
 export const BUBBLE_COUNT = 5
+
+/* Narrower than FULL_WIDTH the blocks shrink with the hero. On a phone each one also
+   keeps to its own band of the height, so that they never pile up into one blob. */
+const FULL_WIDTH = 900
+const SCALE_MIN = 0.45
+const PHONE_WIDTH = 640
+const BLUR = 16
+const BLUR_MIN = 10
 
 /* Ping-pong motion: each bubble keeps its own constant speed, bounces off the
    hero's edges, and now and then turns to a new random heading. */
@@ -37,14 +50,18 @@ export const randomBetween = (min: number, max: number) => min + Math.random() *
 /* Each bubble gets its own random size, colour and rhythm, and starts in its
    own column across the width. It is built after mount, so the server and
    client markup never disagree. */
-export function makeBubbles(): Bubble[] {
+export function makeBubbles(heroWidth: number): Bubble[] {
   const slot = 100 / BUBBLE_COUNT
+  const scale = Math.min(1, Math.max(SCALE_MIN, heroWidth / FULL_WIDTH))
+  const phone = heroWidth < PHONE_WIDTH
   return Array.from({ length: BUBBLE_COUNT }, (_, index) => {
     const sign = index % 2 === 0 ? 1 : -1
     return {
-      size: randomBetween(155, 250),
-      left: index * slot + randomBetween(0, slot * 0.6) - slot * 0.3,
-      top: randomBetween(-10, 75),
+      size: randomBetween(155, 250) * scale,
+      left: phone
+        ? randomBetween(0, 25) + (index % 2) * 45
+        : index * slot + randomBetween(0, slot * 0.6) - slot * 0.3,
+      top: phone ? index * slot + randomBetween(0, 4) : randomBetween(-10, 75),
       color:
         BUBBLE_COLORS[Math.floor(Math.random() * BUBBLE_COLORS.length)] ??
         'var(--color-violet-400)',
@@ -55,6 +72,10 @@ export function makeBubbles(): Bubble[] {
       pulseDuration: randomBetween(4, 6),
       pulseDelay: -randomBetween(0, 6),
       pulseMax: Number(randomBetween(1.05, 1.15).toFixed(2)),
+      blur: Math.max(BLUR_MIN, BLUR * scale),
+      speed: randomBetween(SPEED_MIN, SPEED_MAX) * scale,
+      zoneTop: phone ? Math.max(0, index * slot - 5) : 0,
+      zoneBottom: phone ? Math.min(100, (index + 1) * slot + 5) : 100,
     }
   })
 }
@@ -73,14 +94,15 @@ export function driftPath(
   stepS: number,
 ): { x: number; y: number }[] {
   const angle = Math.random() * Math.PI * 2
-  const speed = randomBetween(SPEED_MIN, SPEED_MAX)
+  const { speed } = bubble
   let vx = Math.cos(angle) * speed
   let vy = Math.sin(angle) * speed
   let x = startX
   let y = startY
   let turnIn = randomBetween(TURN_WAIT_MIN, TURN_WAIT_MAX)
   const maxX = Math.max(0, width - bubble.size)
-  const maxY = Math.max(0, height - bubble.size)
+  const minY = (bubble.zoneTop / 100) * height
+  const maxY = Math.max(minY, (bubble.zoneBottom / 100) * height - bubble.size)
   const points: { x: number; y: number }[] = []
   for (let t = 0; t < totalS; t += stepS) {
     turnIn -= stepS
@@ -99,11 +121,11 @@ export function driftPath(
       x = 2 * maxX - x
       vx = -Math.abs(vx)
     }
-    if (y < 0) {
-      y = -y
+    if (y < minY) {
+      y = Math.min(maxY, 2 * minY - y)
       vy = Math.abs(vy)
     } else if (y > maxY) {
-      y = 2 * maxY - y
+      y = Math.max(minY, 2 * maxY - y)
       vy = -Math.abs(vy)
     }
     points.push({ x, y })
