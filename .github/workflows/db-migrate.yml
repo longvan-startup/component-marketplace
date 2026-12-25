@@ -1,0 +1,66 @@
+name: DB Migrate
+
+# Automatically applies Drizzle migrations to production when changes under
+# packages/db/drizzle/** are merged into main (or on manual workflow_dispatch).
+# Requires secret `DATABASE_URL_DIRECT` (direct non-pooled Neon URL) configured
+# in GitHub Settings → Environments → production (or repository secrets).
+on:
+  push:
+    branches: [main]
+    paths:
+      - "packages/db/drizzle/**"
+  workflow_dispatch:
+
+concurrency:
+  group: db-migrate-production
+  cancel-in-progress: false
+
+permissions:
+  contents: read
+
+jobs:
+  migrate:
+    name: Apply Drizzle migrations (production)
+    runs-on: ubuntu-latest
+    environment: production
+    env:
+      DATABASE_URL_DIRECT: ${{ secrets.DATABASE_URL_DIRECT }}
+    steps:
+      - name: Check migration configuration
+        id: config
+        shell: bash
+        run: |
+          if [[ -z "${DATABASE_URL_DIRECT:-}" ]]; then
+            echo "configured=false" >> "$GITHUB_OUTPUT"
+            echo "::notice::DATABASE_URL_DIRECT secret is not configured; skipping automatic migration."
+            exit 0
+          fi
+          if [[ "$DATABASE_URL_DIRECT" == *"-pooler"* ]]; then
+            echo "::error::DATABASE_URL_DIRECT must use the direct (non-pooled) Neon connection URL."
+            exit 1
+          fi
+          echo "configured=true" >> "$GITHUB_OUTPUT"
+
+      - name: Checkout
+        if: steps.config.outputs.configured == 'true'
+        uses: actions/checkout@v7
+
+      - name: Setup Bun
+        if: steps.config.outputs.configured == 'true'
+        uses: oven-sh/setup-bun@v2
+        with:
+          bun-version-file: .bun-version
+
+      - name: Install dependencies
+        if: steps.config.outputs.configured == 'true'
+        run: bun install --frozen-lockfile
+
+      - name: Verify migration journal integrity
+        if: steps.config.outputs.configured == 'true'
+        run: bun test packages/db/migration-journal.test.ts
+
+      - name: Apply Drizzle migrations
+        if: steps.config.outputs.configured == 'true'
+        env:
+          DATABASE_URL: ${{ secrets.DATABASE_URL_DIRECT }}
+        run: bun run --cwd packages/db db:migrate
