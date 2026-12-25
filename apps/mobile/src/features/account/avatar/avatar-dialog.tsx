@@ -1,8 +1,13 @@
 /** The photo editor: pick a photo, frame it in the circle, or remove the current one. */
 import { launchImageLibraryAsync } from 'expo-image-picker'
-import { useState } from 'react'
+import { useMemo, useRef, useState } from 'react'
 import { StyleSheet } from 'react-native'
 
+import {
+  createDemoAvatarSource,
+  createHttpAvatarSource,
+  uploadUnavailable,
+} from '../../../data/account/avatar-source'
 import { type PickedPhoto, photoProblem } from '../../../data/account/photo'
 import { account } from '../../../i18n/account/account'
 import { useLocale } from '../../../i18n/locale-context'
@@ -12,7 +17,8 @@ import { Button } from '../../../ui/controls/button'
 import { StrokeIcon } from '../../../ui/stroke-icon'
 import { Text } from '../../../ui/typography/text'
 import { AvatarDropzone } from './avatar-dropzone'
-import { AvatarCropper } from './crop/avatar-cropper'
+import { AvatarCropper, type ReadCrop } from './crop/avatar-cropper'
+import { exportAvatar } from './crop/export-avatar'
 import { DialogFrame } from './dialog-frame'
 
 interface AvatarDialogProps {
@@ -33,10 +39,16 @@ export function AvatarDialog({ hasPhoto, onSaved, onClosed }: AvatarDialogProps)
   const { palette } = useTheme()
   const { locale } = useLocale()
   const m = account[locale]
-  const { source } = useSession()
+  const { mode, apiBaseUrl } = useSession()
+  const source = useMemo(
+    () =>
+      mode === 'live' ? createHttpAvatarSource({ baseUrl: apiBaseUrl }) : createDemoAvatarSource(),
+    [mode, apiBaseUrl],
+  )
+  const cropRef = useRef<ReadCrop | null>(null)
   const [photo, setPhoto] = useState<PickedPhoto | null>(null)
   const [problem, setProblem] = useState<string | null>(null)
-  const [removing, setRemoving] = useState(false)
+  const [busy, setBusy] = useState(false)
 
   const browse = async () => {
     try {
@@ -54,18 +66,26 @@ export function AvatarDialog({ hasPhoto, onSaved, onClosed }: AvatarDialogProps)
       setProblem(m.avatarUnreadable)
     }
   }
-  const remove = async (close: () => void) => {
-    setRemoving(true)
+  const run = async (task: () => Promise<string | null>, close: () => void) => {
+    setBusy(true)
     setProblem(null)
     try {
-      await source.updateUser({ image: null })
-      onSaved(null)
+      onSaved(await task())
       close()
-    } catch {
-      setProblem(m.avatarFailed)
+    } catch (error) {
+      setProblem(uploadUnavailable(error) ? m.avatarUploadSoon : m.avatarFailed)
     } finally {
-      setRemoving(false)
+      setBusy(false)
     }
+  }
+  const save = async () => {
+    const crop = cropRef.current?.()
+    if (!photo || !crop) throw new Error('no-photo')
+    return source.upload(await exportAvatar(photo, crop))
+  }
+  const remove = async () => {
+    await source.remove()
+    return null
   }
 
   return (
@@ -73,14 +93,32 @@ export function AvatarDialog({ hasPhoto, onSaved, onClosed }: AvatarDialogProps)
       {(close) =>
         photo ? (
           <>
-            <AvatarCropper key={photo.uri} photo={photo} onPickAnother={() => void browse()} />
-            {/* the API has no photo upload yet, so saving stays off like on the web */}
-            <Text
-              style={[styles.note, { color: problem ? palette.danger : palette.mutedForeground }]}
-            >
-              {problem ?? m.avatarUploadSoon}
-            </Text>
-            <Button label={m.avatarSave} disabled onPress={close} style={styles.wide} />
+            <AvatarCropper
+              key={photo.uri}
+              photo={photo}
+              cropRef={cropRef}
+              onPickAnother={() => void browse()}
+            />
+            {problem ? (
+              <Text
+                accessibilityRole="alert"
+                style={[
+                  styles.note,
+                  {
+                    color:
+                      problem === m.avatarUploadSoon ? palette.mutedForeground : palette.danger,
+                  },
+                ]}
+              >
+                {problem}
+              </Text>
+            ) : null}
+            <Button
+              label={m.avatarSave}
+              loading={busy}
+              onPress={() => void run(save, close)}
+              style={styles.wide}
+            />
           </>
         ) : (
           <>
@@ -89,10 +127,10 @@ export function AvatarDialog({ hasPhoto, onSaved, onClosed }: AvatarDialogProps)
               <Button
                 variant="ghost"
                 label={m.avatarRemove}
-                loading={removing}
+                loading={busy}
                 ink={palette.danger}
                 icon={(color) => <StrokeIcon name="trash" color={color} size={16} />}
-                onPress={() => void remove(close)}
+                onPress={() => void run(remove, close)}
                 style={styles.wide}
               />
             ) : null}

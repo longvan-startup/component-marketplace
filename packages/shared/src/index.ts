@@ -6,6 +6,7 @@
 
 export * from './contracts/admin'
 export * from './contracts/auth'
+export * from './contracts/avatar'
 export * from './contracts/catalog'
 export * from './contracts/chat'
 export * from './contracts/common'

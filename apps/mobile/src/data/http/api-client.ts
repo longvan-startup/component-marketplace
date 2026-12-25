@@ -38,10 +38,17 @@ function readFailure(body: unknown): { message?: string; code?: string } {
   }
 }
 
-async function send(path: string, init: RequestInit, options: ApiOptions): Promise<unknown> {
+interface MutateOptions extends ApiOptions {
+  method?: 'POST' | 'PUT' | 'PATCH' | 'DELETE'
+  /** Set for a body that is a file: its bytes go out as they are, not as JSON. */
+  type?: string
+  timeoutMs?: number
+}
+
+async function send(path: string, init: RequestInit, options: MutateOptions): Promise<unknown> {
   const base = options.baseUrl.replace(/\/$/, '')
   const abort = new AbortController()
-  const timer = setTimeout(() => abort.abort(), TIMEOUT_MS)
+  const timer = setTimeout(() => abort.abort(), options.timeoutMs ?? TIMEOUT_MS)
   const session = sessionInit()
   try {
     const response = await (options.fetchImpl ?? fetch)(`${base}${path}`, {
@@ -53,7 +60,7 @@ async function send(path: string, init: RequestInit, options: ApiOptions): Promi
         ...session.headers,
         /* a write that carries the cookie must name its origin, a browser always does */
         ...(init.method ? { origin: new URL(base).origin } : {}),
-        ...(init.body ? { 'content-type': 'application/json' } : {}),
+        ...(init.body ? { 'content-type': options.type ?? 'application/json' } : {}),
       },
     })
     followReply(response)
@@ -79,15 +86,12 @@ export function apiGet(path: string, options: ApiOptions): Promise<unknown> {
   return send(path, {}, options)
 }
 
-export function apiMutate(
-  path: string,
-  body: unknown,
-  options: ApiOptions & { method?: 'POST' | 'PUT' | 'PATCH' | 'DELETE' },
-): Promise<unknown> {
+export function apiMutate(path: string, body: unknown, options: MutateOptions): Promise<unknown> {
   const method = options.method ?? 'POST'
+  if (method === 'DELETE') return send(path, { method }, options)
   return send(
     path,
-    { method, ...(method === 'DELETE' ? {} : { body: JSON.stringify(body) }) },
+    { method, body: options.type ? (body as BodyInit) : JSON.stringify(body) },
     options,
   )
 }

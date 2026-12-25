@@ -3,16 +3,22 @@
  * Lives beside `auth-source.ts` and shares its base URL, error type and
  * `API_MODE` split.
  *
- * A new photo needs an upload endpoint that the API does not have yet (#378);
- * until it does, `uploadAvatar` rejects with `AvatarUploadUnavailableError`
- * and `canUploadAvatar` is false, so the UI can say so before the user tries.
+ * A photo goes to `/me/avatar` as bytes. Where nothing can store it (mock mode, or an
+ * API without a bucket) `uploadAvatar` rejects with `AvatarUploadUnavailableError`.
  */
-import { updateUserRequestSchema, updateUserResponseSchema } from '@marketplace/shared'
+import {
+  avatarResponseSchema,
+  updateUserRequestSchema,
+  updateUserResponseSchema,
+} from '@marketplace/shared'
 import { ApiClientError, apiMutateJson } from '../../lib/api-client'
 import { type ApiMode, AuthRequestError, type HttpDeps, resolveAuthBaseUrl } from './auth-source'
 
+/* a slow phone connection needs longer than a JSON call */
+const UPLOAD_TIMEOUT_MS = 30_000
+
 export interface ProfileSource {
-  /** False while the API cannot take an uploaded photo. */
+  /** False when it is known up front that no photo can be stored. */
   readonly canUploadAvatar: boolean
   updateName(name: string): Promise<void>
   removeAvatar(): Promise<void>
@@ -57,11 +63,24 @@ export function createHttpProfileSource(deps: HttpDeps = {}): ProfileSource {
     }
   }
   return {
-    canUploadAvatar: false,
+    canUploadAvatar: true,
     updateName: (name) => updateUser({ name }),
-    removeAvatar: () => updateUser({ image: null }),
-    uploadAvatar: async () => {
-      throw new AvatarUploadUnavailableError()
+    removeAvatar: async () => {
+      const options = { ...deps, method: 'DELETE' as const }
+      avatarResponseSchema.parse(await apiMutateJson<unknown>('/me/avatar', undefined, options))
+    },
+    uploadAvatar: async (photo) => {
+      try {
+        const options = { ...deps, timeoutMs: UPLOAD_TIMEOUT_MS }
+        const payload = await apiMutateJson<unknown>('/me/avatar', photo, options)
+        const { image } = avatarResponseSchema.parse(payload)
+        if (!image) throw new AuthRequestError(502, 'Photo upload was not confirmed')
+        return image
+      } catch (error) {
+        throw error instanceof ApiClientError && error.code === 'AVATAR_UPLOAD_UNAVAILABLE'
+          ? new AvatarUploadUnavailableError()
+          : error
+      }
     },
   }
 }

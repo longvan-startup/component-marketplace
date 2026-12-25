@@ -104,6 +104,17 @@ Operational tradeoffs:
 - **In-memory state**: Rate-limit and failed-attempt lockout counters live in process RAM (reset on restart, not shared across replicas). Acceptable for the current single-VM deployment (#308); move to PostgreSQL or Redis before horizontal multi-instance scaling.
 - All `/device/*` responses include `Cache-Control: no-store` and `Pragma: no-cache`, and `GET`/`POST /device/verify` return a uniform `404 NOT_FOUND` for invalid-format, unknown, or expired `user_code` values.
 
+## Profile photos (issue #378)
+
+- `POST /me/avatar` takes the image bytes (WebP, JPEG or PNG, checked by
+  content, at most 1.5 MB, 10 uploads per minute per user);
+  `DELETE /me/avatar` removes the photo. Both need a session.
+- Photos live in `S3_BUCKET_MEDIA` and are read through `GET /media/avatars/*`, so
+  the bucket stays private. `MEDIA_PUBLIC_BASE_URL` replaces that route when the
+  bucket has a public address.
+- Without `STORAGE_MODE=s3` a production API answers
+  `503 AVATAR_UPLOAD_UNAVAILABLE`; local runs keep the files in a temp folder.
+
 ## Quality gates (all required before declaring "done")
 
 - `bun run --cwd apps/api typecheck`

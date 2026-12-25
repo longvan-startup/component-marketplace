@@ -90,6 +90,8 @@ import { createCommunityRouter } from './community/routes'
 import { type ApiEnv, applyDotEnvFile, parseApiEnv, resolveRootDotEnvPath } from './env'
 import { ApiHttpError, errorHandler, notFoundHandler, sendError } from './errors'
 import { createRedisHandle, type RedisHandle } from './infra/redis'
+import { registerAvatarRoutes } from './media/avatar-routes'
+import { createMediaStore, type MediaStore } from './media/media-store'
 import { registerMembershipRoutes } from './membership/routes'
 import { hasActiveProSubscription } from './membership/service'
 import { createRateLimiter, type RateLimiterOptions, resolveClientIp } from './rate-limit'
@@ -121,6 +123,8 @@ export interface ServerOptions {
   deviceVerifyGuard?: DeviceVerifyAttemptGuardOptions
   /** Optional Redis handle override (used by tests). */
   redis?: RedisHandle | undefined
+  /** Optional photo storage override (used by tests). */
+  mediaStore?: MediaStore | undefined
   /** Optional clock override for deterministic tests. */
   now?: () => Date
 }
@@ -554,6 +558,23 @@ export function createServer(options: ServerOptions = {}) {
     redisHandle,
     mockCheckoutEnabled: env.MEMBERSHIP_MOCK_CHECKOUT_ENABLED,
     now,
+  })
+
+  /* --- Profile photo (issue #378) -------------------------------------- */
+  registerAvatarRoutes(apiRouter, {
+    authGuard: membershipGuard,
+    requireDb,
+    store:
+      'mediaStore' in options
+        ? options.mediaStore
+        : createMediaStore(env, resolveMountPaths()[0] ?? '/'),
+    uploadLimiter:
+      env.NODE_ENV !== 'test' || options.rateLimit
+        ? createRateLimiter({
+            redis: options.rateLimit?.redis ?? redisHandle,
+            rules: { default: { bucket: 'avatar-upload', windowMs: 60_000, maxRequests: 10 } },
+          })
+        : (_req, _res, next) => next(),
   })
 
   /* --- Personal Access Tokens for registry / CI (issue #318) ------------- */

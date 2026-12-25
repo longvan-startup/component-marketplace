@@ -1,5 +1,5 @@
 /** The round cropper: the photo opens out of the centre while its edge draws itself in. */
-import { type ReactNode, useEffect, useMemo } from 'react'
+import { type ReactNode, type RefObject, useEffect, useImperativeHandle, useMemo } from 'react'
 import { Image, StyleSheet, View } from 'react-native'
 import { GestureDetector } from 'react-native-gesture-handler'
 import Animated, {
@@ -19,20 +19,25 @@ import { useLocale } from '../../../../i18n/locale-context'
 import { alpha } from '../../../../theme/scale'
 import { useTheme } from '../../../../theme/theme-context'
 import { Text } from '../../../../ui/typography/text'
-import { coverScale, zoomProgress } from './crop-math'
+import { type CropState, coverScale, zoomProgress } from './crop-math'
 import { CROP_DIAMETER, CROP_STAGE, CropOverlay } from './crop-overlay'
 import { type CropControl, useCropGestures } from './use-crop-gestures'
 import { ZoomSlider } from './zoom-slider'
 
 const PREVIEW = 48
+
+/** Reads how the photo is framed at this moment. */
+export type ReadCrop = () => CropState
 /* CSS circle(150%) of the stage */
 const FULL = CROP_STAGE * 1.5
 
 export function AvatarCropper({
   photo,
+  cropRef,
   onPickAnother,
 }: {
   photo: PickedPhoto
+  cropRef: RefObject<ReadCrop | null>
   onPickAnother: () => void
 }) {
   const { palette } = useTheme()
@@ -42,6 +47,11 @@ export function AvatarCropper({
   const size = useMemo(() => ({ width: photo.width, height: photo.height }), [photo])
   const crop = useCropGestures(size, CROP_DIAMETER, CROP_STAGE)
   const { control, flashGrid } = crop
+  useImperativeHandle(
+    cropRef,
+    () => () => ({ scale: control.scale.value, x: control.x.value, y: control.y.value }),
+    [control],
+  )
   const opened = useSharedValue(reduced ? 1 : 0)
   const drawn = useSharedValue(reduced ? 1 : 0)
   /* the photo opens only once it is decoded, or an empty circle would open */
