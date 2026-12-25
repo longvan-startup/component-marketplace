@@ -7,7 +7,7 @@ import Constants from 'expo-constants'
 import { openAuthSessionAsync } from 'expo-web-browser'
 import { Platform } from 'react-native'
 
-import { holdReturnedSession } from '../../data/http/session-cookie'
+import { holdReturnedSession, returnedError } from '../../data/http/session-cookie'
 
 /* iOS hands any scheme back to the app that opened the page. Android needs an app
    that owns the scheme, and Expo Go does not own luva://; the API accepts the
@@ -17,8 +17,13 @@ export const SIGNED_IN_URL =
     ? `exp://${Constants.expoConfig?.hostUri}/--/signed-in`
     : 'luva://signed-in'
 
-export async function signInInBrowser(page: string): Promise<'done' | 'failed' | 'closed'> {
+export type BrowserSignIn = 'done' | 'closed' | { error: string }
+
+export async function signInInBrowser(page: string): Promise<BrowserSignIn> {
   const result = await openAuthSessionAsync(page, SIGNED_IN_URL)
   if (result.type !== 'success') return 'closed'
-  return holdReturnedSession(result.url) ? 'done' : 'failed'
+  if (holdReturnedSession(result.url)) return 'done'
+  const error = returnedError(result.url)
+  /* the person pressed Cancel on the provider page */
+  return error === 'access_denied' ? 'closed' : { error }
 }

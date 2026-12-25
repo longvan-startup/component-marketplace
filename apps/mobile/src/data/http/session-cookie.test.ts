@@ -6,6 +6,7 @@ import {
   holdSession,
   readSessionCookie,
   restoreSession,
+  returnedError,
   sessionInit,
 } from './session-cookie'
 
@@ -37,6 +38,12 @@ describe('session cookie', () => {
   test('a return link with an error signs nobody in', () => {
     expect(holdReturnedSession('luva://signed-in?error=access_denied')).toBe(false)
     expect(sessionInit().credentials).toBe('include')
+  })
+
+  test('the reason of a refused sign-in is a plain code', () => {
+    expect(returnedError('luva://signed-in?error=account_not_linked')).toBe('account_not_linked')
+    expect(returnedError('luva://signed-in')).toBe('no_session')
+    expect(returnedError('luva://signed-in?error=call%20this%20number')).toBe('no_session')
   })
 
   test('follows a replaced and an ended session, and saves both', async () => {

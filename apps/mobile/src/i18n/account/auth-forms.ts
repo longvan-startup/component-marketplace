@@ -41,6 +41,8 @@ const vi = {
     google: 'Google',
     github: 'GitHub',
     or: 'hoặc',
+    notVerified:
+      'Email này đã có tài khoản nhưng chưa xác minh. Mở link trong email xác minh rồi thử lại.',
     notInApp: 'Cách đăng nhập này chưa dùng được trong app. Hãy dùng email và mật khẩu.',
   },
   validation: {
@@ -95,6 +97,8 @@ const en: typeof vi = {
     google: 'Google',
     github: 'GitHub',
     or: 'or',
+    notVerified:
+      'This email already has an account that is not verified. Open the link in the verification email, then try again.',
     notInApp: 'This sign-in method does not work in the app yet. Use your email and password.',
   },
   validation: {

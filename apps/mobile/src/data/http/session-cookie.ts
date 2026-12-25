@@ -42,6 +42,12 @@ export function holdReturnedSession(link: string): boolean {
   return true
 }
 
+/** Why the API sent the browser back without a session, as a short code. */
+export function returnedError(link: string): string {
+  const code = new URL(link).searchParams.get('error') ?? ''
+  return /^\w{1,60}$/.test(code) ? code : 'no_session'
+}
+
 /** What a request to the API needs to be recognised. */
 export function sessionInit(): { credentials: RequestCredentials; headers: { cookie?: string } } {
   return held
