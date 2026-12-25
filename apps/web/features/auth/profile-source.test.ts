@@ -29,10 +29,21 @@ describe('profile source', () => {
     expect(calls[0]?.init.credentials).toBe('include')
   })
 
-  test('removing the photo sends image null', async () => {
-    const { calls, fetchImpl } = recordingFetch(200, { status: true })
+  test('removing the photo deletes it on the server', async () => {
+    const { calls, fetchImpl } = recordingFetch(200, { image: null })
     await createHttpProfileSource({ ...deps, fetchImpl }).removeAvatar()
-    expect(JSON.parse(String(calls[0]?.init.body))).toEqual({ image: null })
+    expect(calls[0]?.url).toBe('https://api.test/me/avatar')
+    expect(calls[0]?.init.method).toBe('DELETE')
+    expect(calls[0]?.init.credentials).toBe('include')
+  })
+
+  test('a photo goes out as its own bytes and resolves its link', async () => {
+    const image = 'https://api.test/media/avatars/a/b.webp'
+    const { calls, fetchImpl } = recordingFetch(200, { image })
+    const photo = new Blob(['x'], { type: 'image/webp' })
+    expect(await createHttpProfileSource({ ...deps, fetchImpl }).uploadAvatar(photo)).toBe(image)
+    expect(calls[0]?.init.body).toBe(photo)
+    expect(new Headers(calls[0]?.init.headers).get('content-type')).toBe('image/webp')
   })
 
   test('an empty name never reaches the network', async () => {
@@ -52,14 +63,15 @@ describe('profile source', () => {
     expect((error as AuthRequestError).status).toBe(401)
   })
 
-  test('uploading a photo says it is not available yet, in both modes', async () => {
+  test('uploading says so when nothing can store the photo, in both modes', async () => {
     const photo = new Blob(['x'], { type: 'image/webp' })
     expect(createMockProfileSource().canUploadAvatar).toBe(false)
     await expect(createMockProfileSource().uploadAvatar(photo)).rejects.toBeInstanceOf(
       AvatarUploadUnavailableError,
     )
-    await expect(createHttpProfileSource(deps).uploadAvatar(photo)).rejects.toBeInstanceOf(
-      AvatarUploadUnavailableError,
-    )
+    const { fetchImpl } = recordingFetch(503, { code: 'AVATAR_UPLOAD_UNAVAILABLE' })
+    await expect(
+      createHttpProfileSource({ ...deps, fetchImpl }).uploadAvatar(photo),
+    ).rejects.toBeInstanceOf(AvatarUploadUnavailableError)
   })
 })

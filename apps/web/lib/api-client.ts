@@ -151,14 +151,16 @@ export async function apiMutateJson<T>(
   let response: Response
   try {
     const hasBody = options.method !== 'DELETE' && body !== undefined
+    /* a photo goes out as its own bytes, everything else as JSON */
+    const file = body instanceof Blob ? body : null
     response = await doFetch(url, {
       method: options.method ?? 'POST',
       headers: {
         accept: 'application/json',
         'x-request-id': options.requestId ?? crypto.randomUUID(),
-        ...(hasBody ? { 'content-type': 'application/json' } : {}),
+        ...(hasBody ? { 'content-type': file?.type || 'application/json' } : {}),
       },
-      ...(hasBody ? { body: JSON.stringify(body) } : {}),
+      ...(hasBody ? { body: file ?? JSON.stringify(body) } : {}),
       credentials: options.credentials ?? 'include',
       signal: AbortSignal.timeout(options.timeoutMs ?? DEFAULT_TIMEOUT_MS),
     })
