@@ -2,11 +2,11 @@
 
 /**
  * Shared client-side Favorites store for catalog components. Persists saved
- * slugs in localStorage and syncs instantaneously across GalleryCard,
- * DemoBench, and CatalogFilters via `useSyncExternalStore` (ready to wire
- * to `/me/favorites` once backend issue #439 lands).
+ * slugs in localStorage for guests and syncs optimistically to `/me/favorites`
+ * for authenticated sessions via `useSyncExternalStore`.
  */
 import { useCallback, useMemo, useSyncExternalStore } from 'react'
+import { fetchFavoriteSlugs, setFavoriteSlug } from './favorites-api'
 
 export const FAVORITES_STORAGE_KEY = 'luva-favorite-components'
 const CHANGE_EVENT = 'luva:favorites-change'
@@ -14,6 +14,19 @@ const EMPTY_SLUGS: readonly string[] = []
 
 let cachedRaw: string | null = null
 let cachedSlugs: readonly string[] = EMPTY_SLUGS
+let serverSyncEnabled = false
+
+/** Switches between guest localStorage mode and authenticated server sync. */
+export function setFavoritesServerSync(enabled: boolean): void {
+  serverSyncEnabled = enabled
+}
+
+/** Loads the authenticated user's favorite slugs from `/me/favorites`. */
+export async function hydrateFavoritesFromServer(): Promise<readonly string[]> {
+  const res = await fetchFavoriteSlugs()
+  writeFavoriteSlugs(res.slugs)
+  return res.slugs
+}
 
 /** Reads the current list of favorited component slugs from localStorage. */
 export function readFavoriteSlugs(): readonly string[] {
@@ -56,9 +69,16 @@ function writeFavoriteSlugs(next: readonly string[]): void {
 export function toggleFavoriteSlug(slug: string): boolean {
   const current = readFavoriteSlugs()
   const exists = current.includes(slug)
+  const favorited = !exists
   const next = exists ? current.filter((item) => item !== slug) : [slug, ...current]
   writeFavoriteSlugs(next)
-  return !exists
+
+  if (serverSyncEnabled) {
+    void setFavoriteSlug(slug, favorited).catch(() => {
+      writeFavoriteSlugs(current)
+    })
+  }
+  return favorited
 }
 
 function subscribe(callback: () => void): () => void {

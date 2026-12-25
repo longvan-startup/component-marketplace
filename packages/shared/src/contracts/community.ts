@@ -196,6 +196,19 @@ export const threadReactionResponseSchema = z.object({
   upvoted: z.boolean(),
 })
 
+/* ------------------------------------------------------------------ */
+/* Joined component community groups (issue #439 §3)                   */
+/* ------------------------------------------------------------------ */
+
+export const joinedComponentsResponseSchema = z.object({
+  slugs: z.array(catalogSlugSchema),
+})
+
+export const joinedComponentMutationResponseSchema = z.object({
+  slug: catalogSlugSchema,
+  joined: z.boolean(),
+})
+
 export type ForumCategorySlug = z.infer<typeof forumCategorySlugSchema>
 export type ForumThreadType = z.infer<typeof forumThreadTypeSchema>
 export type ForumIdeaStatus = z.infer<typeof forumIdeaStatusSchema>
@@ -214,3 +227,5 @@ export type ThreadListResponse = z.infer<typeof threadListResponseSchema>
 export type ThreadDetailResponse = z.infer<typeof threadDetailResponseSchema>
 export type ReplyListResponse = z.infer<typeof replyListResponseSchema>
 export type ThreadReactionResponse = z.infer<typeof threadReactionResponseSchema>
+export type JoinedComponentsResponse = z.infer<typeof joinedComponentsResponseSchema>
+export type JoinedComponentMutationResponse = z.infer<typeof joinedComponentMutationResponseSchema>

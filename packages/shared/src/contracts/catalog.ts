@@ -301,3 +301,19 @@ export const updateComponentRequestSchema = z.object({
 
 export type CreateComponentRequest = z.infer<typeof createComponentRequestSchema>
 export type UpdateComponentRequest = z.infer<typeof updateComponentRequestSchema>
+
+/* ------------------------------------------------------------------ */
+/* User favorites (issue #439 §3)                                      */
+/* ------------------------------------------------------------------ */
+
+export const favoriteSlugsResponseSchema = z.object({
+  slugs: z.array(catalogSlugSchema),
+})
+
+export const favoriteMutationResponseSchema = z.object({
+  slug: catalogSlugSchema,
+  favorited: z.boolean(),
+})
+
+export type FavoriteSlugsResponse = z.infer<typeof favoriteSlugsResponseSchema>
+export type FavoriteMutationResponse = z.infer<typeof favoriteMutationResponseSchema>

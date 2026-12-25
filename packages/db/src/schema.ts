@@ -545,6 +545,40 @@ export const chatReadStates = pgTable(
   ],
 )
 
+export const userFavoriteComponents = pgTable(
+  'user_favorite_components',
+  {
+    userId: uuid('user_id')
+      .notNull()
+      .references(() => users.id, { onDelete: 'cascade' }),
+    componentSlug: text('component_slug')
+      .notNull()
+      .references(() => components.slug, { onDelete: 'cascade' }),
+    createdAt: timestamp('created_at', { withTimezone: true }).notNull().defaultNow(),
+  },
+  (table) => [
+    primaryKey({ columns: [table.userId, table.componentSlug] }),
+    index('user_favorite_components_slug_idx').on(table.componentSlug),
+  ],
+)
+
+export const userJoinedComponents = pgTable(
+  'user_joined_components',
+  {
+    userId: uuid('user_id')
+      .notNull()
+      .references(() => users.id, { onDelete: 'cascade' }),
+    componentSlug: text('component_slug')
+      .notNull()
+      .references(() => components.slug, { onDelete: 'cascade' }),
+    joinedAt: timestamp('joined_at', { withTimezone: true }).notNull().defaultNow(),
+  },
+  (table) => [
+    primaryKey({ columns: [table.userId, table.componentSlug] }),
+    index('user_joined_components_slug_idx').on(table.componentSlug),
+  ],
+)
+
 export type User = typeof users.$inferSelect
 export type NewUser = typeof users.$inferInsert
 export type Component = typeof components.$inferSelect
@@ -575,3 +609,7 @@ export type ChatMessage = typeof chatMessages.$inferSelect
 export type NewChatMessage = typeof chatMessages.$inferInsert
 export type ChatReadState = typeof chatReadStates.$inferSelect
 export type NewChatReadState = typeof chatReadStates.$inferInsert
+export type UserFavoriteComponent = typeof userFavoriteComponents.$inferSelect
+export type NewUserFavoriteComponent = typeof userFavoriteComponents.$inferInsert
+export type UserJoinedComponent = typeof userJoinedComponents.$inferSelect
+export type NewUserJoinedComponent = typeof userJoinedComponents.$inferInsert
