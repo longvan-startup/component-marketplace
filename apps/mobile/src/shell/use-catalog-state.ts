@@ -1,11 +1,11 @@
 /** Catalog items, the active filter and the saved components. */
 import type { CatalogComponent } from '@marketplace/shared'
-import { useCallback, useEffect, useMemo, useState } from 'react'
+import { useCallback, useEffect, useMemo, useState, useSyncExternalStore } from 'react'
 
 import { fetchCatalogList } from '../catalog-client'
 import { MOBILE_CATALOG_FIXTURES } from '../data/catalog/catalog-fixtures'
 import { type CatalogFilterState, DEFAULT_CATALOG_FILTER } from '../data/catalog/catalog-view'
-import { loadSavedSlugs, persistSavedSlugs, toggleSavedSlug } from '../favorites-store'
+import { favoritesStore } from '../data/synced-slugs/stores'
 
 /** The web reads up to 48 components for the catalog and the search. */
 const PAGE_SIZE = 48
@@ -20,7 +20,7 @@ export function useCatalogState(apiBaseUrl: string) {
   /* sample data and accounts only exist while developing without an API */
   const [demo, setDemo] = useState(false)
   const [filter, setFilter] = useState<CatalogFilterState>(DEFAULT_CATALOG_FILTER)
-  const [savedSlugs, setSavedSlugs] = useState<string[]>([])
+  const savedSlugs = useSyncExternalStore(favoritesStore.subscribe, favoritesStore.read)
 
   const load = useCallback(async () => {
     setStatus('loading')
@@ -38,26 +38,12 @@ export function useCatalogState(apiBaseUrl: string) {
   }, [apiBaseUrl])
   useEffect(() => {
     void load()
-    let active = true
-    void loadSavedSlugs().then((loaded) => {
-      if (active) setSavedSlugs(loaded)
-    })
-    return () => {
-      active = false
-    }
   }, [load])
-
-  const toggleSave = useCallback((slug: string) => {
-    setSavedSlugs((current) => {
-      const next = toggleSavedSlug(current, slug)
-      void persistSavedSlugs(next)
-      return next
-    })
-  }, [])
+  const toggleSave = favoritesStore.toggle
 
   return useMemo(
     () => ({ items, status, demo, filter, setFilter, savedSlugs, toggleSave, load }),
-    [items, status, demo, filter, savedSlugs, toggleSave, load],
+    [items, status, demo, filter, savedSlugs, load],
   )
 }
 export type CatalogState = ReturnType<typeof useCatalogState>
