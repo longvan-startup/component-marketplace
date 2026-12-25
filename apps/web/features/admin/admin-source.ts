@@ -2,16 +2,22 @@
  * Admin data layer — the ONLY module that knows how the admin pages reach the
  * backend. Same mock/HTTP/`API_MODE` split as `catalog-source.ts`.
  *
- * Uses the admin v1 + v2 endpoints (`apps/api/src/index.ts`, issues #111, #384):
- * list, detail (including drafts), create, update, publish toggles, stats, and users.
+ * Uses the admin endpoints (`apps/api/src/admin/routes.ts`, issues #111, #384, #459, #482, #485):
+ * list (server-side search/filter/sort), detail (including drafts + deprecation),
+ * create, update, publish toggles, catalog/user stats, install stats, and users.
  */
 import {
   type AdminComponentListItem,
+  type AdminComponentsListRequest,
+  type AdminComponentsListResponse,
+  type AdminInstallStatsRange,
+  type AdminInstallStatsResponse,
   type AdminStatsResponse,
   type AdminUsersListRequest,
   type AdminUsersListResponse,
   adminComponentDetailResponseSchema,
   adminComponentsListResponseSchema,
+  adminInstallStatsResponseSchema,
   adminStatsResponseSchema,
   adminUsersListResponseSchema,
   type CatalogComponent,
@@ -24,7 +30,10 @@ import type { ApiMode } from '../auth/auth-source'
 import { createMockAdminSource } from './admin-mock'
 
 export type AdminItem = AdminComponentListItem
-export type ComponentDetails = Pick<CatalogComponent, 'description' | 'tags'>
+export type ComponentDetails = Pick<
+  CatalogComponent,
+  'description' | 'tags' | 'isDeprecated' | 'deprecationMessage'
+>
 export type CreateComponentInput = Omit<
   CreateComponentRequest,
   'price' | 'requiresPaymentForUpdate'
@@ -56,16 +65,20 @@ export class AdminRequestError extends Error {
 }
 
 export interface AdminSource {
+  /** Server-filtered, sorted, paginated admin components list (#482). */
+  list(query?: AdminComponentsListRequest): Promise<AdminComponentsListResponse>
   /** Every component, drafts included, walking all pages of the admin list. */
   listAll(): Promise<AdminItem[]>
   /** Authoritative catalog and user counters from `/admin/stats`. */
   stats(): Promise<AdminStatsResponse>
+  /** Hourly/daily UTC install rollup stats from `/admin/stats/installs` (#459). */
+  installStats(range?: AdminInstallStatsRange): Promise<AdminInstallStatsResponse>
   /** Paginated users directory from `/admin/users`. */
   listUsers(query?: AdminUsersListRequest): Promise<AdminUsersListResponse>
   create(input: CreateComponentInput): Promise<AdminItem>
   update(slug: string, patch: UpdateComponentRequest): Promise<AdminItem>
   setPublished(slug: string, published: boolean): Promise<AdminItem>
-  /** Full description and tags for any component, including drafts. */
+  /** Full description, tags, and deprecation state for any component, including drafts. */
   details(slug: string): Promise<ComponentDetails | null>
 }
 
@@ -77,7 +90,9 @@ export function toAdminItem(component: CatalogComponent): AdminItem {
     category: component.category,
     accessTier: component.accessTier ?? 'free',
     isPublished: component.isPublished,
+    isDeprecated: component.isDeprecated ?? false,
     latestVersion: component.latestVersion,
+    installCount: component.installCount ?? 0,
   }
 }
 
@@ -90,6 +105,19 @@ function toAccessError(error: unknown): unknown {
   if (error.status === 403) return new AdminAccessError('denied')
   if (error.status === 0 || error.status >= 500) return new AdminAccessError('unavailable')
   return new AdminRequestError(error.status, error.message, error.code)
+}
+
+function buildComponentsQueryString(query: AdminComponentsListRequest = {}): string {
+  const params = new URLSearchParams()
+  if (query.published !== undefined) params.set('published', String(query.published))
+  if (query.q?.trim()) params.set('q', query.q.trim())
+  if (query.category) params.set('category', query.category)
+  if (query.accessTier) params.set('accessTier', query.accessTier)
+  if (query.sort) params.set('sort', query.sort)
+  if (query.page !== undefined) params.set('page', String(query.page))
+  if (query.pageSize !== undefined) params.set('pageSize', String(query.pageSize))
+  const text = params.toString()
+  return text ? `?${text}` : ''
 }
 
 function buildUsersQueryString(query: AdminUsersListRequest = {}): string {
@@ -120,6 +148,17 @@ export function createHttpAdminSource(deps: HttpDeps = {}): AdminSource {
     }
   }
   return {
+    list: async (query) => {
+      try {
+        const payload = await apiFetchJson<unknown>(
+          `/admin/components${buildComponentsQueryString(query)}`,
+          options,
+        )
+        return adminComponentsListResponseSchema.parse(payload)
+      } catch (error) {
+        throw toAccessError(error)
+      }
+    },
     listAll: async () => {
       const items: AdminItem[] = []
       try {
@@ -141,6 +180,17 @@ export function createHttpAdminSource(deps: HttpDeps = {}): AdminSource {
       try {
         const payload = await apiFetchJson<unknown>('/admin/stats', options)
         return adminStatsResponseSchema.parse(payload)
+      } catch (error) {
+        throw toAccessError(error)
+      }
+    },
+    installStats: async (range = '7d') => {
+      try {
+        const payload = await apiFetchJson<unknown>(
+          `/admin/stats/installs?range=${encodeURIComponent(range)}`,
+          options,
+        )
+        return adminInstallStatsResponseSchema.parse(payload)
       } catch (error) {
         throw toAccessError(error)
       }
@@ -169,8 +219,14 @@ export function createHttpAdminSource(deps: HttpDeps = {}): AdminSource {
           `/admin/components/${encodeURIComponent(slug)}`,
           options,
         )
-        const { description, tags } = adminComponentDetailResponseSchema.parse(payload).item
-        return { description, tags }
+        const { description, tags, isDeprecated, deprecationMessage } =
+          adminComponentDetailResponseSchema.parse(payload).item
+        return {
+          description,
+          tags,
+          isDeprecated: isDeprecated ?? false,
+          deprecationMessage: isDeprecated ? (deprecationMessage ?? null) : null,
+        }
       } catch (error) {
         if (error instanceof ApiClientError && (error.status === 401 || error.status === 403)) {
           throw toAccessError(error)
