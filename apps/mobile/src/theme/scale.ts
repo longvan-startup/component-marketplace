@@ -8,10 +8,7 @@ export const VIOLET = {
   600: '#7C3AED',
   700: '#7008E7',
   800: '#5B21B6',
-  950: '#1B0D3D',
 } as const
-/** Text and dark shapes on the light violet home card. */
-export const VIOLET_INK = '#14082E'
 
 /** Logo blocks, bottom left to top right: primary light, primary, primary dark. */
 export const BRAND_SHADES = {

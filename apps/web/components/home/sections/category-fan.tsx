@@ -7,16 +7,16 @@ import { useCardDeck } from '../deck/use-card-deck'
 type Gsap = GsapScopeApi['gsap']
 
 /* The category cards sit like a hand of cards, as on the reference: each one
-   lies over the one before it, the same order as on phones, so the words on the
-   left of every card stay in view. They alternate between a flat card and cards tilted either way and lifted or
+   lies over the next (card 1 on top, card 2 behind it, card 3 behind that), and
+   they alternate between a flat card and cards tilted either way and lifted or
    dropped. They fly out of a
    stack each time the row scrolls into view. The card under the mouse (or the
    keyboard) straightens and rises, and every other card bursts outward to clear
    it. */
-const TILTS = [0, -5, 4]
+const TILTS = [0, 6, -4]
 const LIFTS = [0, -24, 20]
 /* how much of a card's width the next one covers */
-const OVERLAP = 0.1
+const OVERLAP = 0.18
 const HOVER_LIFT = 14
 const HOVER_SCALE = 1.05
 /* how far the other cards burst away from the one under the mouse */
@@ -55,8 +55,9 @@ export function CategoryFan({ children, label }: { children: ReactNode; label: s
     const media = window.matchMedia(DESKTOP)
     let played = false
 
-    /* each card sits over the one before it; the hovered card tops them all */
-    const restZ = (index: number) => index + 1
+    /* each card sits over the next one: card 1 on top, the last card at the bottom.
+       The hovered card tops them all. */
+    const restZ = (index: number) => items().length - index
     const HOVER_Z = 50
 
     /* how far each card is pulled toward the middle one */

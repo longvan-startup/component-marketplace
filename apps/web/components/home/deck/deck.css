@@ -8,6 +8,7 @@
   .card-deck-list {
     --deck-stop: max(5.25rem, 14svh);
     --deck-end: 1.25rem;
+    --deck-zoom: 1.15;
     grid-auto-rows: 1fr;
     /* up to the bottom edge even when the browser hides its address bar */
     row-gap: calc(100lvh - 100svh + var(--deck-end));
@@ -27,10 +28,38 @@
     will-change: transform;
   }
 
-  /* the drawing takes the height that the words leave */
-  .card-deck-list .deck-scene {
+  .card-deck-list [data-deck-stage] {
     flex: 1;
-    aspect-ratio: auto;
-    max-height: none;
+  }
+
+  .card-deck-list [data-deck-art] {
+    scale: var(--deck-zoom);
+  }
+
+  /* the narrower drawings have room to grow more */
+  .card-deck-list [data-deck-art="narrow"] {
+    scale: calc(var(--deck-zoom) * 1.2);
+  }
+
+  .card-deck-list [data-deck-title] {
+    font-size: 1.75rem;
+    line-height: 2.25rem;
+  }
+
+  .card-deck-list [data-deck-text] {
+    font-size: 1rem;
+    line-height: 1.75rem;
+  }
+}
+
+@media (min-width: 360px) {
+  .card-deck-list {
+    --deck-zoom: 1.35;
+  }
+}
+
+@media (min-width: 390px) {
+  .card-deck-list {
+    --deck-zoom: 1.5;
   }
 }

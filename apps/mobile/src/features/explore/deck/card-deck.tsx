@@ -25,11 +25,19 @@ const GAP = 24
 const STOP_RATIO = 0.14
 /* the floating tab bar, its distance to the edge and some air above it */
 const BAR = LAYOUT.tabBarHeight + (Platform.OS === 'ios' ? 24 : 14) + 12
+/* the widest drawing with room to jump, and what the card takes beside its stage */
+const ART_WIDTH = 232
+const SIDES = 64
+
+/** The narrower drawings have room to grow more. */
+export function narrowZoom(zoom: number): number {
+  return zoom > 1 ? zoom * 1.2 : 1
+}
 
 export interface DeckCard {
   id: string
-  /** the root needs `flexGrow: 1` */
-  content: ReactNode
+  /** `zoom` enlarges the drawing, 1 in a plain column; the root needs `flexGrow: 1` */
+  content: (zoom: number) => ReactNode
 }
 
 export function CardDeck({
@@ -42,7 +50,7 @@ export function CardDeck({
   cards: readonly DeckCard[]
 }) {
   const { palette } = useTheme()
-  const { height } = useSafeAreaFrame()
+  const { width, height } = useSafeAreaFrame()
   const insets = useSafeAreaInsets()
   const reduced = useReducedMotion()
   const scrollY = useScrollY()
@@ -54,6 +62,7 @@ export function CardDeck({
   const tall = Math.max(tallest, height - stop - BAR)
   /* the next card waits below the bottom edge */
   const step = Math.max(tallest + GAP, height - stop)
+  const zoom = Math.min(1.7, Math.max(1.1, (width - SIDES) / ART_WIDTH))
   const plain = reduced || height < MIN_SCREEN
 
   return (
@@ -69,9 +78,7 @@ export function CardDeck({
       >
         {cards.map((card, index) =>
           plain ? (
-            <View key={card.id} style={styles.plain}>
-              {card.content}
-            </View>
+            <View key={card.id}>{card.content(1)}</View>
           ) : (
             <StoppingCard
               key={card.id}
@@ -85,7 +92,7 @@ export function CardDeck({
               minHeight={tall}
               onHeight={(size) => setTallest((now) => Math.max(now, size))}
             >
-              {card.content}
+              {card.content(zoom)}
             </StoppingCard>
           ),
         )}
@@ -154,6 +161,5 @@ function StoppingCard({
 
 const styles = StyleSheet.create({
   title: { fontSize: 24, lineHeight: 32, fontWeight: '600', letterSpacing: -0.6 },
-  plain: { minHeight: 500 },
   card: { transformOrigin: 'top' },
 })
