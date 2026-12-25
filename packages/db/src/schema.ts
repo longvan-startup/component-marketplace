@@ -154,6 +154,13 @@ export const components = pgTable(
   (table) => [
     uniqueIndex('components_slug_unique').on(table.slug),
     index('components_tags_gin_idx').using('gin', table.tags),
+    index('components_admin_list_idx').on(
+      table.isPublished,
+      table.category,
+      table.accessTier,
+      table.createdAt.desc(),
+      table.slug.asc(),
+    ),
     check(
       'components_slug_format_check',
       sql`${table.slug} ~ '^[a-z0-9]+(-[a-z0-9]+)*$' AND char_length(${table.slug}) <= 80`,

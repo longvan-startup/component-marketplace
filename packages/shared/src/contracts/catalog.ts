@@ -122,12 +122,18 @@ export const adminComponentListItemSchema = z.object({
   installCount: z.number().int().min(0).optional(),
 })
 
-/** Admin list filter and pagination. `published` arrives as a query string. */
+export const adminComponentSortSchema = z.enum(['newest', 'updated', 'name', 'popular'])
+
+/** Admin list filter, search, sort, and pagination. `published` arrives as a query string. */
 export const adminComponentsListRequestSchema = z.object({
   published: z
     .enum(['true', 'false'])
     .transform((value) => value === 'true')
     .optional(),
+  q: z.string().trim().max(100).optional(),
+  category: catalogCategorySchema.optional(),
+  accessTier: componentAccessTierSchema.optional(),
+  sort: adminComponentSortSchema.default('newest'),
   page: pageNumberSchema.default(1),
   pageSize: pageSizeNumberSchema.default(12),
 })
