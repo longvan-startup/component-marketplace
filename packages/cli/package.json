@@ -1,0 +1,26 @@
+{
+  "name": "luva-ui",
+  "version": "0.1.0",
+  "description": "Thin CLI wrapper delegating Luva UI component installs to the shadcn registry.",
+  "type": "module",
+  "license": "MIT",
+  "bin": {
+    "luva-ui": "./dist/index.js"
+  },
+  "files": [
+    "dist",
+    "README.md"
+  ],
+  "engines": {
+    "node": ">=18"
+  },
+  "scripts": {
+    "build": "tsc",
+    "typecheck": "tsc --noEmit",
+    "test": "bun test"
+  },
+  "devDependencies": {
+    "@types/node": "^22.0.0",
+    "typescript": "^7.0.2"
+  }
+}
