@@ -156,8 +156,12 @@ describe('listResponseSchema', () => {
 })
 
 describe('adminComponentsListRequestSchema — status filter and pagination', () => {
-  test('defaults to both publication states and the catalog pagination defaults', () => {
-    expect(adminComponentsListRequestSchema.parse({})).toEqual({ page: 1, pageSize: 12 })
+  test('defaults to both publication states, newest sort, and the catalog pagination defaults', () => {
+    expect(adminComponentsListRequestSchema.parse({})).toEqual({
+      sort: 'newest',
+      page: 1,
+      pageSize: 12,
+    })
   })
 
   test('parses the exact published query strings to booleans', () => {

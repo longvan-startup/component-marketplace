@@ -15,7 +15,7 @@ import type {
   UpdateComponentRequest,
 } from '@marketplace/shared'
 import { isValidPriceFlagCombo } from '@marketplace/shared'
-import { and, asc, count, desc, eq, type SQL } from 'drizzle-orm'
+import { and, asc, count, desc, eq, type SQL, sql } from 'drizzle-orm'
 
 import { ApiHttpError } from '../errors'
 import { slugify } from './admin-requests'
@@ -24,25 +24,52 @@ import { getComponentAnyStatus } from './queries'
 
 const { components } = schema
 
+/** Escapes SQL LIKE wildcards so literal `%`, `_`, and `\` match exactly. */
+export function escapeLikePattern(raw: string): string {
+  return raw.replace(/[\\%_]/g, '\\$&')
+}
+
+function buildAdminComponentFilters(request: AdminComponentsListQuery): SQL[] {
+  const filters: SQL[] = []
+  if (request.published !== undefined) {
+    filters.push(eq(components.isPublished, request.published))
+  }
+  if (request.category !== undefined) {
+    filters.push(eq(components.category, request.category))
+  }
+  if (request.accessTier !== undefined) {
+    filters.push(eq(components.accessTier, request.accessTier))
+  }
+  if (request.q !== undefined && request.q.length > 0) {
+    const pattern = `%${escapeLikePattern(request.q)}%`
+    filters.push(
+      sql`(${components.name} ILIKE ${pattern} ESCAPE '\\' OR ${components.slug} ILIKE ${pattern} ESCAPE '\\' OR ${components.description} ILIKE ${pattern} ESCAPE '\\')`,
+    )
+  }
+  return filters
+}
+
 /**
  * Lists only the catalog fields required by the admin table and counts the
- * same filtered dataset for offset pagination.
- *
- * @param db - Configured database handle.
- * @param request - Validated publication filter and pagination.
- * @returns Page rows and the total matching row count.
+ * same filtered dataset in a single query using a window function.
  */
 export async function listAdminComponents(
   db: DatabaseHandle,
   request: AdminComponentsListQuery,
 ): Promise<{ rows: AdminComponentListItem[]; total: number }> {
-  const filters: SQL[] = []
-  if (request.published !== undefined) {
-    filters.push(eq(components.isPublished, request.published))
-  }
+  const filters = buildAdminComponentFilters(request)
   const where = filters.length > 0 ? and(...filters) : undefined
 
-  const rows = await db.db
+  const orderBy =
+    request.sort === 'name'
+      ? [asc(components.name), asc(components.slug)]
+      : request.sort === 'popular'
+        ? [desc(components.installCount), desc(components.createdAt), asc(components.slug)]
+        : request.sort === 'updated'
+          ? [desc(components.updatedAt), asc(components.slug)]
+          : [desc(components.createdAt), asc(components.slug)]
+
+  const rawRows = await db.db
     .select({
       slug: components.slug,
       name: components.name,
@@ -51,15 +78,24 @@ export async function listAdminComponents(
       isPublished: components.isPublished,
       latestVersion: components.latestVersion,
       installCount: components.installCount,
+      totalCount: sql<number>`count(*) over()::int`,
     })
     .from(components)
     .where(where)
-    .orderBy(desc(components.createdAt), asc(components.slug))
+    .orderBy(...orderBy)
     .limit(request.pageSize)
     .offset((request.page - 1) * request.pageSize)
 
-  const countRows = await db.db.select({ value: count() }).from(components).where(where)
-  return { rows, total: Number(countRows[0]?.value ?? 0) }
+  const rows = rawRows.map(({ totalCount: _totalCount, ...row }) => row)
+  let total = rawRows[0]?.totalCount ?? 0
+
+  // Window functions return no rows when OFFSET exceeds the matching set.
+  if (rawRows.length === 0 && request.page > 1) {
+    const countRows = await db.db.select({ value: count() }).from(components).where(where)
+    total = Number(countRows[0]?.value ?? 0)
+  }
+
+  return { rows, total }
 }
 
 /** Postgres unique-violation error code (`unique_violation`). */

@@ -557,4 +557,65 @@ describeIntegration('admin catalog CRUD (integration, requires TEST_DATABASE_URL
     const listed = listParsed.items.find((item) => item.slug === slug)
     expect(listed?.installCount).toBe(0)
   })
+
+  test('GET /admin/components supports search, category, accessTier, published, and sort (#317)', async () => {
+    const token = `srch317-${crypto.randomUUID().slice(0, 8)}`
+    const wildcardMarker = `${token}-100%_val`
+
+    const draftToolFree = await createDraft({
+      name: `Zebra ${token}`,
+      description: `Matches literal ${wildcardMarker} safely.`,
+      category: 'tool',
+      accessTier: 'free',
+    })
+    const pubUiPro = await createDraft({
+      name: `Alpha ${token}`,
+      description: `Published pro UI item for ${token}.`,
+      category: 'react-component',
+      accessTier: 'pro',
+    })
+    const draftUiFree = await createDraft({
+      name: `Middle ${token}`,
+      description: `Draft free UI item for ${token} without wildcard.`,
+      category: 'react-component',
+      accessTier: 'free',
+    })
+
+    const pubRes = await post(`/admin/components/${pubUiPro.slug as string}/publish`, adminCookie)
+    expect(pubRes.status).toBe(200)
+
+    const draftsRes = await get(
+      `/admin/components?q=${encodeURIComponent(token)}&published=false&sort=name`,
+      adminCookie,
+    )
+    expect(draftsRes.status).toBe(200)
+    const drafts = adminComponentsListResponseSchema.parse(draftsRes.body)
+    expect(drafts.total).toBe(2)
+    expect(drafts.items.map((item) => item.slug)).toEqual([
+      draftUiFree.slug as string,
+      draftToolFree.slug as string,
+    ])
+
+    const proUiRes = await get(
+      `/admin/components?q=${encodeURIComponent(token)}&category=react-component&accessTier=pro`,
+      adminCookie,
+    )
+    expect(proUiRes.status).toBe(200)
+    const proUi = adminComponentsListResponseSchema.parse(proUiRes.body)
+    expect(proUi.total).toBe(1)
+    expect(proUi.items[0]?.slug).toBe(pubUiPro.slug as string)
+
+    const literalRes = await get(
+      `/admin/components?q=${encodeURIComponent(wildcardMarker)}`,
+      adminCookie,
+    )
+    expect(literalRes.status).toBe(200)
+    const literal = adminComponentsListResponseSchema.parse(literalRes.body)
+    expect(literal.total).toBe(1)
+    expect(literal.items[0]?.slug).toBe(draftToolFree.slug as string)
+
+    const invalidSort = await get('/admin/components?sort=bogus', adminCookie)
+    expect(invalidSort.status).toBe(422)
+    expect(apiErrorSchema.parse(invalidSort.body).code).toBe('VALIDATION_QUERY')
+  })
 })
