@@ -18,13 +18,6 @@ export function parseSavedSlugs(raw: string | null): string[] {
   }
 }
 
-export function toggleSavedSlug(current: readonly string[], slug: string): string[] {
-  if (current.includes(slug)) {
-    return current.filter((item) => item !== slug)
-  }
-  return [slug, ...current].slice(0, MAX_SAVED)
-}
-
 export function serializeSavedSlugs(slugs: readonly string[]): string {
   return JSON.stringify(slugs.slice(0, MAX_SAVED))
 }

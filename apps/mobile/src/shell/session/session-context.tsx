@@ -26,6 +26,7 @@ import {
   sessionReducer,
 } from './session-state'
 import { sessionStorage } from './session-storage'
+import { useAccountLists } from './use-account-lists'
 
 interface Session {
   user: AuthUser | null
@@ -74,6 +75,10 @@ export function SessionProvider({
   useEffect(() => {
     void restoreSession(sessionStorage).then(refresh)
   }, [refresh])
+
+  /* sample accounts have no list on the API */
+  const accountId = mode === 'live' ? state.user?.id : null
+  useAccountLists(accountId ?? (state.status === 'loading' ? undefined : null), apiBaseUrl)
 
   const value = useMemo<Session>(() => {
     const leave = (action: SessionAction, run: () => Promise<void>) => {
