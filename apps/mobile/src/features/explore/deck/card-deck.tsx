@@ -1,7 +1,8 @@
 /**
- * Cards that cover each other: a card fills the screen down to the tab bar, so
- * just one shows at first. It stops near the top and the next one slides up over
- * it, while the card under it shrinks, turns and leans back. With reduced motion or on a short screen it is a plain column.
+ * Cards that cover each other: a card is a little taller than its drawing and the
+ * top of the next one shows under it. A card stops below the top of the screen and
+ * the next one slides up over it, while the card under it shrinks, turns and leans
+ * back. With reduced motion or on a short screen it is a plain column.
  */
 import { type ReactNode, useState } from 'react'
 import { Platform, StyleSheet, View } from 'react-native'
@@ -22,7 +23,9 @@ import { coveredPose, coveredShare, VIEW_DISTANCE } from './deck-math'
 
 const MIN_SCREEN = 560
 const GAP = 24
-const STOP_RATIO = 0.14
+const STOP_RATIO = 0.2
+/* a little taller than the drawing, so the stage has no empty space around it */
+const CARD_HEIGHT = 432
 /* the floating tab bar, its distance to the edge and some air above it */
 const BAR = LAYOUT.tabBarHeight + (Platform.OS === 'ios' ? 24 : 14) + 12
 /* the widest drawing with room to jump, and what the card takes beside its stage */
@@ -59,9 +62,8 @@ export function CardDeck({
   const listTop = useSharedValue(0)
   const [tallest, setTallest] = useState(0)
   const stop = Math.max(insets.top + 24, height * STOP_RATIO)
-  const tall = Math.max(tallest, height - stop - BAR)
-  /* the next card waits below the bottom edge */
-  const step = Math.max(tallest + GAP, height - stop)
+  const tall = Math.max(tallest, Math.min(CARD_HEIGHT, height - stop - BAR))
+  const step = tall + GAP
   const zoom = Math.min(1.7, Math.max(1.1, (width - SIDES) / ART_WIDTH))
   const plain = reduced || height < MIN_SCREEN
 
@@ -71,7 +73,7 @@ export function CardDeck({
         {title}
       </Text>
       <View
-        style={{ gap: plain ? GAP : step - tall }}
+        style={{ gap: GAP }}
         onLayout={(event) => {
           listTop.value = event.nativeEvent.layout.y
         }}
