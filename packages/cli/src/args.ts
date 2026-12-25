@@ -15,7 +15,18 @@ export interface AddCommand {
   registryUrl: string
 }
 
-export type ParsedCommand = { kind: 'help' } | { kind: 'version' } | AddCommand
+export interface LoginCommand {
+  kind: 'login'
+  registryUrl: string
+}
+
+export interface LogoutCommand {
+  kind: 'logout'
+  registryUrl: string
+}
+
+export type ParsedCommand =
+  { kind: 'help' } | { kind: 'version' } | AddCommand | LoginCommand | LogoutCommand
 
 export class CliUsageError extends Error {
   constructor(message: string) {
@@ -97,6 +108,27 @@ export function parseCliArgs(
   }
 
   const subcommand = argv[0]
+  if (subcommand === 'login' || subcommand === 'logout') {
+    let registryUrl = env.LUVA_REGISTRY_URL ?? DEFAULT_REGISTRY_URL
+    for (let i = 1; i < argv.length; i += 1) {
+      const arg = argv[i]
+      if (arg === '-h' || arg === '--help') return { kind: 'help' }
+      if (arg === '--registry-url') {
+        const next = argv[i + 1]
+        if (!next) throw new CliUsageError('Missing value for --registry-url.')
+        registryUrl = next
+        i += 1
+        continue
+      }
+      if (arg.startsWith('--registry-url=')) {
+        registryUrl = arg.slice('--registry-url='.length)
+        continue
+      }
+      throw new CliUsageError(`Unknown flag "${arg}".`)
+    }
+    return { kind: subcommand, registryUrl: validateRegistryUrl(registryUrl) }
+  }
+
   if (subcommand !== 'add') {
     throw new CliUsageError(`Unknown command "${subcommand}". Run "luva-ui --help" for usage.`)
   }
@@ -154,6 +186,8 @@ export function parseCliArgs(
 
 export const HELP_TEXT = `Usage:
   luva-ui add <slug>[@version] [options]
+  luva-ui login [--registry-url <url>]
+  luva-ui logout [--registry-url <url>]
 
 Options:
   --pro                  Install via @luva registry using \${${TOKEN_ENV_VAR}}
@@ -163,6 +197,7 @@ Options:
   -v, --version          Show CLI version
 
 Examples:
+  npx luva-ui login
   npx luva-ui add stone-skip
   npx luva-ui add stacked-bars@1.0.0
   npx luva-ui add @luva/glass-bubble

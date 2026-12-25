@@ -11,9 +11,16 @@ npx luva-ui add stone-skip
 # Pinned version
 npx luva-ui add stacked-bars@1.0.0
 
-# Pro component (requires LUVA_TOKEN)
+# Pro component (sign in once via browser Device Flow)
+npx luva-ui login
+npx luva-ui add @luva/glass-bubble
+
+# Or pass LUVA_TOKEN directly (e.g., CI)
 export LUVA_TOKEN="<your-personal-access-token>"
 npx luva-ui add @luva/glass-bubble
+
+# Remove saved credentials
+npx luva-ui logout
 
 # Local / staging API
 npx luva-ui add stone-skip --registry-url http://localhost:4000
