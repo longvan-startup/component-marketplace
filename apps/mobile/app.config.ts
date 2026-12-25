@@ -32,6 +32,7 @@ const config: ExpoConfig = {
     'expo-secure-store',
     'expo-font',
     'expo-video',
+    'expo-web-browser',
     ['expo-audio', { microphonePermission: false, recordAudioAndroid: false }],
     ['expo-image-picker', { cameraPermission: false, microphonePermission: false }],
   ],

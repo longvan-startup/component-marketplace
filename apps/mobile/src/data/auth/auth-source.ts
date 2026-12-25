@@ -20,13 +20,14 @@ import {
 } from '@marketplace/shared'
 
 import { ApiClientError, type ApiOptions, apiGet, apiMutate } from '../http/api-client'
+import { holdSession } from '../http/session-cookie'
 
 export type ApiMode = 'live' | 'demo'
 
 export interface AuthSource {
   signIn(email: string, password: string): Promise<AuthUser>
-  /** Resolves the provider page to open. */
-  signInSocial(provider: SocialProvider): Promise<string>
+  /** Resolves the page to open in the system browser, which ends at `returnUrl`. */
+  signInSocial(provider: SocialProvider, returnUrl: string): Promise<string>
   signUp(input: { name: string; email: string; password: string }): Promise<void>
   getSession(): Promise<AuthUser | null>
   signOut(): Promise<void>
@@ -38,32 +39,43 @@ export interface AuthSource {
   updateUser(input: { name?: string; image?: null }): Promise<void>
 }
 
-/** Links in emails and the social return open the website, never another host. */
+/** Links in emails open the website, never another host. */
 export function createHttpAuthSource(options: ApiOptions, webUrl: string): AuthSource {
   const post = (path: string, body: unknown) => apiMutate(`/api/auth${path}`, body, options)
   const signOut = async () => {
     const reply = signOutResponseSchema.parse(await post('/sign-out', {}))
     if (!reply.success) throw new ApiClientError('/sign-out', 502, 'Sign-out was not confirmed')
+    holdSession(null)
   }
   return {
-    signIn: async (email, password) =>
-      signInEmailResponseSchema.parse(await post('/sign-in/email', { email, password })).user,
-    signInSocial: async (provider) => {
+    signIn: async (email, password) => {
+      /* the cookie jar takes over from an earlier browser sign-in */
+      holdSession(null)
+      return signInEmailResponseSchema.parse(await post('/sign-in/email', { email, password })).user
+    },
+    signInSocial: async (provider, returnUrl) => {
       const reply = await post('/sign-in/social', {
         provider,
-        callbackURL: `${webUrl}/`,
-        newUserCallbackURL: `${webUrl}/`,
-        errorCallbackURL: `${webUrl}/login?oauth=1`,
+        callbackURL: returnUrl,
+        newUserCallbackURL: returnUrl,
+        errorCallbackURL: returnUrl,
         disableRedirect: true,
       })
-      return signInSocialResponseSchema.parse(reply).url
+      /* the API checks a cookie when the provider returns, and only this page can set it
+         in the browser */
+      const page = encodeURIComponent(signInSocialResponseSchema.parse(reply).url)
+      const base = options.baseUrl.replace(/\/$/, '')
+      return `${base}/api/auth/expo-authorization-proxy?authorizationURL=${page}`
     },
     signUp: async (input) => {
       const body = { ...input, callbackURL: `${webUrl}/verify-email/success` }
       signUpEmailResponseSchema.parse(await post('/sign-up/email', body))
     },
-    getSession: async () =>
-      getSessionResponseSchema.parse(await apiGet('/api/auth/get-session', options))?.user ?? null,
+    getSession: async () => {
+      const reply = getSessionResponseSchema.parse(await apiGet('/api/auth/get-session', options))
+      if (!reply) holdSession(null)
+      return reply?.user ?? null
+    },
     signOut,
     changePassword: async (currentPassword, newPassword) => {
       const body = { currentPassword, newPassword, revokeOtherSessions: true }

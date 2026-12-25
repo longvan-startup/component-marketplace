@@ -5,6 +5,8 @@ import {
   registryResponseSchema,
 } from '@marketplace/shared'
 
+import { sessionInit } from '../http/session-cookie'
+
 export type RegistryRelease = RegistryResponse['item']
 export type ReleaseResult =
   | { status: 'ready'; release: RegistryRelease }
@@ -16,10 +18,14 @@ export async function fetchRelease(
   options: { apiBaseUrl: string; live: boolean; fetchImpl?: typeof fetch },
 ): Promise<ReleaseResult> {
   if (!options.live) return { status: 'mock' }
+  const session = sessionInit()
   try {
     const response = await (options.fetchImpl ?? fetch)(
       `${options.apiBaseUrl}/registry/${encodeURIComponent(item.slug)}`,
-      { headers: { Accept: 'application/json' }, credentials: 'include' },
+      {
+        headers: { Accept: 'application/json', ...session.headers },
+        credentials: session.credentials,
+      },
     )
     if (response.status === 401) return { status: 'unauthenticated' }
     if (response.status === 403) return { status: 'membership-required' }
