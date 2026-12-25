@@ -1,13 +1,20 @@
 import { spawnSync } from 'node:child_process'
 import { type AddCommand, REGISTRY_NAMESPACE, TOKEN_ENV_VAR } from './args.js'
+import { loadStoredToken } from './auth-store.js'
 import { ensureLuvaRegistryConfig } from './config.js'
 
 export interface RunDeps {
   cwd?: string
   env?: Record<string, string | undefined>
+  credentialsPath?: string
   stdout?: (line: string) => void
   stderr?: (line: string) => void
-  spawn?: (command: string, args: string[], cwd: string) => { status: number | null; error?: Error }
+  spawn?: (
+    command: string,
+    args: string[],
+    cwd: string,
+    childEnv: Record<string, string | undefined>,
+  ) => { status: number | null; error?: Error }
 }
 
 /** Builds the argument vector passed to `npx` (no shell string concatenation). */
@@ -29,9 +36,11 @@ function defaultSpawn(
   command: string,
   args: string[],
   cwd: string,
+  childEnv: Record<string, string | undefined>,
 ): { status: number | null; error?: Error } {
   const result = spawnSync(command, args, {
     cwd,
+    env: childEnv,
     stdio: 'inherit',
     shell: false,
   })
@@ -45,17 +54,23 @@ export function runAddCommand(cmd: AddCommand, deps: RunDeps = {}): number {
   const stdout = deps.stdout ?? ((line: string) => console.log(line))
   const stderr = deps.stderr ?? ((line: string) => console.error(line))
   const spawn = deps.spawn ?? defaultSpawn
+  let childEnv: Record<string, string | undefined> = env
 
   if (cmd.pro) {
-    const token = env[TOKEN_ENV_VAR]?.trim()
+    const token =
+      env[TOKEN_ENV_VAR]?.trim() ||
+      loadStoredToken(cmd.registryUrl, { credentialsPath: deps.credentialsPath })
     if (!token) {
       stderr(
-        `Missing ${TOKEN_ENV_VAR} environment variable required for Pro components.\n` +
-          `Export a valid Personal Access Token and retry:\n` +
-          `  export ${TOKEN_ENV_VAR}="<your-token>"\n` +
-          `  npx luva-ui add ${REGISTRY_NAMESPACE}/${cmd.slug}`,
+        `Missing ${TOKEN_ENV_VAR} and no saved login found for ${cmd.registryUrl}.\n` +
+          `Authenticate first or export a Personal Access Token:\n` +
+          `  npx luva-ui login\n` +
+          `  # or: export ${TOKEN_ENV_VAR}="<your-token>"`,
       )
       return 1
+    }
+    if (!env[TOKEN_ENV_VAR]?.trim()) {
+      childEnv = { ...env, [TOKEN_ENV_VAR]: token }
     }
 
     const { changed, filePath } = ensureLuvaRegistryConfig(cwd, cmd.registryUrl)
@@ -65,7 +80,7 @@ export function runAddCommand(cmd: AddCommand, deps: RunDeps = {}): number {
   }
 
   const args = buildShadcnArgs(cmd)
-  const result = spawn('npx', args, cwd)
+  const result = spawn('npx', args, cwd, childEnv)
   if (result.error) {
     stderr(`Failed to run npx shadcn@latest: ${result.error.message}`)
     return 1
