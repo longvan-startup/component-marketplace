@@ -22,15 +22,15 @@ const PAGES: Record<string, Route> = {
   'community/new': { name: 'new-thread' },
 }
 const LEGAL: readonly string[] = ['terms', 'privacy', 'license']
-/** Opened by the development build itself, never by a user. */
-const TOOLING = 'expo-development-client'
+/** Opened by the development build, and by the browser at the end of a sign-in. */
+const NOT_PAGES: readonly string[] = ['expo-development-client', 'signed-in']
 
 export function linkTarget(link: string): LinkTarget | null {
   const match = /^luva:\/\/\/?([^?#]*)(?:\?([^#]*))?(?:#(.*))?$/.exec(link)
   if (!match) return null
   const path = (match[1] ?? '').replace(/\/+$/, '')
   const query = new URLSearchParams(match[2] ?? '')
-  if (path === TOOLING) return null
+  if (NOT_PAGES.includes(path)) return null
   if (path === 'reset-password') {
     return { route: { name: 'reset', token: query.has('error') ? null : query.get('token') } }
   }

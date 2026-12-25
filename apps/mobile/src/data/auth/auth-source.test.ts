@@ -29,6 +29,18 @@ describe('http auth source', () => {
     expect(await source(200, null).getSession()).toBeNull()
   })
 
+  test('a provider sign-in goes through the API page and ends in the app', async () => {
+    const calls: { url: string; body: unknown }[] = []
+    const auth = source(200, { url: 'https://github.com/x?a=1&state=s', redirect: false }, calls)
+    const page = new URL(await auth.signInSocial('github', 'luva://signed-in'))
+    expect(page.origin + page.pathname).toBe('https://api.test/api/auth/expo-authorization-proxy')
+    expect(page.searchParams.get('authorizationURL')).toBe('https://github.com/x?a=1&state=s')
+    expect(calls[0]?.body).toMatchObject({
+      callbackURL: 'luva://signed-in',
+      errorCallbackURL: 'luva://signed-in',
+    })
+  })
+
   test('email links always point at the website', async () => {
     const calls: { url: string; body: unknown }[] = []
     const auth = source(200, { status: true, message: 'ok' }, calls)

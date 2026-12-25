@@ -1,3 +1,4 @@
+import { expo } from '@better-auth/expo'
 import { type Database, schema } from '@marketplace/db'
 import { APIError, betterAuth } from 'better-auth'
 import { drizzleAdapter } from 'better-auth/adapters/drizzle'
@@ -19,6 +20,9 @@ type AuthEnvironment = Pick<
   | 'GITHUB_CLIENT_ID'
   | 'GITHUB_CLIENT_SECRET'
 >
+
+/** Where the browser returns to the mobile app after a Google or GitHub sign-in. */
+const MOBILE_APP_RETURN_URL = 'luva://signed-in'
 
 export type SocialProviderId = 'google' | 'github'
 
@@ -53,7 +57,11 @@ export function createAuth(db: Database, env: AuthEnvironment) {
     throw new Error('Better Auth configuration is incomplete')
   }
 
-  const trustedOrigins = [new URL(env.BETTER_AUTH_URL).origin, ...(env.CORS_ORIGINS ?? [])]
+  const trustedOrigins = [
+    new URL(env.BETTER_AUTH_URL).origin,
+    MOBILE_APP_RETURN_URL,
+    ...(env.CORS_ORIGINS ?? []),
+  ]
   const sendAuthEmail = createAuthEmailSender(env)
   const socialProviders = socialProvidersFromEnv(env)
   const socialProviderIds = configuredSocialProviderIds(env)
@@ -64,6 +72,9 @@ export function createAuth(db: Database, env: AuthEnvironment) {
     secret: env.BETTER_AUTH_SECRET,
     trustedOrigins: [...new Set(trustedOrigins)],
     socialProviders,
+    // Hands the session over to the mobile app when a social sign-in ends at
+    // `luva://`; web sign-in is unchanged. The app sends its own Origin header.
+    plugins: [expo({ disableOriginOverride: true })],
     account: {
       accountLinking: {
         enabled: true,

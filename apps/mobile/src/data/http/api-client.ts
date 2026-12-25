@@ -1,7 +1,10 @@
 /**
  * JSON calls to the API. The session is the API's own HTTP-only cookie: the
- * platform cookie jar stores it at sign-in and sends it back, as a browser does.
+ * platform cookie jar stores it at an email sign-in and sends it back, as a browser
+ * does. A Google or GitHub sign-in uses session-cookie.ts instead.
  */
+import { followReply, sessionInit } from './session-cookie'
+
 const TIMEOUT_MS = 10_000
 
 /** Any non-2xx reply (`status`, `code` from the body) or a network failure (0). */
@@ -39,18 +42,21 @@ async function send(path: string, init: RequestInit, options: ApiOptions): Promi
   const base = options.baseUrl.replace(/\/$/, '')
   const abort = new AbortController()
   const timer = setTimeout(() => abort.abort(), TIMEOUT_MS)
+  const session = sessionInit()
   try {
     const response = await (options.fetchImpl ?? fetch)(`${base}${path}`, {
       ...init,
-      credentials: 'include',
+      credentials: session.credentials,
       signal: abort.signal,
       headers: {
         accept: 'application/json',
+        ...session.headers,
         /* a write that carries the cookie must name its origin, a browser always does */
         ...(init.method ? { origin: new URL(base).origin } : {}),
         ...(init.body ? { 'content-type': 'application/json' } : {}),
       },
     })
+    followReply(response)
     if (!response.ok) {
       const failure = readFailure(await response.json().catch(() => undefined))
       throw new ApiClientError(

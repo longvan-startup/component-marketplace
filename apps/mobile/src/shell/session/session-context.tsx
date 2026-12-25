@@ -16,6 +16,7 @@ import {
   createDemoAuthSource,
   createHttpAuthSource,
 } from '../../data/auth/auth-source'
+import { restoreSession } from '../../data/http/session-cookie'
 import { WEB_BASE_URL } from '../../web-url'
 import {
   finishLogoutAction,
@@ -24,6 +25,7 @@ import {
   type SessionStatus,
   sessionReducer,
 } from './session-state'
+import { sessionStorage } from './session-storage'
 
 interface Session {
   user: AuthUser | null
@@ -70,7 +72,7 @@ export function SessionProvider({
     }
   }, [source])
   useEffect(() => {
-    void refresh()
+    void restoreSession(sessionStorage).then(refresh)
   }, [refresh])
 
   const value = useMemo<Session>(() => {

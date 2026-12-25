@@ -12,9 +12,11 @@ only. Owner: @DaoDungVan. Changes to `scripts/`, workflows, or
 - Do not redeclare catalog or auth payloads. Parse them with the zod schemas
   from `@marketplace/shared`.
 - Sign-in uses the same HTTP-only session cookie as the web. All requests go
-  through `src/data/http/api-client.ts` (cookie jar of the platform). Never read,
-  store, or log the cookie. A bearer token on the API is a separate backend
-  task, not a second user table.
+  through `src/data/http/api-client.ts` (cookie jar of the platform). Google and
+  GitHub sign-in end in the system browser, so only `src/data/http/session-cookie.ts`
+  may read that cookie, and it is saved in Expo SecureStore and nowhere else. Never
+  log it. A bearer token on the API is a separate backend task, not a second user
+  table.
 
 ## Animation and UI
 

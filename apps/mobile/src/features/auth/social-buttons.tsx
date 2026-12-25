@@ -1,11 +1,10 @@
 /**
- * "or" rule and the two provider buttons. The provider page opens inside the app
- * because its reply sets the session cookie. Google refuses to sign in inside an
- * app's web view, and iOS keeps web view cookies apart, so those say so.
+ * "or" rule and the two provider buttons. The provider page opens in the system
+ * browser, which comes back to the app with the session.
  */
 import type { SocialProvider } from '@marketplace/shared'
 import { type ReactNode, useState } from 'react'
-import { Platform, StyleSheet, View } from 'react-native'
+import { StyleSheet, View } from 'react-native'
 
 import { ApiClientError } from '../../data/http/api-client'
 import { authForms } from '../../i18n/account/auth-forms'
@@ -18,11 +17,15 @@ import { LuvaIcon } from '../../ui/icons'
 import { ScalePressable } from '../../ui/primitives'
 import { Text } from '../../ui/typography/text'
 import { GoogleMark } from './google-mark'
-import { SocialWeb } from './social-web'
+import { SIGNED_IN_URL, signInInBrowser } from './social-browser'
 
 type Problem = 'notConfiguredOnServer' | 'cannotOpen' | 'failed' | 'notInApp'
 
-const worksInApp = (provider: SocialProvider) => provider === 'github' && Platform.OS === 'android'
+/* `INVALID_CALLBACK_URL`: this API does not know the address of the app */
+const PROBLEMS: Record<string, Problem> = {
+  PROVIDER_NOT_FOUND: 'notConfiguredOnServer',
+  INVALID_CALLBACK_URL: 'notInApp',
+}
 
 export function SocialButtons() {
   const { palette } = useTheme()
@@ -31,31 +34,23 @@ export function SocialButtons() {
   const nav = useNav()
   const { source, refresh } = useSession()
   const [pending, setPending] = useState<SocialProvider | null>(null)
-  const [page, setPage] = useState<string | null>(null)
   const [problem, setProblem] = useState<Problem | null>(null)
 
   const start = async (provider: SocialProvider) => {
     setProblem(null)
-    if (!worksInApp(provider)) {
-      setProblem('notInApp')
-      return
-    }
     setPending(provider)
     try {
-      setPage(await source.signInSocial(provider))
+      const result = await signInInBrowser(await source.signInSocial(provider, SIGNED_IN_URL))
+      if (result === 'failed') setProblem('failed')
+      if (result !== 'done') return
+      await refresh()
+      nav.goTab('explore')
     } catch (error) {
+      const code = error instanceof ApiClientError ? error.code : undefined
+      setProblem(PROBLEMS[code ?? ''] ?? 'cannotOpen')
+    } finally {
       setPending(null)
-      const missing = error instanceof ApiClientError && error.code === 'PROVIDER_NOT_FOUND'
-      setProblem(missing ? 'notConfiguredOnServer' : 'cannotOpen')
     }
-  }
-  const finish = async (result: 'done' | 'failed' | 'closed') => {
-    setPage(null)
-    setPending(null)
-    if (result === 'failed') setProblem('failed')
-    if (result !== 'done') return
-    await refresh()
-    nav.goTab('explore')
   }
   const button = (provider: SocialProvider, name: string, icon: ReactNode) => (
     <ScalePressable
@@ -89,7 +84,6 @@ export function SocialButtons() {
           <LuvaIcon name="github" size={20} color={palette.foreground} />,
         )}
       </View>
-      {page ? <SocialWeb url={page} onFinish={finish} /> : null}
     </>
   )
 }
