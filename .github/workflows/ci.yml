@@ -93,7 +93,7 @@ jobs:
           mkdir -p apps/web/.next/dev/types
           printf 'const staleRouteType: number = "stale";\n' > apps/web/.next/dev/types/verify-stale.ts
 
-      # Typecheck chạy script root: packages/shared, packages/db, apps/api, apps/web, apps/mobile.
+      # Typecheck chạy script root: packages/shared, packages/db, packages/cli, apps/api, apps/web, apps/mobile.
       - name: Typecheck
         run: bun run typecheck
 
@@ -107,15 +107,16 @@ jobs:
           bun run --cwd packages/db db:migrate
           bun --cwd packages/db -e "import postgres from 'postgres'; const sql = postgres(process.env.BASE_DATABASE_URL!); await sql.unsafe('DROP DATABASE IF EXISTS marketplace_migration_smoke'); await sql.end();"
 
-      - name: Test (smoke)
-        run: bun test
+      # Integration suites skip themselves without these URLs, so a missing one must fail here.
+      - name: Test (unit + integration)
+        run: bun run verify:integration-env && bun test
         env:
           # Chỉ integration suite (#31) đọc biến này; suite khác không phụ thuộc.
           TEST_DATABASE_URL: postgresql://postgres:postgres@127.0.0.1:5432/marketplace_test
           TEST_REDIS_URL: redis://127.0.0.1:6379
 
-      - name: Build shared, database, and API
-        run: bun run build:shared && bun run build:db && bun run build:api
+      - name: Build shared, database, CLI, and API
+        run: bun run build:shared && bun run build:db && bun run build:cli && bun run build:api
 
       - name: Verify built API bundle matches ESM package type
         run: bun run verify:rules
