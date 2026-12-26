@@ -8,9 +8,18 @@ The production path is:
 Merge to main → required CI passes → prepare immutable artifacts → Ready to Release
                                                         ↓ owner confirms
                                       protected GitHub release workflow → Production
+
+Merge touching packages/db/drizzle/** → DB Migrate waits for `production` approval → Neon production
 ```
 
 `CI` still owns lint, typecheck, tests, build and Docker runtime/migration smoke checks. `CD preparation` runs only after a successful `CI` push to `main`. It may publish the API image under its full commit SHA and create a Vercel production-target deployment with domains skipped. It never runs production migrations, assigns production domains, or deploys to a VPS.
+
+Production migrations have two entry points, and both use the `production` environment:
+
+- **`DB Migrate`** (`.github/workflows/db-migrate.yml`) starts when a push to `main` changes `packages/db/drizzle/**`, or by manual `workflow_dispatch`. It uses the secret `DATABASE_URL_DIRECT`. It skips with a notice when the secret is missing and fails when the URL is a pooled (`-pooler`) one. It does not wait for `CI` on `main`, so check that `CI` is green for the commit before approving it.
+- **`Production release`** runs `db:migrate` with `PROD_DATABASE_URL` before it promotes. When `DB Migrate` has already applied the migrations, this step has nothing left to apply.
+
+`DB Migrate` can therefore change the production schema while the previously released code is still live. Every migration must stay compatible with that code: add first, and remove or rename only in a later release. The two workflows are in separate concurrency groups, so do not approve both at the same time.
 
 The component registry source of truth is `apps/api/registry/<slug>/<version>/` in Git. The API build copies that tree beside the Docker bundle at `apps/api/dist/registry`; the Vercel API service includes `registry/**/*` in the `dist/index.js` function bundle and resolves it beside the function entrypoint. Test fixtures live under `apps/api/test/fixtures/registry` and are not part of the deployment bundle.
 
@@ -26,12 +35,12 @@ The release input is the oldest `READY` deployment for the latest CI-verified SH
 
 ## Release targets
 
-| Target              | Release boundary                                                | Current behavior                                                                                                                |
-| ------------------- | --------------------------------------------------------------- | ------------------------------------------------------------------------------------------------------------------------------- |
-| Web + Backend / API | One Vercel project and one staged deployment                    | Prepared after CI if Vercel Actions configuration exists; explicit promotion only.                                              |
-| Admin               | No application exists in `main`                                 | Planned / Not configured; no fake server or deployment.                                                                         |
-| VPS API             | Manual pull of the GHCR SHA image via `deploy/vps/compose.yaml` | No automatic SSH promotion. The release workflow still promotes Vercel. Database stays Neon.                                    |
-| Neon database       | Migration required by a release                                 | `drizzle-kit migrate` runs only within the approved production release workflow. It never runs after merge by `CD preparation`. |
+| Target              | Release boundary                                                | Current behavior                                                                                                    |
+| ------------------- | --------------------------------------------------------------- | ------------------------------------------------------------------------------------------------------------------- |
+| Web + Backend / API | One Vercel project and one staged deployment                    | Prepared after CI if Vercel Actions configuration exists; explicit promotion only.                                  |
+| Admin               | No application exists in `main`                                 | Planned / Not configured; no fake server or deployment.                                                             |
+| VPS API             | Manual pull of the GHCR SHA image via `deploy/vps/compose.yaml` | No automatic SSH promotion. The release workflow still promotes Vercel. Database stays Neon.                        |
+| Neon database       | `DB Migrate` after merge, or the production release             | `drizzle-kit migrate` runs in either workflow, behind the `production` environment. `CD preparation` never runs it. |
 
 ## Owner setup checklist
 
@@ -50,7 +59,7 @@ Do not set the enable flags until all required steps below are complete and a st
 
 1. Create the GitHub Environment named `production`; add Long and Văn as required reviewers. Keep branch restrictions limited to `main`.
 2. Add environment variables `VERCEL_TEAM_ID` and `VERCEL_PROJECT_ID`. Leave `PRODUCTION_RELEASE_ENABLED` unset or `false` until the remaining setup is complete.
-3. Add the environment secrets `VERCEL_RELEASE_TOKEN` and `PROD_DATABASE_URL`. `PROD_DATABASE_URL` must point to the Neon production database, never a local, test, or preview database. The release workflow fails its initial preflight if this secret is missing; a failed migration stops promotion.
+3. Add the environment secrets `VERCEL_RELEASE_TOKEN` and `PROD_DATABASE_URL`. `PROD_DATABASE_URL` must point to the Neon production database, never a local, test, or preview database. The release workflow fails its initial preflight if this secret is missing; a failed migration stops promotion. For `DB Migrate`, also add `DATABASE_URL_DIRECT` with the direct (non-pooled) URL of the same database.
 4. Confirm a staged deployment exists, the first migration is ready, and the Neon backup/restore path is confirmed. Only then set `PRODUCTION_RELEASE_ENABLED=true` and enable the dashboard action.
 
 GitHub documents environment protection and required reviewers at <https://docs.github.com/en/actions/how-tos/deploy/configure-and-manage-deployments/control-deployments>.
@@ -61,7 +70,7 @@ The release workflow still promotes Vercel. It does not SSH to a VM and it does 
 
 1. Provision the Linux host, TLS reverse proxy, and a least-privilege GHCR reader outside this repository. Do not add SSH secrets here.
 2. Copy `deploy/vps/` to `/opt/cmp-api`. Fill `.env` from `.env.example` on the host only (`chmod 600`). `API_IMAGE` must be a GHCR digest or `sha-<full commit>`. There is no mutable tag fallback.
-3. `DATABASE_URL` is the Neon URL, never a local database. The container does not run migrations. Migrations stay in the protected release workflow.
+3. `DATABASE_URL` is the Neon URL, never a local database. The container does not run migrations. Migrations stay in the `DB Migrate` and `Production release` workflows.
 4. Compose refuses to start if `DATABASE_URL`, `BETTER_AUTH_SECRET`, `BETTER_AUTH_URL`, or `CORS_ORIGINS` is missing. The error names the variable and does not print the value. Do not paste `docker compose config` output; it expands secrets.
 5. `CORS_ORIGINS` is a comma-separated exact-origin list. The API never reflects `*`.
 6. Probes: the image `HEALTHCHECK` and the compose healthcheck both call `GET /health`. A load balancer may also call `GET /health/db` (`200` connected, `503` if the database is down or migrations are pending).
@@ -77,4 +86,4 @@ A live boot of this file on a VM was not run as part of the contract change. Do 
 - `workflow_dispatch` receives the expected SHA and Vercel deployment ID. When retrying a failure it also receives the failed run ID. The workflow validates the SHA and deployment against fresh GitHub and Vercel state and rejects duplicate or unconfirmed retries.
 - Failed releases keep their GitHub Actions conclusion and Vercel deployment state visible. Retry only after inspecting the failed workflow logs and confirming whether the migration completed. If `PROD_DATABASE_URL` is unset, the release fails during its first preflight step, before checkout, migration, or Vercel promotion; configure the production Neon URL before dispatching a release.
 - Vercel promotion uses the staged deployment and does not rebuild it. Vercel rollback remains an owner action from the Vercel deployment dashboard or CLI.
-- If a database migration has applied but Vercel promotion fails, do not blindly rerun or roll back the database. Inspect the migration journal and apply a compatible follow-up or restore plan with the database owner.
+- If a database migration has applied, from either workflow, but Vercel promotion fails, do not blindly rerun or roll back the database. Inspect the migration journal and apply a compatible follow-up or restore plan with the database owner.
