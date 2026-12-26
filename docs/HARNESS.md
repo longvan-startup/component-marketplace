@@ -20,6 +20,8 @@ Tài liệu sống mô tả toàn bộ lớp ràng buộc kỹ thuật của `co
 | **7. Delivery & CI/CD**            | Container, runtime smoke, khóa nhánh `main`     | `.github/workflows/ci.yml` (`Lint / Typecheck / Test / Build`, `Docker build & runtime smoke`) + ruleset `protect-main`           | `bun run verify --docker`                                                                  |
 | **8. Production & Ops**            | Deploy, migration prod, health probes           | `/health`, `/health/db` (phát hiện migration pending), Redis fail-open, `.github/workflows/db-migrate.yml`                        | Tự chạy `db:migrate` khi merge `packages/db/drizzle/**` (cần secret `DATABASE_URL_DIRECT`) |
 
+**Phiên Claude Code trên cloud:** hook SessionStart `.claude/hooks/session-start.sh` cài đúng Bun trong `.bun-version`, thư viện, git hook, và bật Postgres + Redis riêng cho test (đặt `TEST_DATABASE_URL`, `TEST_REDIS_URL`). Script không làm gì trên máy cá nhân. Nếu phiên thiếu `node_modules` hoặc git hook, chạy tay `CLAUDE_CODE_REMOTE=true bash .claude/hooks/session-start.sh` rồi export các biến được in ra. Postgres trong image cloud có thể khác bản 17 của CI, nên CI vẫn là kết quả quyết định.
+
 ---
 
 ## 2. Nguyên tắc thực thi chắt lọc (`pstack` + `mattpocock/skills`)
