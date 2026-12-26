@@ -77,6 +77,12 @@ const DOMAINS = {
     packageHint:
       'Registry components must stay standalone (zero internal @marketplace/* deps) so consumers can install them cleanly.',
   },
+  'packages/cli': {
+    label: 'CLI (packages/cli)',
+    allowedInternal: [],
+    packageHint:
+      'The CLI is published to npm on its own and talks to the Backend only via its public HTTP API.',
+  },
 }
 
 /** Name of the domain containing a path (matched by directory prefix). */
@@ -92,6 +98,7 @@ const INTERNAL_PKGS = {
   'packages/shared': '@marketplace/shared',
   'packages/db': '@marketplace/db',
   'packages/registry': '@marketplace/registry',
+  'packages/cli': 'luva-ui',
 }
 
 function collectFiles(rootDir, dir = '', out = []) {

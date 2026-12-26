@@ -51,6 +51,10 @@ describe('check-boundaries', () => {
         // Shared: zero internal deps — same-package relative import only
         'packages/shared/src/index.ts': "import { util } from './util'\n",
         'packages/shared/src/util.ts': 'export const util = 1\n',
+        // CLI: Node builtins + same-package relative import only
+        'packages/cli/src/index.ts':
+          "import { join } from 'node:path'\nimport { parse } from './args.js'\n",
+        'packages/cli/src/args.ts': 'export const parse = 1\n',
       },
       (violations) => expect(violations).toEqual([]),
     )
@@ -161,6 +165,21 @@ describe('check-boundaries', () => {
       (violations) => {
         expect(fingerprints(violations)).toEqual([
           'packages/shared/src/contract.ts RULE_NO_DIRECT_DEP @marketplace/db',
+        ])
+      },
+    )
+  })
+
+  test('FAIL — CLI imports an internal package or app source', async () => {
+    await withFixture(
+      {
+        'packages/cli/src/db.ts': "import { db } from '@marketplace/db'\n",
+        'packages/cli/src/api.ts': "import { config } from '../../../apps/api/src/config'\n",
+      },
+      (violations) => {
+        expect(fingerprints(violations)).toEqual([
+          'packages/cli/src/api.ts RULE_CROSS_DOMAIN ../../../apps/api/src/config',
+          'packages/cli/src/db.ts RULE_NO_DIRECT_DEP @marketplace/db',
         ])
       },
     )

@@ -45,7 +45,7 @@ if [[ "$_RUN_HOST_GATES" == "1" ]]; then
   run_gate "Duplication check (jscpd)" bun run duplication
   run_gate "Typecheck" bun run typecheck
   run_gate "Test (bun test)" bun test
-  run_gate "Build (shared→api→web)" bun run build
+  run_gate "Build (shared→db→cli→api→web)" bun run build
   run_gate "Repository rules (with built API bundle)" bun run verify:rules
 fi
 

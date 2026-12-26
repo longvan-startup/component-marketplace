@@ -3,6 +3,7 @@ import {
   checkBuiltApiBundleHasNoModuleExports,
   checkBundleFormatMatchesPackageType,
   checkExpectedMigrationWhensInJournal,
+  checkIntegrationEnv,
   checkTrackedEnvFiles,
   checkWildcardCors,
 } from './verify-repo-rules'
@@ -44,5 +45,22 @@ describe('verify-repo-rules', () => {
     const src = 'export const EXPECTED_MIGRATION_WHENS: readonly number[] = [1798079247310]'
     expect(checkExpectedMigrationWhensInJournal(src, [1798079247310]).ok).toBe(true)
     expect(checkExpectedMigrationWhensInJournal(src, [1792578271271]).ok).toBe(false)
+  })
+
+  test('flags a _journal.json migration that EXPECTED_MIGRATION_WHENS does not list', () => {
+    const src = 'export const EXPECTED_MIGRATION_WHENS: readonly number[] = [1792578271271]'
+    const result = checkExpectedMigrationWhensInJournal(src, [1792578271271, 1798079247310])
+    expect(result.ok).toBe(false)
+    expect(result.message).toContain('1798079247310')
+  })
+
+  test('flags CI runs that would silently skip integration tests', () => {
+    const url = 'postgresql://postgres@127.0.0.1:5432/test'
+    const redis = 'redis://127.0.0.1:6379'
+    expect(checkIntegrationEnv({ TEST_DATABASE_URL: url, TEST_REDIS_URL: redis }).ok).toBe(true)
+    const missing = checkIntegrationEnv({ TEST_DATABASE_URL: ' ', TEST_REDIS_URL: redis })
+    expect(missing.ok).toBe(false)
+    expect(missing.message).toContain('TEST_DATABASE_URL')
+    expect(missing.message).not.toContain('TEST_REDIS_URL')
   })
 })

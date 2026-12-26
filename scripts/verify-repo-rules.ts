@@ -101,18 +101,45 @@ export function checkExpectedMigrationWhensInJournal(
   }
   const declared = [...match[1].matchAll(/\b\d{13}\b/g)].map((m) => Number(m[0]))
   const known = new Set(journalWhens)
-  const missing = declared.filter((when) => !known.has(when))
-  if (missing.length > 0) {
+  const unknown = declared.filter((when) => !known.has(when))
+  if (unknown.length > 0) {
     return {
       rule: 'db-migration-whens-sync',
       ok: false,
-      message: `EXPECTED_MIGRATION_WHENS contains timestamp(s) missing from _journal.json: ${missing.join(', ')}.`,
+      message: `EXPECTED_MIGRATION_WHENS contains timestamp(s) missing from _journal.json: ${unknown.join(', ')}.`,
+    }
+  }
+  // Without this direction /health/db reports "connected" while a migration is pending.
+  const declaredSet = new Set(declared)
+  const undeclared = journalWhens.filter((when) => !declaredSet.has(when))
+  if (undeclared.length > 0) {
+    return {
+      rule: 'db-migration-whens-sync',
+      ok: false,
+      message: `_journal.json contains timestamp(s) missing from EXPECTED_MIGRATION_WHENS in packages/db/src/index.ts: ${undeclared.join(', ')}.`,
     }
   }
   return {
     rule: 'db-migration-whens-sync',
     ok: true,
     message: `All ${declared.length} EXPECTED_MIGRATION_WHENS timestamps match _journal.json.`,
+  }
+}
+
+/** Integration suites use `describe.skip` without these, so CI must fail instead of going green. */
+export function checkIntegrationEnv(env: Record<string, string | undefined>): RuleResult {
+  const missing = ['TEST_DATABASE_URL', 'TEST_REDIS_URL'].filter((name) => !env[name]?.trim())
+  if (missing.length > 0) {
+    return {
+      rule: 'integration-env',
+      ok: false,
+      message: `${missing.join(', ')} unset: integration tests would be skipped silently.`,
+    }
+  }
+  return {
+    rule: 'integration-env',
+    ok: true,
+    message: 'TEST_DATABASE_URL and TEST_REDIS_URL are set, integration tests will run.',
   }
 }
 

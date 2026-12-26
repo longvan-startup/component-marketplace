@@ -33,7 +33,7 @@ run_gate "Lint (Biome)" bun run lint
 run_gate "Workspace import boundaries" bun run boundary
 run_gate "Duplication check (jscpd)" bun run duplication
 run_gate "Typecheck (all workspaces + API tests)" bun run typecheck
-run_gate "Build (shared -> db -> api)" bash -c "bun run build:shared && bun run build:db && bun run build:api"
+run_gate "Build (shared -> db -> cli -> api)" bash -c "bun run build:shared && bun run build:db && bun run build:cli && bun run build:api"
 run_gate "Test (bun test)" bun test
 
 echo "══════════════════════════════════════════"
