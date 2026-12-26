@@ -121,8 +121,19 @@ jobs:
       - name: Verify built API bundle matches ESM package type
         run: bun run verify:rules
 
+      # API_MODE=live matches vercel.json; without it static pages are built with mock data.
       - name: Build Web (Next.js)
         run: bun run build:web
+        env:
+          API_MODE: live
+
+      - name: Install browser for the browser tests
+        run: bunx playwright install --with-deps chromium
+
+      - name: Browser tests (Playwright)
+        run: bunx playwright test
+        env:
+          TEST_DATABASE_URL: postgresql://postgres:postgres@127.0.0.1:5432/marketplace_test
 
       - name: Verify web tsconfig was not rewritten
         run: git diff --exit-code -- apps/web/tsconfig.json
