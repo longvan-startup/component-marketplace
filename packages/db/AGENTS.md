@@ -69,6 +69,9 @@ API/domain contract). Backend owner: @NguyenTuMinhLong.
   to the versioned release directory; SHA-256 checksums are lowercase hex.
   Payment gating must not be inferred from `latest_version` or the legacy
   price columns.
+- `component_releases.changelog` (nullable, at most 5000 characters) and
+  `is_breaking` are the only mutable release data; files and checksums of a
+  published release never change (#503).
 - `device_authorization_codes` tracks OAuth 2.0 Device Authorization Flow
   (#319): `device_code_hash` stores only the lowercase 64-hex SHA-256 digest of
   `device_code` (never plaintext), `user_code` stores the normalized 8-char

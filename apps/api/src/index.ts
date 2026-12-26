@@ -77,6 +77,7 @@ import {
   readVerifiedRegistryRelease,
 } from './catalog/registry'
 import { resolveRegistryRoot } from './catalog/registry-root'
+import { registerReleaseRoutes } from './catalog/release-routes'
 import { parseListRequest, parseRegistryVersionQuery, parseSlugParam } from './catalog/requests'
 import {
   parseShadcnSlugJsonParam,
@@ -539,6 +540,8 @@ export function createServer(options: ServerOptions = {}) {
       ]
 
   registerAdminRoutes(apiRouter, { adminGuard, requireDb, now })
+  const releaseDeps = { adminGuard, requireDb, cacheControl: PUBLIC_CATALOG_CACHE_CONTROL }
+  registerReleaseRoutes(apiRouter, releaseDeps)
 
   /* --- Membership (issue #203) ---------------------------------------- */
   const membershipGuard: express.RequestHandler[] = auth

@@ -11,12 +11,14 @@ import type {
   AdminUsersListQuery,
   CreateComponentRequest,
   UpdateComponentRequest,
+  UpdateReleaseNoteRequest,
 } from '@marketplace/shared'
 import {
   adminComponentsListRequestSchema,
   adminUsersListRequestSchema,
   createComponentRequestSchema,
   updateComponentRequestSchema,
+  updateReleaseNoteRequestSchema,
 } from '@marketplace/shared'
 
 import { ApiHttpError } from '../errors'
@@ -43,6 +45,10 @@ export function parseCreateComponentRequest(body: unknown): CreateComponentReque
 
 export function parseUpdateComponentRequest(body: unknown): UpdateComponentRequest {
   return parseWithSchema(updateComponentRequestSchema, body)
+}
+
+export function parseUpdateReleaseNoteRequest(body: unknown): UpdateReleaseNoteRequest {
+  return parseWithSchema(updateReleaseNoteRequestSchema, body)
 }
 
 export function parseAdminComponentsListRequest(query: unknown): AdminComponentsListQuery {
