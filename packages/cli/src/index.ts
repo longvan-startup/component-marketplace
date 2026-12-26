@@ -5,7 +5,7 @@ import { runAddCommand } from './runner.js'
 
 const CLI_VERSION = '0.1.0'
 
-export async function main(argv: readonly string[]): Promise<number> {
+async function main(argv: readonly string[]): Promise<number> {
   try {
     const cmd = parseCliArgs(argv, process.env)
     if (cmd.kind === 'help') {
@@ -33,8 +33,6 @@ export async function main(argv: readonly string[]): Promise<number> {
   }
 }
 
-if (import.meta.url === `file://${process.argv[1]}`) {
-  main(process.argv.slice(2)).then((code) => {
-    process.exitCode = code
-  })
-}
+// This file is only ever run, never imported. Do not guard on `process.argv[1]`:
+// npm and npx start it through a symlink, so that path never matches this module.
+process.exitCode = await main(process.argv.slice(2))
