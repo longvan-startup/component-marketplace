@@ -98,6 +98,21 @@ describe('apiFetchJson', () => {
       expect(e.message).toContain('ECONNREFUSED')
     }
   })
+
+  test('a cached GET sends the same headers every time, so Next can reuse the response', async () => {
+    const sent: Record<string, string>[] = []
+    const fetchImpl = async (_url: unknown, init?: RequestInit) => {
+      sent.push(Object.fromEntries(new Headers(init?.headers)))
+      return new Response(JSON.stringify({ ok: true }), { status: 200 })
+    }
+    const options = { fetchImpl, publicApiUrl: 'https://public.example.test', revalidate: 60 }
+
+    await apiFetchJson('/components', options)
+    await apiFetchJson('/components', options)
+
+    expect(sent[0]).toEqual({ accept: 'application/json' })
+    expect(sent[1]).toEqual(sent[0])
+  })
 })
 
 describe('apiMutateJson', () => {
