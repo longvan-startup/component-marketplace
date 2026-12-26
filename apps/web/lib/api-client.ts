@@ -80,7 +80,10 @@ interface FetchJsonOptions {
    * repeat visit within the window skips the API round-trip. Unset means no
    * cache, as before. */
   revalidate?: number
-  /** Optional correlation ID propagated as `X-Request-Id`; defaults to a fresh UUID. */
+  /** Optional correlation ID propagated as `X-Request-Id`. Defaults to a fresh
+   * UUID, except on a cached GET (`revalidate`): Next puts request headers in
+   * the cache key, so a random ID would make every read miss the cache. The API
+   * creates its own ID for those. */
   requestId?: string
 }
 
@@ -94,13 +97,15 @@ export async function apiFetchJson<T>(path: string, options: FetchJsonOptions = 
   })
   const url = `${base.replace(/\/$/, '')}${path}`
   const doFetch = options.fetchImpl ?? fetch
+  const requestId =
+    options.requestId ?? (options.revalidate === undefined ? crypto.randomUUID() : undefined)
 
   let response: Response
   try {
     response = await doFetch(url, {
       headers: {
         accept: 'application/json',
-        'x-request-id': options.requestId ?? crypto.randomUUID(),
+        ...(requestId ? { 'x-request-id': requestId } : {}),
       },
       signal: AbortSignal.timeout(options.timeoutMs ?? DEFAULT_TIMEOUT_MS),
       ...(options.revalidate !== undefined
