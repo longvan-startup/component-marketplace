@@ -216,6 +216,8 @@ export const componentReleases = pgTable(
       .notNull()
       .references(() => components.id, { onDelete: 'cascade' }),
     version: text('version').notNull(),
+    changelog: text('changelog'),
+    isBreaking: boolean('is_breaking').notNull().default(false),
     createdAt: timestamp('created_at', { withTimezone: true }).notNull().defaultNow(),
   },
   (table) => [
@@ -223,6 +225,10 @@ export const componentReleases = pgTable(
     check(
       'component_releases_version_format_check',
       sql`${table.version} ~ '^[0-9]+\\.[0-9]+\\.[0-9]+$'`,
+    ),
+    check(
+      'component_releases_changelog_length_check',
+      sql`${table.changelog} IS NULL OR char_length(${table.changelog}) <= 5000`,
     ),
   ],
 )

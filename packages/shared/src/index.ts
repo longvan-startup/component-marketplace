@@ -13,6 +13,7 @@ export * from './contracts/common'
 export * from './contracts/community'
 export * from './contracts/membership'
 export * from './contracts/realtime'
+export * from './contracts/releases'
 export * from './contracts/tokens'
 
 export const APP_NAME = 'component-marketplace'
