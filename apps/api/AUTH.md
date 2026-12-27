@@ -12,6 +12,12 @@ Set these API environment variables when the API has a production database:
 - `BETTER_AUTH_URL`: public API base URL, such as `https://api.example.com`.
 - `CORS_ORIGINS`: comma-separated exact frontend origins when the browser and
   API use different origins. Each origin must be trusted by Better Auth too.
+- `AUTH_TRUSTED_ORIGINS`: comma-separated exact origins of other sites that reach
+  this API through their own `/api` proxy and sign users in, such as the admin
+  app. No wildcard, path or trailing slash. Do not put these sites in
+  `CORS_ORIGINS`: its first entry becomes the CLI verification link, and a set
+  list limits which sites may open the chat WebSocket. Google and GitHub sign-in
+  still return to `BETTER_AUTH_URL`, so these sites use email and password.
 - `RESEND_API_KEY` and `AUTH_EMAIL_FROM`: configure together to send verification
   and password-reset email through Resend. The sender must be on a domain
   verified in Resend. Leaving both unset keeps the API available; when an

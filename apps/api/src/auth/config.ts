@@ -13,6 +13,7 @@ type AuthEnvironment = Pick<
   | 'BETTER_AUTH_SECRET'
   | 'BETTER_AUTH_URL'
   | 'CORS_ORIGINS'
+  | 'AUTH_TRUSTED_ORIGINS'
   | 'RESEND_API_KEY'
   | 'AUTH_EMAIL_FROM'
   | 'GOOGLE_CLIENT_ID'
@@ -61,6 +62,7 @@ export function createAuth(db: Database, env: AuthEnvironment) {
     new URL(env.BETTER_AUTH_URL).origin,
     MOBILE_APP_RETURN_URL,
     ...(env.CORS_ORIGINS ?? []),
+    ...(env.AUTH_TRUSTED_ORIGINS ?? []),
   ]
   const sendAuthEmail = createAuthEmailSender(env)
   const socialProviders = socialProvidersFromEnv(env)

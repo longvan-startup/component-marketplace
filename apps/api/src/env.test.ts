@@ -42,6 +42,33 @@ describe('parseApiEnv', () => {
     expect(env.BETTER_AUTH_URL).toBe('https://api.example.com')
   })
 
+  test('AUTH_TRUSTED_ORIGINS nhận danh sách origin chính xác', () => {
+    expect(parseApiEnv({ AUTH_TRUSTED_ORIGINS: ' ' }).AUTH_TRUSTED_ORIGINS).toBeUndefined()
+    const env = parseApiEnv({
+      AUTH_TRUSTED_ORIGINS: 'https://admin.example, http://localhost:3001',
+    })
+    expect(env.AUTH_TRUSTED_ORIGINS).toEqual(['https://admin.example', 'http://localhost:3001'])
+    expect(env.CORS_ORIGINS).toBeUndefined()
+  })
+
+  test.each([
+    'https://*.vercel.app',
+    'https://admin.example/',
+    'https://admin.example/login',
+    'https://user:pw@admin.example',
+    'admin.example',
+    'luva://admin',
+  ])('AUTH_TRUSTED_ORIGINS từ chối %s, không in giá trị', (origin) => {
+    let message = ''
+    try {
+      parseApiEnv({ AUTH_TRUSTED_ORIGINS: `https://ok.example,${origin}` })
+    } catch (error) {
+      message = (error as ApiConfigError).message
+    }
+    expect(message).toContain('AUTH_TRUSTED_ORIGINS')
+    expect(message).not.toContain(origin)
+  })
+
   test('PORT sai loại ⇒ ApiConfigError nêu TÊN biến, KHÔNG in giá trị', () => {
     let captured: unknown
     try {
