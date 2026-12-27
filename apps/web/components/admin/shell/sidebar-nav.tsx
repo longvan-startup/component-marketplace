@@ -1,12 +1,12 @@
 'use client'
 
 import type { CatalogCategory } from '@marketplace/shared'
+import { TIER_LABEL } from '@marketplace/web-kit/catalog/labels'
 import { stripLocale } from '@marketplace/web-kit/i18n/config'
 import Link from 'next/link'
 import { usePathname, useSearchParams } from 'next/navigation'
 import { catalogHref } from '../../../features/admin/admin-filters'
 import { CATEGORY_ORDER } from '../../../features/admin/admin-stats'
-import { TIER_LABEL } from '../../../features/catalog/catalog-labels'
 import { useMessages } from '../../../i18n/client'
 import { useAdminData } from '../admin-data'
 import { IconDraft, IconFolder } from '../admin-icons'

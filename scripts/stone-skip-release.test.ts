@@ -22,7 +22,7 @@ test('Stone Skip catalog metadata and registry release stay aligned', async () =
     expect(await release.exists()).toBe(true)
     if (DOCS.has(path)) continue
     // The released source is the web source, byte for byte.
-    const webSource = Bun.file(new URL(`apps/web/components/catalog/stone-skip/${path}`, root))
+    const webSource = Bun.file(new URL(`packages/web-kit/src/catalog/stone-skip/${path}`, root))
     expect(await release.text()).toBe(await webSource.text())
   }
 })

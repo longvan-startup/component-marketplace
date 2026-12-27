@@ -6,8 +6,8 @@
  * never turns into a tall card wall.
  */
 import type { CatalogCategory } from '@marketplace/shared'
+import { CATEGORIES_IN_ORDER, TIER_LABEL } from '@marketplace/web-kit/catalog/labels'
 import { useState } from 'react'
-import { CATEGORIES_IN_ORDER, TIER_LABEL } from '../../../features/catalog/catalog-labels'
 import type { CatalogItem } from '../../../features/catalog/catalog-source'
 import { useMessages } from '../../../i18n/client'
 import { SearchIcon } from '../hub/community-icons'

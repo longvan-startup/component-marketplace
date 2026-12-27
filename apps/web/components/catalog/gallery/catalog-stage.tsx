@@ -1,5 +1,11 @@
 'use client'
 
+import { GenericStagePreview } from '@marketplace/web-kit/catalog/stage/catalog-stage-pro-previews'
+import {
+  renderStageArt,
+  resolveStageKind,
+  type StageKind,
+} from '@marketplace/web-kit/catalog/stage/stage-art'
 import { useGsapScope } from '@marketplace/web-kit/lib/gsap'
 import { observeMotion } from '@marketplace/web-kit/lib/viewport-motion'
 /**
@@ -9,10 +15,12 @@ import { observeMotion } from '@marketplace/web-kit/lib/viewport-motion'
  */
 import { useEffect, useRef, useState } from 'react'
 import type { CatalogItem } from '../../../features/catalog/catalog-source'
-import { GenericStagePreview } from './catalog-stage-pro-previews'
-import { renderStageArt, resolveStageKind, type StageKind } from './previews/stage-art'
 
-export { isWave1Stage, resolveStageKind, type StageKind } from './previews/stage-art'
+export {
+  isWave1Stage,
+  resolveStageKind,
+  type StageKind,
+} from '@marketplace/web-kit/catalog/stage/stage-art'
 
 type StageProps = {
   item: CatalogItem

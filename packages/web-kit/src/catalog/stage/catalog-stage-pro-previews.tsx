@@ -1,6 +1,6 @@
 'use client'
 
-import type { CatalogItem } from '../../../features/catalog/catalog-source'
+import type { CatalogComponent } from '@marketplace/shared'
 
 /**
  * True-material miniature posters for Market Candle Chart, Metallic Identity
@@ -123,7 +123,7 @@ const CATEGORY_ACCENT = {
 export function GenericStagePreview({
   item,
 }: {
-  item: Pick<CatalogItem, 'slug' | 'category' | 'latestVersion'>
+  item: Pick<CatalogComponent, 'slug' | 'category' | 'latestVersion'>
 }) {
   const tone = CATEGORY_ACCENT[item.category]
   return (

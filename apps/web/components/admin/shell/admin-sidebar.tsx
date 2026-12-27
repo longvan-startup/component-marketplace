@@ -3,11 +3,11 @@
 import { BRAND_NAME } from '@marketplace/web-kit/brand/logo'
 import { LogoLockup } from '@marketplace/web-kit/brand/logo-lockup'
 import { useNavSession } from '@marketplace/web-kit/session/nav-session'
+import { profileInitials } from '@marketplace/web-kit/session/profile-initials'
 import { IconSearch } from '@marketplace/web-kit/ui/icons'
 import Link from 'next/link'
 import { Suspense } from 'react'
 import { useMessages } from '../../../i18n/client'
-import { profileInitials } from '../../account/profile/profile-initials'
 import { SidebarNav } from './sidebar-nav'
 
 /* The second panel: brand, command search, navigation and who is signed in.

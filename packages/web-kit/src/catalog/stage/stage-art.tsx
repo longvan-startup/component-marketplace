@@ -2,24 +2,24 @@
 
 import type { ReactNode } from 'react'
 import {
-  GlassBubbleCardPoster,
-  ImageAccordionCardPoster,
-  StackedBarsCardPoster,
-  StoneSkipCardPoster,
-} from '../../demo/demo-card-posters'
-import {
   CommandVaultPreview,
   PaperFoldPreview,
   SplitFlapPreview,
   VernierRulerPreview,
   VinylSleevePreview,
-} from '../catalog-stage-previews'
-import { MarketCandlePreview, MetallicCardPreview } from '../catalog-stage-pro-previews'
+} from './catalog-stage-previews'
+import { MarketCandlePreview, MetallicCardPreview } from './catalog-stage-pro-previews'
 import {
   WAVE1_STAGE_SLUGS,
   Wave1StagePreview,
   type Wave1StageSlug,
-} from '../catalog-stage-wave1-previews'
+} from './catalog-stage-wave1-previews'
+import {
+  GlassBubbleCardPoster,
+  ImageAccordionCardPoster,
+  StackedBarsCardPoster,
+  StoneSkipCardPoster,
+} from './demo-card-posters'
 
 const KNOWN_STAGE_SLUGS = [
   'glass-bubble',

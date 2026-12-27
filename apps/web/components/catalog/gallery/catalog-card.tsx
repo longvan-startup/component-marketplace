@@ -1,12 +1,12 @@
 'use client'
 
+import { TIER_LABEL } from '@marketplace/web-kit/catalog/labels'
 /**
  * Uniform full-bleed VIP Studio Gallery Card for /components. Uses solid
  * translucent overlays (avoiding expensive per-badge backdrop-blur compositing
  * layers), narrow GPU transitions, cursor spotlight, and lazy DemoBench popup.
  */
 import { lazy, type PointerEvent, type RefObject, Suspense, useRef } from 'react'
-import { TIER_LABEL } from '../../../features/catalog/catalog-labels'
 import type { ApiMode, CatalogItem } from '../../../features/catalog/catalog-source'
 import type { DemoManifest } from '../../../features/demo/demo-manifest'
 import { useMessages } from '../../../i18n/client'

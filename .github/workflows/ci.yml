@@ -93,7 +93,7 @@ jobs:
           mkdir -p apps/web/.next/dev/types
           printf 'const staleRouteType: number = "stale";\n' > apps/web/.next/dev/types/verify-stale.ts
 
-      # Typecheck chạy script root: packages/shared, packages/db, packages/cli, apps/api, apps/web, apps/mobile.
+      # Typecheck chạy script root: packages/shared, packages/db, packages/cli, apps/api, apps/web, apps/admin, apps/mobile.
       - name: Typecheck
         run: bun run typecheck
 
@@ -127,6 +127,9 @@ jobs:
         env:
           API_MODE: live
 
+      - name: Build Admin (Next.js)
+        run: bun run build:admin
+
       - name: Install browser for the browser tests
         run: bunx playwright install --with-deps chromium
 
@@ -136,7 +139,7 @@ jobs:
           TEST_DATABASE_URL: postgresql://postgres:postgres@127.0.0.1:5432/marketplace_test
 
       - name: Verify web tsconfig was not rewritten
-        run: git diff --exit-code -- apps/web/tsconfig.json
+        run: git diff --exit-code -- apps/web/tsconfig.json apps/admin/tsconfig.json
 
   docker-runtime:
     name: Docker build & runtime smoke

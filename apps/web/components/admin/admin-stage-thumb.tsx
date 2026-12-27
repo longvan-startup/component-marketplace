@@ -1,7 +1,7 @@
 'use client'
 
 import type { CatalogCategory } from '@marketplace/shared'
-import { renderStageArt, resolveStageKind } from '../catalog/gallery/previews/stage-art'
+import { renderStageArt, resolveStageKind } from '@marketplace/web-kit/catalog/stage/stage-art'
 
 const UPPER_WEIGHTED_SLUGS = new Set([
   'vinyl-sleeve',

@@ -19,6 +19,10 @@
         "lib/**/*.{ts,tsx}"
       ]
     },
+    "apps/admin": {
+      "next": true,
+      "project": ["app/**/*.{ts,tsx}", "components/**/*.{ts,tsx}", "features/**/*.{ts,tsx}"]
+    },
     "apps/mobile": {
       "entry": ["app/**/*.{ts,tsx}", "src/**/*.{ts,tsx}"],
       "project": ["app/**/*.{ts,tsx}", "src/**/*.{ts,tsx}"]

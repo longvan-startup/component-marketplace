@@ -5,7 +5,7 @@
  * Only mounted when SSR/ISR encountered a transient backend outage, so normal
  * visits stay 100% server-rendered while cold-start hiccups recover seamlessly.
  */
-import { CATEGORIES_IN_ORDER } from '../../features/catalog/catalog-labels'
+import { CATEGORIES_IN_ORDER } from '@marketplace/web-kit/catalog/labels'
 import type { ApiMode } from '../../features/catalog/catalog-source'
 import { useCatalogRecovery } from '../../features/catalog/use-catalog-recovery'
 import { useMessages } from '../../i18n/client'

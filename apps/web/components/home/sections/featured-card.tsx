@@ -1,12 +1,12 @@
 'use client'
 
+import { TIER_LABEL } from '@marketplace/web-kit/catalog/labels'
 /**
  * VIP showcase card built specifically for the Home featured carousel. Uses a
  * full-bleed dark studio stage with tier contrast, bottom scrim metadata, and
  * direct DemoBench Quick View on click.
  */
 import { lazy, Suspense, useRef, useState } from 'react'
-import { TIER_LABEL } from '../../../features/catalog/catalog-labels'
 import type { ApiMode, CatalogItem } from '../../../features/catalog/catalog-source'
 import type { DemoManifest } from '../../../features/demo/demo-manifest'
 import { useMessages } from '../../../i18n/client'

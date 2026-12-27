@@ -5,7 +5,7 @@ Quy trình (branch/commit/PR) ở [`CONTRIBUTING.md`](../CONTRIBUTING.md); quy t
 
 ## Phạm vi repo & nguyên tắc nền
 
-- Repo gồm `apps/web`, `apps/mobile`, `apps/api`, `packages/shared`, `packages/web-kit`, và `packages/db`. Phạm vi sản phẩm nằm ở [`PRODUCT.md`](PRODUCT.md). RFC đang ghi PENDING REVIEW chưa phải tính năng được duyệt.
+- Repo gồm `apps/web`, `apps/admin`, `apps/mobile`, `apps/api`, `packages/shared`, `packages/web-kit`, và `packages/db`. Phạm vi sản phẩm nằm ở [`PRODUCT.md`](PRODUCT.md). RFC đang ghi PENDING REVIEW chưa phải tính năng được duyệt.
 - Mỗi domain có chủ nhân. Sửa ngoài domain phải thống nhất với owner (map bên dưới) trước khi có code.
 - Ưu tiên **nhỏ, đúng, đo được** hơn to, nhanh, "tạm chạy được".
 
@@ -14,6 +14,7 @@ Quy trình (branch/commit/PR) ở [`CONTRIBUTING.md`](../CONTRIBUTING.md); quy t
 | Phạm vi                                                                                        | Owner (GitHub)                    | Vai           |
 | ---------------------------------------------------------------------------------------------- | --------------------------------- | ------------- |
 | Toàn bộ repo + Backend (apps/api, auth, `packages/db`, `packages/shared`) — default code owner | `NguyenTuMinhLong`                | Backend/AI    |
+| Trang quản trị (`apps/admin`)                                                                  | `NguyenTuMinhLong`                | Backend/AI    |
 | Frontend (`apps/web`, `apps/mobile`, `packages/web-kit`)                                       | `DaoDungVan`                      | Frontend/AI   |
 | CI / Docker / infra / `scripts/`                                                               | `NguyenTuMinhLong` + `DaoDungVan` | both required |
 

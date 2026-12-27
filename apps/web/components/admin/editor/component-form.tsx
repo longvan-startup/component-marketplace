@@ -1,11 +1,11 @@
 'use client'
 
+import { TIER_LABEL } from '@marketplace/web-kit/catalog/labels'
 import { Field } from '@marketplace/web-kit/ui/field'
 import { INPUT_CLASSES, Input } from '@marketplace/web-kit/ui/input'
 import { Skeleton } from '@marketplace/web-kit/ui/skeleton'
 import { useId } from 'react'
 import { CATEGORY_ORDER } from '../../../features/admin/admin-stats'
-import { TIER_LABEL } from '../../../features/catalog/catalog-labels'
 import { useMessages } from '../../../i18n/client'
 import { Segmented } from '../segmented'
 import type { FieldError, FormValues } from './form-state'

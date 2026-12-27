@@ -1,5 +1,6 @@
 'use client'
 
+import { TIER_LABEL } from '@marketplace/web-kit/catalog/labels'
 import { prefersReducedMotion, tweenTo } from '@marketplace/web-kit/lib/gsap'
 /**
  * Single 3D spatial card inside the Home Kinetic Arc Stage. Receives continuous
@@ -7,7 +8,6 @@ import { prefersReducedMotion, tweenTo } from '@marketplace/web-kit/lib/gsap'
  * plus optical glass specular sheen while in center focus.
  */
 import { type PointerEvent, type RefObject, useRef } from 'react'
-import { TIER_LABEL } from '../../../../features/catalog/catalog-labels'
 import type { CatalogItem } from '../../../../features/catalog/catalog-source'
 import type { DemoManifest } from '../../../../features/demo/demo-manifest'
 import { useMessages } from '../../../../i18n/client'

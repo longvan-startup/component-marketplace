@@ -1,6 +1,7 @@
-import type { ImageAccordionItem } from '../../components/catalog/image-accordion'
+/** Same shape as the items of the Image Accordion component. */
+type ImageAccordionSample = { name: string; src: string; alt: string }
 
-export const IMAGE_ACCORDION_SAMPLES: readonly ImageAccordionItem[] = [
+export const IMAGE_ACCORDION_SAMPLES: readonly ImageAccordionSample[] = [
   {
     name: 'Violet Dunes',
     src: '/demo/image-accordion/violet-dunes.svg',
@@ -28,6 +29,6 @@ export const IMAGE_ACCORDION_SAMPLES: readonly ImageAccordionItem[] = [
   },
 ]
 
-export function getImageAccordionSamples(): readonly ImageAccordionItem[] {
+export function getImageAccordionSamples(): readonly ImageAccordionSample[] {
   return IMAGE_ACCORDION_SAMPLES
 }

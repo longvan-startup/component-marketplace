@@ -35,6 +35,7 @@ component-marketplace/
 │   │   ├── features/catalog/
 │   │   │   └── catalog-source.ts    # ĐIỂM TRUY DỮ LIỆU DUY NHẤT của web
 │   │   └── mocks/                   # data mock (API_MODE=mock)
+│   ├── admin/               # Next.js (port 3001) — trang quản trị, chạy trên domain riêng
 │   └── api/                 # Bun + Express (port 4000; health: /health, /health/db)
 │       └── src/index.ts     # mount '/' (Docker) và '/api' (Vercel) song song
 ├── packages/

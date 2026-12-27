@@ -2,8 +2,8 @@
  * check-boundaries.mjs — Enforce workspace import boundaries.
  *
  * Rules (docs/ENGINEERING.md → "Knowledge Boundaries"):
- * 1. apps/web and apps/mobile MUST NOT import apps/api or packages/db.
- * 2. apps/api MUST NOT import apps/web or apps/mobile.
+ * 1. apps/web, apps/admin and apps/mobile MUST NOT import apps/api or packages/db.
+ * 2. apps/api MUST NOT import another app, and no client app imports another one.
  * 3. packages/shared imports NOTHING from any app; no DB dependency either.
  * 4. packages/db imports no app and no other @marketplace package. Drizzle
  *    and the postgres driver stay external.
@@ -48,6 +48,12 @@ const DOMAINS = {
     packageHint:
       'Frontend talks to the Backend only via its public HTTP API — never import the DB directly.',
   },
+  'apps/admin': {
+    label: 'Admin (apps/admin)',
+    allowedInternal: ['@marketplace/shared', '@marketplace/web-kit'],
+    packageHint:
+      'Admin talks to the Backend only via its public HTTP API — never import the DB directly.',
+  },
   'apps/mobile': {
     label: 'Mobile (apps/mobile)',
     allowedInternal: ['@marketplace/shared'],
@@ -90,6 +96,9 @@ const DOMAINS = {
       'The CLI is published to npm on its own and talks to the Backend only via its public HTTP API.',
   },
 }
+
+/** Apps that reach the backend only over HTTP. */
+const CLIENT_APPS = new Set(['apps/web', 'apps/admin', 'apps/mobile'])
 
 /** Name of the domain containing a path (matched by directory prefix). */
 function domainOf(path) {
@@ -188,8 +197,7 @@ function checkSpecifier(relFile, spec) {
         spec,
         why: `${domain.label} must not depend on internal package "${cls.name}". Allowed: ${domain.allowedInternal.length ? domain.allowedInternal.join(', ') : '(none)'}. ${domain.packageHint}`,
         fix:
-          (sourceDomain === 'apps/web' || sourceDomain === 'apps/mobile') &&
-          cls.name === '@marketplace/db'
+          CLIENT_APPS.has(sourceDomain) && cls.name === '@marketplace/db'
             ? 'Call the public HTTP API (apps/api) instead; never import the DB directly.'
             : `Move what is shared into one of: ${domain.allowedInternal.join(', ') || '(none — requires sign-off from both owners before adding)'}.`,
       }
@@ -241,10 +249,9 @@ function checkSpecifier(relFile, spec) {
     rule: 'RULE_CROSS_DOMAIN',
     spec,
     why: `${DOMAINS[sourceDomain].label} imports into another domain (${DOMAINS[targetDomain].label}) via "${spec}".`,
-    fix:
-      sourceDomain === 'apps/web' || sourceDomain === 'apps/mobile'
-        ? 'This client talks to the Backend only via the public HTTP API — no cross-source imports.'
-        : 'Move shared contracts/types into @marketplace/shared; no cross-source imports.',
+    fix: CLIENT_APPS.has(sourceDomain)
+      ? 'This client talks to the Backend only via the public HTTP API — no cross-source imports.'
+      : 'Move shared contracts/types into @marketplace/shared; no cross-source imports.',
   }
 }
 

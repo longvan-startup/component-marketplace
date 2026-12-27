@@ -5,9 +5,9 @@
  * the home page and the catalog.
  */
 
+import { TIER_LABEL, tierVariant } from '@marketplace/web-kit/catalog/labels'
 import { Badge } from '@marketplace/web-kit/ui/badge'
 import { Card } from '@marketplace/web-kit/ui/card'
-import { TIER_LABEL, tierVariant } from '../../features/catalog/catalog-labels'
 import { type CatalogItem, resolveApiMode } from '../../features/catalog/catalog-source'
 import type { DemoManifest } from '../../features/demo/demo-manifest'
 import { getMessages } from '../../i18n/server'

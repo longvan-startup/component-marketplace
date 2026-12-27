@@ -1,8 +1,8 @@
 'use client'
 
+import { TIER_LABEL } from '@marketplace/web-kit/catalog/labels'
 import { useState } from 'react'
 import type { AdminItem } from '../../../features/admin/admin-source'
-import { TIER_LABEL } from '../../../features/catalog/catalog-labels'
 import { useMessages } from '../../../i18n/client'
 import { useAdminData } from '../admin-data'
 import { INK_BUTTON, QUIET_BUTTON } from '../page-header'

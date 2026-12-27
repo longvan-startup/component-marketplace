@@ -7,13 +7,6 @@ const vi = {
   tapToView: 'Chạm để xem demo',
   open: (name: string) => `Xem chi tiết ${name}`,
   frameTitle: (name: string) => `Demo ${name}`,
-  posters: {
-    imageAccordion: '5 ảnh · mở demo để tương tác',
-    stoneSkip: 'Kéo đá rồi thả để ném',
-    stackedBarsTitle: 'Phân bổ · minh hoạ',
-    stackedBarsHint: 'Dữ liệu minh hoạ · mở demo để thử',
-    glassBubble: 'Kéo để khúc xạ ảnh',
-  },
   popup: {
     chooseView: 'Chọn nội dung popup',
     animate: 'Tự chạy',
@@ -104,13 +97,6 @@ const en: typeof vi = {
   tapToView: 'Tap to view the demo',
   open: (name: string) => `View ${name} details`,
   frameTitle: (name: string) => `${name} demo`,
-  posters: {
-    imageAccordion: '5 images · open the demo to interact',
-    stoneSkip: 'Pull the stone back and release',
-    stackedBarsTitle: 'Breakdown · sample',
-    stackedBarsHint: 'Sample data · open the demo to try',
-    glassBubble: 'Drag to refract the image',
-  },
   popup: {
     chooseView: 'Choose what the popup shows',
     animate: 'Animate',

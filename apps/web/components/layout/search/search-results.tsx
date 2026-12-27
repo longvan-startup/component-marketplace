@@ -1,8 +1,8 @@
 'use client'
 
+import { TIER_LABEL, tierVariant } from '@marketplace/web-kit/catalog/labels'
 import { Badge } from '@marketplace/web-kit/ui/badge'
 import { Button } from '@marketplace/web-kit/ui/button'
-import { TIER_LABEL, tierVariant } from '../../../features/catalog/catalog-labels'
 import { extractInitials } from '../../../features/catalog/catalog-search'
 /**
  * Interactive Search result list inside the Search modal popup. Handles empty,

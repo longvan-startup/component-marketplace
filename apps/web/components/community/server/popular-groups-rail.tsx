@@ -6,7 +6,7 @@
  * toggles, and a clean bottom CTA into ExploreGroupsPane.
  */
 import type { CatalogCategory } from '@marketplace/shared'
-import { TIER_LABEL } from '../../../features/catalog/catalog-labels'
+import { TIER_LABEL } from '@marketplace/web-kit/catalog/labels'
 import type { CatalogItem } from '../../../features/catalog/catalog-source'
 import type { ThreadSummary } from '../../../features/community/community-types'
 import { useMessages } from '../../../i18n/client'

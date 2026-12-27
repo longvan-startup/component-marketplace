@@ -1,5 +1,6 @@
 'use client'
 
+import { TIER_LABEL } from '@marketplace/web-kit/catalog/labels'
 import { type GsapScopeApi, useGsapScope } from '@marketplace/web-kit/lib/gsap'
 import { buttonClasses } from '@marketplace/web-kit/ui/button'
 /**
@@ -9,7 +10,6 @@ import { buttonClasses } from '@marketplace/web-kit/ui/button'
  */
 import Link from 'next/link'
 import { useEffect, useRef, useState } from 'react'
-import { TIER_LABEL } from '../../../features/catalog/catalog-labels'
 import type { CatalogItem } from '../../../features/catalog/catalog-source'
 import { useMessages } from '../../../i18n/client'
 import { CatalogStage } from '../../catalog/gallery/catalog-stage'

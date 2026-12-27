@@ -3,9 +3,9 @@
 import type { AuthUser } from '@marketplace/shared'
 import { type GsapScopeApi, useGsapScope } from '@marketplace/web-kit/lib/gsap'
 import type { ApiMode } from '@marketplace/web-kit/session/auth-source'
+import { profileInitials, safeAvatarUrl } from '@marketplace/web-kit/session/profile-initials'
 import { useCallback, useEffect, useRef, useState } from 'react'
 import { useMessages } from '../../../i18n/client'
-import { profileInitials, safeAvatarUrl } from '../profile/profile-initials'
 import { type AvatarChange, AvatarDialog } from './avatar-dialog'
 import { IconCamera } from './avatar-icons'
 

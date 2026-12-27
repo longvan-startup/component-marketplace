@@ -1,0 +1,15 @@
+/* Admin styles. The design tokens and page base live in packages/web-kit. */
+
+@import "tailwindcss";
+@import "@marketplace/web-kit/styles/tokens.css";
+@import "@marketplace/web-kit/i18n/switch.css";
+@import "./theme.css";
+@source "../../../packages/web-kit/src";
+
+/* The menu drawer on phones slides in from the left edge. */
+@keyframes admin-drawer-in {
+  from {
+    transform: translateX(-16px);
+    opacity: 0;
+  }
+}
