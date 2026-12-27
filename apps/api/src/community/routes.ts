@@ -53,7 +53,7 @@ function parseUuidParam(raw: unknown, label: string): string {
   return parsed.data
 }
 
-function validationError(
+export function validationError(
   error: z.ZodError,
   code: 'VALIDATION_QUERY' | 'VALIDATION_BODY',
 ): ApiHttpError {

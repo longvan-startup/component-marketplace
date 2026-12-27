@@ -97,6 +97,11 @@ API/domain contract). Backend owner: @NguyenTuMinhLong.
   - Deleting a user sets `author_id` to `NULL` on threads/replies/messages
     (preserving discussion history) and cascades `forum_reactions` and
     `chat_read_states`.
+- `user_notifications` (#504) holds in-app community notifications. The composite
+  foreign key `(thread_id, reply_id)` keeps the reply inside its thread, and
+  `UNIQUE (reply_id, type, user_id)` makes each event notify once, even when an
+  accepted answer is toggled. Threads and replies are soft-deleted, so the
+  cascade does not run for them: readers must filter `is_deleted` themselves.
 - CI runs on a blank volume and does not apply migrations automatically; the
   `/health/db` check only pings `select 1` (see issue #15).
 

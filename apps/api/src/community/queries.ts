@@ -14,6 +14,7 @@ import {
   type UpdateThreadRequest,
 } from '@marketplace/shared'
 import { and, asc, desc, eq, ilike, or, type SQL, sql } from 'drizzle-orm'
+import { createNotification } from './notifications'
 
 const { components, forumCategories, forumReactions, forumReplies, forumThreads, users } = schema
 
@@ -459,40 +460,55 @@ export async function updateForumThread(
     return { ok: false, code: 'INVALID_IDEA_STATUS_TARGET' }
   }
 
+  let acceptedAuthorId: string | null = null
   if (input.acceptedReplyId !== undefined) {
     if (existing.threadType !== 'question') {
       return { ok: false, code: 'ACCEPTED_REPLY_NOT_QUESTION' }
     }
     if (input.acceptedReplyId !== null) {
       const [reply] = await db.db
-        .select({ id: forumReplies.id, isDeleted: forumReplies.isDeleted })
+        .select({ authorId: forumReplies.authorId, isDeleted: forumReplies.isDeleted })
         .from(forumReplies)
         .where(and(eq(forumReplies.id, input.acceptedReplyId), eq(forumReplies.threadId, threadId)))
         .limit(1)
       if (!reply || reply.isDeleted) {
         return { ok: false, code: 'INVALID_ACCEPTED_REPLY' }
       }
+      acceptedAuthorId = reply.authorId
     }
   }
 
-  await db.db
-    .update(forumThreads)
-    .set({
-      ...(input.title !== undefined ? { title: input.title } : {}),
-      ...(input.body !== undefined
-        ? { body: input.body, excerpt: buildThreadExcerpt(input.body) }
-        : {}),
-      ...(input.tags !== undefined ? { tags: input.tags } : {}),
-      ...(input.acceptedReplyId !== undefined ? { acceptedReplyId: input.acceptedReplyId } : {}),
-      ...(input.ideaStatus !== undefined ? { ideaStatus: input.ideaStatus } : {}),
-      ...(input.releasedComponentSlug !== undefined
-        ? { releasedComponentSlug: input.releasedComponentSlug }
-        : {}),
-      ...(input.isLocked !== undefined ? { isLocked: input.isLocked } : {}),
-      ...(input.isPinned !== undefined ? { isPinned: input.isPinned } : {}),
-      updatedAt: now,
-    })
-    .where(and(eq(forumThreads.id, threadId), eq(forumThreads.isDeleted, false)))
+  await db.db.transaction(async (tx) => {
+    await tx
+      .update(forumThreads)
+      .set({
+        ...(input.title !== undefined ? { title: input.title } : {}),
+        ...(input.body !== undefined
+          ? { body: input.body, excerpt: buildThreadExcerpt(input.body) }
+          : {}),
+        ...(input.tags !== undefined ? { tags: input.tags } : {}),
+        ...(input.acceptedReplyId !== undefined ? { acceptedReplyId: input.acceptedReplyId } : {}),
+        ...(input.ideaStatus !== undefined ? { ideaStatus: input.ideaStatus } : {}),
+        ...(input.releasedComponentSlug !== undefined
+          ? { releasedComponentSlug: input.releasedComponentSlug }
+          : {}),
+        ...(input.isLocked !== undefined ? { isLocked: input.isLocked } : {}),
+        ...(input.isPinned !== undefined ? { isPinned: input.isPinned } : {}),
+        updatedAt: now,
+      })
+      .where(and(eq(forumThreads.id, threadId), eq(forumThreads.isDeleted, false)))
+
+    if (input.acceptedReplyId) {
+      await createNotification(tx, {
+        type: 'reply_accepted',
+        userId: acceptedAuthorId,
+        actorId: actor.userId,
+        threadId,
+        replyId: input.acceptedReplyId,
+        createdAt: now,
+      })
+    }
+  })
 
   const loaded = await getForumThreadById(db, threadId)
   if (!loaded) return { ok: false, code: 'NOT_FOUND' }
@@ -545,6 +561,7 @@ export async function createForumReply(
     const [thread] = await tx
       .select({
         id: forumThreads.id,
+        authorId: forumThreads.authorId,
         isLocked: forumThreads.isLocked,
         isDeleted: forumThreads.isDeleted,
       })
@@ -588,6 +605,15 @@ export async function createForumReply(
       })
       .returning()
     if (!inserted) throw new Error('Failed to create forum reply')
+
+    await createNotification(tx, {
+      type: 'thread_reply',
+      userId: thread.authorId,
+      actorId: actor.userId,
+      threadId,
+      replyId: inserted.id,
+      createdAt: now,
+    })
 
     await tx
       .update(forumThreads)
