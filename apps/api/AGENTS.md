@@ -40,6 +40,7 @@ are ignored (Vercel/compose inject plenty). Invalid values ⇒ `ApiConfigError`
 | `NODE_ENV`             | `development` / `test` / `production`               | default `development`; other values ⇒ boot fails                                                                          |
 | `DATABASE_URL`         | postgres connection (postgres.js)                   | optional; empty/missing ⇒ degraded (`/health` OK, `/health/db` 503); non-postgres scheme ⇒ boot fails                     |
 | `CORS_ORIGINS`         | CSV exact-match origin allowlist (dev cross-origin) | optional; prod same-origin `/api/*` (Vercel Services) needs none                                                          |
+| `AUTH_TRUSTED_ORIGINS` | CSV origins that sign in through their own proxy    | optional; exact http(s) origins only; wildcard or path ⇒ boot fails                                                       |
 | `BETTER_AUTH_SECRET`   | Better Auth signing/encryption secret               | required with `DATABASE_URL` in production; at least 32 characters; never log                                             |
 | `BETTER_AUTH_URL`      | Better Auth public API base URL                     | required with `DATABASE_URL` in production; absolute `http(s)` URL                                                        |
 | `RESEND_API_KEY`       | Resend API credential for verification/reset email  | optional; set or omit together with `AUTH_EMAIL_FROM`; never log                                                          |

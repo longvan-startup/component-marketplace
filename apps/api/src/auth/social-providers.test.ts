@@ -6,6 +6,7 @@ const ENV = {
   BETTER_AUTH_SECRET: undefined,
   BETTER_AUTH_URL: undefined,
   CORS_ORIGINS: undefined,
+  AUTH_TRUSTED_ORIGINS: undefined,
   RESEND_API_KEY: undefined,
   AUTH_EMAIL_FROM: undefined,
   GOOGLE_CLIENT_ID: undefined,

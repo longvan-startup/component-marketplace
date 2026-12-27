@@ -26,6 +26,17 @@ const optionalConfigValue = z
   .optional()
   .transform((raw) => (raw && raw.trim() !== '' ? raw.trim() : undefined))
 
+/** An exact `https://host[:port]`. Better Auth reads `*` as a pattern, so it is refused here. */
+function isExactOrigin(value: string): boolean {
+  if (value.includes('*')) return false
+  try {
+    const parsed = new URL(value)
+    return ['http:', 'https:'].includes(parsed.protocol) && parsed.origin === value
+  } catch {
+    return false
+  }
+}
+
 function optionalBoundedInt(name: string, min: number, max: number) {
   return z
     .string()
@@ -102,6 +113,23 @@ const envConfigSchema = z
           .map((origin) => origin.trim())
           .filter(Boolean)
         return origins.length > 0 ? origins : undefined
+      }),
+    /**
+     * CSV of other sites that reach this API through their own `/api` proxy and
+     * may sign users in, e.g. the admin app. Kept apart from `CORS_ORIGINS`,
+     * which also picks the CLI verification link and limits the chat WebSocket.
+     */
+    AUTH_TRUSTED_ORIGINS: optionalConfigValue
+      .transform((raw) => {
+        const origins = (raw ?? '')
+          .split(',')
+          .map((origin) => origin.trim())
+          .filter(Boolean)
+        return origins.length > 0 ? origins : undefined
+      })
+      .refine((origins) => origins === undefined || origins.every(isExactOrigin), {
+        message:
+          'AUTH_TRUSTED_ORIGINS must list exact http(s) origins without wildcard, path or trailing slash',
       }),
     BETTER_AUTH_SECRET: z
       .string()
