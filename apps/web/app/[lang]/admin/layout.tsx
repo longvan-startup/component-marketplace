@@ -1,8 +1,8 @@
+import { resolveApiMode } from '@marketplace/web-kit/session/auth-source'
+import { NavSessionProvider } from '@marketplace/web-kit/session/nav-session'
 import type { Metadata } from 'next'
 import { AdminDataProvider } from '@/components/admin/admin-data'
 import { AdminShell } from '@/components/admin/shell/admin-shell'
-import { NavSessionProvider } from '@/components/layout/nav/nav-session'
-import { resolveApiMode } from '@/features/auth/auth-source'
 import { getMessages } from '@/i18n/server'
 
 export async function generateMetadata(): Promise<Metadata> {

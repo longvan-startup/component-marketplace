@@ -1,9 +1,19 @@
 'use client'
 
 import { changePasswordRequestSchema } from '@marketplace/shared'
+import {
+  type ApiMode,
+  AuthRequestError,
+  getAuthSource,
+} from '@marketplace/web-kit/session/auth-source'
+import { AuthStatusBanner } from '@marketplace/web-kit/session/auth-status-banner'
+import { useNavSession } from '@marketplace/web-kit/session/nav-session'
+import { Button, buttonClasses } from '@marketplace/web-kit/ui/button'
+import { Card } from '@marketplace/web-kit/ui/card'
+import { Field } from '@marketplace/web-kit/ui/field'
+import { Input } from '@marketplace/web-kit/ui/input'
 import Link from 'next/link'
 import { useEffect, useId, useState } from 'react'
-import { type ApiMode, AuthRequestError, getAuthSource } from '../../../features/auth/auth-source'
 import {
   type FieldErrors,
   hasErrors,
@@ -12,12 +22,6 @@ import {
 import { useMessages } from '../../../i18n/client'
 import { IconDevices, IconKey } from '../../account/account-icons'
 import { SectionHeading } from '../../account/section-heading'
-import { useNavSession } from '../../layout/nav/nav-session'
-import { Button, buttonClasses } from '../../ui/button'
-import { Card } from '../../ui/card'
-import { Field } from '../../ui/field'
-import { Input } from '../../ui/input'
-import { AuthStatusBanner } from '../auth-status-banner'
 import { focusFirstInvalid } from './focus-first-invalid'
 
 type PasswordField = 'current' | 'new' | 'confirm'

@@ -2,7 +2,6 @@
 const vi = {
   siteDescription:
     'Chợ component và hiệu ứng UI tái sử dụng, do lập trình viên làm cho lập trình viên.',
-  processing: 'Đang xử lý…',
   loadingPage: 'Đang tải trang…',
   loading: 'Đang tải…',
   retry: 'Thử lại',
@@ -23,7 +22,6 @@ const vi = {
 
 const en: typeof vi = {
   siteDescription: 'Marketplace for reusable UI components and animations, built by developers.',
-  processing: 'Working…',
   loadingPage: 'Loading page…',
   loading: 'Loading…',
   retry: 'Try again',

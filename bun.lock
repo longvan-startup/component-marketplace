@@ -81,6 +81,7 @@
       "dependencies": {
         "@marketplace/registry": "workspace:*",
         "@marketplace/shared": "workspace:*",
+        "@marketplace/web-kit": "workspace:*",
         "@tailwindcss/postcss": "^4",
         "gsap": "^3.15.1",
         "next": "16.5.3",
@@ -141,6 +142,28 @@
       },
       "devDependencies": {
         "typescript": "^7.1.2",
+      },
+    },
+    "packages/web-kit": {
+      "name": "@marketplace/web-kit",
+      "version": "0.1.0",
+      "dependencies": {
+        "@marketplace/shared": "workspace:*",
+        "gsap": "^3.15.1",
+      },
+      "devDependencies": {
+        "@types/node": "^26.6.12",
+        "@types/react": "^19.3.4",
+        "@types/react-dom": "^19.2.1",
+        "next": "16.5.3",
+        "react": "^19.3.1",
+        "react-dom": "^19.2.0",
+        "typescript": "^7.1.2",
+      },
+      "peerDependencies": {
+        "next": "^16",
+        "react": "^19.0.0",
+        "react-dom": "^19.0.0",
       },
     },
   },
@@ -642,6 +665,8 @@
     "@marketplace/shared": ["@marketplace/shared@workspace:packages/shared"],
 
     "@marketplace/web": ["@marketplace/web@workspace:apps/web"],
+
+    "@marketplace/web-kit": ["@marketplace/web-kit@workspace:packages/web-kit"],
 
     "@napi-rs/wasm-runtime": ["@napi-rs/wasm-runtime@1.2.7", "", { "dependencies": { "@tybys/wasm-util": "^0.10.3" }, "peerDependencies": { "@emnapi/core": "^1.7.1 || 2.0.0-beta.2 || 2.0.0-beta.3", "@emnapi/runtime": "^1.7.1 || 2.0.0-beta.2 || 2.0.0-beta.3" } }, "sha512-zJccwplOAbgfZju95IUHazLnx9RAPtPN2YGJXI6UbrgeaR9QfPjGrQL6ERkSAtnVCA4Q+83ApGyaX5zdpCaKkQ=="],
 
@@ -1886,6 +1911,12 @@
     "@img/sharp-wasm32/@emnapi/runtime": ["@emnapi/runtime@1.11.3", "", { "dependencies": { "tslib": "^2.4.0" } }, "sha512-Xz4Tpyki7XyrpbUK1jR1AhdAdaXyhhY4lZ3neLodmhpuWfy2PAQN5B46sAiU4liOXGLkHypn/qU+jvfWSCYYLA=="],
 
     "@marketplace/web/react": ["react@19.3.1", "", {}, "sha512-QNhWdt7nrgVWWQG58QuGsAR3jv3Hbe4mb4vz7w2csnHavciZJgda1CPNaldF6eVxv90ud3jUXpKlHL69gO38yw=="],
+
+    "@marketplace/web/react-dom": ["react-dom@19.3.1", "", { "dependencies": { "scheduler": "^0.28.0" }, "peerDependencies": { "react": "^19.3.1" } }, "sha512-Y0bARz53lhEC1NMCASs0/j+faB/zqt3R8hpvg1e8+61ZVJ4UL0UdC4cBbXfZMcIuhrfgeILTLe+ZeBCavQPtKQ=="],
+
+    "@marketplace/web-kit/react": ["react@19.3.1", "", {}, "sha512-QNhWdt7nrgVWWQG58QuGsAR3jv3Hbe4mb4vz7w2csnHavciZJgda1CPNaldF6eVxv90ud3jUXpKlHL69gO38yw=="],
+
+    "@marketplace/web-kit/react-dom": ["react-dom@19.3.1", "", { "dependencies": { "scheduler": "^0.28.0" }, "peerDependencies": { "react": "^19.3.1" } }, "sha512-Y0bARz53lhEC1NMCASs0/j+faB/zqt3R8hpvg1e8+61ZVJ4UL0UdC4cBbXfZMcIuhrfgeILTLe+ZeBCavQPtKQ=="],
 
     "@react-native/babel-preset/@react-native/babel-plugin-codegen": ["@react-native/babel-plugin-codegen@0.88.1", "", { "dependencies": { "@babel/traverse": "^7.29.0", "@react-native/codegen": "0.88.1" } }, "sha512-2r7aeE3dXu3hawHNYHgazWQl9MJNjcnA/gxLApFK2gPMxBCLiQOHVUSaemDQz4mKPs5svulbhtDehxo6LzTzpQ=="],
 

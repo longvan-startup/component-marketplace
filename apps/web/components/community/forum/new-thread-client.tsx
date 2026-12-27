@@ -1,5 +1,7 @@
 'use client'
 
+import { ApiClientError } from '@marketplace/web-kit/lib/api-client'
+import { buttonClasses } from '@marketplace/web-kit/ui/button'
 /**
  * Thread composer for /community/new. Publishes to `POST /community/threads`
  * in live mode (showing inline sign-in guidance on 401) or local mock storage.
@@ -19,8 +21,6 @@ import {
   type ForumCategorySlug,
 } from '../../../features/community/community-types'
 import { useMessages } from '../../../i18n/client'
-import { ApiClientError } from '../../../lib/api-client'
-import { buttonClasses } from '../../ui/button'
 import { ComponentPicker } from '../server/component-picker'
 import { BackToForumLink, CommunityAuthBanner } from './community-auth-banner'
 

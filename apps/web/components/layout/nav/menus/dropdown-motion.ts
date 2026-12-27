@@ -1,12 +1,12 @@
 'use client'
 
+import { prefersReducedMotion, tweenTo } from '@marketplace/web-kit/lib/gsap'
 /**
  * Shared GSAP spring open/close + staggered row entrance for Navbar dropdowns
  * (`NavAuth` and `UserMenu`). Respects `prefers-reduced-motion` through
  * `lib/gsap.ts` (`tweenTo` / `prefersReducedMotion`).
  */
 import { type RefObject, useEffect, useRef } from 'react'
-import { prefersReducedMotion, tweenTo } from '../../../../lib/gsap'
 
 export function useDropdownMotion(open: boolean, menuRef: RefObject<HTMLDivElement | null>): void {
   const firstRender = useRef(true)

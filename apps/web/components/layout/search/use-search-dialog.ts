@@ -1,11 +1,15 @@
 'use client'
 
+import {
+  type GsapScopeApi,
+  prefersReducedMotion,
+  useGsapScope,
+} from '@marketplace/web-kit/lib/gsap'
 /**
  * Native <dialog> modal lifecycle for SearchDialog: showModal(), three-beat
  * morph entrance/exit via search-morph.ts, backdrop dismiss, and Esc handling.
  */
 import { type RefObject, useCallback, useEffect, useRef } from 'react'
-import { type GsapScopeApi, prefersReducedMotion, useGsapScope } from '../../../lib/gsap'
 import { playSearchClose, playSearchOpen } from './search-morph'
 
 function isOutsideDialog(event: PointerEvent, box: DOMRect): boolean {

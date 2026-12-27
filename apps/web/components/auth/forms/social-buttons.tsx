@@ -1,6 +1,9 @@
 'use client'
 
 import type { SocialProvider } from '@marketplace/shared'
+import { AuthRequestError, getAuthSource } from '@marketplace/web-kit/session/auth-source'
+import { AuthStatusBanner } from '@marketplace/web-kit/session/auth-status-banner'
+import { IconSocialGitHub } from '@marketplace/web-kit/ui/icons'
 /**
  * Social sign-in row — two icon-only buttons (GitHub first, then Google) and
  * `Divider/Or`. Both buttons stay available so the API can report provider
@@ -9,11 +12,8 @@ import type { SocialProvider } from '@marketplace/shared'
  */
 import Image from 'next/image'
 import { useState } from 'react'
-import { AuthRequestError, getAuthSource } from '@/features/auth/auth-source'
 import { socialCallbackUrl, socialErrorCallbackUrl } from '@/features/auth/safe-callback-url'
 import { useMessages } from '@/i18n/client'
-import { IconSocialGitHub } from '../../ui/icons'
-import { AuthStatusBanner } from '../auth-status-banner'
 import { SocialButton } from './social-button'
 
 type Words = ReturnType<typeof useMessages>['authForms']['social']

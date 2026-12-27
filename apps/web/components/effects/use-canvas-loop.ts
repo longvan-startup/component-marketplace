@@ -1,8 +1,8 @@
 'use client'
 
+import { readTokenRgb } from '@marketplace/web-kit/lib/color'
+import { createFrameLoop, prefersReducedMotion } from '@marketplace/web-kit/lib/gsap'
 import { type RefObject, useEffect, useRef } from 'react'
-import { readTokenRgb } from '../../lib/color'
-import { createFrameLoop, prefersReducedMotion } from '../../lib/gsap'
 
 /* What a canvas effect gets to draw one frame. The canvas is already cleared and
    scaled to CSS px, so `width` and `height` are the px size on screen. */

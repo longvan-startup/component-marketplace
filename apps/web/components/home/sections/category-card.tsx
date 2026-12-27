@@ -4,8 +4,8 @@
  * the card before covers the left edge.
  */
 import type { CatalogCategory } from '@marketplace/shared'
+import { Card } from '@marketplace/web-kit/ui/card'
 import Link from 'next/link'
-import { Card } from '../../ui/card'
 import { CategoryArt } from './category-art'
 
 export function CategoryCard({

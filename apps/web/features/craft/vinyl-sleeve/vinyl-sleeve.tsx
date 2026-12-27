@@ -1,5 +1,6 @@
 'use client'
 
+import { prefersReducedMotion } from '@marketplace/web-kit/lib/gsap'
 /**
  * Tactile Vinyl Sleeve Player inspired by Braun / Dieter Rams hardware.
  * Auto-starts Web Audio on popup open when permitted and unlocks seamlessly
@@ -7,7 +8,6 @@
  */
 import { type CSSProperties, useCallback, useEffect, useRef, useState } from 'react'
 import { useMessages } from '../../../i18n/client'
-import { prefersReducedMotion } from '../../../lib/gsap'
 import { useRuntimeTheme } from '../../demo/runtime-theme'
 import { useVinylSpinLoop, type VinylRuntimeState } from './use-vinyl-spin'
 import { createVinylAudioEngine, type VinylAudioEngine } from './vinyl-audio'

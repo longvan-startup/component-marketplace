@@ -1,8 +1,8 @@
 'use client'
 
+import { useGsapScope } from '@marketplace/web-kit/lib/gsap'
+import { observeMotion } from '@marketplace/web-kit/lib/viewport-motion'
 import { useRef } from 'react'
-import { useGsapScope } from '../../../lib/gsap'
-import { observeMotion } from '../../../lib/viewport-motion'
 
 /* Figma "Logo Mark Pattern" (268:5468): outlined rounded squares, the Luva logo
    mark, on the right of the profile hero. Size and corner radius in px, angle in

@@ -4,7 +4,7 @@
  * and Zod validation of every inbound `realtimeEventSchema` frame.
  */
 import { type RealtimeCommand, type RealtimeEvent, realtimeEventSchema } from '@marketplace/shared'
-import { resolveApiBaseUrl } from '../../lib/api-client'
+import { resolveApiBaseUrl } from '@marketplace/web-kit/lib/api-client'
 
 export type ChatSocketStatus = 'connecting' | 'connected' | 'reconnecting' | 'offline'
 

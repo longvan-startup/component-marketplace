@@ -1,7 +1,7 @@
 'use client'
 
+import { type GsapScopeApi, useGsapScope } from '@marketplace/web-kit/lib/gsap'
 import { Children, isValidElement, type ReactNode, useEffect, useRef } from 'react'
-import { type GsapScopeApi, useGsapScope } from '../../../lib/gsap'
 import { useCardDeck } from '../deck/use-card-deck'
 
 type Gsap = GsapScopeApi['gsap']

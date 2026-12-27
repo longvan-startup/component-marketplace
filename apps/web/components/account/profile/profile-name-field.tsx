@@ -1,13 +1,13 @@
 'use client'
 
+import { tweenTo } from '@marketplace/web-kit/lib/gsap'
+import type { ApiMode } from '@marketplace/web-kit/session/auth-source'
+import { Button } from '@marketplace/web-kit/ui/button'
+import { Field } from '@marketplace/web-kit/ui/field'
+import { Input } from '@marketplace/web-kit/ui/input'
 import { type FormEvent, useId, useMemo, useRef, useState } from 'react'
-import type { ApiMode } from '../../../features/auth/auth-source'
 import { getProfileSource } from '../../../features/auth/profile-source'
 import { useMessages } from '../../../i18n/client'
-import { tweenTo } from '../../../lib/gsap'
-import { Button } from '../../ui/button'
-import { Field } from '../../ui/field'
-import { Input } from '../../ui/input'
 import { IconCheck } from '../avatar/avatar-icons'
 
 /** Longest name the API takes (`updateUserRequestSchema`). */

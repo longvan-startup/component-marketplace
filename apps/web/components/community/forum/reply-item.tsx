@@ -1,5 +1,6 @@
 'use client'
 
+import { useLocale } from '@marketplace/web-kit/i18n/locale'
 /**
  * Recursive nested reply row (depth 0..4 per RFC-01). Renders tombstones
  * without breaking child chains, highlights accepted Q&A answers, and supports
@@ -7,7 +8,7 @@
  */
 import { MAX_REPLY_DEPTH } from '../../../features/community/community-store'
 import type { ForumReply } from '../../../features/community/community-types'
-import { useLocale, useMessages } from '../../../i18n/client'
+import { useMessages } from '../../../i18n/client'
 import { formatShortDate } from './thread-row'
 
 export function ReplyItem({

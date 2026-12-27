@@ -1,5 +1,6 @@
 'use client'
 
+import { useLocale } from '@marketplace/web-kit/i18n/locale'
 /**
  * Single seq-ordered chat message row. Renders tombstones cleanly, shows subtle
  * Core/Pro author badges, and turns linked Forum threads or catalog components
@@ -7,7 +8,7 @@
  */
 import Link from 'next/link'
 import type { ChatMessage } from '../../../features/community/community-types'
-import { useLocale, useMessages } from '../../../i18n/client'
+import { useMessages } from '../../../i18n/client'
 
 function formatTime(iso: string, locale: 'vi' | 'en'): string {
   const date = new Date(iso)

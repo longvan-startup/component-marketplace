@@ -1,8 +1,8 @@
 'use client'
 
+import { type GsapScopeApi, tweenTo, useGsapScope } from '@marketplace/web-kit/lib/gsap'
 import { useCallback, useLayoutEffect, useRef, useState } from 'react'
 import { useMessages } from '../../../../i18n/client'
-import { type GsapScopeApi, tweenTo, useGsapScope } from '../../../../lib/gsap'
 import type { LoadedPhoto } from '../avatar-image'
 import { type CropState, coverScale, zoomProgress } from './crop-math'
 import { CropOverlay } from './crop-overlay'

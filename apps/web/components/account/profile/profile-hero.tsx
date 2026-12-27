@@ -1,10 +1,10 @@
 'use client'
 
 import type { AuthUser } from '@marketplace/shared'
-import type { ApiMode } from '../../../features/auth/auth-source'
+import type { ApiMode } from '@marketplace/web-kit/session/auth-source'
+import { Badge } from '@marketplace/web-kit/ui/badge'
 import { TIER_LABEL } from '../../../features/catalog/catalog-labels'
 import { useMessages } from '../../../i18n/client'
-import { Badge } from '../../ui/badge'
 import { ProfileAvatar } from '../avatar/profile-avatar'
 import { ProfileMarks } from './profile-marks'
 

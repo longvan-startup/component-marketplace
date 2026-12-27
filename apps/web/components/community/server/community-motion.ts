@@ -1,8 +1,8 @@
 'use client'
 
+import type { GsapScopeApi } from '@marketplace/web-kit/lib/gsap'
 /** Shared GSAP tactile microinteraction helpers for the Community Hub. */
 import type { PointerEvent, RefObject } from 'react'
-import type { GsapScopeApi } from '../../../lib/gsap'
 
 type Gsap = GsapScopeApi['gsap']
 

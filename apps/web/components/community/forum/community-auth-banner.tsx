@@ -1,9 +1,9 @@
 'use client'
 
+import { buttonClasses } from '@marketplace/web-kit/ui/button'
 /** Shared inline auth prompt and back-to-forum link for Community views. */
 import Link from 'next/link'
 import { useMessages } from '../../../i18n/client'
-import { buttonClasses } from '../../ui/button'
 
 export function CommunityAuthBanner({ message }: { message?: string }) {
   const m = useMessages().community

@@ -1,5 +1,6 @@
 'use client'
 
+import { Input } from '@marketplace/web-kit/ui/input'
 /**
  * Password field with a show/hide toggle at its right edge. The eye button is
  * a real button, so it is reachable by keyboard and announces its action.
@@ -7,7 +8,6 @@
  */
 import { type InputHTMLAttributes, useState } from 'react'
 import { useMessages } from '../../i18n/client'
-import { Input } from '../ui/input'
 
 export function PasswordInput(props: InputHTMLAttributes<HTMLInputElement>) {
   const [visible, setVisible] = useState(false)

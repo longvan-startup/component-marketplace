@@ -7,7 +7,7 @@
  * - `LUVA UI` decodes mechanically left-to-right, pauses cleanly, then two
  *   45-degree diagonal halves split apart along Luva's stepped angle.
  */
-import type { GsapScopeApi } from '../../../lib/gsap'
+import type { GsapScopeApi } from '@marketplace/web-kit/lib/gsap'
 
 type Gsap = GsapScopeApi['gsap']
 export type SplashTimeline = ReturnType<Gsap['timeline']>

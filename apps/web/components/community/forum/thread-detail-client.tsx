@@ -1,5 +1,6 @@
 'use client'
 
+import { buttonClasses } from '@marketplace/web-kit/ui/button'
 /** Thread detail reading UI wired to `useThreadDetail` (Reddit-style inline & standalone). */
 import Link from 'next/link'
 import { type FormEvent, useMemo, useState } from 'react'
@@ -7,7 +8,6 @@ import type { ApiMode } from '../../../features/catalog/catalog-source'
 import type { ForumReply, ThreadDetail } from '../../../features/community/community-types'
 import { useThreadDetail } from '../../../features/community/use-thread-detail'
 import { useMessages } from '../../../i18n/client'
-import { buttonClasses } from '../../ui/button'
 import { BackToForumLink, CommunityAuthBanner } from './community-auth-banner'
 import { ReplyComposer } from './reply-composer'
 import { ReplyItem } from './reply-item'

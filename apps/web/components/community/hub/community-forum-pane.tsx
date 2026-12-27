@@ -1,5 +1,7 @@
 'use client'
 
+import { type GsapScopeApi, useGsapScope } from '@marketplace/web-kit/lib/gsap'
+import { buttonClasses } from '@marketplace/web-kit/ui/button'
 /**
  * Editorial Forum Feed with paginated scroll-load and incremental GSAP entrance.
  */
@@ -12,8 +14,6 @@ import type {
   ThreadSummary,
 } from '../../../features/community/community-types'
 import { useMessages } from '../../../i18n/client'
-import { type GsapScopeApi, useGsapScope } from '../../../lib/gsap'
-import { buttonClasses } from '../../ui/button'
 import { CommunityAuthBanner } from '../forum/community-auth-banner'
 import { ThreadDetailClient } from '../forum/thread-detail-client'
 import { ThreadRow } from '../forum/thread-row'

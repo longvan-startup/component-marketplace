@@ -5,10 +5,10 @@
  * Also mirrors the filters and the open popup in the URL.
  */
 import { type CatalogCategory, catalogCategorySchema } from '@marketplace/shared'
+import { type GsapScopeApi, useGsapScope } from '@marketplace/web-kit/lib/gsap'
 import { type RefObject, useEffect, useRef } from 'react'
 import { searchCatalogItems } from '../../../features/catalog/catalog-search'
 import type { CatalogItem } from '../../../features/catalog/catalog-source'
-import { type GsapScopeApi, useGsapScope } from '../../../lib/gsap'
 
 export type TierFilter = 'all' | 'free' | 'pro'
 export type CategoryCounts = { all: number } & Record<CatalogCategory, number>

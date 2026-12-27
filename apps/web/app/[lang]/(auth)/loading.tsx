@@ -1,6 +1,6 @@
 'use client'
 
-import { LoadingStatus, Skeleton } from '@/components/ui/skeleton'
+import { LoadingStatus, Skeleton } from '@marketplace/web-kit/ui/skeleton'
 import { useMessages } from '@/i18n/client'
 
 /* Shown inside the auth panel while a sign-in or sign-up page streams. The logo and

@@ -1,5 +1,9 @@
 'use client'
 
+import { localizedDemoSrc } from '@marketplace/web-kit/i18n/config'
+import { useLocale } from '@marketplace/web-kit/i18n/locale'
+import { IconButton } from '@marketplace/web-kit/ui/icon-button'
+import { IconClose } from '@marketplace/web-kit/ui/icons'
 /** Studio modal popup chrome, split preview/code + tuning sidebar, and details footer. */
 import { type MouseEvent, type RefObject, useRef } from 'react'
 import type { ApiMode, CatalogItem } from '../../../features/catalog/catalog-source'
@@ -9,10 +13,7 @@ import {
   type DemoValues,
   localizeKnobs,
 } from '../../../features/demo/demo-manifest'
-import { useLocale, useMessages } from '../../../i18n/client'
-import { localizedDemoSrc } from '../../../i18n/config'
-import { IconButton } from '../../ui/icon-button'
-import { IconClose } from '../../ui/icons'
+import { useMessages } from '../../../i18n/client'
 import { FavoriteButton } from '../favorite-button'
 import { BenchHeading } from '../popup/bench-heading'
 import { BenchTabs, type BenchView } from '../popup/bench-tabs'

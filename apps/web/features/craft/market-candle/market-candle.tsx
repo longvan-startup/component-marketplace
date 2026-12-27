@@ -1,5 +1,6 @@
 'use client'
 
+import { prefersReducedMotion } from '@marketplace/web-kit/lib/gsap'
 /**
  * Market Candle Chart — Fey / Bloomberg-grade matte obsidian OHLCV candlestick
  * chart with MA7 overlay, magnetic crosshair scrubbing, timeframe switcher,
@@ -7,7 +8,6 @@
  */
 import { type PointerEvent, useCallback, useEffect, useMemo, useRef, useState } from 'react'
 import { useMessages } from '../../../i18n/client'
-import { prefersReducedMotion } from '../../../lib/gsap'
 import { useRuntimeTheme } from '../../demo/runtime-theme'
 import { applyLiveTick, buildCandleSeries, type Candle, type Timeframe } from './market-candle-data'
 import { drawMarketCanvas } from './market-candle-draw'

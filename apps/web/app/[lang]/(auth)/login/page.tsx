@@ -1,9 +1,9 @@
+import { resolveApiMode } from '@marketplace/web-kit/session/auth-source'
 import type { Metadata } from 'next'
 import Link from 'next/link'
 import { AuthHeading } from '@/components/auth/auth-shell'
 import { SignInForm } from '@/components/auth/forms/sign-in-form'
 import { SocialButtons } from '@/components/auth/forms/social-buttons'
-import { resolveApiMode } from '@/features/auth/auth-source'
 import { isSocialSignInError } from '@/features/auth/safe-callback-url'
 import { getMessages } from '@/i18n/server'
 

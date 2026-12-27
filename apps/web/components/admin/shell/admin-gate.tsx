@@ -1,11 +1,11 @@
 'use client'
 
+import { useGsapScope } from '@marketplace/web-kit/lib/gsap'
+import { Button, buttonClasses } from '@marketplace/web-kit/ui/button'
 import Link from 'next/link'
 import { useRef } from 'react'
 import type { AdminBlock } from '../../../features/admin/admin-source'
 import { useMessages } from '../../../i18n/client'
-import { useGsapScope } from '../../../lib/gsap'
-import { Button, buttonClasses } from '../../ui/button'
 import { IconLock } from '../admin-icons'
 
 /* Shown when the admin console cannot open: unauthenticated, lacking admin

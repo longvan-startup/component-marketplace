@@ -8,6 +8,7 @@
 # Frontend/AI: apps/web and the Expo client
 /apps/web/           @DaoDungVan
 /apps/mobile/        @DaoDungVan
+/packages/web-kit/   @DaoDungVan
 
 # CI / Docker / infra / harness tooling — cả hai owner phải review
 /.github/workflows/ @NguyenTuMinhLong @DaoDungVan

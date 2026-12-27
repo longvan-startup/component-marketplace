@@ -1,5 +1,7 @@
 'use client'
 
+import { BRAND_NAME } from '@marketplace/web-kit/brand/logo'
+import { useGsapScope } from '@marketplace/web-kit/lib/gsap'
 /**
  * First-visit Blueprint Diagonal launch splash screen. Armed before first paint
  * by `SPLASH_INIT_SCRIPT` once per session (skipped in `/runtime/*` iframes and
@@ -9,8 +11,6 @@
  */
 import { type CSSProperties, useCallback, useEffect, useRef, useState } from 'react'
 import { useMessages } from '../../../i18n/client'
-import { useGsapScope } from '../../../lib/gsap'
-import { BRAND_NAME } from '../logo'
 import { playSplash, type SplashTimeline } from './splash-motion'
 import { clearSplashAttribute, isSplashPending, markSplashSeen } from './splash-state'
 

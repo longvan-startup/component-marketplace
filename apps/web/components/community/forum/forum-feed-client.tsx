@@ -1,5 +1,7 @@
 'use client'
 
+import { useGsapScope } from '@marketplace/web-kit/lib/gsap'
+import { buttonClasses } from '@marketplace/web-kit/ui/button'
 /** Interactive Community Forum feed UI wired to `useForumFeed`. */
 import Link from 'next/link'
 import { useRef } from 'react'
@@ -7,8 +9,6 @@ import type { ApiMode } from '../../../features/catalog/catalog-source'
 import type { ForumCategorySlug, ThreadSummary } from '../../../features/community/community-types'
 import { useForumFeed } from '../../../features/community/use-forum-feed'
 import { useMessages } from '../../../i18n/client'
-import { useGsapScope } from '../../../lib/gsap'
-import { buttonClasses } from '../../ui/button'
 import { CommunityAuthBanner } from './community-auth-banner'
 import { CommunityHeader } from './community-header'
 import { ForumFilters } from './forum-filters'

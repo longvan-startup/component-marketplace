@@ -14,8 +14,8 @@ import {
   type PatItem,
   revokePatResponseSchema,
 } from '@marketplace/shared'
-import { apiFetchJson, apiMutateJson } from '../../lib/api-client'
-import type { ApiMode } from '../auth/auth-source'
+import { apiFetchJson, apiMutateJson } from '@marketplace/web-kit/lib/api-client'
+import type { ApiMode } from '@marketplace/web-kit/session/auth-source'
 
 export interface TokenSource {
   list(): Promise<PatItem[]>

@@ -5,7 +5,7 @@
  * 60/120fps while Next.js reconciles `[lang]` invisibly underneath.
  */
 import { prefersReducedMotion } from '../lib/gsap'
-import { restoreTheme } from '../lib/theme'
+import { restoreTheme } from '../theme/theme'
 import type { Locale } from './config'
 
 /** Give up waiting for the server refresh after this long (slow network). */

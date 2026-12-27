@@ -1,7 +1,8 @@
 /** The language for Server Components. Client Components use ./client instead. */
+
+import { hasLocale, type Locale } from '@marketplace/web-kit/i18n/config'
 import { notFound } from 'next/navigation'
 import { lang } from 'next/root-params'
-import { hasLocale, type Locale } from './config'
 import { type Messages, messagesFor } from './messages'
 
 export async function getLocale(): Promise<Locale> {

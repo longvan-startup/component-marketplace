@@ -1,5 +1,6 @@
 'use client'
 
+import { IconSearch } from '@marketplace/web-kit/ui/icons'
 /**
  * The search bar of the 404 page. It looks like a field but opens the site's
  * Search popup, the same one Ctrl K and / open, so the page searches exactly as
@@ -7,7 +8,6 @@
  */
 import { useRef } from 'react'
 import { useMessages } from '../../../i18n/client'
-import { IconSearch } from '../../ui/icons'
 import { useNavSearch } from '../search/search-context'
 
 export function StatusSearch() {

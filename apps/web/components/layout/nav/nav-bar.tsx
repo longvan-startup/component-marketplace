@@ -4,9 +4,10 @@
  * scroll down), the language and theme switches and the mobile menu island.
  * Below `lg` the links, search and actions collapse into that menu.
  */
+
+import { Logo } from '@marketplace/web-kit/brand/logo'
+import { ComingSoonLink, NavLink } from '@marketplace/web-kit/ui/nav-link'
 import { getMessages } from '../../../i18n/server'
-import { ComingSoonLink, NavLink } from '../../ui/nav-link'
-import { Logo } from '../logo'
 import { StickyHeader } from '../sticky-header'
 import { AmbientMusicButton } from './ambient-music-button'
 import { MobileMenu } from './menus/mobile-menu'

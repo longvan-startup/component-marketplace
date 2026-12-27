@@ -1,5 +1,5 @@
 import { describe, expect, test } from 'bun:test'
-import { AuthRequestError } from './auth-source'
+import { AuthRequestError } from '@marketplace/web-kit/session/auth-source'
 import {
   AvatarUploadUnavailableError,
   createHttpProfileSource,

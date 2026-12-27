@@ -1,7 +1,7 @@
 'use client'
 
+import { tweenTo } from '@marketplace/web-kit/lib/gsap'
 import { useEffect, useRef, useState } from 'react'
-import { tweenTo } from '../../../lib/gsap'
 import { useAdminData } from '../admin-data'
 import { IconCheck } from '../admin-icons'
 

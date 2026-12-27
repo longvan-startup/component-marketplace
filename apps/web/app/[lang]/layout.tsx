@@ -1,13 +1,13 @@
 import type { Metadata } from 'next'
 import { Inter } from 'next/font/google'
 import '../globals.css'
+import { LOCALES } from '@marketplace/web-kit/i18n/config'
+import { LocaleProvider } from '@marketplace/web-kit/i18n/locale'
+import { InlineScript } from '@marketplace/web-kit/theme/inline-script'
+import { THEME_INIT_SCRIPT } from '@marketplace/web-kit/theme/theme'
 import { AppSplash } from '@/components/layout/splash/app-splash'
 import { SPLASH_INIT_SCRIPT } from '@/components/layout/splash/splash-state'
-import { InlineScript } from '@/components/layout/theme/inline-script'
-import { LocaleProvider } from '@/i18n/client'
-import { LOCALES } from '@/i18n/config'
 import { getLocale, getMessages } from '@/i18n/server'
-import { THEME_INIT_SCRIPT } from '@/lib/theme'
 
 /* Server Component by default — the root layout NEVER becomes a client
    component; client islands opt in per leaf component (`'use client'`). */

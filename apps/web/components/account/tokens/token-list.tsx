@@ -1,11 +1,12 @@
 'use client'
 
 import type { PatItem } from '@marketplace/shared'
+import { useLocale } from '@marketplace/web-kit/i18n/locale'
+import { AuthStatusBanner } from '@marketplace/web-kit/session/auth-status-banner'
+import { Button } from '@marketplace/web-kit/ui/button'
 import { useState } from 'react'
 import { type TokenSource, tokenState } from '../../../features/tokens/token-source'
-import { useLocale, useMessages } from '../../../i18n/client'
-import { AuthStatusBanner } from '../../auth/auth-status-banner'
-import { Button } from '../../ui/button'
+import { useMessages } from '../../../i18n/client'
 
 /**
  * The user's tokens, newest first, each with a two-step revoke.

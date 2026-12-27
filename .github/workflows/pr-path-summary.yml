@@ -36,7 +36,8 @@ jobs:
               per_page: 100,
             });
 
-            const FRONT = (p) => p.startsWith('apps/web/');
+            const FRONT = (p) =>
+              p.startsWith('apps/web/') || p.startsWith('packages/web-kit/');
             const BACK = (p) =>
               p.startsWith('apps/api/') || p.startsWith('packages/db/');
             const SHARED = (p) => p.startsWith('packages/shared/');

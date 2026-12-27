@@ -10,10 +10,11 @@
  * screens); AuthBackdrop puts the rippling dots, a glow and a rare shooting star
  * at the top of the page instead.
  */
+
+import { Logo } from '@marketplace/web-kit/brand/logo'
+import { LanguageToggle } from '@marketplace/web-kit/i18n/language-toggle'
+import { ThemeToggle } from '@marketplace/web-kit/theme/theme-toggle'
 import type { ReactNode } from 'react'
-import { LanguageToggle } from '../layout/language-toggle'
-import { Logo } from '../layout/logo'
-import { ThemeToggle } from '../layout/theme/theme-toggle'
 import { AuthBackdrop } from './auth-backdrop'
 import { RouteFade } from './route-fade'
 import { AuthShowcase } from './showcase/auth-showcase'

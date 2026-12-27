@@ -4,8 +4,8 @@
  * canvas inside the new page flashes each tile in a brand violet before it clears.
  * Without that API, or under reduced motion, the theme changes at once.
  */
-import { prefersReducedMotion, tweenProgress } from '../../../lib/gsap'
-import { applyTheme, type Theme } from '../../../lib/theme'
+import { prefersReducedMotion, tweenProgress } from '../lib/gsap'
+import { applyTheme, type Theme } from './theme'
 import { layoutTiles, type Tile, tilePath, tileProgress } from './theme-tiles'
 
 const DURATION_S = 1.15

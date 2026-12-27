@@ -1,5 +1,7 @@
 'use client'
 
+import { type GsapScopeApi, useGsapScope } from '@marketplace/web-kit/lib/gsap'
+import { observeMotion } from '@marketplace/web-kit/lib/viewport-motion'
 /**
  * Hero CTA pair with GSAP magnetic pointer pull, cursor spotlight, periodic
  * diagonal specular gleam on the primary pill, and a spinning violet perimeter
@@ -8,8 +10,6 @@
 import Link from 'next/link'
 import { type PointerEvent, useRef } from 'react'
 import { useMessages } from '../../../i18n/client'
-import { type GsapScopeApi, useGsapScope } from '../../../lib/gsap'
-import { observeMotion } from '../../../lib/viewport-motion'
 import { RING_MASK } from '../../pricing/ring-mask'
 
 interface MagnetApi {

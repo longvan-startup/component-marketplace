@@ -1,5 +1,7 @@
 'use client'
 
+import { useGsapScope } from '@marketplace/web-kit/lib/gsap'
+import { observeMotion } from '@marketplace/web-kit/lib/viewport-motion'
 /**
  * Animated visual stage inside Home FeaturedCard. Reuses the same bespoke
  * true-material posters as /components and pauses looping GSAP animations
@@ -8,8 +10,6 @@
 import { useRef } from 'react'
 import type { CatalogItem } from '../../../features/catalog/catalog-source'
 import type { DemoManifest } from '../../../features/demo/demo-manifest'
-import { useGsapScope } from '../../../lib/gsap'
-import { observeMotion } from '../../../lib/viewport-motion'
 import {
   GlassBubbleCardPoster,
   ImageAccordionCardPoster,

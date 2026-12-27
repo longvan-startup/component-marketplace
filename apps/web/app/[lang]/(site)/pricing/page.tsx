@@ -1,3 +1,4 @@
+import { resolveApiMode } from '@marketplace/web-kit/session/auth-source'
 import type { Metadata } from 'next'
 import { MembershipProvider } from '@/components/membership/membership-provider'
 import { FreeAction, ProAction } from '@/components/pricing/plan-actions'
@@ -5,7 +6,6 @@ import { PricingCards } from '@/components/pricing/sections/pricing-cards'
 import { PricingComparison } from '@/components/pricing/sections/pricing-comparison'
 import { PricingFaq } from '@/components/pricing/sections/pricing-faq'
 import { PricingHero } from '@/components/pricing/sections/pricing-hero'
-import { resolveApiMode } from '@/features/auth/auth-source'
 import { getMessages } from '@/i18n/server'
 
 export async function generateMetadata(): Promise<Metadata> {

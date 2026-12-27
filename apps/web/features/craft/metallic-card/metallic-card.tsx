@@ -1,5 +1,6 @@
 'use client'
 
+import { createFrameLoop, prefersReducedMotion } from '@marketplace/web-kit/lib/gsap'
 /**
  * Metallic Identity Card — Apple Card Titanium / Studio ID Badge-grade 3D tilt
  * card with damped spring inertia, directional specular sheen, 180-deg flip,
@@ -7,7 +8,6 @@
  */
 import { type PointerEvent, useEffect, useRef, useState } from 'react'
 import { useMessages } from '../../../i18n/client'
-import { createFrameLoop, prefersReducedMotion } from '../../../lib/gsap'
 import { useRuntimeTheme } from '../../demo/runtime-theme'
 import { MetallicCardBack } from './metallic-card-back'
 import {

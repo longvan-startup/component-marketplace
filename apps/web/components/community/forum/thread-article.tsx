@@ -1,5 +1,7 @@
 'use client'
 
+import { useLocale } from '@marketplace/web-kit/i18n/locale'
+import { type GsapScopeApi, useGsapScope } from '@marketplace/web-kit/lib/gsap'
 /**
  * Reddit-style thread detail article: community header (`c/<slug>` + author +
  * Join community CTA), full readable body, tags, and bottom Upvote/Replies/Share
@@ -8,8 +10,7 @@
 import Link from 'next/link'
 import { useRef, useState } from 'react'
 import type { ThreadDetail } from '../../../features/community/community-types'
-import { useLocale, useMessages } from '../../../i18n/client'
-import { type GsapScopeApi, useGsapScope } from '../../../lib/gsap'
+import { useMessages } from '../../../i18n/client'
 import { HeartIcon } from '../hub/community-icons'
 import { animateUpvotePop } from '../server/community-motion'
 import { formatShortDate } from './thread-row'

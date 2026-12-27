@@ -1,14 +1,15 @@
 'use client'
 
+import { useLocale } from '@marketplace/web-kit/i18n/locale'
+import { AuthStatusBanner } from '@marketplace/web-kit/session/auth-status-banner'
+import { Button, buttonClasses } from '@marketplace/web-kit/ui/button'
+import { Card } from '@marketplace/web-kit/ui/card'
 import Link from 'next/link'
 import { useState } from 'react'
 import { formatPlanDay } from '../../../features/membership/membership-format'
 import { proState } from '../../../features/membership/membership-source'
-import { useLocale, useMessages } from '../../../i18n/client'
-import { AuthStatusBanner } from '../../auth/auth-status-banner'
+import { useMessages } from '../../../i18n/client'
 import { useMembership } from '../../membership/membership-provider'
-import { Button, buttonClasses } from '../../ui/button'
-import { Card } from '../../ui/card'
 
 /**
  * The plan card of the account page: which plan the user is on, until when,

@@ -1,12 +1,12 @@
 'use client'
 
+import { ApiClientError } from '@marketplace/web-kit/lib/api-client'
 /**
  * Stateful paginated hook for the Forum feed across `live` REST API and `mock`
  * local store. Loads `FORUM_PAGE_SIZE` threads per batch so the feed never
  * mounts or fetches dozens of threads in a single burst.
  */
 import { useCallback, useEffect, useMemo, useRef, useState } from 'react'
-import { ApiClientError } from '../../lib/api-client'
 import type { ApiMode } from '../catalog/catalog-source'
 import { fetchForumThreads, toggleForumUpvoteLive } from './community-api'
 import {

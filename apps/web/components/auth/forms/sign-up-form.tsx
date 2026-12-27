@@ -1,12 +1,21 @@
 'use client'
 
+import {
+  type ApiMode,
+  AuthRequestError,
+  getAuthSource,
+} from '@marketplace/web-kit/session/auth-source'
+import { AuthStatusBanner } from '@marketplace/web-kit/session/auth-status-banner'
+import { Button } from '@marketplace/web-kit/ui/button'
+import { Checkbox } from '@marketplace/web-kit/ui/checkbox'
+import { Field } from '@marketplace/web-kit/ui/field'
+import { Input } from '@marketplace/web-kit/ui/input'
 /**
  * Sign-up form — client island for Figma "Đăng ký" (154:5839). The API
  * requires email verification, so a successful sign-up never signs the user
  * in: we show a "check your inbox" banner instead of redirecting.
  */
 import { useEffect, useId, useState } from 'react'
-import { type ApiMode, AuthRequestError, getAuthSource } from '../../../features/auth/auth-source'
 import {
   type FieldErrors,
   hasErrors,
@@ -16,11 +25,6 @@ import {
 } from '../../../features/auth/form-validation'
 import { verifyEmailCallbackUrl } from '../../../features/auth/safe-callback-url'
 import { useMessages } from '../../../i18n/client'
-import { Button } from '../../ui/button'
-import { Checkbox } from '../../ui/checkbox'
-import { Field } from '../../ui/field'
-import { Input } from '../../ui/input'
-import { AuthStatusBanner } from '../auth-status-banner'
 import { PasswordInput } from '../password-input'
 import { focusFirstInvalid } from './focus-first-invalid'
 

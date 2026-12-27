@@ -1,5 +1,6 @@
 'use client'
 
+import { createFrameLoop, prefersReducedMotion } from '@marketplace/web-kit/lib/gsap'
 /**
  * Tactile Vernier Ruler — Swiss brushed-aluminum precision scale with Gaussian
  * tick magnification, rolling odometer digits, inertial glide, and optional
@@ -7,7 +8,6 @@
  */
 import { type PointerEvent, useCallback, useEffect, useRef, useState } from 'react'
 import { useMessages } from '../../../i18n/client'
-import { createFrameLoop, prefersReducedMotion } from '../../../lib/gsap'
 import { useRuntimeTheme } from '../../demo/runtime-theme'
 import { drawVernierCanvas, playVernierClick } from './vernier-draw'
 import { VernierOdometer } from './vernier-odometer'

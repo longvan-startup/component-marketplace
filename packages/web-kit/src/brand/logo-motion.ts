@@ -7,7 +7,7 @@
  * letter's theme colour (see LogoLockup), so a theme switch never leaves a letter
  * in the old theme's colour.
  */
-import type { GsapScopeApi } from '../../lib/gsap'
+import type { GsapScopeApi } from '../lib/gsap'
 
 type Gsap = GsapScopeApi['gsap']
 type Timeline = ReturnType<Gsap['timeline']>

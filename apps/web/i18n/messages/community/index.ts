@@ -1,5 +1,5 @@
 /** Bilingual UI copy for the Community Forum (/community) and thread composer. */
-import type { Locale } from '../../config'
+import type { Locale } from '@marketplace/web-kit/i18n/config'
 import { communityHub } from './hub'
 
 const vi = {

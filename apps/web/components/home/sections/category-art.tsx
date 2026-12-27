@@ -5,9 +5,9 @@
  * GSAP motion per category and rests still under prefers-reduced-motion.
  */
 import type { CatalogCategory } from '@marketplace/shared'
+import { type GsapScopeApi, useGsapScope } from '@marketplace/web-kit/lib/gsap'
+import { observeMotion } from '@marketplace/web-kit/lib/viewport-motion'
 import { useRef } from 'react'
-import { type GsapScopeApi, useGsapScope } from '../../../lib/gsap'
-import { observeMotion } from '../../../lib/viewport-motion'
 
 const FRAMES = [
   { id: 'f1', place: 'translate-y-6 -rotate-24', fill: 'bg-primary/20' },

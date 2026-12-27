@@ -1,6 +1,6 @@
 'use client'
 
-import { LoadingStatus, Skeleton } from '@/components/ui/skeleton'
+import { LoadingStatus, Skeleton } from '@marketplace/web-kit/ui/skeleton'
 import { useMessages } from '@/i18n/client'
 
 /* Shown while any page under (site) streams. Generic on purpose: a page that

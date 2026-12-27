@@ -6,7 +6,7 @@ import {
   catalogCategorySchema,
   detailResponseSchema,
 } from '@marketplace/shared'
-import { ApiClientError, apiFetchJson } from '../../lib/api-client'
+import { ApiClientError, apiFetchJson } from '@marketplace/web-kit/lib/api-client'
 import { MOCK_COMPONENTS } from '../../mocks/components'
 import { searchCatalogItems } from './catalog-search'
 

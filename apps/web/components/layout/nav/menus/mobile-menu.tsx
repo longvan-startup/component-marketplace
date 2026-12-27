@@ -1,5 +1,7 @@
 'use client'
 
+import { IconButton } from '@marketplace/web-kit/ui/icon-button'
+import { IconClose, IconMenu } from '@marketplace/web-kit/ui/icons'
 /**
  * Mobile menu — client island (open/close state). Figma has no mobile frame,
  * so this is derived from the desktop NavBar: the same links and account
@@ -9,8 +11,6 @@
 import { usePathname } from 'next/navigation'
 import { useEffect, useId, useState } from 'react'
 import { useMessages } from '../../../../i18n/client'
-import { IconButton } from '../../../ui/icon-button'
-import { IconClose, IconMenu } from '../../../ui/icons'
 import { MobileMenuPanel } from './mobile-menu-panel'
 
 export function MobileMenu() {

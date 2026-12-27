@@ -1,9 +1,9 @@
 'use client'
 
+import { prefersReducedMotion, tweenTo } from '@marketplace/web-kit/lib/gsap'
 /** Precision CLI bar with sliding tab underline, cipher morph, copy, and hold-to-reveal token. */
 import { useEffect, useRef, useState } from 'react'
 import { useMessages } from '../../../i18n/client'
-import { prefersReducedMotion, tweenTo } from '../../../lib/gsap'
 import { useRuntimeTheme } from '../../demo/runtime-theme'
 import {
   type PackageManager,

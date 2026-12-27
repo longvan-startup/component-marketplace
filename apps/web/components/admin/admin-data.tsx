@@ -1,6 +1,8 @@
 'use client'
 
 import type { AdminStatsResponse } from '@marketplace/shared'
+import type { ApiMode } from '@marketplace/web-kit/session/auth-source'
+import { useNavSession } from '@marketplace/web-kit/session/nav-session'
 import { createContext, useCallback, useContext, useEffect, useMemo, useState } from 'react'
 import { resolveSessionAdminGate } from '../../features/admin/admin-access'
 import {
@@ -10,8 +12,6 @@ import {
   type AdminSource,
   getAdminSource,
 } from '../../features/admin/admin-source'
-import type { ApiMode } from '../../features/auth/auth-source'
-import { useNavSession } from '../layout/nav/nav-session'
 
 export type AdminStatus = 'loading' | 'ready' | AdminBlock
 /** `null` creates a component; a slug edits that one. */

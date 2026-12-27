@@ -4,7 +4,7 @@
  * item installs from its URL. A Pro item needs a bearer token, so it goes
  * through a named registry in `components.json`.
  */
-import { resolveApiBaseUrl } from '../../lib/api-client'
+import { resolveApiBaseUrl } from '@marketplace/web-kit/lib/api-client'
 
 /** Name of the registry in the user's `components.json`. */
 export const REGISTRY_NAMESPACE = '@luva'

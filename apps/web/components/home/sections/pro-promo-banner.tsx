@@ -1,5 +1,8 @@
 'use client'
 
+import { useGsapScope } from '@marketplace/web-kit/lib/gsap'
+import { observeMotion } from '@marketplace/web-kit/lib/viewport-motion'
+import { buttonClasses } from '@marketplace/web-kit/ui/button'
 /**
  * Interactive Luva Pro advertisement band for the Home page. Shares the Pricing
  * VIP frame motion language (pulsing violet halo, spinning conic border beam,
@@ -9,11 +12,8 @@
 import Link from 'next/link'
 import { type PointerEvent, useRef } from 'react'
 import { useMessages } from '../../../i18n/client'
-import { useGsapScope } from '../../../lib/gsap'
-import { observeMotion } from '../../../lib/viewport-motion'
 import { RING_MASK } from '../../pricing/ring-mask'
 import { playVip, type VipPointer } from '../../pricing/vip-motion'
-import { buttonClasses } from '../../ui/button'
 import { ProVaultVisual } from './pro-vault-visual'
 
 const BANNER_SPARKS = [

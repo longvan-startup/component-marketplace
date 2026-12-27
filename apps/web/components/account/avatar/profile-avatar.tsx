@@ -1,10 +1,10 @@
 'use client'
 
 import type { AuthUser } from '@marketplace/shared'
+import { type GsapScopeApi, useGsapScope } from '@marketplace/web-kit/lib/gsap'
+import type { ApiMode } from '@marketplace/web-kit/session/auth-source'
 import { useCallback, useEffect, useRef, useState } from 'react'
-import type { ApiMode } from '../../../features/auth/auth-source'
 import { useMessages } from '../../../i18n/client'
-import { type GsapScopeApi, useGsapScope } from '../../../lib/gsap'
 import { profileInitials, safeAvatarUrl } from '../profile/profile-initials'
 import { type AvatarChange, AvatarDialog } from './avatar-dialog'
 import { IconCamera } from './avatar-icons'

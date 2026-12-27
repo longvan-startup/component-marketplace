@@ -1,5 +1,7 @@
 'use client'
 
+import { useLocale } from '@marketplace/web-kit/i18n/locale'
+import { type GsapScopeApi, useGsapScope } from '@marketplace/web-kit/lib/gsap'
 /**
  * Tactile Reddit-style editorial feed card with cursor-tracking spotlight,
  * GSAP spring-pop Upvote & Join feedback, component medallion, and pinned glow.
@@ -7,8 +9,7 @@
 import Link from 'next/link'
 import { useRef, useState } from 'react'
 import type { ForumIdeaStatus, ThreadSummary } from '../../../features/community/community-types'
-import { useLocale, useMessages } from '../../../i18n/client'
-import { type GsapScopeApi, useGsapScope } from '../../../lib/gsap'
+import { useMessages } from '../../../i18n/client'
 import { ForumIcon, HeartIcon } from '../hub/community-icons'
 import {
   animateSpringPop,

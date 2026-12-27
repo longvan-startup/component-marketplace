@@ -11,8 +11,13 @@ import {
   updateUserRequestSchema,
   updateUserResponseSchema,
 } from '@marketplace/shared'
-import { ApiClientError, apiMutateJson } from '../../lib/api-client'
-import { type ApiMode, AuthRequestError, type HttpDeps, resolveAuthBaseUrl } from './auth-source'
+import { ApiClientError, apiMutateJson } from '@marketplace/web-kit/lib/api-client'
+import {
+  type ApiMode,
+  AuthRequestError,
+  type HttpDeps,
+  resolveAuthBaseUrl,
+} from '@marketplace/web-kit/session/auth-source'
 
 /* a slow phone connection needs longer than a JSON call */
 const UPLOAD_TIMEOUT_MS = 30_000

@@ -1,8 +1,8 @@
 'use client'
 
+import { IconChevronLeft } from '@marketplace/web-kit/ui/icons'
 import Link from 'next/link'
 import { useMessages } from '../../../i18n/client'
-import { IconChevronLeft } from '../../ui/icons'
 import { IconShield } from '../account-icons'
 import { ProfileMarks } from '../profile/profile-marks'
 

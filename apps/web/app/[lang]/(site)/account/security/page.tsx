@@ -1,8 +1,8 @@
+import { resolveApiMode } from '@marketplace/web-kit/session/auth-source'
 import type { Metadata } from 'next'
 import { SecurityLayout } from '@/components/account/security/security-layout'
 import { TokenSettings } from '@/components/account/tokens/token-settings'
 import { SecuritySettings } from '@/components/auth/forms/security-settings'
-import { resolveApiMode } from '@/features/auth/auth-source'
 import { getMessages } from '@/i18n/server'
 
 export async function generateMetadata(): Promise<Metadata> {

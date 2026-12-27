@@ -1,14 +1,14 @@
 'use client'
 
 import type { AuthUser } from '@marketplace/shared'
+import type { ApiMode } from '@marketplace/web-kit/session/auth-source'
+import { buttonClasses } from '@marketplace/web-kit/ui/button'
+import { Card } from '@marketplace/web-kit/ui/card'
+import { Field } from '@marketplace/web-kit/ui/field'
+import { Input } from '@marketplace/web-kit/ui/input'
 import Link from 'next/link'
 import { useId } from 'react'
-import type { ApiMode } from '../../../features/auth/auth-source'
 import { useMessages } from '../../../i18n/client'
-import { buttonClasses } from '../../ui/button'
-import { Card } from '../../ui/card'
-import { Field } from '../../ui/field'
-import { Input } from '../../ui/input'
 import { ProfileNameField } from './profile-name-field'
 
 /* Figma "Cài đặt tài khoản" (264:5394). The name can be changed here; the

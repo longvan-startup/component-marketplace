@@ -1,0 +1,150 @@
+/* Design tokens, light and dark, plus the page base every web app shares. Every
+   token declared in the @theme block is emitted as a real CSS variable AND a
+   utility (bg-background, text-foreground, border-border, …). The @theme values
+   are the light theme; the dark theme overrides the same names further down.
+   Style with tokens only, so components follow the theme without extra rules.
+   Import after "tailwindcss". */
+
+@theme {
+  /* Typography — Inter (Figma "Luva UI") is loaded with next/font in
+     each app's root layout and exposed as --font-inter; the system stack is the fallback. */
+  --font-sans:
+    var(--font-inter), ui-sans-serif, system-ui, -apple-system, "Segoe UI", Roboto,
+    "Helvetica Neue", Arial, "Noto Sans", sans-serif;
+  --font-mono:
+    ui-monospace, "JetBrains Mono", "SF Mono", Menlo, Consolas, "Liberation Mono", monospace;
+
+  /* Radius scale — card/panel corners stay consistent. */
+  --radius-card: 1rem;
+  --radius-badge: 9999px;
+
+  /* Surfaces. */
+  --color-background: #fafafa;
+  --color-foreground: #18181b;
+  --color-card: #ffffff;
+  --color-card-foreground: #18181b;
+  --color-muted: #f4f4f5;
+  --color-muted-foreground: #52525b;
+  --color-border: #e4e4e7;
+
+  /* Brand + states — names and values mirror the Figma variable collection
+     "Color/Light" (file U18wmk6ME8k4kWAYRZvkAX). */
+  --color-primary: #7c3aed;
+  --color-primary-foreground: #ffffff;
+  --color-accent: #047857;
+  --color-accent-foreground: #ffffff;
+  --color-accent-2: #7c3aed;
+  --color-accent-2-foreground: #ffffff;
+  --color-ring: #7c3aed;
+  --color-danger: #b91c1c;
+  --color-danger-foreground: #ffffff;
+
+  /* Interaction shades — raw fills on the Figma Button variants (Hover /
+     Pressed) and the logo mark; Figma has no variables for them yet. */
+  --color-primary-hover: #6629db;
+  --color-primary-pressed: #4d1ca6;
+  --color-primary-light: #a78bfa;
+  --color-primary-dark: #5b21b6;
+  /* Violet scale, named by lightness so code can pick a shade without a
+     brand word. The primary and primary-light tokens above use these values. */
+  --color-violet-300: #c4b5fd;
+  --color-violet-400: #a78bfa;
+  --color-violet-500: #8b5cf6;
+  --color-violet-600: #7c3aed;
+  --color-violet-800: #5b21b6;
+  --color-muted-hover: #ebebed;
+  --color-muted-pressed: #dedee3;
+  --color-danger-hover: #991414;
+  --color-danger-pressed: #780f0f;
+  /* Surfaces that stay dark in both themes (auth showcase, dialog backdrop). */
+  --color-stage: #18181b;
+}
+
+/* Dark theme: neutral near-black surfaces, lighter violet so text and buttons
+   keep their contrast. Selected by theme/theme.ts through <html data-theme>. */
+:root[data-theme="dark"] {
+  color-scheme: dark;
+  --color-background: #0b0b0d;
+  --color-foreground: #f4f4f5;
+  --color-card: #131316;
+  --color-card-foreground: #f4f4f5;
+  --color-muted: #1c1c21;
+  --color-muted-foreground: #a1a1aa;
+  --color-border: #2a2a31;
+  --color-primary: #a78bfa;
+  --color-primary-foreground: #14082e;
+  --color-accent: #34d399;
+  --color-accent-foreground: #052e1c;
+  --color-accent-2: #a78bfa;
+  --color-accent-2-foreground: #14082e;
+  --color-ring: #a78bfa;
+  --color-danger: #f87171;
+  --color-danger-foreground: #2b0a0a;
+  --color-primary-hover: #bba4fc;
+  --color-primary-pressed: #9370f5;
+  --color-primary-light: #c4b5fd;
+  --color-primary-dark: #7c3aed;
+  --color-muted-hover: #25252b;
+  --color-muted-pressed: #303038;
+  --color-danger-hover: #fa9393;
+  --color-danger-pressed: #ef5350;
+}
+
+/* Theme switch (theme/theme-transition.ts): the old page stays
+   underneath while the new one is clipped to the growing tiles. The hold
+   animation keeps the transition open until the script ends it. */
+html[data-theme-switch]::view-transition {
+  pointer-events: none;
+}
+
+html[data-theme-switch]::view-transition-old(root),
+html[data-theme-switch]::view-transition-new(root) {
+  animation: none;
+  mix-blend-mode: normal;
+}
+
+html[data-theme-switch]::view-transition-old(root) {
+  animation: theme-hold 20s linear both;
+}
+
+html[data-theme-switch]::view-transition-new(root) {
+  clip-path: var(--theme-clip, none);
+}
+
+@keyframes theme-hold {
+  from {
+    opacity: 1;
+  }
+  to {
+    opacity: 1;
+  }
+}
+
+body {
+  background-color: var(--color-background);
+  color: var(--color-foreground);
+  font-family: var(--font-sans);
+  -webkit-font-smoothing: antialiased;
+}
+
+::selection {
+  background-color: color-mix(in srgb, var(--color-violet-600) 18%, transparent);
+}
+
+/* Page-level guard against stray horizontal overflow on small screens — the
+   catalog grid itself stays fluid. */
+html,
+body {
+  overflow-x: clip;
+}
+
+/* Native <dialog> scroll containment: prevents scroll chaining over modal
+   dialogs and their ::backdrop without locking <html>/<body> overflow. */
+dialog:modal {
+  overscroll-behavior: contain;
+}
+
+dialog::backdrop {
+  overflow: hidden;
+  overscroll-behavior: contain;
+}

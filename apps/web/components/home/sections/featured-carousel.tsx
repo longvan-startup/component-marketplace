@@ -1,6 +1,12 @@
 'use client'
 
 import {
+  createFrameLoop,
+  type GsapScopeApi,
+  prefersReducedMotion,
+  useGsapScope,
+} from '@marketplace/web-kit/lib/gsap'
+import {
   Children,
   isValidElement,
   type ReactNode,
@@ -10,12 +16,6 @@ import {
   useState,
 } from 'react'
 import { useMessages } from '../../../i18n/client'
-import {
-  createFrameLoop,
-  type GsapScopeApi,
-  prefersReducedMotion,
-  useGsapScope,
-} from '../../../lib/gsap'
 import { CarouselArrows } from './carousel-arrows'
 
 type Gsap = GsapScopeApi['gsap']

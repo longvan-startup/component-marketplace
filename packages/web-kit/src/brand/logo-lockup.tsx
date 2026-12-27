@@ -6,7 +6,7 @@
  * and repeats on a fixed cycle. Reduced motion leaves the lockup still.
  */
 import { useRef } from 'react'
-import { useGsapScope } from '../../lib/gsap'
+import { useGsapScope } from '../lib/gsap'
 import { playLogo } from './logo-motion'
 
 const BLOCKS = [

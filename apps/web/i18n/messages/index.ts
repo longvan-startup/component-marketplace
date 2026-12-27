@@ -3,7 +3,7 @@
  * and an English object typed from them, so a missing or extra key fails the
  * typecheck. Add new text here, never in a component.
  */
-import type { Locale } from '../config'
+import type { Locale } from '@marketplace/web-kit/i18n/config'
 import { account } from './account'
 import { admin } from './admin'
 import { auth } from './auth'

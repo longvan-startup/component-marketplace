@@ -1,5 +1,20 @@
 'use client'
 
+import {
+  LOCALE_COOKIE,
+  LOCALE_COOKIE_AGE,
+  LOCALES,
+  type Locale,
+} from '@marketplace/web-kit/i18n/config'
+import { useKitMessages, useLocale } from '@marketplace/web-kit/i18n/locale'
+import { switchLanguage } from '@marketplace/web-kit/i18n/switch'
+import {
+  currentTheme,
+  restoreTheme,
+  subscribeTheme,
+  type Theme,
+} from '@marketplace/web-kit/theme/theme'
+import { switchTheme } from '@marketplace/web-kit/theme/theme-transition'
 /**
  * Compact inline Theme and Language preference rows shared by the desktop
  * split-CTA dropdown, UserMenu, and MobileMenuPanel. Ambient sound lives
@@ -7,11 +22,7 @@
  */
 import { useRouter } from 'next/navigation'
 import { type MouseEvent, useLayoutEffect, useSyncExternalStore } from 'react'
-import { useLocale, useMessages } from '../../../../i18n/client'
-import { LOCALE_COOKIE, LOCALE_COOKIE_AGE, LOCALES, type Locale } from '../../../../i18n/config'
-import { switchLanguage } from '../../../../i18n/switch'
-import { currentTheme, restoreTheme, subscribeTheme, type Theme } from '../../../../lib/theme'
-import { switchTheme } from '../../theme/theme-transition'
+import { useMessages } from '../../../../i18n/client'
 
 const serverTheme = (): Theme => 'light'
 const SEGMENT_BTN =
@@ -21,6 +32,7 @@ export function NavPreferences({ onAction }: { onAction?: () => void }) {
   const router = useRouter()
   const locale = useLocale()
   const m = useMessages().layout
+  const kit = useKitMessages()
   const theme = useSyncExternalStore(subscribeTheme, currentTheme, serverTheme)
 
   useLayoutEffect(() => {
@@ -48,7 +60,7 @@ export function NavPreferences({ onAction }: { onAction?: () => void }) {
         <div className="inline-flex items-center gap-0.5 rounded-badge border border-border/80 bg-muted/70 p-0.5">
           <button
             type="button"
-            aria-label={m.toLight}
+            aria-label={kit.toLight}
             aria-pressed={theme === 'light'}
             onClick={(e) => pickTheme('light', e)}
             className={`${SEGMENT_BTN} ${
@@ -69,7 +81,7 @@ export function NavPreferences({ onAction }: { onAction?: () => void }) {
           </button>
           <button
             type="button"
-            aria-label={m.toDark}
+            aria-label={kit.toDark}
             aria-pressed={theme === 'dark'}
             onClick={(e) => pickTheme('dark', e)}
             className={`${SEGMENT_BTN} ${
@@ -92,7 +104,7 @@ export function NavPreferences({ onAction }: { onAction?: () => void }) {
       </div>
 
       <div data-dd-item="" className="flex items-center justify-between gap-3">
-        <span className="text-sm text-muted-foreground">{m.language}</span>
+        <span className="text-sm text-muted-foreground">{kit.language}</span>
         <div className="inline-flex items-center gap-0.5 rounded-badge border border-border/80 bg-muted/70 p-0.5">
           {LOCALES.map((code) => (
             <button

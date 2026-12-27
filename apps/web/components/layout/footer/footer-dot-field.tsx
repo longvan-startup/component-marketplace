@@ -1,5 +1,7 @@
 'use client'
 
+import { readTokenRgb } from '@marketplace/web-kit/lib/color'
+import { createFrameLoop } from '@marketplace/web-kit/lib/gsap'
 /**
  * Footer "Dot Mountain". The Figma artwork is 642 purple circles (SVG). This
  * component reads those circles and paints them on a canvas. At rest each one
@@ -14,8 +16,6 @@
  * nothing is warm.
  */
 import { useEffect, useRef } from 'react'
-import { readTokenRgb } from '../../../lib/color'
-import { createFrameLoop } from '../../../lib/gsap'
 
 const VIEW_W = 1440
 const VIEW_H = 350

@@ -1,7 +1,7 @@
 'use client'
 
+import { createFrameLoop, prefersReducedMotion } from '@marketplace/web-kit/lib/gsap'
 import { type ReactNode, useEffect, useRef } from 'react'
-import { createFrameLoop, prefersReducedMotion } from '../../../lib/gsap'
 import { PRESS_RADIUS, SPRING_C, SPRING_K } from '../../effects/use-dot-press'
 
 /* How far a letter is pulled toward the pointer and pushed down at the centre.

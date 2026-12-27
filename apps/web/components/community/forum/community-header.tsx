@@ -1,5 +1,6 @@
 'use client'
 
+import { buttonClasses } from '@marketplace/web-kit/ui/button'
 /**
  * Shared editorial header for /community and /chat. Uses the signature Luva UI
  * mono-violet eyebrow kicker, a clean Forum / Live Chat segmented switcher,
@@ -9,7 +10,6 @@ import Link from 'next/link'
 import type { ApiMode } from '../../../features/catalog/catalog-source'
 import type { ChatSocketStatus } from '../../../features/community/chat-socket'
 import { useMessages } from '../../../i18n/client'
-import { buttonClasses } from '../../ui/button'
 
 export function CommunityHeader({
   mode,

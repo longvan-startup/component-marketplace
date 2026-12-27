@@ -1,8 +1,8 @@
 'use client'
 
+import { type GsapScopeApi, useGsapScope } from '@marketplace/web-kit/lib/gsap'
 import { usePathname } from 'next/navigation'
 import { type ReactNode, useLayoutEffect, useRef } from 'react'
-import { type GsapScopeApi, useGsapScope } from '../../lib/gsap'
 
 const RISE_PX = 10
 const FADE_S = 0.45

@@ -1,7 +1,7 @@
 import { expect, test } from 'bun:test'
+import { LocaleProvider } from '@marketplace/web-kit/i18n/locale'
 import { type ComponentProps, createElement, type ReactNode } from 'react'
 import { renderToStaticMarkup } from 'react-dom/server'
-import { LocaleProvider } from '../../../i18n/client'
 import { MOCK_COMPONENTS } from '../../../mocks/components'
 import { RestrictedNotice } from '../demo/demo-source-files'
 import { InstallCommand, InstallCommandView } from './install-command'

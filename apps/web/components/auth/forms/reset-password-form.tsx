@@ -1,5 +1,13 @@
 'use client'
 
+import {
+  type ApiMode,
+  getAuthSource,
+  ResetPasswordError,
+} from '@marketplace/web-kit/session/auth-source'
+import { AuthStatusBanner } from '@marketplace/web-kit/session/auth-status-banner'
+import { Button } from '@marketplace/web-kit/ui/button'
+import { Field } from '@marketplace/web-kit/ui/field'
 /**
  * Reset-password form — client island. The page (Server Component) already
  * read `token`/`error` from its own query string (Better Auth's GET
@@ -7,12 +15,8 @@
  * apps/api/AUTH.md); this component only drives the POST submit + states.
  */
 import { useId, useState } from 'react'
-import { type ApiMode, getAuthSource, ResetPasswordError } from '../../../features/auth/auth-source'
 import { MIN_PASSWORD_LENGTH, validateNewPassword } from '../../../features/auth/form-validation'
 import { useMessages } from '../../../i18n/client'
-import { Button } from '../../ui/button'
-import { Field } from '../../ui/field'
-import { AuthStatusBanner } from '../auth-status-banner'
 import { PasswordInput } from '../password-input'
 
 type FormState = { kind: 'idle' | 'submitting' | 'done' | 'error'; message?: string }

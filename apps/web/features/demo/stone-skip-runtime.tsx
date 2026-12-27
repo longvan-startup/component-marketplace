@@ -1,9 +1,13 @@
 'use client'
 
+import {
+  type GsapScopeApi,
+  prefersReducedMotion,
+  useGsapScope,
+} from '@marketplace/web-kit/lib/gsap'
 import { useCallback, useEffect, useRef, useState } from 'react'
 import { type StoneFlightAnimator, StoneSkip } from '../../components/catalog/stone-skip/stone-skip'
 import { useMessages } from '../../i18n/client'
-import { type GsapScopeApi, prefersReducedMotion, useGsapScope } from '../../lib/gsap'
 import { DEMO_CHANNEL, DEMO_PROTOCOL_VERSION, parseDemoMessage } from './demo-bridge'
 import { useDemoAutoplay } from './use-demo-autoplay'
 

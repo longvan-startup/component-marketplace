@@ -1,10 +1,10 @@
 'use client'
 
+import { type GsapScopeApi, useGsapScope } from '@marketplace/web-kit/lib/gsap'
+import { observeMotion } from '@marketplace/web-kit/lib/viewport-motion'
+import { Button } from '@marketplace/web-kit/ui/button'
 import { type PointerEvent, useEffect, useRef } from 'react'
 import { useMessages } from '../../../i18n/client'
-import { type GsapScopeApi, useGsapScope } from '../../../lib/gsap'
-import { observeMotion } from '../../../lib/viewport-motion'
-import { Button } from '../../ui/button'
 import { IconUpload } from './avatar-icons'
 
 const DOTS = Array.from({ length: 14 }, (_, index) => (index * 360) / 14)

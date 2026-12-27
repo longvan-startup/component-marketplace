@@ -1,8 +1,8 @@
 'use client'
 
+import { readTokenRgb } from '@marketplace/web-kit/lib/color'
+import { createFrameLoop } from '@marketplace/web-kit/lib/gsap'
 import { type RefObject, useEffect } from 'react'
-import { readTokenRgb } from '../../lib/color'
-import { createFrameLoop } from '../../lib/gsap'
 
 /* Figma frame the dots come from (node 185:4442). */
 const DOT_FRAME = { width: 1440, height: 480 }

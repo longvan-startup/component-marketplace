@@ -1,13 +1,13 @@
 'use client'
 
+import { type GsapScopeApi, useGsapScope } from '@marketplace/web-kit/lib/gsap'
+import { observeMotion } from '@marketplace/web-kit/lib/viewport-motion'
 /**
  * GSAP motion controller for WhyGrid: scroll-triggered blur-rise entrance,
  * mouse-following violet card light, and looping micro-choreography inside
  * each card's WhyStage. Disabled automatically under prefers-reduced-motion.
  */
 import { type RefObject, useEffect, useRef } from 'react'
-import { type GsapScopeApi, useGsapScope } from '../../../lib/gsap'
-import { observeMotion } from '../../../lib/viewport-motion'
 
 type Gsap = GsapScopeApi['gsap']
 

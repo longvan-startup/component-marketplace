@@ -1,5 +1,10 @@
 'use client'
 
+import {
+  type GsapScopeApi,
+  prefersReducedMotion,
+  useGsapScope,
+} from '@marketplace/web-kit/lib/gsap'
 /**
  * The bench: opens a component's live demo large, with its knobs beside it.
  * Mounted only while open, so its iframe exists only when someone asks for it.
@@ -16,7 +21,6 @@ import {
   type DemoValues,
   defaultValues,
 } from '../../../features/demo/demo-manifest'
-import { type GsapScopeApi, prefersReducedMotion, useGsapScope } from '../../../lib/gsap'
 import type { BenchView } from '../popup/bench-tabs'
 import { useBenchFrame } from '../popup/use-bench-frame'
 import { DemoBenchContent } from './demo-bench-content'

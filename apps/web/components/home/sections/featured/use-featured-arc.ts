@@ -1,12 +1,12 @@
 'use client'
 
+import { createFrameLoop, prefersReducedMotion } from '@marketplace/web-kit/lib/gsap'
 /**
  * Spring-physics ring hook driving the 3D Spatial Kinetic Arc Stage. Updates
  * GPU transforms directly via GSAP createFrameLoop (0% idle CPU when settled),
  * supports mouse/touch drag-and-flick, horizontal trackpad scrub, and auto-orbit.
  */
 import { type PointerEvent, useCallback, useEffect, useRef, useState } from 'react'
-import { createFrameLoop, prefersReducedMotion } from '../../../../lib/gsap'
 import {
   applyArcPose,
   computeArcPose,

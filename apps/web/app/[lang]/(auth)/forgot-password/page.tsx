@@ -1,8 +1,8 @@
+import { resolveApiMode } from '@marketplace/web-kit/session/auth-source'
 import type { Metadata } from 'next'
 import Link from 'next/link'
 import { AuthHeading } from '@/components/auth/auth-shell'
 import { ForgotPasswordForm } from '@/components/auth/forms/forgot-password-form'
-import { resolveApiMode } from '@/features/auth/auth-source'
 import { getMessages } from '@/i18n/server'
 
 export async function generateMetadata(): Promise<Metadata> {

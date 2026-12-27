@@ -1,5 +1,6 @@
 'use client'
 
+import { type GsapScopeApi, useGsapScope } from '@marketplace/web-kit/lib/gsap'
 /**
  * Discord-style live text channel stream inside the Community Hub: welcome
  * header, author-grouped messages, auth notice, and docked bottom composer.
@@ -8,7 +9,6 @@ import { type FormEvent, useEffect, useRef, useState } from 'react'
 import type { ApiMode } from '../../../features/catalog/catalog-source'
 import type { ChatChannel, ChatMessage } from '../../../features/community/community-types'
 import { useMessages } from '../../../i18n/client'
-import { type GsapScopeApi, useGsapScope } from '../../../lib/gsap'
 import { ChatMessageRow } from '../chat/chat-message-row'
 import { CommunityAuthBanner } from '../forum/community-auth-banner'
 import { ForumIcon, HashIcon, SendIcon } from './community-icons'

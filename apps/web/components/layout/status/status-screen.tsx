@@ -7,10 +7,11 @@
  * error shell and builds the layout in the browser, so the head script that sets
  * the theme never runs; the switch puts the stored theme back when it mounts.
  */
+
+import { Logo } from '@marketplace/web-kit/brand/logo'
+import { ThemeToggle } from '@marketplace/web-kit/theme/theme-toggle'
 import type { ReactNode } from 'react'
 import { HeroDotField } from '../../effects/hero-dot-field'
-import { Logo } from '../logo'
-import { ThemeToggle } from '../theme/theme-toggle'
 
 export function StatusScreen({ children, wide = false }: { children: ReactNode; wide?: boolean }) {
   return (

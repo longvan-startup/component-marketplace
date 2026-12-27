@@ -1,15 +1,15 @@
 'use client'
 
+import type { ApiMode } from '@marketplace/web-kit/session/auth-source'
+import { Button } from '@marketplace/web-kit/ui/button'
+import { IconButton } from '@marketplace/web-kit/ui/icon-button'
+import { IconClose } from '@marketplace/web-kit/ui/icons'
 import { useCallback, useEffect, useId, useMemo, useRef, useState } from 'react'
-import type { ApiMode } from '../../../features/auth/auth-source'
 import {
   AvatarUploadUnavailableError,
   getProfileSource,
 } from '../../../features/auth/profile-source'
 import { useMessages } from '../../../i18n/client'
-import { Button } from '../../ui/button'
-import { IconButton } from '../../ui/icon-button'
-import { IconClose } from '../../ui/icons'
 import { AvatarDropzone } from './avatar-dropzone'
 import { IconTrash } from './avatar-icons'
 import {

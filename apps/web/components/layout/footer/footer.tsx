@@ -7,12 +7,13 @@
  * with the default cursor, so they never look like dead anchors. The mail icon
  * has no address yet. There is no newsletter: sign-up already covers it.
  */
+
+import { BRAND_NAME, Logo } from '@marketplace/web-kit/brand/logo'
+import { IconSocialGitHub, IconSocialMail } from '@marketplace/web-kit/ui/icons'
+import { NAV_LINK_BASE, NavLink } from '@marketplace/web-kit/ui/nav-link'
 import Link from 'next/link'
 import type { Messages } from '../../../i18n/messages'
 import { getMessages } from '../../../i18n/server'
-import { IconSocialGitHub, IconSocialMail } from '../../ui/icons'
-import { NAV_LINK_BASE, NavLink } from '../../ui/nav-link'
-import { BRAND_NAME, Logo } from '../logo'
 import { NAV_LINKS } from '../nav/nav-items'
 import { FooterDotField } from './footer-dot-field'
 import { TeamChip } from './team-chip'

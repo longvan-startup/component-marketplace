@@ -44,7 +44,7 @@ const CODE_EXTS = new Set(['.ts', '.tsx', '.js', '.jsx', '.mjs', '.cjs'])
 const DOMAINS = {
   'apps/web': {
     label: 'Frontend (apps/web)',
-    allowedInternal: ['@marketplace/shared', '@marketplace/registry'],
+    allowedInternal: ['@marketplace/shared', '@marketplace/registry', '@marketplace/web-kit'],
     packageHint:
       'Frontend talks to the Backend only via its public HTTP API — never import the DB directly.',
   },
@@ -77,6 +77,12 @@ const DOMAINS = {
     packageHint:
       'Registry components must stay standalone (zero internal @marketplace/* deps) so consumers can install them cleanly.',
   },
+  'packages/web-kit': {
+    label: 'Web kit (packages/web-kit)',
+    allowedInternal: ['@marketplace/shared'],
+    packageHint:
+      'The web kit is shared by every web app: it must not import an app, and talks to the Backend only via its public HTTP API.',
+  },
   'packages/cli': {
     label: 'CLI (packages/cli)',
     allowedInternal: [],
@@ -98,6 +104,7 @@ const INTERNAL_PKGS = {
   'packages/shared': '@marketplace/shared',
   'packages/db': '@marketplace/db',
   'packages/registry': '@marketplace/registry',
+  'packages/web-kit': '@marketplace/web-kit',
   'packages/cli': 'luva-ui',
 }
 

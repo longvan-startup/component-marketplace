@@ -1,5 +1,7 @@
 'use client'
 
+import { type GsapScopeApi, useGsapScope } from '@marketplace/web-kit/lib/gsap'
+import { buttonClasses } from '@marketplace/web-kit/ui/button'
 /**
  * Signature Luva UI `# instructions` view inside a Component Group: opens with
  * a live interactive miniature `CatalogStage` hero banner of the component,
@@ -10,9 +12,7 @@ import { useEffect, useRef, useState } from 'react'
 import { TIER_LABEL } from '../../../features/catalog/catalog-labels'
 import type { CatalogItem } from '../../../features/catalog/catalog-source'
 import { useMessages } from '../../../i18n/client'
-import { type GsapScopeApi, useGsapScope } from '../../../lib/gsap'
 import { CatalogStage } from '../../catalog/gallery/catalog-stage'
-import { buttonClasses } from '../../ui/button'
 import { ForumIcon, HashIcon } from '../hub/community-icons'
 
 export function ComponentGuidePane({

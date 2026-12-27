@@ -1,6 +1,6 @@
 import type { AuthUser } from '@marketplace/shared'
-import type { NavSessionStatus } from '../../components/layout/nav/nav-session-state'
-import type { ApiMode } from '../auth/auth-source'
+import type { ApiMode } from '@marketplace/web-kit/session/auth-source'
+import type { NavSessionStatus } from '@marketplace/web-kit/session/nav-session-state'
 import type { AdminBlock } from './admin-source'
 
 export type AdminSessionGate = 'allow' | 'loading' | AdminBlock

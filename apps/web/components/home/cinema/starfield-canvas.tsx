@@ -1,12 +1,12 @@
 'use client'
 
+import { createFrameLoop, prefersReducedMotion } from '@marketplace/web-kit/lib/gsap'
 /**
  * Deterministic starry particle field behind the scroll-pinned manifesto.
  * Parallax drifts gently with scroll progress; sleeps offscreen and draws one
  * static frame under prefers-reduced-motion.
  */
 import { type RefObject, useEffect, useRef } from 'react'
-import { createFrameLoop, prefersReducedMotion } from '../../../lib/gsap'
 
 interface Star {
   x: number

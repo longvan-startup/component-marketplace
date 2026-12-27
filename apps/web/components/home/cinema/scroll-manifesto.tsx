@@ -1,5 +1,6 @@
 'use client'
 
+import { useGsapScope } from '@marketplace/web-kit/lib/gsap'
 /**
  * Scroll-pinned narrative statement. While the sticky stage holds position in
  * the viewport, scrolling illuminates the typography character-by-character
@@ -9,7 +10,6 @@
 import { ScrollTrigger } from 'gsap/ScrollTrigger'
 import { Fragment, useRef } from 'react'
 import { useMessages } from '../../../i18n/client'
-import { useGsapScope } from '../../../lib/gsap'
 import { StarfieldCanvas } from './starfield-canvas'
 
 interface CharToken {

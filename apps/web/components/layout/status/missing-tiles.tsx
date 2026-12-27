@@ -1,5 +1,6 @@
 'use client'
 
+import { prefersReducedMotion, tweenTo, useGsapScope } from '@marketplace/web-kit/lib/gsap'
 /**
  * "404" as three blocks in a tray, in the logo colours (light, primary, dark).
  * On arrival the fours drop in and the zero falls through its gap and lands
@@ -9,7 +10,6 @@
  */
 import { useRef, useState } from 'react'
 import { useMessages } from '../../../i18n/client'
-import { prefersReducedMotion, tweenTo, useGsapScope } from '../../../lib/gsap'
 import { fallenPose, useTileDrag } from './use-tile-drag'
 
 const SIZE = 'h-28 w-20 sm:h-44 sm:w-32 xl:h-52 xl:w-38'

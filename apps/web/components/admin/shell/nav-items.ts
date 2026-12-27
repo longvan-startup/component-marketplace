@@ -1,4 +1,4 @@
-import { stripLocale } from '../../../i18n/config'
+import { stripLocale } from '@marketplace/web-kit/i18n/config'
 import { IconCube, IconOverview, IconUsers } from '../admin-icons'
 
 export type AdminPage = 'overview' | 'components' | 'users'

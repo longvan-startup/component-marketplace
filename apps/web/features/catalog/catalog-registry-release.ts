@@ -1,6 +1,6 @@
 import type { RegistryResponse } from '@marketplace/shared'
 import { registryResponseSchema } from '@marketplace/shared'
-import { ApiClientError, apiFetchJson } from '../../lib/api-client'
+import { ApiClientError, apiFetchJson } from '@marketplace/web-kit/lib/api-client'
 import type { ApiMode, CatalogItem } from './catalog-source'
 
 /**

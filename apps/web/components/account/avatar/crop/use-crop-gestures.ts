@@ -1,7 +1,7 @@
 'use client'
 
+import type { GsapScopeApi } from '@marketplace/web-kit/lib/gsap'
 import { type KeyboardEvent, type RefObject, useEffect, useRef } from 'react'
-import type { GsapScopeApi } from '../../../../lib/gsap'
 import {
   type CropState,
   clampCrop,

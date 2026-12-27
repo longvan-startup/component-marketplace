@@ -1,12 +1,12 @@
 'use client'
 
 import type { RegistryResponse } from '@marketplace/shared'
+import { buttonClasses } from '@marketplace/web-kit/ui/button'
 import Link from 'next/link'
 import { useCallback, useEffect, useRef, useState } from 'react'
 import { getCatalogRegistryRelease } from '../../../features/catalog/catalog-registry-release'
 import type { ApiMode, CatalogItem } from '../../../features/catalog/catalog-source'
 import { useMessages } from '../../../i18n/client'
-import { buttonClasses } from '../../ui/button'
 import { DemoCopyButton } from './demo-guide-content'
 
 type RegistryRelease = RegistryResponse['item']
