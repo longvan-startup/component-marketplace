@@ -50,9 +50,18 @@ jobs:
           cache-to: type=gha,mode=max
 
   stage-vercel:
-    name: Build and stage Vercel services
+    name: Build and stage ${{ matrix.target }}
+    # One Vercel project per target. A target without its project ID is skipped.
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          - target: vercel-services
+            project_id: ${{ vars.VERCEL_PROJECT_ID }}
+          - target: vercel-admin
+            project_id: ${{ vars.VERCEL_ADMIN_PROJECT_ID }}
     concurrency:
-      group: stage-vercel-${{ github.event.workflow_run.head_sha }}
+      group: stage-${{ matrix.target }}-${{ github.event.workflow_run.head_sha }}
       cancel-in-progress: false
     if: >-
       github.event.workflow_run.event == 'push' &&
@@ -67,7 +76,7 @@ jobs:
       TARGET_SHA: ${{ github.event.workflow_run.head_sha }}
       VERCEL_TOKEN: ${{ secrets.VERCEL_PREPARATION_TOKEN }}
       VERCEL_ORG_ID: ${{ vars.VERCEL_TEAM_ID }}
-      VERCEL_PROJECT_ID: ${{ vars.VERCEL_PROJECT_ID }}
+      VERCEL_PROJECT_ID: ${{ matrix.project_id }}
     steps:
       - name: Checkout CI-verified commit
         uses: actions/checkout@v7
@@ -80,7 +89,7 @@ jobs:
         run: |
           if [[ -z "${VERCEL_TOKEN:-}" || ! "${VERCEL_ORG_ID:-}" =~ ^team_[A-Za-z0-9_-]+$ || ! "${VERCEL_PROJECT_ID:-}" =~ ^prj_[A-Za-z0-9_-]+$ ]]; then
             echo "configured=false" >> "$GITHUB_OUTPUT"
-            echo "::notice::Vercel staging is not configured; no production target was changed."
+            echo "::notice::Vercel staging of ${{ matrix.target }} is not configured; no production target was changed."
             exit 0
           fi
           echo "configured=true" >> "$GITHUB_OUTPUT"
@@ -91,7 +100,7 @@ jobs:
         env:
           VERCEL_TOKEN: ${{ secrets.VERCEL_PREPARATION_TOKEN }}
           VERCEL_ORG_ID: ${{ vars.VERCEL_TEAM_ID }}
-          VERCEL_PROJECT_ID: ${{ vars.VERCEL_PROJECT_ID }}
+          VERCEL_PROJECT_ID: ${{ matrix.project_id }}
         shell: bash
         run: |
           response="$(curl --fail --silent --show-error \
@@ -154,7 +163,7 @@ jobs:
         env:
           VERCEL_TOKEN: ${{ secrets.VERCEL_PREPARATION_TOKEN }}
           VERCEL_ORG_ID: ${{ vars.VERCEL_TEAM_ID }}
-          VERCEL_PROJECT_ID: ${{ vars.VERCEL_PROJECT_ID }}
+          VERCEL_PROJECT_ID: ${{ matrix.project_id }}
         run: |
           vercel pull --yes --environment=production --token="$VERCEL_TOKEN"
           vercel build --prod --token="$VERCEL_TOKEN"
@@ -175,7 +184,7 @@ jobs:
         env:
           VERCEL_TOKEN: ${{ secrets.VERCEL_PREPARATION_TOKEN }}
           VERCEL_ORG_ID: ${{ vars.VERCEL_TEAM_ID }}
-          VERCEL_PROJECT_ID: ${{ vars.VERCEL_PROJECT_ID }}
+          VERCEL_PROJECT_ID: ${{ matrix.project_id }}
           TARGET_SHA: ${{ github.event.workflow_run.head_sha }}
         shell: bash
         run: |

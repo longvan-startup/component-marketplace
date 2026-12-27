@@ -25,7 +25,7 @@ The component registry source of truth is `apps/api/registry/<slug>/<version>/` 
 
 The normalized release ledger and local development registration command are documented in [the registry README](../apps/api/registry/README.md). A registration command never seeds production data.
 
-The root [`vercel.json`](../vercel.json) disables automatic Vercel Git deployments for every branch; a CLI-created staged deployment is the only Vercel candidate used for release. The API service is built by `@vercel/backends`. Older Vercel CLI releases (`vercel@65.12.1` / `@vercel/backends@25.0.0`) called `ts.sys.readFile` unconditionally and crashed under TypeScript 7 (`Cannot read properties of undefined (reading 'readFile')`). `CD preparation` pins `vercel@69.7.0` (whose `@vercel/backends` checks `hasLegacyCompilerApi` and skips its legacy compiler check when TypeScript 7 is installed), while `CI` (`bun run typecheck`) and `apps/api`'s build (`tsc --noEmit`) continue to enforce full TypeScript 7 typechecking. The same builder then loads `dist/index.js` as CommonJS at `/var/task/index.js`. The API build emits a CommonJS bundle for that file; an ESM `index.js` crashes at runtime with `Cannot use import statement outside a module`. Web and API share this one Vercel project and one release target (`vercel-services`). They must not be deployed as two separate Vercel projects.
+The root [`vercel.json`](../vercel.json) disables automatic Vercel Git deployments for every branch; a CLI-created staged deployment is the only Vercel candidate used for release. The API service is built by `@vercel/backends`. Older Vercel CLI releases (`vercel@65.12.1` / `@vercel/backends@25.0.0`) called `ts.sys.readFile` unconditionally and crashed under TypeScript 7 (`Cannot read properties of undefined (reading 'readFile')`). `CD preparation` pins `vercel@69.7.0` (whose `@vercel/backends` checks `hasLegacyCompilerApi` and skips its legacy compiler check when TypeScript 7 is installed), while `CI` (`bun run typecheck`) and `apps/api`'s build (`tsc --noEmit`) continue to enforce full TypeScript 7 typechecking. The same builder then loads `dist/index.js` as CommonJS at `/var/task/index.js`. The API build emits a CommonJS bundle for that file; an ESM `index.js` crashes at runtime with `Cannot use import statement outside a module`. Web and API share this one Vercel project and one release target (`vercel-services`). They must not be deployed as two separate Vercel projects. The admin app is a separate project and a separate target (`vercel-admin`).
 
 The web Next.js build uses its default output on Vercel so the Vercel Next adapter can produce the image optimization route. The Docker builder opts into standalone output with `NEXT_OUTPUT_STANDALONE=1`; keep that setting scoped to `docker/web.Dockerfile`. Production verification is still required before removing `unoptimized` from the auth showcase: request `/_next/image` for a showcase image at widths 384 and 640, plus a second public raster image, and confirm successful optimized image responses.
 
@@ -38,7 +38,7 @@ The release input is the oldest `READY` deployment for the latest CI-verified SH
 | Target              | Release boundary                                                | Current behavior                                                                                                    |
 | ------------------- | --------------------------------------------------------------- | ------------------------------------------------------------------------------------------------------------------- |
 | Web + Backend / API | One Vercel project and one staged deployment                    | Prepared after CI if Vercel Actions configuration exists; explicit promotion only.                                  |
-| Admin               | Its own Vercel project, root directory `apps/admin`             | App is in `main`; no Vercel project or release target yet (issue #518).                                             |
+| Admin               | Its own Vercel project, root directory `apps/admin`             | Release target `vercel-admin`. Staged after CI once `VERCEL_ADMIN_PROJECT_ID` is set; promotion never migrates.     |
 | VPS API             | Manual pull of the GHCR SHA image via `deploy/vps/compose.yaml` | No automatic SSH promotion. The release workflow still promotes Vercel. Database stays Neon.                        |
 | Neon database       | `DB Migrate` after merge, or the production release             | `drizzle-kit migrate` runs in either workflow, behind the `production` environment. `CD preparation` never runs it. |
 
@@ -54,6 +54,17 @@ Do not set the enable flags until all required steps below are complete and a st
    - <https://vercel.com/docs/cli/deploying-from-cli>
 3. Create separate Vercel tokens for the Marketplace project if the account supports that scope: `VERCEL_PREPARATION_TOKEN` as a repository secret for staging and `VERCEL_RELEASE_TOKEN` as a `production` environment secret for promotion. Keep both server-side and limited to the Marketplace team/project. They are used in different workflows so either can be revoked independently.
 4. Add repository variables `VERCEL_TEAM_ID` (`team_…`) and `VERCEL_PROJECT_ID` (`prj_…`). Set `VERCEL_PREPARATION_ENABLED=true` only after a CI-green main commit can be staged with an empty deployment-alias list from `GET /v2/deployments/{id}/aliases` and metadata containing the same full SHA.
+
+### 1b. Admin project
+
+1. Create a second Vercel project in the same team from this repository with **Root Directory** `apps/admin`. Keep automatic deployments off, as for the Marketplace project.
+2. Set its production environment variables: `API_MODE=live` and `MARKETPLACE_URL=https://<marketplace domain>`. Do not set `NEXT_PUBLIC_API_URL`: the browser must keep calling `/api/*` on the admin domain, which `apps/admin/vercel.json` forwards to the marketplace. The forward address in that file must match the marketplace domain.
+3. On the Marketplace project, set `AUTH_TRUSTED_ORIGINS=https://<admin domain>` and release it. Never add the admin domain to `CORS_ORIGINS`.
+4. Add the **repository** variable `VERCEL_ADMIN_PROJECT_ID` (`prj_…`), so both workflows read it. Make sure `VERCEL_PREPARATION_TOKEN` and `VERCEL_RELEASE_TOKEN` can access the new project. Until the variable exists, `CD preparation` skips the admin with a notice.
+
+Sign-in works only on the domain in `AUTH_TRUSTED_ORIGINS`. A staged admin URL is another origin, so there only the sign-in page and the `401` from `/api/admin/stats` can be checked; check sign-in after promotion.
+
+Release the API first when an admin change needs a new API route. To go back, promote the previous deployment of the admin project in Vercel; the marketplace is not affected.
 
 ### 2. Protected release workflow and Neon
 
@@ -83,7 +94,7 @@ A live boot of this file on a VM was not run as part of the contract change. Do 
 ## Verification and rollback notes
 
 - CI and the CD preparation build remain separate from promotion. Docker runtime smoke tests stay in `CI`.
-- `workflow_dispatch` receives the expected SHA and Vercel deployment ID. When retrying a failure it also receives the failed run ID. The workflow validates the SHA and deployment against fresh GitHub and Vercel state and rejects duplicate or unconfirmed retries.
+- `workflow_dispatch` receives the expected SHA and Vercel deployment ID. When retrying a failure it also receives the failed run ID. The `target` input chooses the Vercel project; `vercel-admin` skips the database steps and does not need `PROD_DATABASE_URL`. The workflow validates the SHA and deployment against fresh GitHub and Vercel state and rejects duplicate or unconfirmed retries.
 - Failed releases keep their GitHub Actions conclusion and Vercel deployment state visible. Retry only after inspecting the failed workflow logs and confirming whether the migration completed. If `PROD_DATABASE_URL` is unset, the release fails during its first preflight step, before checkout, migration, or Vercel promotion; configure the production Neon URL before dispatching a release.
 - Vercel promotion uses the staged deployment and does not rebuild it. Vercel rollback remains an owner action from the Vercel deployment dashboard or CLI.
 - If a database migration has applied, from either workflow, but Vercel promotion fails, do not blindly rerun or roll back the database. Inspect the migration journal and apply a compatible follow-up or restore plan with the database owner.
