@@ -10,6 +10,7 @@ on:
         required: true
         options:
           - vercel-services
+          - vercel-admin
       target_sha:
         description: Full 40-character SHA from the latest CI-verified main commit
         type: string
@@ -43,21 +44,30 @@ jobs:
       RETRY_FAILED_RUN_ID: ${{ inputs.retry_failed_run_id }}
       PRODUCTION_RELEASE_ENABLED: ${{ vars.PRODUCTION_RELEASE_ENABLED }}
       VERCEL_ORG_ID: ${{ vars.VERCEL_TEAM_ID }}
-      VERCEL_PROJECT_ID: ${{ vars.VERCEL_PROJECT_ID }}
     steps:
+      # Sets VERCEL_PROJECT_ID for every later step. The admin never falls back to the
+      # marketplace project, which would promote it without its migrations.
       - name: Require configured protected production target
         env:
+          SERVICES_PROJECT_ID: ${{ vars.VERCEL_PROJECT_ID }}
+          ADMIN_PROJECT_ID: ${{ vars.VERCEL_ADMIN_PROJECT_ID }}
           VERCEL_RELEASE_CONFIGURED: ${{ secrets.VERCEL_RELEASE_TOKEN != '' }}
           PROD_DATABASE_CONFIGURED: ${{ secrets.PROD_DATABASE_URL != '' }}
         shell: bash
         run: |
           [[ "$PRODUCTION_RELEASE_ENABLED" == "true" ]] || { echo "::error::Set production environment variable PRODUCTION_RELEASE_ENABLED=true only after owner setup is complete."; exit 1; }
-          [[ "$PROD_DATABASE_CONFIGURED" == "true" ]] || { echo "::error::Configure PROD_DATABASE_URL with the Neon production URL before releasing."; exit 1; }
-          [[ "$TARGET" == "vercel-services" ]] || { echo "::error::Unknown release target."; exit 1; }
+          case "$TARGET" in
+            vercel-services) project_id="$SERVICES_PROJECT_ID" ;;
+            vercel-admin) project_id="$ADMIN_PROJECT_ID" ;;
+            *) echo "::error::Unknown release target."; exit 1 ;;
+          esac
+          [[ "$TARGET" != "vercel-admin" || "$project_id" != "$SERVICES_PROJECT_ID" ]] || { echo "::error::VERCEL_ADMIN_PROJECT_ID must not be the marketplace project."; exit 1; }
+          [[ "$TARGET" != "vercel-services" || "$PROD_DATABASE_CONFIGURED" == "true" ]] || { echo "::error::Configure PROD_DATABASE_URL with the Neon production URL before releasing."; exit 1; }
           [[ "$TARGET_SHA" =~ ^[a-f0-9]{40}$ ]] || { echo "::error::A full commit SHA is required."; exit 1; }
           [[ "$DEPLOYMENT_ID" =~ ^dpl_[A-Za-z0-9_-]+$ ]] || { echo "::error::A Vercel deployment ID is required."; exit 1; }
           [[ -z "$RETRY_FAILED_RUN_ID" || "$RETRY_FAILED_RUN_ID" =~ ^[0-9]{1,20}$ ]] || { echo "::error::Invalid failed run ID for retry confirmation."; exit 1; }
-          [[ "$VERCEL_RELEASE_CONFIGURED" == "true" && "$VERCEL_ORG_ID" =~ ^team_[A-Za-z0-9_-]+$ && "$VERCEL_PROJECT_ID" =~ ^prj_[A-Za-z0-9_-]+$ ]] || { echo "::error::Vercel production credentials or project configuration are missing."; exit 1; }
+          [[ "$VERCEL_RELEASE_CONFIGURED" == "true" && "$VERCEL_ORG_ID" =~ ^team_[A-Za-z0-9_-]+$ && "$project_id" =~ ^prj_[A-Za-z0-9_-]+$ ]] || { echo "::error::Vercel production credentials or project configuration are missing."; exit 1; }
+          echo "VERCEL_PROJECT_ID=$project_id" >> "$GITHUB_ENV"
 
       - name: Checkout exact requested commit and fetch main
         uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
@@ -117,7 +127,6 @@ jobs:
         env:
           VERCEL_TOKEN: ${{ secrets.VERCEL_RELEASE_TOKEN }}
           VERCEL_ORG_ID: ${{ vars.VERCEL_TEAM_ID }}
-          VERCEL_PROJECT_ID: ${{ vars.VERCEL_PROJECT_ID }}
         shell: bash
         run: |
           response="$(curl --fail --silent --show-error \
@@ -141,17 +150,17 @@ jobs:
           echo "url=https://$deployment_url" >> "$GITHUB_OUTPUT"
 
       - name: Set up Bun for production database migrations
-        if: steps.duplicate.outputs.already_released != 'true' && steps.staged.outputs.already_live != 'true'
+        if: steps.duplicate.outputs.already_released != 'true' && steps.staged.outputs.already_live != 'true' && inputs.target == 'vercel-services'
         uses: oven-sh/setup-bun@0c5077e51419868618aeaa5fe8019c62421857d6 # v2.2.0
         with:
           bun-version-file: .bun-version
 
       - name: Install locked dependencies
-        if: steps.duplicate.outputs.already_released != 'true' && steps.staged.outputs.already_live != 'true'
+        if: steps.duplicate.outputs.already_released != 'true' && steps.staged.outputs.already_live != 'true' && inputs.target == 'vercel-services'
         run: bun install --frozen-lockfile
 
       - name: Apply database migrations after release approval
-        if: steps.duplicate.outputs.already_released != 'true' && steps.staged.outputs.already_live != 'true'
+        if: steps.duplicate.outputs.already_released != 'true' && steps.staged.outputs.already_live != 'true' && inputs.target == 'vercel-services'
         env:
           DATABASE_URL: ${{ secrets.PROD_DATABASE_URL }}
         shell: bash
@@ -166,7 +175,6 @@ jobs:
         env:
           VERCEL_TOKEN: ${{ secrets.VERCEL_RELEASE_TOKEN }}
           VERCEL_ORG_ID: ${{ vars.VERCEL_TEAM_ID }}
-          VERCEL_PROJECT_ID: ${{ vars.VERCEL_PROJECT_ID }}
         run: |
           response="$(curl --fail --silent --show-error \
             -H "Authorization: Bearer $VERCEL_TOKEN" \
