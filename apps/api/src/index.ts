@@ -87,6 +87,7 @@ import {
 import { createChatHub } from './chat/hub'
 import { createChatRouter } from './chat/routes'
 import { attachChatWebSocket } from './chat/ws'
+import { registerNotificationRoutes } from './community/notification-routes'
 import { createCommunityRouter } from './community/routes'
 import { type ApiEnv, applyDotEnvFile, parseApiEnv, resolveRootDotEnvPath } from './env'
 import { ApiHttpError, errorHandler, notFoundHandler, sendError } from './errors'
@@ -819,6 +820,7 @@ export function createServer(options: ServerOptions = {}) {
     }),
   )
 
+  registerNotificationRoutes(apiRouter, { authGuard: membershipGuard, requireDb, now })
   registerFavoriteRoutes(apiRouter, {
     authGuard: membershipGuard,
     requireDb,

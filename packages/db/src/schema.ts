@@ -585,6 +585,40 @@ export const userJoinedComponents = pgTable(
   ],
 )
 
+export const userNotificationType = pgEnum('user_notification_type', [
+  'thread_reply',
+  'reply_accepted',
+])
+
+export const userNotifications = pgTable(
+  'user_notifications',
+  {
+    id: uuid('id').defaultRandom().primaryKey(),
+    userId: uuid('user_id')
+      .notNull()
+      .references(() => users.id, { onDelete: 'cascade' }),
+    type: userNotificationType('type').notNull(),
+    threadId: uuid('thread_id').notNull(),
+    replyId: uuid('reply_id').notNull(),
+    actorId: uuid('actor_id').references(() => users.id, { onDelete: 'set null' }),
+    readAt: timestamp('read_at', { withTimezone: true }),
+    createdAt: timestamp('created_at', { withTimezone: true }).notNull().defaultNow(),
+  },
+  (table) => [
+    foreignKey({
+      columns: [table.threadId, table.replyId],
+      foreignColumns: [forumReplies.threadId, forumReplies.id],
+      name: 'user_notifications_reply_same_thread_fk',
+    }).onDelete('cascade'),
+    unique('user_notifications_event_unique').on(table.replyId, table.type, table.userId),
+    index('user_notifications_user_read_created_idx').on(
+      table.userId,
+      table.readAt,
+      table.createdAt.desc(),
+    ),
+  ],
+)
+
 export type User = typeof users.$inferSelect
 export type NewUser = typeof users.$inferInsert
 export type Component = typeof components.$inferSelect
@@ -619,3 +653,5 @@ export type UserFavoriteComponent = typeof userFavoriteComponents.$inferSelect
 export type NewUserFavoriteComponent = typeof userFavoriteComponents.$inferInsert
 export type UserJoinedComponent = typeof userJoinedComponents.$inferSelect
 export type NewUserJoinedComponent = typeof userJoinedComponents.$inferInsert
+export type UserNotification = typeof userNotifications.$inferSelect
+export type NewUserNotification = typeof userNotifications.$inferInsert
