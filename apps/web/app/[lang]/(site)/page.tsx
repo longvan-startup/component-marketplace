@@ -1,3 +1,4 @@
+import { CATEGORIES_IN_ORDER } from '@marketplace/web-kit/catalog/labels'
 import { SandPortraits } from '@/components/home/cinema/sand-portraits'
 import { ScrollManifesto } from '@/components/home/cinema/scroll-manifesto'
 import { VideoLoopBand } from '@/components/home/cinema/video-loop-band'
@@ -11,7 +12,6 @@ import { CategoryFan } from '@/components/home/sections/category-fan'
 import { FeaturedShowcase } from '@/components/home/sections/featured/featured-showcase'
 import { ProPromoBanner } from '@/components/home/sections/pro-promo-banner'
 import { WhyGrid } from '@/components/home/sections/why-grid'
-import { CATEGORIES_IN_ORDER } from '@/features/catalog/catalog-labels'
 import { getCatalogSource, resolveApiMode } from '@/features/catalog/catalog-source'
 import { getMessages } from '@/i18n/server'
 

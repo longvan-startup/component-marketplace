@@ -4,7 +4,7 @@
  * Clean Channel Sidebar for either the Luva UI Home Feed or a specific
  * Component Group — free of internal technical labels and duplicate controls.
  */
-import { TIER_LABEL } from '../../../features/catalog/catalog-labels'
+import { TIER_LABEL } from '@marketplace/web-kit/catalog/labels'
 import type { CatalogItem } from '../../../features/catalog/catalog-source'
 import type { ForumCategorySlug } from '../../../features/community/community-types'
 import { useMessages } from '../../../i18n/client'

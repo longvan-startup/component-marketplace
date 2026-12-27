@@ -1,7 +1,7 @@
 /**
  * Layered refractive orb and orbital rings decorative visual for the Home VIP Pro banner.
  */
-import { TIER_LABEL } from '../../../features/catalog/catalog-labels'
+import { TIER_LABEL } from '@marketplace/web-kit/catalog/labels'
 
 export function ProVaultVisual() {
   return (

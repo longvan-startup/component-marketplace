@@ -1,9 +1,9 @@
 import { expect, test } from 'bun:test'
 import { readFile } from 'node:fs/promises'
+import { getImageAccordionSamples } from '@marketplace/web-kit/catalog/stage/image-accordion-data'
 import { LocaleProvider } from '@marketplace/web-kit/i18n/locale'
 import { type ComponentProps, createElement, type ReactNode } from 'react'
 import { renderToStaticMarkup } from 'react-dom/server'
-import { getImageAccordionSamples } from './image-accordion-data'
 import { ImageAccordionRuntime } from './image-accordion-runtime'
 
 /** Components read their wording from the provider, as under app/[lang]. */

@@ -10,6 +10,9 @@
 /apps/mobile/        @DaoDungVan
 /packages/web-kit/   @DaoDungVan
 
+# Admin app
+/apps/admin/         @NguyenTuMinhLong
+
 # CI / Docker / infra / harness tooling — cả hai owner phải review
 /.github/workflows/ @NguyenTuMinhLong @DaoDungVan
 /compose.yaml       @NguyenTuMinhLong @DaoDungVan

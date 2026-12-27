@@ -6,8 +6,8 @@
  * pills, gliding hover highlights, and count-change micro-pulses.
  */
 import type { CatalogCategory } from '@marketplace/shared'
+import { CATEGORIES_IN_ORDER } from '@marketplace/web-kit/catalog/labels'
 import { useEffect, useRef } from 'react'
-import { CATEGORIES_IN_ORDER } from '../../../features/catalog/catalog-labels'
 import { useMessages } from '../../../i18n/client'
 import type { CategoryCounts, TierFilter } from './catalog-filter-state'
 import { useTabDockMotion } from './use-tab-dock-motion'

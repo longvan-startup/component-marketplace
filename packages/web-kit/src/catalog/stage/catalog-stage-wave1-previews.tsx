@@ -1,7 +1,7 @@
 'use client'
 
-import { Wave1HardwarePreview } from './previews/wave1-hardware-previews'
-import { Wave2StagePreview } from './previews/wave2-previews'
+import { Wave1HardwarePreview } from './wave1-hardware-previews'
+import { Wave2StagePreview } from './wave2-previews'
 
 /** Bespoke miniature card posters for Wave 1 & Wave 2 craft components. */
 export const WAVE1_STAGE_SLUGS = [

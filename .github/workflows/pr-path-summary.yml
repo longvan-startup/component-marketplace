@@ -1,7 +1,7 @@
 name: PR path summary
 
 # Informational path summary for PRs:
-# - `apps/web/**`               → Frontend domain (Văn)
+# - `apps/web/**`, `apps/admin/**`, `packages/web-kit/**` → Frontend domain
 # - `apps/api/**`, `packages/db/**` → Backend domain (Long)
 # - anything else               → shared/infra/harness, allowed with normal review
 # PRs may include any combination of domains. This workflow never blocks a PR
@@ -37,7 +37,9 @@ jobs:
             });
 
             const FRONT = (p) =>
-              p.startsWith('apps/web/') || p.startsWith('packages/web-kit/');
+              p.startsWith('apps/web/') ||
+              p.startsWith('apps/admin/') ||
+              p.startsWith('packages/web-kit/');
             const BACK = (p) =>
               p.startsWith('apps/api/') || p.startsWith('packages/db/');
             const SHARED = (p) => p.startsWith('packages/shared/');

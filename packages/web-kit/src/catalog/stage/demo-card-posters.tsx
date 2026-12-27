@@ -1,6 +1,4 @@
-import { useLocale } from '@marketplace/web-kit/i18n/locale'
-import { getImageAccordionSamples } from '../../../features/demo/image-accordion-data'
-import { useMessages } from '../../../i18n/client'
+import { useKitMessages, useLocale } from '../../i18n/locale'
 import {
   niceCeiling,
   STACKED_BARS_SAMPLE_DATA,
@@ -8,12 +6,13 @@ import {
 } from '../stacked-bars/stacked-bars-data'
 import { StoneSkipScene } from '../stone-skip/stone-skip-scene'
 import '../stone-skip/stone-skip.css'
-import '../demo-posters.css'
+import { getImageAccordionSamples } from './image-accordion-data'
+import './demo-posters.css'
 
 const IMAGE_ACCORDION_POSTER_ITEMS = getImageAccordionSamples()
 
 export function ImageAccordionCardPoster({ showHint = true }: { showHint?: boolean }) {
-  const m = useMessages().demo.posters
+  const m = useKitMessages().posters
   return (
     <div aria-hidden="true" className={`absolute inset-0 bg-zinc-950 ${showHint ? 'p-2' : 'p-0'}`}>
       <div className={`flex h-full ${showHint ? 'gap-1.5' : 'gap-1'}`}>
@@ -45,7 +44,7 @@ export function ImageAccordionCardPoster({ showHint = true }: { showHint?: boole
 }
 
 export function StoneSkipCardPoster({ showHint = true }: { showHint?: boolean }) {
-  const m = useMessages().demo.posters
+  const m = useKitMessages().posters
   return (
     <div
       aria-hidden="true"
@@ -72,7 +71,7 @@ export function StackedBarsCardPoster({
   showHint?: boolean
   bottomInset?: 'overlay' | 'flush'
 }) {
-  const m = useMessages().demo.posters
+  const m = useKitMessages().posters
   const locale = useLocale()
 
   return (
@@ -136,7 +135,7 @@ export function StackedBarsCardPoster({
 }
 
 export function GlassBubbleCardPoster({ showHint = true }: { showHint?: boolean }) {
-  const m = useMessages().demo.posters
+  const m = useKitMessages().posters
   const image = '/demo/glass-bubble/optical-specimen.svg'
   return (
     <div aria-hidden="true" className={`absolute inset-0 bg-[#0d0f14] ${showHint ? 'p-2' : ''}`}>

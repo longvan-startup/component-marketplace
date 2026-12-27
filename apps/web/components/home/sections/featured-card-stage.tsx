@@ -1,5 +1,24 @@
 'use client'
 
+import {
+  CommandVaultPreview,
+  PaperFoldPreview,
+  SplitFlapPreview,
+  VernierRulerPreview,
+  VinylSleevePreview,
+} from '@marketplace/web-kit/catalog/stage/catalog-stage-previews'
+import {
+  GenericStagePreview,
+  MarketCandlePreview,
+  MetallicCardPreview,
+} from '@marketplace/web-kit/catalog/stage/catalog-stage-pro-previews'
+import { Wave1StagePreview } from '@marketplace/web-kit/catalog/stage/catalog-stage-wave1-previews'
+import {
+  GlassBubbleCardPoster,
+  ImageAccordionCardPoster,
+  StackedBarsCardPoster,
+  StoneSkipCardPoster,
+} from '@marketplace/web-kit/catalog/stage/demo-card-posters'
 import { useGsapScope } from '@marketplace/web-kit/lib/gsap'
 import { observeMotion } from '@marketplace/web-kit/lib/viewport-motion'
 /**
@@ -10,26 +29,7 @@ import { observeMotion } from '@marketplace/web-kit/lib/viewport-motion'
 import { useRef } from 'react'
 import type { CatalogItem } from '../../../features/catalog/catalog-source'
 import type { DemoManifest } from '../../../features/demo/demo-manifest'
-import {
-  GlassBubbleCardPoster,
-  ImageAccordionCardPoster,
-  StackedBarsCardPoster,
-  StoneSkipCardPoster,
-} from '../../catalog/demo/demo-card-posters'
 import { isWave1Stage, resolveStageKind } from '../../catalog/gallery/catalog-stage'
-import {
-  CommandVaultPreview,
-  PaperFoldPreview,
-  SplitFlapPreview,
-  VernierRulerPreview,
-  VinylSleevePreview,
-} from '../../catalog/gallery/catalog-stage-previews'
-import {
-  GenericStagePreview,
-  MarketCandlePreview,
-  MetallicCardPreview,
-} from '../../catalog/gallery/catalog-stage-pro-previews'
-import { Wave1StagePreview } from '../../catalog/gallery/catalog-stage-wave1-previews'
 
 export function FeaturedCardStage({
   item,

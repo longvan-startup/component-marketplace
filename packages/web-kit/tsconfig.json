@@ -4,6 +4,8 @@
     "lib": ["ES2022", "DOM", "DOM.Iterable"],
     "jsx": "react-jsx",
     "noEmit": true,
+    // Off as in the apps: src/catalog/ holds component sources that must match their registry release.
+    "noUncheckedIndexedAccess": false,
     "types": ["node"]
   },
   "include": ["src"],

@@ -1,6 +1,6 @@
 /**
  * Stops UI text from being written into components again. Any Vietnamese letter
- * outside comments in app/, components/, features/ or packages/web-kit fails: put
+ * outside comments in app/, components/, features/, apps/admin or packages/web-kit fails: put
  * the text in the messages with both languages instead. English text cannot be detected
  * this way, so the same rule applies to it by review.
  */
@@ -30,7 +30,15 @@ function sourceFiles(dir: string): string[] {
 
 describe('UI text lives in i18n/messages', () => {
   test('no component, page or feature hard-codes Vietnamese text', () => {
-    const offenders = ['app', 'components', 'features', '../../packages/web-kit/src']
+    const offenders = [
+      'app',
+      'components',
+      'features',
+      '../admin/app',
+      '../admin/components',
+      '../admin/features',
+      '../../packages/web-kit/src',
+    ]
       .flatMap((dir) => sourceFiles(join(WEB, dir)))
       .map((path) => relative(WEB, path).replaceAll('\\', '/'))
       .filter((path) => !ALLOWED.has(path))

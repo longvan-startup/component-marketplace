@@ -10,6 +10,7 @@ import { Button } from '@marketplace/web-kit/ui/button'
 import { Checkbox } from '@marketplace/web-kit/ui/checkbox'
 import { Field } from '@marketplace/web-kit/ui/field'
 import { Input } from '@marketplace/web-kit/ui/input'
+import { PasswordInput } from '@marketplace/web-kit/ui/password-input'
 /**
  * Sign-up form — client island for Figma "Đăng ký" (154:5839). The API
  * requires email verification, so a successful sign-up never signs the user
@@ -25,7 +26,6 @@ import {
 } from '../../../features/auth/form-validation'
 import { verifyEmailCallbackUrl } from '../../../features/auth/safe-callback-url'
 import { useMessages } from '../../../i18n/client'
-import { PasswordInput } from '../password-input'
 import { focusFirstInvalid } from './focus-first-invalid'
 
 const RESEND_COOLDOWN_SECONDS = 30

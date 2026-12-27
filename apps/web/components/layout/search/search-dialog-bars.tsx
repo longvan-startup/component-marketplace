@@ -4,7 +4,7 @@
  * Category filter tabs and keyboard legend footer bar for SearchDialog.
  */
 import type { CatalogCategory } from '@marketplace/shared'
-import { CATEGORIES_IN_ORDER } from '../../../features/catalog/catalog-labels'
+import { CATEGORIES_IN_ORDER } from '@marketplace/web-kit/catalog/labels'
 import { useMessages } from '../../../i18n/client'
 
 export function SearchCategoryBar({

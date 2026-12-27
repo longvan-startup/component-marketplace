@@ -1,5 +1,5 @@
 import type { AuthUser } from '@marketplace/shared'
-import { profileInitials, safeAvatarUrl } from '../../../account/profile/profile-initials'
+import { profileInitials, safeAvatarUrl } from '@marketplace/web-kit/session/profile-initials'
 
 /* The user's photo (https only) or their initials, on the violet avatar disc.
    `className` sets the size and the text size. */

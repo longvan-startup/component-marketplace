@@ -1,11 +1,11 @@
 'use client'
 
-import { useEffect, useMemo, useRef, useState } from 'react'
-import { StackedBars } from '../../components/catalog/stacked-bars/stacked-bars'
+import { StackedBars } from '@marketplace/web-kit/catalog/stacked-bars/stacked-bars'
 import {
   STACKED_BARS_SAMPLE_SERIES,
   sampleStackedBarsData,
-} from '../../components/catalog/stacked-bars/stacked-bars-data'
+} from '@marketplace/web-kit/catalog/stacked-bars/stacked-bars-data'
+import { useEffect, useMemo, useRef, useState } from 'react'
 import { useMessages } from '../../i18n/client'
 import { DEMO_CHANNEL, DEMO_PROTOCOL_VERSION, parseDemoMessage } from './demo-bridge'
 import { useDemoAutoplay } from './use-demo-autoplay'

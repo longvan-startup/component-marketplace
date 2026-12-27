@@ -1,5 +1,22 @@
 'use client'
 
+import {
+  CommandVaultPreview,
+  PaperFoldPreview,
+  SplitFlapPreview,
+  VernierRulerPreview,
+  VinylSleevePreview,
+} from '@marketplace/web-kit/catalog/stage/catalog-stage-previews'
+import {
+  MarketCandlePreview,
+  MetallicCardPreview,
+} from '@marketplace/web-kit/catalog/stage/catalog-stage-pro-previews'
+import {
+  GlassBubbleCardPoster,
+  ImageAccordionCardPoster,
+  StackedBarsCardPoster,
+  StoneSkipCardPoster,
+} from '@marketplace/web-kit/catalog/stage/demo-card-posters'
 import { localizedDemoSrc } from '@marketplace/web-kit/i18n/config'
 import { useLocale } from '@marketplace/web-kit/i18n/locale'
 /**
@@ -12,20 +29,6 @@ import type { ApiMode, CatalogItem } from '../../../features/catalog/catalog-sou
 import { demoFrameSandbox } from '../../../features/demo/demo-bridge'
 import type { DemoManifest } from '../../../features/demo/demo-manifest'
 import { useMessages } from '../../../i18n/client'
-import {
-  CommandVaultPreview,
-  PaperFoldPreview,
-  SplitFlapPreview,
-  VernierRulerPreview,
-  VinylSleevePreview,
-} from '../gallery/catalog-stage-previews'
-import { MarketCandlePreview, MetallicCardPreview } from '../gallery/catalog-stage-pro-previews'
-import {
-  GlassBubbleCardPoster,
-  ImageAccordionCardPoster,
-  StackedBarsCardPoster,
-  StoneSkipCardPoster,
-} from './demo-card-posters'
 import { acquireDemoSlot, releaseDemoSlot, subscribeDemoSlots } from './demo-pool'
 
 const DemoBench = lazy(() => import('./demo-bench').then((m) => ({ default: m.DemoBench })))

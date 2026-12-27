@@ -9,6 +9,7 @@ import { AuthStatusBanner } from '@marketplace/web-kit/session/auth-status-banne
 import { Button } from '@marketplace/web-kit/ui/button'
 import { Field } from '@marketplace/web-kit/ui/field'
 import { Input } from '@marketplace/web-kit/ui/input'
+import { PasswordInput } from '@marketplace/web-kit/ui/password-input'
 /**
  * Sign-in form — client island for Figma "Đăng nhập" (154:6050). On success
  * Better Auth sets the session cookie; we go home and refresh so the NavBar
@@ -24,7 +25,6 @@ import {
   validateEmail,
 } from '../../../features/auth/form-validation'
 import { useMessages } from '../../../i18n/client'
-import { PasswordInput } from '../password-input'
 import { focusFirstInvalid } from './focus-first-invalid'
 
 type Words = ReturnType<typeof useMessages>['authForms']

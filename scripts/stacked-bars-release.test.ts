@@ -23,7 +23,7 @@ test('Stacked Bars catalog metadata and registry release stay aligned', async ()
     expect(await release.exists()).toBe(true)
     if (DOCS.has(path)) continue
     // The released source is the web source, byte for byte.
-    const webSource = Bun.file(new URL(`apps/web/components/catalog/stacked-bars/${path}`, root))
+    const webSource = Bun.file(new URL(`packages/web-kit/src/catalog/stacked-bars/${path}`, root))
     expect(await release.text()).toBe(await webSource.text())
   }
 })

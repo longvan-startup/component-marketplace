@@ -1,9 +1,9 @@
 'use client'
 
 import type { AuthUser } from '@marketplace/shared'
+import { TIER_LABEL } from '@marketplace/web-kit/catalog/labels'
 import type { ApiMode } from '@marketplace/web-kit/session/auth-source'
 import { Badge } from '@marketplace/web-kit/ui/badge'
-import { TIER_LABEL } from '../../../features/catalog/catalog-labels'
 import { useMessages } from '../../../i18n/client'
 import { ProfileAvatar } from '../avatar/profile-avatar'
 import { ProfileMarks } from './profile-marks'

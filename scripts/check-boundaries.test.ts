@@ -95,6 +95,23 @@ describe('check-boundaries', () => {
     )
   })
 
+  test('FAIL — admin imports the DB or web source', async () => {
+    await withFixture(
+      {
+        'apps/admin/app/page.tsx':
+          "import { db } from '@marketplace/db'\n" +
+          "import { Page } from '../../web/app/page'\n" +
+          "import { Button } from '@marketplace/web-kit/ui/button'\n",
+      },
+      (violations) => {
+        expect(fingerprints(violations)).toEqual([
+          'apps/admin/app/page.tsx RULE_CROSS_DOMAIN ../../web/app/page',
+          'apps/admin/app/page.tsx RULE_NO_DIRECT_DEP @marketplace/db',
+        ])
+      },
+    )
+  })
+
   test('FAIL — web imports the DB directly', async () => {
     await withFixture(
       {

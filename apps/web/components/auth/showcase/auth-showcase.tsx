@@ -6,7 +6,7 @@
  * headline. Purely decorative, so it is hidden from assistive tech, ignores the
  * pointer (apart from the dots) and is dropped below `lg`.
  */
-import { TIER_LABEL, tierVariant } from '../../../features/catalog/catalog-labels'
+import { TIER_LABEL, tierVariant } from '@marketplace/web-kit/catalog/labels'
 import {
   type CatalogItem,
   createMockCatalogSource,

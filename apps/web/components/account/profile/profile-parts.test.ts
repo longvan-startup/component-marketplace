@@ -1,10 +1,10 @@
 import { describe, expect, test } from 'bun:test'
 import type { AuthUser } from '@marketplace/shared'
 import { LocaleProvider } from '@marketplace/web-kit/i18n/locale'
+import { profileInitials, safeAvatarUrl } from '@marketplace/web-kit/session/profile-initials'
 import { type ComponentProps, createElement, type ReactElement } from 'react'
 import { renderToStaticMarkup } from 'react-dom/server'
 import { ProfileHero } from './profile-hero'
-import { profileInitials, safeAvatarUrl } from './profile-initials'
 import { nameProblem } from './profile-name-field'
 import { ProfileSettings } from './profile-settings'
 

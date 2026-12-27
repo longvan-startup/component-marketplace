@@ -8,6 +8,7 @@ import {
 import { AuthStatusBanner } from '@marketplace/web-kit/session/auth-status-banner'
 import { Button } from '@marketplace/web-kit/ui/button'
 import { Field } from '@marketplace/web-kit/ui/field'
+import { PasswordInput } from '@marketplace/web-kit/ui/password-input'
 /**
  * Reset-password form — client island. The page (Server Component) already
  * read `token`/`error` from its own query string (Better Auth's GET
@@ -17,7 +18,6 @@ import { Field } from '@marketplace/web-kit/ui/field'
 import { useId, useState } from 'react'
 import { MIN_PASSWORD_LENGTH, validateNewPassword } from '../../../features/auth/form-validation'
 import { useMessages } from '../../../i18n/client'
-import { PasswordInput } from '../password-input'
 
 type FormState = { kind: 'idle' | 'submitting' | 'done' | 'error'; message?: string }
 

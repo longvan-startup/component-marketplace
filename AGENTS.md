@@ -21,7 +21,7 @@ Audit và các ADR còn **PROPOSED** nằm ở [`docs/HARNESS_AUDIT.md`](docs/HA
 - Phạm vi không rõ thì hỏi. Không refactor, không đổi style, không sửa file ngoài phạm vi. Bug ngoài phạm vi thì báo, không sửa hộ domain của người khác. Owner nằm ở `docs/ENGINEERING.md`.
 - Không báo xong khi gate chưa chạy. Nhãn chỉ là **PASS**, **FAIL**, hoặc **UNVERIFIED**. UNVERIFIED phải có lý do. FAIL hoặc UNVERIFIED còn lại phải có trong báo cáo cuối, kèm nguyên nhân.
 - Sửa lỗi deterministic và chỉ chạy lại gate bị ảnh hưởng; lỗi transient chỉ retry tối đa 1 lần kèm bằng chứng. Sau 2 lần sửa có chủ đích mà không tiến triển thì dừng lại, đánh giá lại nguyên nhân và báo blocker.
-- Trước khi sửa contract dùng chung (`packages/shared`), DB schema (`packages/db`), hoặc infra/compose, rà toàn bộ caller liên quan (_blast radius_: `apps/api`, `apps/web`, `apps/mobile`, `packages/cli`).
+- Trước khi sửa contract dùng chung (`packages/shared`), DB schema (`packages/db`), hoặc infra/compose, rà toàn bộ caller liên quan (_blast radius_: `apps/api`, `apps/web`, `apps/admin`, `apps/mobile`, `packages/cli`).
 - Bug/sai sót lặp lại phải được khóa bằng cấu trúc (`scripts/verify-repo-rules.ts` hoặc test hồi quy), không chỉ viết thêm ghi chú vào `AGENTS.md`. Chi tiết mở rộng ở [`docs/HARNESS.md`](docs/HARNESS.md).
 - Khi nói một PR đã khớp issue: đối chiếu từng acceptance criterion với code và test thật. Thiếu bằng chứng thì ghi UNVERIFIED. CI xanh, hoặc review im lặng, không thay bước này.
 
@@ -39,6 +39,7 @@ Chi tiết nhánh, commit, và PR ở `CONTRIBUTING.md`. Gates ở `docs/ENGINEE
 Đọc thêm file domain khi sửa đường dẫn đó:
 
 - `apps/web/AGENTS.md` — frontend web (owner: @DaoDungVan)
+- `apps/admin/AGENTS.md` — trang quản trị, app riêng (owner: @NguyenTuMinhLong)
 - `apps/mobile/AGENTS.md` — Expo (owner: @DaoDungVan)
 - `apps/api/AGENTS.md` — backend (owner: @NguyenTuMinhLong)
 - `packages/shared/AGENTS.md` — contract dùng chung (owner kia review)
@@ -53,7 +54,7 @@ Discovery dưới đây là cấu hình trong repo tại HEAD của PR này. Run
 
 - **OpenCode:** root file này, cộng glob trong `opencode.json`: `apps/*/AGENTS.md` và `packages/*/AGENTS.md`. Glob đó gồm `apps/mobile`. `AGENTS.md` lồng nhau không tự được nạp nếu không có glob. Runtime của client hiện tại UNVERIFIED.
 - **Codex:** nối `AGENTS.md` từ root xuống thư mục làm việc. Trần khai báo là 32 KiB. Giữ file domain ngắn để đoạn safety ở đầu không bị cắt. Không ghi số byte vào file này. Runtime UNVERIFIED.
-- **Claude Code:** `CLAUDE.md` ở root và ở từng domain import `AGENTS.md` cạnh nó, gồm `apps/mobile/CLAUDE.md`. Runtime UNVERIFIED.
+- **Claude Code:** `CLAUDE.md` ở root và ở từng domain import `AGENTS.md` cạnh nó, gồm `apps/admin/CLAUDE.md` và `apps/mobile/CLAUDE.md`. Runtime UNVERIFIED.
 - **T3 Code:** không có file cấu hình riêng trong repo. Không thêm file đó khi chưa có bằng chứng discovery lỗi.
 - **Cursor:** không có `.cursor/` hay `.cursorrules`. Không tạo cấu hình Cursor trong PR này.
 
@@ -67,6 +68,7 @@ Owner review và merge là lúc bảng này được chấp nhận làm quy tắ
 | ---------------- | ------------------------------------------- | --------------------------------------------------- | ------------------------------------------------------------------------------------ | ---------------------------------------- | ----------------------------------------------------------- |
 | Docs             | file này, file đang sửa                     | không                                               | `diagram-design` nếu có Mermaid                                                      | sửa docs                                 | craft UI, `antislop`                                        |
 | Web UI thường    | file này, `apps/web/AGENTS.md`              | `web-conventions`, `antislop`                       | `antislop-ui` nếu đụng màu hoặc layout                                               | sửa control, copy, layout                | pack motion, Figma                                          |
+| Admin UI         | file này, `apps/admin/AGENTS.md`            | `web-conventions`, `antislop`                       | `antislop-ui` nếu đụng màu hoặc layout                                               | sửa trang quản trị                       | pack motion, Figma                                          |
 | Web motion       | cùng Web UI: file này, `apps/web/AGENTS.md` | `web-conventions`, `antislop`, rồi một skill motion | `interaction-design` hoặc `emil-design-eng`; `reactbits` chỉ khi task nêu React Bits | task nói animation, motion, GSAP         | skill motion không thay convention. Không dùng cho nút tĩnh |
 | Mobile UI        | file này, `apps/mobile/AGENTS.md`           | `antislop`                                          | `antislop-ui`, `antislop-layoutmobile`                                               | sửa UI mobile                            | rule GSAP của web, `web-conventions`                        |
 | API              | file này, `apps/api/AGENTS.md`              | `api-conventions`                                   | `api-design` khi thiết kế resource mới; `backend-patterns` khi task xin một pattern  | sửa route                                | skill UI                                                    |

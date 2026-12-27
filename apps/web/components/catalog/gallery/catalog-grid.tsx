@@ -6,8 +6,8 @@
  * from a single server fetch while auto-recovering from transient live outages.
  */
 import type { CatalogCategory } from '@marketplace/shared'
+import { CATEGORIES_IN_ORDER } from '@marketplace/web-kit/catalog/labels'
 import { useEffect, useMemo, useRef, useState } from 'react'
-import { CATEGORIES_IN_ORDER } from '../../../features/catalog/catalog-labels'
 import type { ApiMode, CatalogItem } from '../../../features/catalog/catalog-source'
 import { useCatalogRecovery } from '../../../features/catalog/use-catalog-recovery'
 import { useFavorites } from '../../../features/catalog/use-favorites'
