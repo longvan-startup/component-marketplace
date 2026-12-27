@@ -1,5 +1,5 @@
 /** Bilingual UI copy for the Community Live Chat (/chat) workspace. */
-import type { Locale } from '../../config'
+import type { Locale } from '@marketplace/web-kit/i18n/config'
 
 const vi = {
   metaTitle: 'Chat trực tiếp | Luva UI',

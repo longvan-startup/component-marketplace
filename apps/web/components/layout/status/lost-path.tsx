@@ -6,11 +6,11 @@
  * browser. Nothing close means no list at all, not a list of fillers.
  */
 import type { CatalogCategory } from '@marketplace/shared'
+import { stripLocale } from '@marketplace/web-kit/i18n/config'
 import Link from 'next/link'
 import { usePathname } from 'next/navigation'
 import { nearestComponents } from '../../../features/catalog/nearest-components'
 import { useMessages } from '../../../i18n/client'
-import { stripLocale } from '../../../i18n/config'
 
 export interface LostPathItem {
   slug: string

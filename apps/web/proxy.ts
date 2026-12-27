@@ -4,8 +4,14 @@
  * with a language (a shared `/en/...` link) saves that choice and redirects to
  * the plain URL. Demo iframes keep the prefix, because they send no cookie.
  */
+
+import {
+  DEFAULT_LOCALE,
+  hasLocale,
+  LOCALE_COOKIE,
+  LOCALE_COOKIE_AGE,
+} from '@marketplace/web-kit/i18n/config'
 import { type NextRequest, NextResponse } from 'next/server'
-import { DEFAULT_LOCALE, hasLocale, LOCALE_COOKIE, LOCALE_COOKIE_AGE } from './i18n/config'
 
 export function proxy(request: NextRequest) {
   const url = request.nextUrl.clone()

@@ -1,10 +1,10 @@
 'use client'
 
+import { Button, buttonClasses } from '@marketplace/web-kit/ui/button'
 import Link from 'next/link'
 import { useEffect, useState } from 'react'
 import { BrokenStack } from '@/components/layout/status/broken-stack'
 import { StatusScreen } from '@/components/layout/status/status-screen'
-import { Button, buttonClasses } from '@/components/ui/button'
 import { useMessages } from '@/i18n/client'
 
 /* Shown when a page under the root layout throws while rendering. The error

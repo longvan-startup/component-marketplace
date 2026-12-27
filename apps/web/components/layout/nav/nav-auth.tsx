@@ -1,5 +1,7 @@
 'use client'
 
+import { useNavSession } from '@marketplace/web-kit/session/nav-session'
+import { IconChevronRight } from '@marketplace/web-kit/ui/icons'
 /**
  * NavAuth — right end of the desktop NavBar. Signed-in users get the compact
  * UserMenu pill; anonymous visitors get a clean split CTA pill (`Sign up | v`)
@@ -8,12 +10,10 @@
 import Link from 'next/link'
 import { type KeyboardEvent, useEffect, useId, useRef, useState } from 'react'
 import { useMessages } from '../../../i18n/client'
-import { IconChevronRight } from '../../ui/icons'
 import { useDropdownMotion } from './menus/dropdown-motion'
 import { NavPreferences } from './menus/nav-preferences'
 import { UserMenu } from './menus/user-menu'
 import { NAV_ACTIONS } from './nav-items'
-import { useNavSession } from './nav-session'
 
 const ITEM =
   'flex min-h-10 w-full items-center rounded-lg px-3 text-left text-sm font-medium text-foreground outline-none transition-colors hover:bg-muted focus-visible:bg-muted'

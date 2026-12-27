@@ -1,5 +1,6 @@
 'use client'
 
+import { tweenSlide } from '@marketplace/web-kit/lib/gsap'
 /**
  * The sticky site header. While the page scrolls down it slides out of view, and
  * as soon as it scrolls up it slides back in. Within the first navbar height it
@@ -7,7 +8,6 @@
  * transparent at the top and turns solid after scrolling.
  */
 import { type ReactNode, useEffect, useRef } from 'react'
-import { tweenSlide } from '../../lib/gsap'
 
 /** Never hide inside this top band, the height of the navbar. */
 const ALWAYS_VISIBLE_PX = 72

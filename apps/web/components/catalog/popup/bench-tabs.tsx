@@ -1,11 +1,11 @@
 'use client'
 
+import { tweenTo } from '@marketplace/web-kit/lib/gsap'
 /* The switch in the popup header: play by itself, try it by hand, or read the code.
    Uses a GSAP sliding pill thumb synced via ResizeObserver so it positions cleanly
    as soon as the surrounding <dialog> opens via showModal(). */
 import { useCallback, useEffect, useRef } from 'react'
 import { useMessages } from '../../../i18n/client'
-import { tweenTo } from '../../../lib/gsap'
 
 export type BenchView = 'animate' | 'preview' | 'code'
 

@@ -1,5 +1,6 @@
 'use client'
 
+import { buttonClasses } from '@marketplace/web-kit/ui/button'
 /** Interactive Community Live Chat workspace (/chat) wired to `useChatWorkspace`. */
 import Link from 'next/link'
 import { type FormEvent, useEffect, useRef, useState } from 'react'
@@ -7,7 +8,6 @@ import type { ApiMode } from '../../../features/catalog/catalog-source'
 import type { ChatChannel, ChatMessage } from '../../../features/community/community-types'
 import { useChatWorkspace } from '../../../features/community/use-chat-workspace'
 import { useMessages } from '../../../i18n/client'
-import { buttonClasses } from '../../ui/button'
 import { CommunityAuthBanner } from '../forum/community-auth-banner'
 import { CommunityHeader } from '../forum/community-header'
 import { ChatChannelRail } from './chat-channel-rail'

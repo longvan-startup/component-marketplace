@@ -1,5 +1,10 @@
 'use client'
 
+import { type ApiMode, getAuthSource } from '@marketplace/web-kit/session/auth-source'
+import { AuthStatusBanner } from '@marketplace/web-kit/session/auth-status-banner'
+import { Button } from '@marketplace/web-kit/ui/button'
+import { Field } from '@marketplace/web-kit/ui/field'
+import { Input } from '@marketplace/web-kit/ui/input'
 /**
  * Forgot-password form — client island (needs submit state). Renders the
  * exact same generic message regardless of whether the email exists, which
@@ -8,14 +13,9 @@
  * never has to decide what to hide.
  */
 import { useId, useState } from 'react'
-import { type ApiMode, getAuthSource } from '../../../features/auth/auth-source'
 import { validateEmail } from '../../../features/auth/form-validation'
 import { resetPasswordCallbackUrl } from '../../../features/auth/safe-callback-url'
 import { useMessages } from '../../../i18n/client'
-import { Button } from '../../ui/button'
-import { Field } from '../../ui/field'
-import { Input } from '../../ui/input'
-import { AuthStatusBanner } from '../auth-status-banner'
 
 type FormState = { kind: 'idle' | 'submitting' | 'done' | 'error'; message?: string }
 

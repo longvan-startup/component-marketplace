@@ -1,5 +1,8 @@
 'use client'
 
+import { AuthStatusBanner } from '@marketplace/web-kit/session/auth-status-banner'
+import { Button } from '@marketplace/web-kit/ui/button'
+import { Card } from '@marketplace/web-kit/ui/card'
 /**
  * Kết quả xác minh email. Thành công: cookie phiên đã được API đặt khi bấm
  * link, nên NavBar trên trang chủ sẽ hiện người dùng đã đăng nhập. Đếm ngược
@@ -9,9 +12,6 @@ import Link from 'next/link'
 import { useRouter } from 'next/navigation'
 import { useEffect, useState } from 'react'
 import { useMessages } from '../../i18n/client'
-import { Button } from '../ui/button'
-import { Card } from '../ui/card'
-import { AuthStatusBanner } from './auth-status-banner'
 
 const REDIRECT_SECONDS = 5
 

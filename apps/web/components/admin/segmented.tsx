@@ -1,7 +1,7 @@
 'use client'
 
+import { type GsapScopeApi, useGsapScope } from '@marketplace/web-kit/lib/gsap'
 import { type KeyboardEvent, useLayoutEffect, useRef } from 'react'
-import { type GsapScopeApi, useGsapScope } from '../../lib/gsap'
 
 function place(plate: HTMLElement, x: number, width: number, gsap: GsapScopeApi['gsap'] | null) {
   if (gsap) return void gsap.set(plate, { x, width })

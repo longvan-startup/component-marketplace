@@ -1,10 +1,10 @@
 'use client'
 
+import { LanguageToggle } from '@marketplace/web-kit/i18n/language-toggle'
+import { ThemeToggle } from '@marketplace/web-kit/theme/theme-toggle'
+import { IconMenu, IconSearch } from '@marketplace/web-kit/ui/icons'
 import { usePathname } from 'next/navigation'
 import { useMessages } from '../../../i18n/client'
-import { LanguageToggle } from '../../layout/language-toggle'
-import { ThemeToggle } from '../../layout/theme/theme-toggle'
-import { IconMenu, IconSearch } from '../../ui/icons'
 import { IconSidebar } from '../admin-icons'
 import { activeAdminPage } from './nav-items'
 

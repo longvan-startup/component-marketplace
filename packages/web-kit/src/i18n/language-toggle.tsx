@@ -7,10 +7,10 @@
  */
 import { useRouter } from 'next/navigation'
 import { useLayoutEffect, useRef } from 'react'
-import { useLocale, useMessages } from '../../i18n/client'
-import { LOCALE_COOKIE, LOCALE_COOKIE_AGE, LOCALES, type Locale } from '../../i18n/config'
-import { switchLanguage } from '../../i18n/switch'
-import { tweenTo } from '../../lib/gsap'
+import { tweenTo } from '../lib/gsap'
+import { LOCALE_COOKIE, LOCALE_COOKIE_AGE, LOCALES, type Locale } from './config'
+import { useKitMessages, useLocale } from './locale'
+import { switchLanguage } from './switch'
 
 const SLIDE_S = 0.24
 
@@ -23,7 +23,7 @@ export function LanguageToggle({
 }) {
   const router = useRouter()
   const locale = useLocale()
-  const label = useMessages().layout.language
+  const label = useKitMessages().language
   const thumbRef = useRef<HTMLSpanElement>(null)
   const busy = useRef(false)
 

@@ -1,5 +1,7 @@
 'use client'
 
+import { useGsapScope } from '@marketplace/web-kit/lib/gsap'
+import { observeMotion } from '@marketplace/web-kit/lib/viewport-motion'
 /**
  * Full-bleed preview stage for /components and AuthShowcase cards. Defers
  * mounting preview DOM + GSAP loops until the card scrolls near the viewport
@@ -7,8 +9,6 @@
  */
 import { useEffect, useRef, useState } from 'react'
 import type { CatalogItem } from '../../../features/catalog/catalog-source'
-import { useGsapScope } from '../../../lib/gsap'
-import { observeMotion } from '../../../lib/viewport-motion'
 import { GenericStagePreview } from './catalog-stage-pro-previews'
 import { renderStageArt, resolveStageKind, type StageKind } from './previews/stage-art'
 

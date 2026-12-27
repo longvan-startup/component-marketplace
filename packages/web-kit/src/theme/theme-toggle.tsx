@@ -13,10 +13,10 @@ import {
   useRef,
   useSyncExternalStore,
 } from 'react'
-import { useMessages } from '../../../i18n/client'
-import { tweenTo } from '../../../lib/gsap'
-import { currentTheme, restoreTheme, subscribeTheme, type Theme } from '../../../lib/theme'
-import { IconButton } from '../../ui/icon-button'
+import { useKitMessages } from '../i18n/locale'
+import { tweenTo } from '../lib/gsap'
+import { IconButton } from '../ui/icon-button'
+import { currentTheme, restoreTheme, subscribeTheme, type Theme } from './theme'
 import { switchTheme } from './theme-transition'
 
 const MORPH_S = 0.6
@@ -25,7 +25,7 @@ const serverTheme = (): Theme => 'light'
 
 export function ThemeToggle({ className = '' }: { className?: string }) {
   const theme = useSyncExternalStore(subscribeTheme, currentTheme, serverTheme)
-  const m = useMessages().layout
+  const m = useKitMessages()
   const iconRef = useRef<SVGSVGElement>(null)
   const settled = useRef(false)
   const maskId = `theme-moon-${useId().replace(/[^a-zA-Z0-9]/g, '')}`

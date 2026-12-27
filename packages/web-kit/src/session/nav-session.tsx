@@ -3,10 +3,9 @@
 import type { AuthUser } from '@marketplace/shared'
 import { useRouter } from 'next/navigation'
 import { createContext, useCallback, useContext, useEffect, useMemo, useReducer } from 'react'
-import { type ApiMode, getAuthSource } from '../../../features/auth/auth-source'
-import { useAccountLists } from '../../../features/synced-slugs/use-account-lists'
-import { useMessages } from '../../../i18n/client'
-import { AuthStatusBanner } from '../../auth/auth-status-banner'
+import { useKitMessages } from '../i18n/locale'
+import { type ApiMode, getAuthSource } from './auth-source'
+import { AuthStatusBanner } from './auth-status-banner'
 import {
   finishLogoutAction,
   initialNavSessionState,
@@ -42,8 +41,6 @@ export function NavSessionProvider({
 }) {
   const router = useRouter()
   const [state, dispatch] = useReducer(navSessionReducer, initialNavSessionState)
-
-  useAccountLists(state.user?.id ?? (state.status === 'loading' ? undefined : null))
 
   const refreshSession = useCallback(async () => {
     dispatch({ type: 'session-loading' })
@@ -122,7 +119,7 @@ export function useNavSession(): NavSessionValue {
 
 export function NavSessionFeedback() {
   const { actionError } = useNavSession()
-  const { signOutFailed } = useMessages().layout
+  const { signOutFailed } = useKitMessages()
   if (!actionError) return null
 
   return (

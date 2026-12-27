@@ -1,7 +1,7 @@
 import { describe, expect, test } from 'bun:test'
+import { localizedDemoSrc, stripLocale } from '@marketplace/web-kit/i18n/config'
 import { NextRequest } from 'next/server'
 import { config, proxy } from '../proxy'
-import { localizedDemoSrc, stripLocale } from './config'
 
 const request = (path: string, cookie?: string) =>
   new NextRequest(`http://localhost${path}`, cookie ? { headers: { cookie } } : undefined)

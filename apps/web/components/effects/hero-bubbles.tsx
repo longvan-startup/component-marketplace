@@ -1,8 +1,8 @@
 'use client'
 
+import { useGsapScope } from '@marketplace/web-kit/lib/gsap'
+import { observeMotion } from '@marketplace/web-kit/lib/viewport-motion'
 import { type CSSProperties, useLayoutEffect, useRef, useState } from 'react'
-import { useGsapScope } from '../../lib/gsap'
-import { observeMotion } from '../../lib/viewport-motion'
 import { type Bubble, driftPath, makeBubbles } from './hero-bubble-motion'
 
 /* One GSAP tween per step of the drift path. Keep the step coarse enough to

@@ -5,13 +5,13 @@
  * first-letter search with category filters and arrow-key navigation.
  */
 import type { CatalogCategory } from '@marketplace/shared'
+import { IconButton } from '@marketplace/web-kit/ui/icon-button'
+import { IconClose, IconSearch } from '@marketplace/web-kit/ui/icons'
 import { useRouter } from 'next/navigation'
 import { type RefObject, useId, useMemo, useRef, useState } from 'react'
 import { searchCatalogItems } from '../../../features/catalog/catalog-search'
 import type { CatalogItem } from '../../../features/catalog/catalog-source'
 import { useMessages } from '../../../i18n/client'
-import { IconButton } from '../../ui/icon-button'
-import { IconClose, IconSearch } from '../../ui/icons'
 import { SearchCategoryBar, SearchFooterBar } from './search-dialog-bars'
 import { SearchResults } from './search-results'
 import { useSearchDialogLifecycle } from './use-search-dialog'

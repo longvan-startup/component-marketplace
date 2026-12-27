@@ -15,12 +15,14 @@ COPY packages/shared/package.json packages/shared/package.json
 # workspace @marketplace/db và @marketplace/registry nằm trong bun.lock — cần manifest trên disk cho --frozen-lockfile
 COPY packages/db/package.json packages/db/package.json
 COPY packages/registry/package.json packages/registry/package.json
+COPY packages/web-kit/package.json packages/web-kit/package.json
 RUN bun install --frozen-lockfile
 
 # --- Stage 2: builder (build Next.js standalone) ---
 FROM deps AS builder
 COPY packages/shared packages/shared
 COPY packages/registry packages/registry
+COPY packages/web-kit packages/web-kit
 COPY apps/web apps/web
 ENV NODE_ENV=production \
     NEXT_TELEMETRY_DISABLED=1 \

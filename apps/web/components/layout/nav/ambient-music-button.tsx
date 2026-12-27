@@ -1,5 +1,7 @@
 'use client'
 
+import { tweenTo, useGsapScope } from '@marketplace/web-kit/lib/gsap'
+import { observeMotion } from '@marketplace/web-kit/lib/viewport-motion'
 /**
  * Compact inline equalizer button inside the Navbar utility pill. Renders 3
  * animated GSAP sound-wave columns while ambient audio plays (paused when
@@ -9,8 +11,6 @@
 import { useEffect, useId, useRef } from 'react'
 import { useAmbient } from '../../../features/audio/ambient-provider'
 import { useMessages } from '../../../i18n/client'
-import { tweenTo, useGsapScope } from '../../../lib/gsap'
-import { observeMotion } from '../../../lib/viewport-motion'
 
 const EQ_BARS = [
   { id: 'left', x: 4.6, y: 5.5, height: 11 },

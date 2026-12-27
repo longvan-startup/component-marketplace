@@ -39,7 +39,7 @@ patterns from older Next versions from memory.
 
 Rendering defaults: use Server Components by default. Add `"use client"` only
 for interaction or a browser API, as `apps/web/AGENTS.md` says. Client islands
-are the only place motion runs, and they call GSAP through `lib/gsap.ts`
+are the only place motion runs, and they call GSAP through `@marketplace/web-kit/lib/gsap`
 (`useGsapScope`).
 
 Motion skills follow the task, not the whole UI. Load one of

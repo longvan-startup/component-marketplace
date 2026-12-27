@@ -1,9 +1,9 @@
+import { resolveApiMode } from '@marketplace/web-kit/session/auth-source'
+import { AuthStatusBanner } from '@marketplace/web-kit/session/auth-status-banner'
 import type { Metadata } from 'next'
 import Link from 'next/link'
 import { AuthHeading } from '@/components/auth/auth-shell'
-import { AuthStatusBanner } from '@/components/auth/auth-status-banner'
 import { ResetPasswordForm } from '@/components/auth/forms/reset-password-form'
-import { resolveApiMode } from '@/features/auth/auth-source'
 import { getMessages } from '@/i18n/server'
 
 export async function generateMetadata(): Promise<Metadata> {

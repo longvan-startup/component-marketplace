@@ -1,5 +1,7 @@
 'use client'
 
+import { localizedDemoSrc } from '@marketplace/web-kit/i18n/config'
+import { useLocale } from '@marketplace/web-kit/i18n/locale'
 /**
  * The live demo area at the top of a card. The demo iframe mounts only while
  * the card is near the viewport and a pool slot is free (see demo-pool.ts).
@@ -9,8 +11,7 @@ import { lazy, Suspense, useEffect, useRef, useState } from 'react'
 import type { ApiMode, CatalogItem } from '../../../features/catalog/catalog-source'
 import { demoFrameSandbox } from '../../../features/demo/demo-bridge'
 import type { DemoManifest } from '../../../features/demo/demo-manifest'
-import { useLocale, useMessages } from '../../../i18n/client'
-import { localizedDemoSrc } from '../../../i18n/config'
+import { useMessages } from '../../../i18n/client'
 import {
   CommandVaultPreview,
   PaperFoldPreview,

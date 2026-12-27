@@ -1,14 +1,14 @@
 'use client'
 
 import type { Membership } from '@marketplace/shared'
+import type { ApiMode } from '@marketplace/web-kit/session/auth-source'
+import { useNavSession } from '@marketplace/web-kit/session/nav-session'
 import { createContext, useCallback, useContext, useEffect, useMemo, useState } from 'react'
-import type { ApiMode } from '../../features/auth/auth-source'
 import {
   getMembershipSource,
   type MembershipActionError,
   membershipActionError,
 } from '../../features/membership/membership-source'
-import { useNavSession } from '../layout/nav/nav-session'
 
 export type MembershipView =
   | { kind: 'loading' }

@@ -1,8 +1,8 @@
 'use client'
 
+import { IconClose } from '@marketplace/web-kit/ui/icons'
 import { useCallback, useEffect, useRef, useState } from 'react'
 import { useMessages } from '../../../i18n/client'
-import { IconClose } from '../../ui/icons'
 import { useAdminData } from '../admin-data'
 import { ComponentDrawer } from '../editor/component-drawer'
 import { AdminGate } from './admin-gate'

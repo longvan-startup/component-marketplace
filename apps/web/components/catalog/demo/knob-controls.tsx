@@ -1,5 +1,7 @@
 'use client'
 
+import { useGsapScope } from '@marketplace/web-kit/lib/gsap'
+import { Chip } from '@marketplace/web-kit/ui/chip'
 /**
  * Studio-grade tuning controls for a demo's knobs. Range knobs use a Luva UI
  * rounded-square block thumb with directional tilt physics and a live GSAP
@@ -8,8 +10,6 @@
  */
 import { useRef } from 'react'
 import type { DemoKnob, DemoValues } from '../../../features/demo/demo-manifest'
-import { useGsapScope } from '../../../lib/gsap'
-import { Chip } from '../../ui/chip'
 import { playKnobTracks, useKnobScrub } from '../popup/knob-motion'
 
 const TICKS = [0, 25, 50, 75, 100]

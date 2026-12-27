@@ -1,10 +1,10 @@
 'use client'
 
+import { useGsapScope } from '@marketplace/web-kit/lib/gsap'
+import { Badge } from '@marketplace/web-kit/ui/badge'
 import { useLayoutEffect, useRef, useState } from 'react'
 import type { CatalogItem } from '../../../features/catalog/catalog-source'
-import { useGsapScope } from '../../../lib/gsap'
 import { CatalogStage } from '../../catalog/gallery/catalog-stage'
-import { Badge } from '../../ui/badge'
 import { ORBIT_CARD_COUNT, orbitPose } from './showcase-orbit-pose'
 import { pickShowcase } from './showcase-pick'
 

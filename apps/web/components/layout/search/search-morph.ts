@@ -4,7 +4,7 @@
  * 2) left and right edges expand symmetrically outward (via mx-auto width),
  * 3) the full results box unfolds cleanly downward while content reveals.
  */
-import type { GsapScopeApi } from '../../../lib/gsap'
+import type { GsapScopeApi } from '@marketplace/web-kit/lib/gsap'
 
 const PILL_WIDTH_PX = 136
 const BAR_HEIGHT_PX = 64

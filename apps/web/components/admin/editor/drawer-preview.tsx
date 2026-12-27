@@ -1,11 +1,12 @@
 'use client'
 
 import type { CatalogCategory } from '@marketplace/shared'
+import { localizedDemoSrc } from '@marketplace/web-kit/i18n/config'
+import { useLocale } from '@marketplace/web-kit/i18n/locale'
+import { IconClose } from '@marketplace/web-kit/ui/icons'
 import { useState } from 'react'
 import { demoFrameSandbox } from '../../../features/demo/demo-bridge'
-import { useLocale, useMessages } from '../../../i18n/client'
-import { localizedDemoSrc } from '../../../i18n/config'
-import { IconClose } from '../../ui/icons'
+import { useMessages } from '../../../i18n/client'
 import { IconPlay } from '../admin-icons'
 import { AdminStageThumb, hasRuntimeStage } from '../admin-stage-thumb'
 

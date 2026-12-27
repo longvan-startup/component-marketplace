@@ -1,7 +1,7 @@
+import { resolveApiMode } from '@marketplace/web-kit/session/auth-source'
 import type { Metadata } from 'next'
 import { ProfileView } from '@/components/account/profile/profile-view'
 import { MembershipProvider } from '@/components/membership/membership-provider'
-import { resolveApiMode } from '@/features/auth/auth-source'
 import { getMessages } from '@/i18n/server'
 
 export async function generateMetadata(): Promise<Metadata> {

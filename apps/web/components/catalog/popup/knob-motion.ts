@@ -1,13 +1,13 @@
 'use client'
 
+import type { GsapScopeApi } from '@marketplace/web-kit/lib/gsap'
+import { tweenTo } from '@marketplace/web-kit/lib/gsap'
 /**
  * GSAP motion choreography for demo tuning sliders: entrance stagger,
  * continuous flowing light beam + pulsing leading glow on the violet track,
  * and tactile spring tilt / pulse feedback while scrubbing the Luva block thumb.
  */
 import { useEffect, useRef, useState } from 'react'
-import type { GsapScopeApi } from '../../../lib/gsap'
-import { tweenTo } from '../../../lib/gsap'
 
 export function playKnobTracks(
   gsap: GsapScopeApi['gsap'],

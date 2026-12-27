@@ -1,3 +1,4 @@
+import { buttonClasses } from '@marketplace/web-kit/ui/button'
 import type { Metadata } from 'next'
 import Link from 'next/link'
 import { NavSearchProvider } from '@/components/layout/search/search-context'
@@ -5,7 +6,6 @@ import { LostPath, PathMatches } from '@/components/layout/status/lost-path'
 import { MissingTiles } from '@/components/layout/status/missing-tiles'
 import { StatusScreen } from '@/components/layout/status/status-screen'
 import { StatusSearch } from '@/components/layout/status/status-search'
-import { buttonClasses } from '@/components/ui/button'
 import {
   type CatalogItem,
   getCatalogSource,

@@ -1,8 +1,8 @@
 'use client'
 
+import { createFrameLoop, prefersReducedMotion } from '@marketplace/web-kit/lib/gsap'
 /** Viewport- and visibility-aware frame loop driving vinyl platter spin & EQ bars. */
 import { type RefObject, useEffect, useRef } from 'react'
-import { createFrameLoop, prefersReducedMotion } from '../../../lib/gsap'
 import type { VinylAudioEngine } from './vinyl-audio'
 import type { VinylArtId } from './vinyl-audio-tracks'
 

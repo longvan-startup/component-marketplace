@@ -1,11 +1,11 @@
 'use client'
 
 import type { AuthUser } from '@marketplace/shared'
+import { IconChevronRight } from '@marketplace/web-kit/ui/icons'
 import Link from 'next/link'
 import { type KeyboardEvent, useEffect, useId, useRef, useState } from 'react'
 import { isAdminUser } from '../../../../features/admin/admin-access'
 import { useMessages } from '../../../../i18n/client'
-import { IconChevronRight } from '../../../ui/icons'
 import { useDropdownMotion } from './dropdown-motion'
 import { NavPreferences } from './nav-preferences'
 import { UserAvatar } from './user-avatar'

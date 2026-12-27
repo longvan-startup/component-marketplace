@@ -1,0 +1,64 @@
+{
+  "name": "@marketplace/web-kit",
+  "version": "0.1.0",
+  "private": true,
+  "type": "module",
+  "exports": {
+    "./brand/logo": "./src/brand/logo.tsx",
+    "./brand/logo-lockup": "./src/brand/logo-lockup.tsx",
+    "./brand/logo-motion": "./src/brand/logo-motion.ts",
+    "./i18n/config": "./src/i18n/config.ts",
+    "./i18n/language-toggle": "./src/i18n/language-toggle.tsx",
+    "./i18n/locale": "./src/i18n/locale.tsx",
+    "./i18n/switch": "./src/i18n/switch.ts",
+    "./i18n/switch.css": "./src/i18n/switch.css",
+    "./lib/api-client": "./src/lib/api-client.ts",
+    "./lib/color": "./src/lib/color.ts",
+    "./lib/gsap": "./src/lib/gsap.ts",
+    "./lib/viewport-motion": "./src/lib/viewport-motion.ts",
+    "./session/auth-source": "./src/session/auth-source.ts",
+    "./session/auth-status-banner": "./src/session/auth-status-banner.tsx",
+    "./session/nav-session": "./src/session/nav-session.tsx",
+    "./session/nav-session-state": "./src/session/nav-session-state.ts",
+    "./styles/tokens.css": "./src/styles/tokens.css",
+    "./theme/inline-script": "./src/theme/inline-script.tsx",
+    "./theme/theme": "./src/theme/theme.ts",
+    "./theme/theme-tiles": "./src/theme/theme-tiles.ts",
+    "./theme/theme-toggle": "./src/theme/theme-toggle.tsx",
+    "./theme/theme-transition": "./src/theme/theme-transition.ts",
+    "./ui/badge": "./src/ui/badge.tsx",
+    "./ui/button": "./src/ui/button.tsx",
+    "./ui/card": "./src/ui/card.tsx",
+    "./ui/checkbox": "./src/ui/checkbox.tsx",
+    "./ui/chip": "./src/ui/chip.tsx",
+    "./ui/field": "./src/ui/field.tsx",
+    "./ui/icon-button": "./src/ui/icon-button.tsx",
+    "./ui/icons": "./src/ui/icons.tsx",
+    "./ui/input": "./src/ui/input.tsx",
+    "./ui/loading-label": "./src/ui/loading-label.tsx",
+    "./ui/nav-link": "./src/ui/nav-link.tsx",
+    "./ui/page-button": "./src/ui/page-button.tsx",
+    "./ui/skeleton": "./src/ui/skeleton.tsx"
+  },
+  "scripts": {
+    "typecheck": "tsc --noEmit"
+  },
+  "dependencies": {
+    "@marketplace/shared": "workspace:*",
+    "gsap": "^3.15.1"
+  },
+  "peerDependencies": {
+    "next": "^16",
+    "react": "^19.0.0",
+    "react-dom": "^19.0.0"
+  },
+  "devDependencies": {
+    "@types/node": "^26.6.12",
+    "@types/react": "^19.3.4",
+    "@types/react-dom": "^19.2.1",
+    "next": "16.5.3",
+    "react": "^19.3.1",
+    "react-dom": "^19.2.0",
+    "typescript": "^7.1.2"
+  }
+}

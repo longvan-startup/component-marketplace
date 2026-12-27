@@ -1,12 +1,12 @@
 'use client'
 
+import { ApiClientError } from '@marketplace/web-kit/lib/api-client'
 /**
  * Stateful hook driving the Community Live Chat workspace across both `live`
  * (REST + `/ws/chat` WebSocket with subscribe/resume/tombstone sync) and `mock`
  * preview modes.
  */
 import { useCallback, useEffect, useMemo, useRef, useState } from 'react'
-import { ApiClientError } from '../../lib/api-client'
 import type { ApiMode } from '../catalog/catalog-source'
 import {
   applyChatDeletion,

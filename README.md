@@ -31,16 +31,16 @@ component-marketplace/
 ├── apps/
 │   ├── web/                 # Next.js (port 3000) — cấu trúc theo feature
 │   │   ├── app/             # routes (RSC mặc định, chỉ 2 client island)
-│   │   ├── components/      # ui/ | layout/ | catalog/
+│   │   ├── components/      # layout/ | catalog/ | …
 │   │   ├── features/catalog/
 │   │   │   └── catalog-source.ts    # ĐIỂM TRUY DỮ LIỆU DUY NHẤT của web
-│   │   ├── lib/api-client.ts        # HTTP client + base URL theo runtime
 │   │   └── mocks/                   # data mock (API_MODE=mock)
 │   └── api/                 # Bun + Express (port 4000; health: /health, /health/db)
 │       └── src/index.ts     # mount '/' (Docker) và '/api' (Vercel) song song
 ├── packages/
 │   ├── shared/              # @marketplace/shared
 │   │   └── src/contracts/   # zod contracts: catalog.ts, common.ts (+ test colocated)
+│   ├── web-kit/             # @marketplace/web-kit: UI, theme, session dùng chung cho các app web
 │   └── db/                  # @marketplace/db: schema + client
 │       ├── src/schema.ts    # bảng users, sessions, accounts, verifications, components
 │       └── drizzle/         # migrations SQL (được commit)
@@ -103,7 +103,7 @@ Zod 4 schemas dùng chung FE/BE — không tự đoán shape ở hai phía:
 - `API_MODE=mock|live` đổi nguồn dữ liệu catalog chỉ tại
   `features/catalog/catalog-source.ts` — web **không bao giờ** import
   backend/db, mọi dữ liệu đi qua HTTP.
-- Base URL theo runtime (xem `lib/api-client.ts`):
+- Base URL theo runtime (xem `packages/web-kit/src/lib/api-client.ts`):
   - browser → `NEXT_PUBLIC_API_URL`, không có thì dùng same-origin `/api`;
   - server (SSR) → `API_URL_INTERNAL` (binding từ `vercel.json`) →
     `NEXT_PUBLIC_API_URL` → same-origin `/api`.

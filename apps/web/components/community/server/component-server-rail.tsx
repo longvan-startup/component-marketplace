@@ -6,10 +6,10 @@
  * morph, and `+` Explore trigger.
  */
 import type { CatalogCategory } from '@marketplace/shared'
+import { type GsapScopeApi, useGsapScope } from '@marketplace/web-kit/lib/gsap'
 import { useEffect, useRef } from 'react'
 import type { CatalogItem } from '../../../features/catalog/catalog-source'
 import { useMessages } from '../../../i18n/client'
-import { type GsapScopeApi, useGsapScope } from '../../../lib/gsap'
 import { LuvaBrandMark, PlusIcon } from '../hub/community-icons'
 import { animateServerJoin } from './community-motion'
 

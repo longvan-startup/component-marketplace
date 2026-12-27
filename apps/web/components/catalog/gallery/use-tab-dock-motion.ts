@@ -1,5 +1,6 @@
 'use client'
 
+import { type GsapScopeApi, useGsapScope } from '@marketplace/web-kit/lib/gsap'
 /**
  * Reusable GSAP motion hook for segmented tab docks. Drives a spring-sliding
  * active pill with subtle elastic squash + optional moving glint sweep, plus a
@@ -7,7 +8,6 @@
  * prefers-reduced-motion.
  */
 import { type PointerEvent, type RefObject, useCallback, useEffect, useRef } from 'react'
-import { type GsapScopeApi, useGsapScope } from '../../../lib/gsap'
 
 type Gsap = GsapScopeApi['gsap']
 

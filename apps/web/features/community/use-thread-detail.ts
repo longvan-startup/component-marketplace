@@ -1,8 +1,8 @@
 'use client'
 
+import { ApiClientError } from '@marketplace/web-kit/lib/api-client'
 /** Stateful hook for Thread Detail across `live` REST API and `mock` local store. */
 import { useEffect, useMemo, useState } from 'react'
-import { ApiClientError } from '../../lib/api-client'
 import type { ApiMode } from '../catalog/catalog-source'
 import {
   createForumReplyLive,

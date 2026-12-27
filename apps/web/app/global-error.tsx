@@ -1,7 +1,12 @@
 'use client'
 
+import {
+  DEFAULT_LOCALE,
+  hasLocale,
+  LOCALE_COOKIE,
+  type Locale,
+} from '@marketplace/web-kit/i18n/config'
 import { useEffect, useState } from 'react'
-import { DEFAULT_LOCALE, hasLocale, LOCALE_COOKIE, type Locale } from '../i18n/config'
 import { messagesFor } from '../i18n/messages'
 
 /* Last line of defence: replaces the root layout when the layout itself fails,

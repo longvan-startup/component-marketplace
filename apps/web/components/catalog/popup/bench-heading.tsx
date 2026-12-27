@@ -1,10 +1,10 @@
 'use client'
 
+import { Badge } from '@marketplace/web-kit/ui/badge'
 /* Name, version, plan and optional localized one-line summary for the popup. */
 import { TIER_LABEL, tierVariant } from '../../../features/catalog/catalog-labels'
 import type { CatalogItem } from '../../../features/catalog/catalog-source'
 import { useMessages } from '../../../i18n/client'
-import { Badge } from '../../ui/badge'
 
 export function BenchHeading({
   item,

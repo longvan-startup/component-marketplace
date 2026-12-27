@@ -1,5 +1,7 @@
 'use client'
 
+import { useLocale } from '@marketplace/web-kit/i18n/locale'
+import { buttonClasses } from '@marketplace/web-kit/ui/button'
 /**
  * The buttons at the bottom of the two plan cards. They read the signed-in
  * user's plan from the membership provider, so the same card asks a guest to
@@ -11,9 +13,8 @@ import Link from 'next/link'
 import { formatPlanDay } from '../../features/membership/membership-format'
 import type { MembershipActionError } from '../../features/membership/membership-source'
 import { proState } from '../../features/membership/membership-source'
-import { useLocale, useMessages } from '../../i18n/client'
+import { useMessages } from '../../i18n/client'
 import { useMembership } from '../membership/membership-provider'
-import { buttonClasses } from '../ui/button'
 
 const FREE_BOX =
   'flex h-12 items-center justify-center rounded-full border border-border bg-muted/40 text-sm font-medium text-foreground'

@@ -2,7 +2,7 @@
  * The motion of the Pro card: loops that run on their own (border beam, halo,
  * shine, sparkles, crown) and the tilt and spotlight that follow the mouse.
  */
-import type { GsapScopeApi } from '../../lib/gsap'
+import type { GsapScopeApi } from '@marketplace/web-kit/lib/gsap'
 
 export interface VipParts {
   card: HTMLElement

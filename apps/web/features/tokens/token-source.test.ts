@@ -1,5 +1,5 @@
 import { expect, test } from 'bun:test'
-import { ApiClientError } from '../../lib/api-client'
+import { ApiClientError } from '@marketplace/web-kit/lib/api-client'
 import { createHttpTokenSource, createMockTokenSource, tokenState } from './token-source'
 
 const ID = '0b6f5e0e-5a43-4f4f-9a53-2f0a8d3f6a11'

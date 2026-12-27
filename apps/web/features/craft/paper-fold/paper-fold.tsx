@@ -1,12 +1,12 @@
 'use client'
 
+import { createFrameLoop, prefersReducedMotion } from '@marketplace/web-kit/lib/gsap'
 /**
  * Paper Fold 3D Sheet — Editorial three-panel folded paper receipt with real
  * Lambertian crease shading tied to live 3D `rotateX` angles. Sleeps when settled.
  */
 import { type PointerEvent, useCallback, useEffect, useRef, useState } from 'react'
 import { useMessages } from '../../../i18n/client'
-import { createFrameLoop, prefersReducedMotion } from '../../../lib/gsap'
 import { useRuntimeTheme } from '../../demo/runtime-theme'
 
 function ReceiptRow({ label, value, dark }: { label: string; value: string; dark: boolean }) {

@@ -1,12 +1,12 @@
 'use client'
 
+import { useGsapScope } from '@marketplace/web-kit/lib/gsap'
 /**
  * Bends each card back while the next one slides over it on a phone. The list
  * needs the class `card-deck-list`, and each `li` one `[data-deck-card]` wrapper:
  * only the wrapper is moved here, so the list can still animate its `li`.
  */
 import type { RefObject } from 'react'
-import { useGsapScope } from '../../../lib/gsap'
 import './deck.css'
 import { coveredPose, coveredShare, VIEW_DISTANCE } from './deck-math'
 

@@ -1,5 +1,6 @@
 'use client'
 
+import { tweenTo } from '@marketplace/web-kit/lib/gsap'
 /**
  * Pointer drag for the zero tile on the 404 page. The tile follows the pointer,
  * leans with the speed of the drag, and on release either snaps into the gap or
@@ -7,7 +8,6 @@
  * a finger and Enter or Space all toggle the same two places.
  */
 import { type PointerEvent, type RefObject, useEffect, useLayoutEffect, useRef } from 'react'
-import { tweenTo } from '../../../lib/gsap'
 
 /* Where the zero lies after falling, as a share of its own size. */
 const FALLEN = { x: 0.45, y: 0.92, rotation: 16 }

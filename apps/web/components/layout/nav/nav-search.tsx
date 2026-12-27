@@ -1,12 +1,12 @@
 'use client'
 
+import { IconSearch } from '@marketplace/web-kit/ui/icons'
 /**
  * Compact desktop header search trigger. Recesses briefly while the modal lifts
  * out and expands symmetrically into the Search popup box.
  */
 import { useRef } from 'react'
 import { useMessages } from '../../../i18n/client'
-import { IconSearch } from '../../ui/icons'
 import { useNavSearch } from '../search/search-context'
 
 export function NavSearch({ className = '' }: { className?: string }) {

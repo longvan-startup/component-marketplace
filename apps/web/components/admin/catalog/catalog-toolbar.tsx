@@ -1,7 +1,7 @@
+import { IconSearch } from '@marketplace/web-kit/ui/icons'
+import { Input } from '@marketplace/web-kit/ui/input'
 import type { StatusFilter } from '../../../features/admin/admin-stats'
 import { useMessages } from '../../../i18n/client'
-import { IconSearch } from '../../ui/icons'
-import { Input } from '../../ui/input'
 import { IconGrid, IconTable } from '../admin-icons'
 import { Segmented } from '../segmented'
 

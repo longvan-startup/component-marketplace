@@ -13,7 +13,7 @@ import {
   chatMessageSchema,
   chatReadStateResponseSchema,
 } from '@marketplace/shared'
-import { apiFetchJson, apiMutateJson } from '../../lib/api-client'
+import { apiFetchJson, apiMutateJson } from '@marketplace/web-kit/lib/api-client'
 import { compareChatSeq } from './community-chat-store'
 
 function unwrapMessage(raw: unknown): ChatMessage {

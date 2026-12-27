@@ -1,5 +1,7 @@
 'use client'
 
+import { createFrameLoop, prefersReducedMotion } from '@marketplace/web-kit/lib/gsap'
+import { Button } from '@marketplace/web-kit/ui/button'
 /**
  * Interactive 2x Retina sand portrait stage positioned between the 3D video
  * loop and the footer. Loads sand coordinates on mount, adapts live to
@@ -7,8 +9,6 @@
  */
 import { useCallback, useEffect, useRef, useState } from 'react'
 import { useMessages } from '../../../i18n/client'
-import { createFrameLoop, prefersReducedMotion } from '../../../lib/gsap'
-import { Button } from '../../ui/button'
 import { SAND_HEIGHT, SAND_WIDTH, type SandPalette } from './sand-colors'
 import { SandControls, SandMakerCaptions } from './sand-controls'
 import { type SandPayload, type SandPointer, SandSimulation } from './sand-physics'

@@ -1,5 +1,7 @@
 'use client'
 
+import { Badge } from '@marketplace/web-kit/ui/badge'
+import { Button } from '@marketplace/web-kit/ui/button'
 import { TIER_LABEL, tierVariant } from '../../../features/catalog/catalog-labels'
 import { extractInitials } from '../../../features/catalog/catalog-search'
 /**
@@ -8,8 +10,6 @@ import { extractInitials } from '../../../features/catalog/catalog-search'
  */
 import type { CatalogItem } from '../../../features/catalog/catalog-source'
 import { useMessages } from '../../../i18n/client'
-import { Badge } from '../../ui/badge'
-import { Button } from '../../ui/button'
 
 function HighlightMatch({ text, query }: { text: string; query: string }) {
   const rawNeedle = query.trim().toLowerCase()

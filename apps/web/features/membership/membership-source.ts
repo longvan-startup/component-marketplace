@@ -15,8 +15,8 @@ import {
   type MembershipBillingInterval,
   membershipSchema,
 } from '@marketplace/shared'
-import { ApiClientError, apiFetchJson, apiMutateJson } from '../../lib/api-client'
-import type { ApiMode } from '../auth/auth-source'
+import { ApiClientError, apiFetchJson, apiMutateJson } from '@marketplace/web-kit/lib/api-client'
+import type { ApiMode } from '@marketplace/web-kit/session/auth-source'
 
 export interface MembershipSource {
   get(): Promise<Membership>

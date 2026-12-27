@@ -1,5 +1,6 @@
 'use client'
 
+import { prefersReducedMotion, tweenTo } from '@marketplace/web-kit/lib/gsap'
 /**
  * Single 3D spatial card inside the Home Kinetic Arc Stage. Receives continuous
  * GPU transform updates from the parent spring loop, and adds damped cursor tilt
@@ -10,7 +11,6 @@ import { TIER_LABEL } from '../../../../features/catalog/catalog-labels'
 import type { CatalogItem } from '../../../../features/catalog/catalog-source'
 import type { DemoManifest } from '../../../../features/demo/demo-manifest'
 import { useMessages } from '../../../../i18n/client'
-import { prefersReducedMotion, tweenTo } from '../../../../lib/gsap'
 import { FeaturedCardStage } from '../featured-card-stage'
 
 export function FeaturedStageCard({

@@ -1,12 +1,12 @@
 'use client'
 
+import { tweenOpacity } from '@marketplace/web-kit/lib/gsap'
 /**
  * The navbar's background. At the top of the page it is transparent, so the
  * navbar blends into the hero. Once the page scrolls, GSAP fades in the card
  * surface and the bottom border.
  */
 import { useEffect, useRef } from 'react'
-import { tweenOpacity } from '../../../lib/gsap'
 
 const SOLID_AFTER_PX = 8
 const FADE_S = 0.35

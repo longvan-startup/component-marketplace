@@ -1,7 +1,7 @@
 'use client'
 
+import { useLocale } from '@marketplace/web-kit/i18n/locale'
 import { type ComponentType, useEffect, useState } from 'react'
-import { useLocale } from '../../i18n/client'
 import { DEMO_CHANNEL, DEMO_PROTOCOL_VERSION, parseDemoMessage } from '../demo/demo-bridge'
 import { useRuntimeTheme } from '../demo/runtime-theme'
 import { useDemoAutoplay } from '../demo/use-demo-autoplay'

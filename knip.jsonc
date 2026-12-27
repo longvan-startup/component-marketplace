@@ -23,6 +23,9 @@
       "entry": ["app/**/*.{ts,tsx}", "src/**/*.{ts,tsx}"],
       "project": ["app/**/*.{ts,tsx}", "src/**/*.{ts,tsx}"]
     },
+    "packages/web-kit": {
+      "project": ["src/**/*.{ts,tsx}"]
+    },
     "packages/shared": {
       "project": ["src/**/*.ts"]
     },

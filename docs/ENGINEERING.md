@@ -5,7 +5,7 @@ Quy trình (branch/commit/PR) ở [`CONTRIBUTING.md`](../CONTRIBUTING.md); quy t
 
 ## Phạm vi repo & nguyên tắc nền
 
-- Repo gồm `apps/web`, `apps/mobile`, `apps/api`, `packages/shared`, và `packages/db`. Phạm vi sản phẩm nằm ở [`PRODUCT.md`](PRODUCT.md). RFC đang ghi PENDING REVIEW chưa phải tính năng được duyệt.
+- Repo gồm `apps/web`, `apps/mobile`, `apps/api`, `packages/shared`, `packages/web-kit`, và `packages/db`. Phạm vi sản phẩm nằm ở [`PRODUCT.md`](PRODUCT.md). RFC đang ghi PENDING REVIEW chưa phải tính năng được duyệt.
 - Mỗi domain có chủ nhân. Sửa ngoài domain phải thống nhất với owner (map bên dưới) trước khi có code.
 - Ưu tiên **nhỏ, đúng, đo được** hơn to, nhanh, "tạm chạy được".
 
@@ -14,7 +14,7 @@ Quy trình (branch/commit/PR) ở [`CONTRIBUTING.md`](../CONTRIBUTING.md); quy t
 | Phạm vi                                                                                        | Owner (GitHub)                    | Vai           |
 | ---------------------------------------------------------------------------------------------- | --------------------------------- | ------------- |
 | Toàn bộ repo + Backend (apps/api, auth, `packages/db`, `packages/shared`) — default code owner | `NguyenTuMinhLong`                | Backend/AI    |
-| Frontend (`apps/web`, `apps/mobile`)                                                           | `DaoDungVan`                      | Frontend/AI   |
+| Frontend (`apps/web`, `apps/mobile`, `packages/web-kit`)                                       | `DaoDungVan`                      | Frontend/AI   |
 | CI / Docker / infra / `scripts/`                                                               | `NguyenTuMinhLong` + `DaoDungVan` | both required |
 
 Việc bắt buộc review ở tầng GitHub được quản bằng **branch protection + CODEOWNERS**, không chỉ bằng docs.
@@ -32,7 +32,7 @@ Việc bắt buộc review ở tầng GitHub được quản bằng **branch pro
 
 Áp dụng cho mọi người và mọi AI agent, ở mọi domain.
 
-- **Chia theo chức năng**, không theo loại file. Thứ được từ hai vùng trở lên dùng thì đặt ở thư mục chung của domain (web: `components/ui/`, `components/effects/`), không để vùng này import ruột của vùng kia.
+- **Chia theo chức năng**, không theo loại file. Thứ được từ hai vùng trở lên dùng thì đặt ở thư mục chung của domain (web: `packages/web-kit/src/ui/`, `components/effects/`), không để vùng này import ruột của vùng kia.
 - **File mới tối đa 200 dòng** (không tính test). File mới vượt thì tách theo trách nhiệm trước khi merge: giao diện, hook hoặc logic điều khiển, hàm thuần có test.
 - **File đang vượt 200 dòng được giữ nguyên, nhưng không được dài thêm.** Thêm hành vi vào file đó thì đặt phần mới ở file riêng. Chỉ tách file cũ khi đang sửa đúng phần đó hoặc có task tách riêng.
 - **Thư mục tối đa 10 file nguồn** (không tính test). Đầy thì chia thư mục con theo chức năng trước khi thêm file. Ngoại lệ: thư mục primitive phẳng như `components/ui/`.

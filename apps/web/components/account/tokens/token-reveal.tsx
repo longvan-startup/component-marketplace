@@ -1,10 +1,10 @@
 'use client'
 
+import { AuthStatusBanner } from '@marketplace/web-kit/session/auth-status-banner'
+import { Button } from '@marketplace/web-kit/ui/button'
+import { INPUT_CLASSES } from '@marketplace/web-kit/ui/input'
 import { useState } from 'react'
 import { useMessages } from '../../../i18n/client'
-import { AuthStatusBanner } from '../../auth/auth-status-banner'
-import { Button } from '../../ui/button'
-import { INPUT_CLASSES } from '../../ui/input'
 
 /**
  * Shows a new token in full, once. The parent drops it when the user says they

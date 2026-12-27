@@ -1,5 +1,8 @@
 'use client'
 
+import { tweenTo } from '@marketplace/web-kit/lib/gsap'
+import { buttonClasses } from '@marketplace/web-kit/ui/button'
+import { IconClose } from '@marketplace/web-kit/ui/icons'
 /**
  * Clean editorial header for /components. Shows live synchronized result count
  * alongside the heading, a removable search chip, and a standalone personal
@@ -7,9 +10,6 @@
  */
 import { useRef } from 'react'
 import { useMessages } from '../../../i18n/client'
-import { tweenTo } from '../../../lib/gsap'
-import { buttonClasses } from '../../ui/button'
-import { IconClose } from '../../ui/icons'
 
 /** The dashed box shown instead of the grid: catalog unavailable or no match. */
 export function CatalogNotice({

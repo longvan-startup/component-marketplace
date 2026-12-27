@@ -21,7 +21,7 @@ Trang và component chính trên `main`:
 | Card catalog   | `components/catalog/component-card.tsx`    | Có version, summary, badge "preview" cho bản nháp **[có trong code]**                        |
 | Demo trên card | `components/catalog/demo/demo-preview.tsx` | Client island: iframe lazy, tối đa 4 demo sống **[có trong code, #192]**                     |
 | Popup demo     | `components/catalog/demo/demo-bench.tsx`   | Client island, mở và đóng bằng GSAP qua `useGsapScope` **[có trong code, #194 và #223]**     |
-| Primitive      | `components/ui/`                           | `Card`, `Badge`, `Chip`, `Button`, `Input`, `Field`, `NavLink` **[có trong code]**           |
+| Primitive      | `packages/web-kit/src/ui/`                 | `Card`, `Badge`, `Chip`, `Button`, `Input`, `Field`, `NavLink` **[có trong code]**           |
 | Skeleton       | `components/catalog/catalog-skeleton.tsx`  | Hình dạng không khớp card nào **[có trong code]**                                            |
 
 Các chỗ trùng lặp và không thống nhất, còn trên `main`:
@@ -62,9 +62,9 @@ Ghi chú: một commit gom nhãn (`85af99f`, PR #196) đã đóng và chưa vào
 
 ### 5.1 Tầng
 
-1. **Page** (`app/`): Server Component. Lấy dữ liệu qua feature source, không gọi `lib/api-client` trực tiếp **[có trong code]**.
+1. **Page** (`app/`): Server Component. Lấy dữ liệu qua feature source, không gọi `@marketplace/web-kit/lib/api-client` trực tiếp **[có trong code]**.
 2. **Feature component** (`components/catalog/`, `components/home/`, `components/auth/`; hiệu ứng dùng chung ở `components/effects/`): ghép card từ primitive và dữ liệu **[có trong code]**.
-3. **Primitive** (`components/ui/`): không có logic nghiệp vụ **[có trong code]**.
+3. **Primitive** (`packages/web-kit/src/ui/`): không có logic nghiệp vụ **[có trong code]**.
 
 ### 5.2 Quy tắc đặt tên, thư mục, props **[đề xuất]**
 
@@ -83,7 +83,7 @@ Ghi chú: một commit gom nhãn (`85af99f`, PR #196) đã đóng và chưa vào
 - Page đọc dữ liệu qua feature source (`features/catalog/catalog-source.ts`, `features/demo/demo-source.ts`) **[có trong code]**.
 - Contract và kiểu dữ liệu nằm trong `packages/shared` **[có trong code]**. Web không tự định nghĩa bản sao lệch contract.
 - Server Component là mặc định. Client Component chỉ cho tương tác hoặc browser API **[có trong code, `apps/web/AGENTS.md`]**.
-- Animation: GSAP qua `lib/gsap.ts` và `useGsapScope`, trong client island **[có trong code, #223]**.
+- Animation: GSAP qua `packages/web-kit/src/lib/gsap.ts` và `useGsapScope`, trong client island **[có trong code, #223]**.
 - Mock và production: `API_MODE=mock|live` đổi nguồn dữ liệu bằng env, không sửa code trang **[có trong code]**. Demo manifest hiện chỉ có trong `mocks/demos.ts`. Khi có contract thật, manifest đi từ API **[đề xuất]**.
 - Không thêm UI kit, state store, hay animation stack khác **[có trong code: `AGENTS.md`]**.
 
@@ -176,7 +176,7 @@ Không có `not-found.tsx` và không có `error.tsx` trong toàn bộ `app/`. T
 - **Auth:** `sign-in-form`, `sign-up-form`, `forgot-password-form`, `reset-password-form`, `verify-email-result`, `security-settings`, `social-buttons`, `auth-shell`, `auth-showcase`, `auth-status-banner`.
 - **Catalog:** `component-card`, `catalog-search`, `catalog-skeleton`, `demo-preview`, `demo-bench`, `knob-controls`.
 - **Home:** `hero-backdrop`, `hero-bubbles`, `hero-bubble-motion`, `hero-dot-field`.
-- **Primitive** (`components/ui/`): `button`, `card`, `badge`, `chip`, `field`, `input`, `nav-link`, `page-button`, `icons`.
+- **Primitive** (`packages/web-kit/src/ui/`): `button`, `card`, `badge`, `chip`, `field`, `input`, `nav-link`, `page-button`, `icons`.
 
 ### 12.3 Điểm không nhất quán quan sát được
 

@@ -1,9 +1,9 @@
 'use client'
 
+import { prefersReducedMotion, tweenTo } from '@marketplace/web-kit/lib/gsap'
 /** Phation-style pricing cards with Yearly/Monthly toggle wrapped in FreeFrame & VipFrame. */
 import { type ReactNode, useEffect, useRef, useState } from 'react'
 import { useMessages } from '../../../i18n/client'
-import { prefersReducedMotion, tweenTo } from '../../../lib/gsap'
 import { FreeFrame } from '../free-frame'
 import { VipFrame } from '../vip-frame'
 

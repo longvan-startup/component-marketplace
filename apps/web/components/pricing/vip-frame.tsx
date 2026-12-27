@@ -1,5 +1,7 @@
 'use client'
 
+import { useGsapScope } from '@marketplace/web-kit/lib/gsap'
+import { observeMotion } from '@marketplace/web-kit/lib/viewport-motion'
 /**
  * Dresses the Pro card up: a halo behind it, a light running round its edge, a
  * passing shine, twinkling stars, a crown, and a tilt with a spotlight under the
@@ -7,8 +9,6 @@
  * reduced motion the card keeps a still halo, stars and crown.
  */
 import { type PointerEvent, type ReactNode, useRef } from 'react'
-import { useGsapScope } from '../../lib/gsap'
-import { observeMotion } from '../../lib/viewport-motion'
 import { RING_MASK } from './ring-mask'
 import { playVip, type VipPointer } from './vip-motion'
 

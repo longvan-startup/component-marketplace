@@ -1,12 +1,12 @@
 'use client'
 
+import { useGsapScope } from '@marketplace/web-kit/lib/gsap'
 /**
  * A stack of three blocks in the logo colours that has toppled. `steady` stands
  * it up again, as a preview of what retrying should do. The blocks drop in on
  * arrival (GSAP); under reduced motion they are simply there.
  */
 import { useRef } from 'react'
-import { useGsapScope } from '../../../lib/gsap'
 
 const BLOCK =
   'flex h-16 items-center justify-center rounded-2xl shadow-xl ease-[cubic-bezier(0.34,1.56,0.64,1)] motion-safe:transition-transform motion-safe:duration-500 sm:h-20'

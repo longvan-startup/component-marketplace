@@ -19,7 +19,7 @@ import {
   threadReactionResponseSchema,
   threadSchema,
 } from '@marketplace/shared'
-import { ApiClientError, apiFetchJson, apiMutateJson } from '../../lib/api-client'
+import { ApiClientError, apiFetchJson, apiMutateJson } from '@marketplace/web-kit/lib/api-client'
 
 function unwrapRecordField(raw: unknown, key: string): unknown {
   if (!raw || typeof raw !== 'object' || !(key in raw)) {

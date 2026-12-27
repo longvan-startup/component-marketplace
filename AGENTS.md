@@ -42,6 +42,7 @@ Chi tiết nhánh, commit, và PR ở `CONTRIBUTING.md`. Gates ở `docs/ENGINEE
 - `apps/mobile/AGENTS.md` — Expo (owner: @DaoDungVan)
 - `apps/api/AGENTS.md` — backend (owner: @NguyenTuMinhLong)
 - `packages/shared/AGENTS.md` — contract dùng chung (owner kia review)
+- `packages/web-kit/AGENTS.md` — phần dùng chung của các app web (owner: @DaoDungVan)
 - `packages/db/AGENTS.md` — database (owner: @NguyenTuMinhLong)
 - `packages/cli/AGENTS.md` — CLI `luva-ui` (owner: @NguyenTuMinhLong)
 - `e2e/AGENTS.md` — test trình duyệt cho luồng chính

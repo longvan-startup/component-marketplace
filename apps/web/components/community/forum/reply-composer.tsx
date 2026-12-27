@@ -1,10 +1,10 @@
 'use client'
 
+import { buttonClasses } from '@marketplace/web-kit/ui/button'
 /** Inline reply form at the bottom of a Forum thread detail page. */
 import type { FormEvent } from 'react'
 import type { ForumReply } from '../../../features/community/community-types'
 import { useMessages } from '../../../i18n/client'
-import { buttonClasses } from '../../ui/button'
 
 export function ReplyComposer({
   value,

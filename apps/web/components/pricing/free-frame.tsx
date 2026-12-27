@@ -1,5 +1,6 @@
 'use client'
 
+import { type GsapScopeApi, useGsapScope } from '@marketplace/web-kit/lib/gsap'
 /**
  * The Free card's quiet effects, deliberately smaller than the Pro card's: the
  * ticks pop in on arrival, and under the mouse the card rises a little while a
@@ -7,7 +8,6 @@
  * under reduced motion nothing moves.
  */
 import { type PointerEvent, type ReactNode, useRef } from 'react'
-import { type GsapScopeApi, useGsapScope } from '../../lib/gsap'
 import { RING_MASK } from './ring-mask'
 
 const LIFT_PX = 6

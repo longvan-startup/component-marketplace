@@ -1,7 +1,7 @@
 'use client'
 
+import { Skeleton } from '@marketplace/web-kit/ui/skeleton'
 import { useMessages } from '../../i18n/client'
-import { Skeleton } from '../ui/skeleton'
 
 /* Placeholders shown while /components streams its data, matching the Studio
    Header, Filter Dock, and 3-column VIP gallery card proportions. */

@@ -1,5 +1,5 @@
 import { expect, test } from 'bun:test'
-import { ApiClientError } from '../../lib/api-client'
+import { ApiClientError } from '@marketplace/web-kit/lib/api-client'
 import {
   createHttpMembershipSource,
   createMockMembershipSource,

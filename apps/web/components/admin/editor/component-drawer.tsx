@@ -1,10 +1,10 @@
 'use client'
 
+import { type GsapScopeApi, useGsapScope } from '@marketplace/web-kit/lib/gsap'
+import { Button } from '@marketplace/web-kit/ui/button'
 import { useEffect, useId, useRef, useState } from 'react'
 import { AdminRequestError } from '../../../features/admin/admin-source'
 import { useMessages } from '../../../i18n/client'
-import { type GsapScopeApi, useGsapScope } from '../../../lib/gsap'
-import { Button } from '../../ui/button'
 import { useAdminData } from '../admin-data'
 import { ComponentForm, FormSkeleton } from './component-form'
 import { DrawerHeader, DrawerPreview } from './drawer-preview'

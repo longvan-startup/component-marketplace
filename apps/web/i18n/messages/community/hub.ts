@@ -1,5 +1,5 @@
 /** Bilingual UI copy for the Reddit-meets-Discord Community Hub & Component Groups. */
-import type { Locale } from '../../config'
+import type { Locale } from '@marketplace/web-kit/i18n/config'
 
 const vi = {
   workspaceName: 'Luva UI',

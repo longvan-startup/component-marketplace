@@ -1,8 +1,8 @@
 'use client'
 
-import { useMessages } from '../../i18n/client'
+import { useKitMessages } from '../i18n/locale'
 
 /** The default text of a busy button, in the page's language. */
 export function LoadingLabel() {
-  return useMessages().common.processing
+  return useKitMessages().processing
 }

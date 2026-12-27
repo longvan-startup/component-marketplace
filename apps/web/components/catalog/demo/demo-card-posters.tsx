@@ -1,5 +1,6 @@
+import { useLocale } from '@marketplace/web-kit/i18n/locale'
 import { getImageAccordionSamples } from '../../../features/demo/image-accordion-data'
-import { useLocale, useMessages } from '../../../i18n/client'
+import { useMessages } from '../../../i18n/client'
 import {
   niceCeiling,
   STACKED_BARS_SAMPLE_DATA,

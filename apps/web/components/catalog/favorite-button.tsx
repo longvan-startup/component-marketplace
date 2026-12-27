@@ -1,5 +1,6 @@
 'use client'
 
+import { tweenTo } from '@marketplace/web-kit/lib/gsap'
 /**
  * Heart favorite toggle shared by GalleryCard and DemoBench. Persists saved
  * component slugs via `useFavorites()` and plays a crisp spring pop on save.
@@ -7,7 +8,6 @@
 import { type MouseEvent, useRef } from 'react'
 import { useFavorites } from '../../features/catalog/use-favorites'
 import { useMessages } from '../../i18n/client'
-import { tweenTo } from '../../lib/gsap'
 
 export function FavoriteButton({
   slug,

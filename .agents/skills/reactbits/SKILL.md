@@ -7,7 +7,7 @@ source: https://www.reactbits.dev/get-started/introduction
 
 # React Bits
 
-Load this only when the task names React Bits. `apps/web` already uses Tailwind v4 and GSAP (`lib/gsap.ts`, `useGsapScope`). Those rules in `apps/web/AGENTS.md` stay in force.
+Load this only when the task names React Bits. `apps/web` already uses Tailwind v4 and GSAP (`@marketplace/web-kit/lib/gsap`, `useGsapScope`). Those rules in `apps/web/AGENTS.md` stay in force.
 
 Do not add shadcn/ui, `components.json`, framer-motion, or a second animation stack. Do not run a shadcn or React Bits CLI install.
 

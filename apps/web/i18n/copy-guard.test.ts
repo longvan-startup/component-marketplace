@@ -1,7 +1,7 @@
 /**
  * Stops UI text from being written into components again. Any Vietnamese letter
- * outside comments in app/, components/, features/ or lib/ fails: put the text
- * in i18n/messages/ with both languages instead. English text cannot be detected
+ * outside comments in app/, components/, features/ or packages/web-kit fails: put
+ * the text in the messages with both languages instead. English text cannot be detected
  * this way, so the same rule applies to it by review.
  */
 import { describe, expect, test } from 'bun:test'
@@ -14,7 +14,10 @@ const VIETNAMESE = /[àáảãạăằắẳẵặâầấẩẫậèéẻẽẹ
 /* Not site copy. Do not add UI files here. */
 const ALLOWED = new Set([
   // The name of the user that the mock auth data returns.
-  'features/auth/auth-source.ts',
+  '../../packages/web-kit/src/session/auth-source.ts',
+  // The kit's own messages, in both languages, and the words the language switch shows.
+  '../../packages/web-kit/src/i18n/messages.ts',
+  '../../packages/web-kit/src/i18n/switch.ts',
 ])
 
 function sourceFiles(dir: string): string[] {
@@ -27,7 +30,7 @@ function sourceFiles(dir: string): string[] {
 
 describe('UI text lives in i18n/messages', () => {
   test('no component, page or feature hard-codes Vietnamese text', () => {
-    const offenders = ['app', 'components', 'features', 'lib']
+    const offenders = ['app', 'components', 'features', '../../packages/web-kit/src']
       .flatMap((dir) => sourceFiles(join(WEB, dir)))
       .map((path) => relative(WEB, path).replaceAll('\\', '/'))
       .filter((path) => !ALLOWED.has(path))

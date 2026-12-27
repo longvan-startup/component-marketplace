@@ -1,9 +1,9 @@
 'use client'
 
+import { prefersReducedMotion, tweenTo, useGsapScope } from '@marketplace/web-kit/lib/gsap'
+import { observeMotion } from '@marketplace/web-kit/lib/viewport-motion'
 /** Sculptural Pricing Hero: giant "Luva Pro" intersected by animated liquid-glass Luva blocks. */
 import { type PointerEvent, useRef } from 'react'
-import { prefersReducedMotion, tweenTo, useGsapScope } from '../../../lib/gsap'
-import { observeMotion } from '../../../lib/viewport-motion'
 
 const GLASS_BLOCKS = [
   {

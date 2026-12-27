@@ -1,8 +1,8 @@
 'use client'
 
+import { IconClose } from '@marketplace/web-kit/ui/icons'
 import { type KeyboardEvent, useState } from 'react'
 import { useMessages } from '../../../i18n/client'
-import { IconClose } from '../../ui/icons'
 
 /* Monospace tag chips inside one sharp field. Enter or comma adds a lower-case
    unique tag; Backspace on an empty input removes the last tag. */

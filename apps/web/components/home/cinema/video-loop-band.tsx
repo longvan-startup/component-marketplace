@@ -1,5 +1,6 @@
 'use client'
 
+import { prefersReducedMotion } from '@marketplace/web-kit/lib/gsap'
 /**
  * Pure full-bleed 3D studio video loop above the Sand Portraits and Footer.
  * Plays automatically when visible unless paused by the user or reduced-motion
@@ -7,7 +8,6 @@
  */
 import { useEffect, useRef, useState } from 'react'
 import { useMessages } from '../../../i18n/client'
-import { prefersReducedMotion } from '../../../lib/gsap'
 
 export function VideoLoopBand() {
   const m = useMessages().home

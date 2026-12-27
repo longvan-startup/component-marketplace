@@ -1,8 +1,8 @@
 'use client'
 
+import { useGsapScope } from '@marketplace/web-kit/lib/gsap'
+import { observeMotion } from '@marketplace/web-kit/lib/viewport-motion'
 import type { RefObject } from 'react'
-import { useGsapScope } from '../../lib/gsap'
-import { observeMotion } from '../../lib/viewport-motion'
 
 /* The entrance shared by the account pages: every `[data-profile-rise]` part
    rises out of a soft blur in turn, and every `[data-profile-ring]` keeps

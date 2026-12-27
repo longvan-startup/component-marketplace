@@ -6,14 +6,14 @@ Tài liệu tiếp nhận cho người mới vào phần frontend. Quy tắc k�
 
 ## Stack
 
-| Thư viện                        | Phiên bản         | Vai trò                                                                     |
-| ------------------------------- | ----------------- | --------------------------------------------------------------------------- |
-| Next.js (App Router)            | `^16.4.2`         | Framework — **RSC mặc định**, client island chỉ khi cần                     |
-| React                           | `^19.2.0`         |                                                                             |
-| TypeScript                      | `^7.0.2` — strict |                                                                             |
-| Tailwind CSS                    | `^4`              | Styling duy nhất; design tokens trong `@theme` (light-only)                 |
-| GSAP                            | `^3.15.0`         | Animation — **chỉ qua `lib/gsap.ts`** (xem [§ Animation](#animation--gsap)) |
-| Zod (qua `@marketplace/shared`) | 4                 | Contract FE/BE dùng chung                                                   |
+| Thư viện                        | Phiên bản         | Vai trò                                                                                       |
+| ------------------------------- | ----------------- | --------------------------------------------------------------------------------------------- |
+| Next.js (App Router)            | `^16.4.2`         | Framework — **RSC mặc định**, client island chỉ khi cần                                       |
+| React                           | `^19.2.0`         |                                                                                               |
+| TypeScript                      | `^7.0.2` — strict |                                                                                               |
+| Tailwind CSS                    | `^4`              | Styling duy nhất; design tokens trong `@theme` (light-only)                                   |
+| GSAP                            | `^3.15.0`         | Animation — **chỉ qua `@marketplace/web-kit/lib/gsap`** (xem [§ Animation](#animation--gsap)) |
+| Zod (qua `@marketplace/shared`) | 4                 | Contract FE/BE dùng chung                                                                     |
 
 **Cố ý không có** (chỉ thêm khi có task chứng minh use case): state store
 (Zustand/Redux), UI kit (shadcn/ui), Storybook, framer-motion.
@@ -62,11 +62,11 @@ trong `features/catalog/catalog-source.ts`.
 
 ## Luồng dữ liệu & biến môi trường
 
-| Env                   | Ai đọc                        | Dùng khi nào                                                            |
-| --------------------- | ----------------------------- | ----------------------------------------------------------------------- |
-| `API_MODE`            | `catalog-source.ts`           | `mock` (mặc định trong local) \| `live` (Vercel pin live)               |
-| `API_URL_INTERNAL`    | `lib/api-client.ts` (SSR)     | Binding tự inject từ `vercel.json` trên Vercel — **không set thủ công** |
-| `NEXT_PUBLIC_API_URL` | `lib/api-client.ts` (browser) | Khi API có domain công khai riêng; không set → same-origin `/api`       |
+| Env                   | Ai đọc                                             | Dùng khi nào                                                            |
+| --------------------- | -------------------------------------------------- | ----------------------------------------------------------------------- |
+| `API_MODE`            | `catalog-source.ts`                                | `mock` (mặc định trong local) \| `live` (Vercel pin live)               |
+| `API_URL_INTERNAL`    | `packages/web-kit/src/lib/api-client.ts` (SSR)     | Binding tự inject từ `vercel.json` trên Vercel — **không set thủ công** |
+| `NEXT_PUBLIC_API_URL` | `packages/web-kit/src/lib/api-client.ts` (browser) | Khi API có domain công khai riêng; không set → same-origin `/api`       |
 
 Trên Vercel (Services, cấu hình `vercel.json` ở root): mỗi PR có **preview**
 (2 service api + web), `main` = production. Browser gọi API qua same-origin
@@ -77,7 +77,7 @@ Trên Vercel (Services, cấu hình `vercel.json` ở root): mỗi PR có **prev
 GSAP **cài sẵn** (`^3.15.0`). Tiếp nhận chỉ cần nhớ 3 quy tắc:
 
 1. **Chỉ client island**: ghi `'use client'`, dùng hook
-   `useGsapScope` từ `lib/gsap.ts` — không import `gsap` trong RSC.
+   `useGsapScope` từ `@marketplace/web-kit/lib/gsap` — không import `gsap` trong RSC.
 2. **Cleanup tự động**: mọi tween tạo trong `setup` bị `revert()` khi
    unmount — không cần tự viết cleanup.
 3. **`prefers-reduced-motion` được xử lý sẵn**: người dùng bật giảm motion ⇒

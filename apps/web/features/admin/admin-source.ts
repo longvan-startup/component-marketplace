@@ -25,8 +25,8 @@ import {
   detailResponseSchema,
   type UpdateComponentRequest,
 } from '@marketplace/shared'
-import { ApiClientError, apiFetchJson, apiMutateJson } from '../../lib/api-client'
-import type { ApiMode } from '../auth/auth-source'
+import { ApiClientError, apiFetchJson, apiMutateJson } from '@marketplace/web-kit/lib/api-client'
+import type { ApiMode } from '@marketplace/web-kit/session/auth-source'
 import { createMockAdminSource } from './admin-mock'
 
 export type AdminItem = AdminComponentListItem

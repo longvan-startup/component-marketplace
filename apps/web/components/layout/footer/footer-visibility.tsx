@@ -1,5 +1,6 @@
 'use client'
 
+import { stripLocale } from '@marketplace/web-kit/i18n/config'
 /**
  * Adapts the site shell on full-viewport app workspaces (`/community` and
  * `/chat`): locks the outer viewport on desktop so only inner panes scroll,
@@ -7,7 +8,6 @@
  */
 import { usePathname } from 'next/navigation'
 import type { ReactNode } from 'react'
-import { stripLocale } from '../../../i18n/config'
 
 export function isCommunityArea(pathname: string): boolean {
   const path = stripLocale(pathname)

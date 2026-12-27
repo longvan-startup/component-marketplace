@@ -1,5 +1,6 @@
 'use client'
 
+import { prefersReducedMotion } from '@marketplace/web-kit/lib/gsap'
 /**
  * Split-Flap Departure Board — Mechanical Solari matte-steel hinged character
  * tiles with 3D folding top leaves via Web Animations API + custom user text input.
@@ -8,7 +9,6 @@
  */
 import { useCallback, useEffect, useRef, useState } from 'react'
 import { useMessages } from '../../../i18n/client'
-import { prefersReducedMotion } from '../../../lib/gsap'
 import { useRuntimeTheme } from '../../demo/runtime-theme'
 import {
   createEmptyFlapRow,

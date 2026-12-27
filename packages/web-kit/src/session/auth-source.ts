@@ -34,7 +34,7 @@ import {
   signUpEmailResponseSchema,
   socialProvidersResponseSchema,
 } from '@marketplace/shared'
-import { ApiClientError, apiFetchJson, apiMutateJson } from '../../lib/api-client'
+import { ApiClientError, apiFetchJson, apiMutateJson } from '../lib/api-client'
 
 export interface AuthSource {
   signIn(email: string, password: string): Promise<SignInEmailResponse>

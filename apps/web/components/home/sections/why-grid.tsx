@@ -1,7 +1,7 @@
 'use client'
 
+import { Card } from '@marketplace/web-kit/ui/card'
 import { useRef } from 'react'
-import { Card } from '../../ui/card'
 import { useCardDeck } from '../deck/use-card-deck'
 import { useWhyMotion } from '../why/why-motion'
 import { WhyStage } from '../why/why-stage'

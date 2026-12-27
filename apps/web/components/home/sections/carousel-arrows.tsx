@@ -1,5 +1,6 @@
 'use client'
 
+import { IconChevronLeft, IconChevronRight } from '@marketplace/web-kit/ui/icons'
 /**
  * Edge-mounted previous/next controls for FeaturedCarousel. Sit softly blurred
  * at the left and right edges while idle, then sharpen into elevated frosted
@@ -7,7 +8,6 @@
  */
 import { useEffect, useRef, useState } from 'react'
 import { useMessages } from '../../../i18n/client'
-import { IconChevronLeft, IconChevronRight } from '../../ui/icons'
 
 type Edge = 'left' | 'right' | null
 

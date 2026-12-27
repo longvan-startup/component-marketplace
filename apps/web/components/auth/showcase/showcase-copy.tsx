@@ -1,8 +1,8 @@
 'use client'
 
+import { stripLocale } from '@marketplace/web-kit/i18n/config'
 import { usePathname } from 'next/navigation'
 import { useMessages } from '../../../i18n/client'
-import { stripLocale } from '../../../i18n/config'
 import { RouteFade } from '../route-fade'
 
 /* The headline under the showcase cards. The showcase itself stays mounted across

@@ -7,7 +7,7 @@
  * - The account list stays in memory, so signing out leaves nothing behind.
  * - A failed save undoes only its own slug.
  */
-import { ApiClientError } from '../../lib/api-client'
+import { ApiClientError } from '@marketplace/web-kit/lib/api-client'
 
 export interface SyncedSlugsOptions {
   storageKey: string

@@ -1,10 +1,10 @@
 'use client'
 
+import { useGsapScope } from '@marketplace/web-kit/lib/gsap'
+import { IconSearch } from '@marketplace/web-kit/ui/icons'
 import { useRouter } from 'next/navigation'
 import { useEffect, useId, useMemo, useRef, useState } from 'react'
 import { useMessages } from '../../../i18n/client'
-import { useGsapScope } from '../../../lib/gsap'
-import { IconSearch } from '../../ui/icons'
 import { useAdminData } from '../admin-data'
 import { IconCube, IconPlus } from '../admin-icons'
 import { type Command, CommandList } from './command-list'
