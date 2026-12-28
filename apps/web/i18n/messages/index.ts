@@ -5,7 +5,6 @@
  */
 import type { Locale } from '@marketplace/web-kit/i18n/config'
 import { account } from './account'
-import { admin } from './admin'
 import { auth } from './auth'
 import { authForms } from './auth-forms'
 import { catalog } from './catalog'
@@ -31,7 +30,6 @@ import { tokens } from './tokens'
 export function messagesFor(locale: Locale) {
   return {
     account: account[locale],
-    admin: admin[locale],
     auth: auth[locale],
     authForms: authForms[locale],
     catalog: catalog[locale],

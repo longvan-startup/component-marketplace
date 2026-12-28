@@ -106,3 +106,21 @@ export function IconSignOut({ className = '' }: IconProps) {
     </svg>
   )
 }
+
+export function IconOverview({ className = '' }: IconProps) {
+  return (
+    <svg
+      width="20"
+      height="20"
+      viewBox="0 0 20 20"
+      fill="none"
+      aria-hidden="true"
+      className={className}
+    >
+      <rect x="3" y="3" width="6" height="7" rx="1.5" {...STROKE} />
+      <rect x="11" y="3" width="6" height="4" rx="1.5" {...STROKE} />
+      <rect x="11" y="9" width="6" height="8" rx="1.5" {...STROKE} />
+      <rect x="3" y="12" width="6" height="5" rx="1.5" {...STROKE} />
+    </svg>
+  )
+}
