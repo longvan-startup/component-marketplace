@@ -57,7 +57,7 @@ Do not set the enable flags until all required steps below are complete and a st
 
 ### Changing a production variable or the address
 
-The Marketplace is served at `https://luva-ui.vercel.app`. The older `component-marketplace-theta.vercel.app` stays connected to Production: do not redirect it to another domain while a client still calls it.
+The Marketplace is served at `https://luva-ui.vercel.app`. The older `component-marketplace-theta.vercel.app` stays connected to Production and redirects there (307). Keep the redirect so old links keep working, and point nothing new at the old address. Before redirecting an address, release every client that still calls it, the admin app included.
 
 A new variable value reaches production only through a new build. `CD preparation` reuses the staged deployment it already has for a commit, so change the variable before the commit is merged, or release the next commit.
 
