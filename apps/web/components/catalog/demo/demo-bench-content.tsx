@@ -19,6 +19,7 @@ import { BenchHeading } from '../popup/bench-heading'
 import { BenchTabs, type BenchView } from '../popup/bench-tabs'
 import { CommunityButton } from '../popup/community-button'
 import { ComponentDetails } from '../popup/component-details'
+import { DeprecationNotice } from '../popup/deprecation-notice'
 import { ShareLinkButton } from '../popup/share-link-button'
 import { StageThemeButton } from '../popup/stage-theme-button'
 import { DemoCodePanel } from './demo-code-panel'
@@ -88,12 +89,6 @@ export function DemoBenchContent({
         : undefined
   const knobs = demo ? localizeKnobs(demo.knobs, m.knobLabels, m.knobOptions) : []
 
-  const close = (
-    <IconButton ref={closeRef} label={m.close} onClick={onClose}>
-      <IconClose />
-    </IconButton>
-  )
-
   return (
     // biome-ignore lint/a11y/useKeyWithClickEvents: Escape closes the native dialog; this click only handles the backdrop
     <dialog
@@ -110,7 +105,11 @@ export function DemoBenchContent({
             <div className="min-w-0 flex-1 md:order-1">
               <BenchHeading item={item} showSummary={false} />
             </div>
-            <div className="shrink-0 md:order-4">{close}</div>
+            <div className="shrink-0 md:order-4">
+              <IconButton ref={closeRef} label={m.close} onClick={onClose}>
+                <IconClose />
+              </IconButton>
+            </div>
           </div>
           {demo ? (
             <div className="order-3 flex w-full justify-center md:order-2 md:w-auto">
@@ -127,6 +126,7 @@ export function DemoBenchContent({
           </div>
         </div>
 
+        <DeprecationNotice item={item} />
         {/* Main workbench body */}
         {demo ? (
           <div className="grid md:h-[min(600px,calc(100dvh-220px))] md:grid-cols-[minmax(0,1fr)_340px]">

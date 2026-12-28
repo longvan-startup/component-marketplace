@@ -99,15 +99,20 @@ export function GalleryCard({
       />
 
       <div className="pointer-events-none absolute inset-x-3.5 top-3.5 z-30 flex items-center justify-between gap-2">
-        <span className="inline-flex h-6 items-center whitespace-nowrap rounded-badge border border-white/15 bg-zinc-950/80 px-2.5 text-[11px] font-medium text-white/95">
-          {m.catalog.categories[item.category]}
+        <span className="inline-flex h-6 min-w-0 items-center rounded-badge border border-white/15 bg-zinc-950/80 px-2.5 text-[11px] font-medium text-white/95">
+          <span className="truncate">{m.catalog.categories[item.category]}</span>
         </span>
-        <div className="flex items-center gap-1.5">
+        <div className="flex shrink-0 items-center gap-1.5">
           {item.isPublished ? null : (
             <span className="inline-flex h-6 items-center whitespace-nowrap rounded-badge border border-white/20 bg-zinc-950/88 px-2.5 text-[11px] font-medium text-zinc-200">
               {m.catalog.status.draft}
             </span>
           )}
+          {item.isDeprecated ? (
+            <span className="inline-flex h-6 items-center whitespace-nowrap rounded-badge border border-red-400/50 bg-red-950/92 px-2.5 text-[11px] font-medium text-red-300">
+              {m.deprecation.badge}
+            </span>
+          ) : null}
           {item.accessTier ? (
             <span
               className={`inline-flex h-6 items-center whitespace-nowrap rounded-badge border px-2.5 font-mono text-[10px] font-semibold uppercase tracking-wider ${
