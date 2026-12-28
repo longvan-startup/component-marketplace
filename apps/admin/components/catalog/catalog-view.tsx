@@ -1,34 +1,40 @@
 'use client'
 
+import type { AdminComponentsListRequest } from '@marketplace/shared'
 import { TIER_LABEL } from '@marketplace/web-kit/catalog/labels'
 import { useGsapScope } from '@marketplace/web-kit/lib/gsap'
-import { IconChevronLeft, IconChevronRight, IconClose } from '@marketplace/web-kit/ui/icons'
+import { IconClose } from '@marketplace/web-kit/ui/icons'
 import { Skeleton } from '@marketplace/web-kit/ui/skeleton'
 import { useSearchParams } from 'next/navigation'
 import { useEffect, useMemo, useRef, useState } from 'react'
-import { catalogHref, narrowItems, parseCatalogScope } from '../../features/admin/admin-filters'
-import { filterItems, type StatusFilter } from '../../features/admin/admin-stats'
+import { catalogHref, parseCatalogScope } from '../../features/admin/admin-filters'
+import type { StatusFilter } from '../../features/admin/admin-stats'
 import { useMessages } from '../../i18n/client'
 import { useAdminData } from '../admin-data'
 import { IconPlus } from '../admin-icons'
 import { INK_BUTTON, PageHeader, QUIET_BUTTON } from '../page-header'
 import { StudioSurface } from '../studio-surface'
 import { CatalogGrid } from './catalog-grid'
+import { CatalogPagination } from './catalog-pagination'
 import { CatalogTable } from './catalog-table'
 import { CatalogToolbar, type CatalogViewMode } from './catalog-toolbar'
+import { type AdminSort, useCatalogPage } from './use-catalog-page'
 
 const PAGE_SIZE = 10
+const SEARCH_DELAY_MS = 300
 
 /* The components workbench: editorial masthead, status/search/view toolbar,
    toggleable Table Ledger or Visual Studio Grid, and compact pagination. */
 export function CatalogView() {
   const m = useMessages()
   const t = m.catalog
-  const { status, items, openEditor } = useAdminData()
+  const { status, items, source, openEditor } = useAdminData()
   const scope = parseCatalogScope(useSearchParams())
   const filter = scope.status
   const narrowed = scope.tier !== null || scope.category !== null
   const [query, setQuery] = useState('')
+  const [search, setSearch] = useState('')
+  const [sort, setSort] = useState<AdminSort>('newest')
   const [view, setView] = useState<CatalogViewMode>('table')
   const [page, setPage] = useState(1)
   // A new address (sidebar or dot chart) starts again from the first page.
@@ -43,10 +49,30 @@ export function CatalogView() {
     const published = items.filter((item) => item.isPublished).length
     return { all: items.length, published, draft: items.length - published }
   }, [items])
-  const rows = narrowItems(filterItems(items, filter, query), scope)
-  const pages = Math.max(1, Math.ceil(rows.length / PAGE_SIZE))
-  const current = Math.min(page, pages)
-  const shown = rows.slice((current - 1) * PAGE_SIZE, current * PAGE_SIZE)
+  useEffect(() => {
+    const timer = setTimeout(() => setSearch(query.trim()), SEARCH_DELAY_MS)
+    return () => clearTimeout(timer)
+  }, [query])
+
+  const { tier, category } = scope
+  const request = useMemo<AdminComponentsListRequest>(
+    () => ({
+      q: search || undefined,
+      published: filter === 'all' ? undefined : filter === 'published' ? 'true' : 'false',
+      accessTier: tier ?? undefined,
+      category: category ?? undefined,
+      sort,
+      page,
+      pageSize: PAGE_SIZE,
+    }),
+    [search, filter, tier, category, sort, page],
+  )
+  const list = useCatalogPage(source, request, items, status === 'ready')
+  const pages = Math.max(1, Math.ceil((list.total ?? 0) / PAGE_SIZE))
+  // The last row of the last page can leave the filter.
+  useEffect(() => {
+    if (!list.pending && list.total !== null && page > pages) setPage(pages)
+  }, [list.pending, list.total, page, pages])
 
   useGsapScope(scopeRef, ({ gsap, qa }) => {
     gsap.from(qa('[data-reveal]'), {
@@ -87,11 +113,25 @@ export function CatalogView() {
             setPage(1)
           }}
           counts={counts}
+          sort={sort}
+          onSort={(next) => {
+            setSort(next)
+            setPage(1)
+          }}
           view={view}
           onView={setView}
         />
       </div>
-      {status !== 'ready' ? (
+      {list.failed ? (
+        <StudioSurface className="flex flex-col items-center gap-3 px-4 py-12">
+          <p role="alert" className="text-sm text-muted-foreground">
+            {t.loadFailed}
+          </p>
+          <button type="button" onClick={list.retry} className={QUIET_BUTTON}>
+            {t.retry}
+          </button>
+        </StudioSurface>
+      ) : status !== 'ready' || list.total === null ? (
         <StudioSurface>
           <div aria-busy="true" className="flex flex-col gap-2 p-4">
             {['a', 'b', 'c', 'd', 'e'].map((key) => (
@@ -99,44 +139,22 @@ export function CatalogView() {
             ))}
           </div>
         </StudioSurface>
-      ) : view === 'grid' ? (
-        <div data-reveal>
-          <CatalogGrid rows={shown} />
-        </div>
       ) : (
-        <StudioSurface>
-          <CatalogTable rows={shown} />
-        </StudioSurface>
-      )}
-      {pages > 1 ? (
-        <nav
+        <div
           data-reveal
-          aria-label={t.pageOf(current, pages)}
-          className="flex items-center justify-end gap-2"
+          aria-busy={list.pending}
+          className={list.pending ? 'opacity-60 transition-opacity' : 'transition-opacity'}
         >
-          <button
-            type="button"
-            aria-label={t.prev}
-            disabled={current === 1}
-            onClick={() => setPage(current - 1)}
-            className="inline-flex size-9 items-center justify-center rounded-md border border-border bg-card text-foreground transition-colors hover:bg-muted focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring disabled:cursor-not-allowed disabled:opacity-45"
-          >
-            <IconChevronLeft className="size-4" />
-          </button>
-          <span className="min-w-24 text-center font-mono text-xs text-muted-foreground tabular-nums">
-            {t.pageOf(current, pages)}
-          </span>
-          <button
-            type="button"
-            aria-label={t.next}
-            disabled={current === pages}
-            onClick={() => setPage(current + 1)}
-            className="inline-flex size-9 items-center justify-center rounded-md border border-border bg-card text-foreground transition-colors hover:bg-muted focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring disabled:cursor-not-allowed disabled:opacity-45"
-          >
-            <IconChevronRight className="size-4" />
-          </button>
-        </nav>
-      ) : null}
+          {view === 'grid' ? (
+            <CatalogGrid rows={list.rows} />
+          ) : (
+            <StudioSurface>
+              <CatalogTable rows={list.rows} />
+            </StudioSurface>
+          )}
+        </div>
+      )}
+      <CatalogPagination page={page} pages={pages} onPage={setPage} />
     </div>
   )
 }

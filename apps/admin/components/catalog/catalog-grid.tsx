@@ -1,4 +1,5 @@
 import { TIER_LABEL } from '@marketplace/web-kit/catalog/labels'
+import { useLocale } from '@marketplace/web-kit/i18n/locale'
 import type { AdminItem } from '../../features/admin/admin-source'
 import { useMarketplaceUrl } from '../../features/config/marketplace-url'
 import { useMessages } from '../../i18n/client'
@@ -6,12 +7,14 @@ import { useAdminData } from '../admin-data'
 import { IconExternal, IconPencil } from '../admin-icons'
 import { AdminStageThumb } from '../admin-stage-thumb'
 import { PublishSwitch } from '../publish-switch'
+import { DeprecatedBadge } from './deprecated-badge'
 
 /* Visual studio gallery view for /components: curates components by eye
    with authentic miniature stages, live status indicators, and direct toggles. */
 export function CatalogGrid({ rows }: { rows: AdminItem[] }) {
   const m = useMessages()
   const t = m.catalog
+  const locale = useLocale()
   const marketplaceUrl = useMarketplaceUrl()
   const { openEditor } = useAdminData()
 
@@ -59,6 +62,10 @@ export function CatalogGrid({ rows }: { rows: AdminItem[] }) {
                 <h2 className="truncate text-sm font-semibold text-foreground">{item.name}</h2>
                 <p className="truncate font-mono text-xs text-muted-foreground">
                   {m.categories[item.category]} · v{item.latestVersion}
+                </p>
+                <p className="flex items-center gap-2 text-xs text-muted-foreground tabular-nums">
+                  {t.installs((item.installCount ?? 0).toLocaleString(locale))}
+                  {item.isDeprecated ? <DeprecatedBadge /> : null}
                 </p>
               </div>
               <div className="flex shrink-0 items-center gap-1">
