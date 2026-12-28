@@ -18,4 +18,24 @@ describe('next.config headers', () => {
       },
     ])
   })
+
+  test('sends old /admin links to ADMIN_URL, and nowhere when it is unset', async () => {
+    const before = process.env.ADMIN_URL
+    try {
+      process.env.ADMIN_URL = 'https://admin.example/'
+      const rules = await nextConfig(PHASE_PRODUCTION_BUILD).redirects?.()
+      expect(rules?.map((rule) => rule.source)).toEqual([
+        '/admin/:path*',
+        '/en/admin/:path*',
+        '/vi/admin/:path*',
+      ])
+      expect(rules?.[0]?.destination).toBe('https://admin.example/:path*')
+
+      delete process.env.ADMIN_URL
+      expect(await nextConfig(PHASE_PRODUCTION_BUILD).redirects?.()).toEqual([])
+    } finally {
+      if (before === undefined) delete process.env.ADMIN_URL
+      else process.env.ADMIN_URL = before
+    }
+  })
 })

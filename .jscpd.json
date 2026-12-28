@@ -14,11 +14,7 @@
     "**/next-env.d.ts",
     "**/apps/api/registry/**",
     "**/packages/registry/**",
-    "**/apps/web/features/craft/generated/**",
-    "**/apps/web/components/admin/**",
-    "**/apps/web/features/admin/**",
-    "**/apps/web/i18n/messages/admin/**",
-    "**/apps/web/mocks/admin-*.ts"
+    "**/apps/web/features/craft/generated/**"
   ],
   "reporters": ["console"],
   "format": ["typescript", "javascript", "tsx", "jsx"]

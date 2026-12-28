@@ -4,7 +4,7 @@ import type { AuthUser } from '@marketplace/shared'
 import { IconChevronRight } from '@marketplace/web-kit/ui/icons'
 import Link from 'next/link'
 import { type KeyboardEvent, useEffect, useId, useRef, useState } from 'react'
-import { isAdminUser } from '../../../../features/admin/admin-access'
+import { isAdminUser } from '../../../../features/auth/admin-role'
 import { useMessages } from '../../../../i18n/client'
 import { useDropdownMotion } from './dropdown-motion'
 import { NavPreferences } from './nav-preferences'
@@ -121,7 +121,8 @@ export function UserMenu({
           {m.security}
         </Link>
         {isAdminUser(user) ? (
-          <Link
+          /* /admin redirects to the admin app, so this is a full page load. */
+          <a
             href="/admin"
             role="menuitem"
             data-dd-item=""
@@ -129,7 +130,7 @@ export function UserMenu({
             onClick={() => setOpen(false)}
           >
             {m.admin}
-          </Link>
+          </a>
         ) : null}
         <div className="my-1 h-px bg-border" />
         <NavPreferences onAction={() => setOpen(false)} />

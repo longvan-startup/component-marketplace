@@ -70,6 +70,8 @@ To change the address, update `BETTER_AUTH_URL`, the Google and GitHub redirect 
 3. On the Marketplace project, set `AUTH_TRUSTED_ORIGINS=https://<admin domain>` and release it. Never add the admin domain to `CORS_ORIGINS`.
 4. Add the **repository** variable `VERCEL_ADMIN_PROJECT_ID` (`prj_…`), so both workflows read it. Make sure `VERCEL_PREPARATION_TOKEN` and `VERCEL_RELEASE_TOKEN` can access the new project. Until the variable exists, `CD preparation` skips the admin with a notice.
 
+5. On the Marketplace project, set `ADMIN_URL=https://<admin domain>` before the build: old `/admin` links and the account menu redirect there. Without it `/admin` is a 404.
+
 Sign-in works only on the domain in `AUTH_TRUSTED_ORIGINS`. A staged admin URL is another origin, so there only the sign-in page and the `401` from `/api/admin/stats` can be checked; check sign-in after promotion.
 
 Release the API first when an admin change needs a new API route. To go back, promote the previous deployment of the admin project in Vercel; the marketplace is not affected.

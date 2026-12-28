@@ -7,10 +7,9 @@ import { buttonClasses } from '@marketplace/web-kit/ui/button'
 import { IconChevronRight, IconSearch } from '@marketplace/web-kit/ui/icons'
 import Link from 'next/link'
 import { type ReactNode, useRef } from 'react'
-import { isAdminUser } from '../../../../features/admin/admin-access'
+import { isAdminUser } from '../../../../features/auth/admin-role'
 import { useMessages } from '../../../../i18n/client'
-import { IconShield, IconSignOut, IconUser } from '../../../account/account-icons'
-import { IconOverview } from '../../../admin/admin-icons'
+import { IconOverview, IconShield, IconSignOut, IconUser } from '../../../account/account-icons'
 import { useNavSearch } from '../../search/search-context'
 import { NAV_ACTIONS, NAV_LINKS, NAV_SOON } from '../nav-items'
 import { NavPreferences } from './nav-preferences'
@@ -149,17 +148,10 @@ export function MobileMenuPanel({ pathname, onClose }: { pathname: string; onClo
             />
           </Link>
           {isAdminUser(user) ? (
-            <Link
-              href="/admin"
-              data-menu-row=""
-              className={`${ROW} text-foreground hover:bg-muted`}
-            >
-              <Row
-                icon={<IconOverview className="size-4" />}
-                label={m.admin}
-                active={here === '/admin' || here.startsWith('/admin/')}
-              />
-            </Link>
+            /* /admin redirects to the admin app, so this is a full page load. */
+            <a href="/admin" data-menu-row="" className={`${ROW} text-foreground hover:bg-muted`}>
+              <Row icon={<IconOverview className="size-4" />} label={m.admin} />
+            </a>
           ) : null}
           <button
             type="button"

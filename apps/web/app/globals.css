@@ -3,7 +3,6 @@
 @import "tailwindcss";
 @import "@marketplace/web-kit/styles/tokens.css";
 @import "@marketplace/web-kit/i18n/switch.css";
-@import "./admin-theme.css";
 @source "../../../packages/registry/src";
 @source "../../../packages/web-kit/src";
 
@@ -14,14 +13,6 @@
 
 :root[data-theme="dark"] {
   --hero-bubble-opacity: 0.55;
-}
-
-/* The admin menu drawer on phones slides in from the left edge. */
-@keyframes admin-drawer-in {
-  from {
-    transform: translateX(-16px);
-    opacity: 0;
-  }
 }
 
 /* First-visit app splash (components/layout/splash/): stays hidden by default
