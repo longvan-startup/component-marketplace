@@ -5,19 +5,16 @@
  * smoothly on user intent, persists preference in localStorage, pauses on tab
  * hide, and automatically ducks/pauses whenever any component with sound opens.
  */
+import { type ReactNode, useCallback, useEffect, useMemo, useRef, useState } from 'react'
+import { AmbientContext, type AmbientContextValue } from './ambient-context'
+import { AmbientEngine, type MusicState } from './ambient-engine'
 import {
-  createContext,
-  type ReactNode,
-  useCallback,
-  useContext,
-  useEffect,
-  useMemo,
-  useRef,
-  useState,
-} from 'react'
-import { AmbientEngine } from './ambient-engine'
-
-const STORAGE_KEY = 'luva-ambient'
+  readMusicPreferences,
+  saveMusicEnabled,
+  saveMusicVolume,
+  whenPageIsQuiet,
+} from './music-preferences'
+import { DEFAULT_VOLUME, restoredVolume } from './music-volume'
 
 // Module-level singleton keeps Web Audio uninterrupted across `[lang]` route
 // remounts during language switches instead of disposing the AudioContext.
@@ -28,16 +25,6 @@ function getSharedEngine(): AmbientEngine {
   return sharedEngine
 }
 
-interface AmbientContextValue {
-  enabled: boolean
-  playing: boolean
-  suspended: boolean
-  toggle: () => void
-  suspend: (lockId: string) => () => void
-}
-
-const AmbientContext = createContext<AmbientContextValue | null>(null)
-
 /**
  * Provides shared ambient background audio state to the site shell.
  * @param props.children Descendant site tree.
@@ -46,16 +33,21 @@ const AmbientContext = createContext<AmbientContextValue | null>(null)
 export function AmbientProvider({ children }: { children: ReactNode }) {
   const [enabled, setEnabled] = useState(false)
   const [playing, setPlaying] = useState(() => sharedEngine?.isPlaying() ?? false)
+  const [loading, setLoading] = useState(false)
+  const [volume, setVolume] = useState(DEFAULT_VOLUME)
   const [lockCount, setLockCount] = useState(0)
   const locksRef = useRef<Set<string>>(new Set())
   const enabledRef = useRef(false)
+  const volumeRef = useRef(DEFAULT_VOLUME)
   const playingRef = useRef(sharedEngine?.isPlaying() ?? false)
   const gestureCleanupRef = useRef<(() => void) | null>(null)
   const suspended = lockCount > 0
 
-  const handleEngineState = useCallback((isPlaying: boolean) => {
+  const handleEngineState = useCallback((state: MusicState) => {
+    const isPlaying = state === 'playing'
     playingRef.current = isPlaying
     setPlaying(isPlaying)
+    setLoading(state === 'loading')
     if (isPlaying) {
       gestureCleanupRef.current?.()
       gestureCleanupRef.current = null
@@ -76,17 +68,25 @@ export function AmbientProvider({ children }: { children: ReactNode }) {
       sharedEngine?.pause()
       playingRef.current = false
       setPlaying(false)
+      setLoading(false)
     }
   }, [getEngine])
 
+  const applyVolume = useCallback(
+    (next: number) => {
+      volumeRef.current = next
+      setVolume(next)
+      getEngine().setVolume(next)
+    },
+    [getEngine],
+  )
+
   useEffect(() => {
-    let saved: string | null = null
-    try {
-      saved = localStorage.getItem(STORAGE_KEY)
-    } catch {}
-    const wantOn = saved !== 'off'
+    const saved = readMusicPreferences()
+    const wantOn = saved.enabled
     enabledRef.current = wantOn
     setEnabled(wantOn)
+    applyVolume(saved.volume)
 
     if (sharedEngine) {
       sharedEngine.setOnStateChange(handleEngineState)
@@ -122,14 +122,26 @@ export function AmbientProvider({ children }: { children: ReactNode }) {
     if (wantOn && locksRef.current.size === 0 && !document.hidden) {
       getEngine().start()
     }
+    const cancelPreload = wantOn ? whenPageIsQuiet(() => getEngine().preload()) : undefined
 
     return () => {
+      cancelPreload?.()
       detachGesture()
       gestureCleanupRef.current = null
       document.removeEventListener('visibilitychange', onVisibility)
       sharedEngine?.setOnStateChange(undefined)
     }
-  }, [getEngine, handleEngineState, syncPlayback])
+  }, [applyVolume, getEngine, handleEngineState, syncPlayback])
+
+  const switchMusic = useCallback(
+    (on: boolean) => {
+      enabledRef.current = on
+      setEnabled(on)
+      saveMusicEnabled(on)
+      syncPlayback()
+    },
+    [syncPlayback],
+  )
 
   const toggle = useCallback(() => {
     // If enabled on load but still silent because the browser blocked autoplay,
@@ -138,14 +150,19 @@ export function AmbientProvider({ children }: { children: ReactNode }) {
       getEngine().start()
       return
     }
-    const next = !enabledRef.current
-    enabledRef.current = next
-    setEnabled(next)
-    try {
-      localStorage.setItem(STORAGE_KEY, next ? 'on' : 'off')
-    } catch {}
-    syncPlayback()
-  }, [getEngine, syncPlayback])
+    if (!enabledRef.current) applyVolume(restoredVolume(volumeRef.current))
+    switchMusic(!enabledRef.current)
+  }, [applyVolume, getEngine, switchMusic])
+
+  // Dragging to zero turns the music off, dragging up from zero turns it on.
+  const changeVolume = useCallback(
+    (next: number) => {
+      applyVolume(next)
+      saveMusicVolume(next)
+      if (next > 0 !== enabledRef.current) switchMusic(next > 0)
+    },
+    [applyVolume, switchMusic],
+  )
 
   const suspend = useCallback(
     (lockId: string) => {
@@ -162,34 +179,9 @@ export function AmbientProvider({ children }: { children: ReactNode }) {
   )
 
   const value = useMemo<AmbientContextValue>(
-    () => ({ enabled, playing, suspended, toggle, suspend }),
-    [enabled, playing, suspended, toggle, suspend],
+    () => ({ enabled, playing, loading, suspended, volume, toggle, changeVolume, suspend }),
+    [enabled, playing, loading, suspended, volume, toggle, changeVolume, suspend],
   )
 
   return <AmbientContext.Provider value={value}>{children}</AmbientContext.Provider>
-}
-
-/**
- * Reads the shared ambient audio state inside `AmbientProvider`.
- * @returns Ambient music controls and playback flags.
- * @throws Error if called outside `AmbientProvider`.
- */
-export function useAmbient(): AmbientContextValue {
-  const ctx = useContext(AmbientContext)
-  if (!ctx) throw new Error('useAmbient must be used inside AmbientProvider')
-  return ctx
-}
-
-/**
- * Suspends site ambient music while `active` is true (e.g. an audio component
- * demo is open). Safe no-op when rendered standalone outside `AmbientProvider`.
- * @param active Whether component audio currently owns playback.
- * @param lockId Unique identifier for this audio source.
- */
-export function useSuspendAmbient(active: boolean, lockId: string): void {
-  const ctx = useContext(AmbientContext)
-  useEffect(() => {
-    if (!ctx || !active) return
-    return ctx.suspend(lockId)
-  }, [ctx, active, lockId])
 }

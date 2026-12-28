@@ -3,7 +3,7 @@ import { PHASE_PRODUCTION_BUILD } from 'next/constants'
 import nextConfig from './next.config'
 
 describe('next.config headers', () => {
-  test('exposes CORS headers for all static and demo assets used by sandboxed iframes', async () => {
+  test('sets CORS on assets used by sandboxed iframes and keeps the music cached', async () => {
     const config = nextConfig(PHASE_PRODUCTION_BUILD)
     const rules = (await config.headers?.()) ?? []
 
@@ -15,6 +15,10 @@ describe('next.config headers', () => {
       {
         source: '/demo/:asset*',
         headers: [{ key: 'Access-Control-Allow-Origin', value: '*' }],
+      },
+      {
+        source: '/audio/:asset*',
+        headers: [{ key: 'Cache-Control', value: 'public, max-age=2592000' }],
       },
     ])
   })

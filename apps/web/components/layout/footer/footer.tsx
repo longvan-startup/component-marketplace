@@ -127,7 +127,7 @@ function FooterLegal({ words }: { words: FooterWords['links'] }) {
 export async function Footer() {
   const words = (await getMessages()).layout.footer
   return (
-    <footer className="overflow-x-clip bg-card">
+    <footer data-site-nav="" className="overflow-x-clip bg-card">
       <div className="mx-auto w-full max-w-[1440px]">
         <div className="mx-4 h-px bg-border md:mx-8 xl:mx-[120px]" />
 

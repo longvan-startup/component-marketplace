@@ -1,12 +1,14 @@
 'use client'
 
 /* "Copy link" in the popup header: copies the catalog URL with this popup
-   open (`/components?open=<slug>`), then shows a check for a moment. */
+   open (`/components?open=<slug>`), then shows a
+   check, or a cross when the browser refused, for a moment. */
 import { useEffect, useRef, useState } from 'react'
-import type { CatalogItem } from '../../../features/catalog/catalog-source'
-import { useMessages } from '../../../i18n/client'
-import { componentShareUrl } from '../gallery/catalog-filter-state'
-import { copyText } from './copy-text'
+import type { CatalogItem } from '../../../../features/catalog/catalog-source'
+import { useMessages } from '../../../../i18n/client'
+import { componentShareUrl } from '../../gallery/catalog-filter-state'
+import { copyText } from '../copy-text'
+import { BENCH_ACTION, BENCH_ACTION_IDLE } from './bench-action'
 
 const RESET_MS = 2000
 
@@ -30,11 +32,18 @@ export function ShareLinkButton({ item }: { item: CatalogItem }) {
       type="button"
       onClick={copy}
       aria-label={m.copyLinkLabel(item.name)}
-      className="group inline-flex min-h-9 items-center gap-1.5 whitespace-nowrap rounded-badge border border-border bg-card px-3 text-xs font-semibold text-foreground transition-[border-color,background-color,transform] duration-200 hover:border-primary/60 hover:bg-primary/10 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring active:scale-[0.96] sm:min-h-10 sm:px-3.5 sm:text-sm"
+      title={label}
+      className={`${BENCH_ACTION} ${
+        status === 'copied'
+          ? 'bg-card text-primary'
+          : status === 'failed'
+            ? 'bg-card text-danger'
+            : BENCH_ACTION_IDLE
+      }`}
     >
       <svg
-        width="15"
-        height="15"
+        width="16"
+        height="16"
         viewBox="0 0 24 24"
         fill="none"
         stroke="currentColor"
@@ -42,10 +51,12 @@ export function ShareLinkButton({ item }: { item: CatalogItem }) {
         strokeLinecap="round"
         strokeLinejoin="round"
         aria-hidden="true"
-        className={`shrink-0 transition-transform duration-200 ${status === 'copied' ? 'scale-110 text-primary' : 'group-hover:-rotate-12'}`}
+        className={`shrink-0 transition-transform duration-200 ${status === 'idle' ? 'group-hover:-rotate-12' : 'scale-110'}`}
       >
         {status === 'copied' ? (
           <path d="m5 12 5 5 9-10" />
+        ) : status === 'failed' ? (
+          <path d="M6 6l12 12M18 6 6 18" />
         ) : (
           <>
             <path d="M10 13a5 5 0 0 0 7.5.5l3-3a5 5 0 0 0-7-7l-1.7 1.7" />
@@ -53,9 +64,6 @@ export function ShareLinkButton({ item }: { item: CatalogItem }) {
           </>
         )}
       </svg>
-      <span aria-hidden="true" className="hidden sm:inline">
-        {label}
-      </span>
       <span aria-live="polite" className="sr-only">
         {status === 'idle' ? '' : label}
       </span>

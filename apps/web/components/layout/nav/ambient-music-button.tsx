@@ -9,7 +9,7 @@ import { observeMotion } from '@marketplace/web-kit/lib/viewport-motion'
  * silhouette with a mask-carved diagonal slash when muted.
  */
 import { useEffect, useId, useRef } from 'react'
-import { useAmbient } from '../../../features/audio/ambient-provider'
+import { useAmbient } from '../../../features/audio/ambient-context'
 import { useMessages } from '../../../i18n/client'
 
 const EQ_BARS = [
@@ -18,9 +18,15 @@ const EQ_BARS = [
   { id: 'right', x: 13.2, y: 7, height: 9.5 },
 ] as const
 
-export function AmbientMusicButton({ className = '' }: { className?: string }) {
+export function AmbientMusicButton({
+  className = '',
+  onPress,
+}: {
+  className?: string
+  onPress: () => void
+}) {
   const m = useMessages().layout
-  const { enabled, playing, suspended, toggle } = useAmbient()
+  const { enabled, playing, loading, suspended } = useAmbient()
   const maskId = `ambient-mute-${useId().replace(/[^a-zA-Z0-9]/g, '')}`
 
   const btnRef = useRef<HTMLButtonElement>(null)
@@ -107,7 +113,7 @@ export function AmbientMusicButton({ className = '' }: { className?: string }) {
         },
       })
     }
-    toggle()
+    onPress()
   }
 
   const slashStyle = {
@@ -124,7 +130,6 @@ export function AmbientMusicButton({ className = '' }: { className?: string }) {
       data-ambient-toggle=""
       aria-label={label}
       aria-pressed={playing}
-      title={label}
       onClick={handleClick}
       className={`relative grid size-8 shrink-0 cursor-pointer place-items-center rounded-badge transition-[background-color,color,transform] duration-150 active:scale-95 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring ${
         isPlaying
@@ -137,7 +142,7 @@ export function AmbientMusicButton({ className = '' }: { className?: string }) {
       <svg
         ref={svgRef}
         viewBox="0 0 20 20"
-        className="size-4 shrink-0 overflow-visible"
+        className={`size-4 shrink-0 overflow-visible ${loading ? 'animate-pulse motion-reduce:animate-none' : ''}`}
         aria-hidden="true"
       >
         <defs>

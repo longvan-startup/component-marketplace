@@ -8,6 +8,7 @@ import { tweenTo } from '@marketplace/web-kit/lib/gsap'
 import { type MouseEvent, useRef } from 'react'
 import { useFavorites } from '../../features/catalog/use-favorites'
 import { useMessages } from '../../i18n/client'
+import { BENCH_ACTION, BENCH_ACTION_IDLE } from './popup/actions/bench-action'
 
 export function FavoriteButton({
   slug,
@@ -64,14 +65,11 @@ export function FavoriteButton({
         aria-label={label}
         title={label}
         onClick={handleClick}
-        className={`inline-flex h-9 cursor-pointer items-center gap-1.5 whitespace-nowrap rounded-badge border px-3 text-xs font-medium transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring active:scale-[0.96] sm:h-10 sm:text-sm ${
-          saved
-            ? 'border-foreground bg-foreground text-background hover:opacity-90'
-            : 'border-border bg-card text-foreground hover:border-foreground/30 hover:bg-muted'
+        className={`${BENCH_ACTION} ${
+          saved ? 'bg-foreground text-background hover:opacity-90' : BENCH_ACTION_IDLE
         }`}
       >
         {heart}
-        <span className="hidden sm:inline">{saved ? m.savedLabel : m.saveLabel}</span>
       </button>
     )
   }

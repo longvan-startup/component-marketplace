@@ -1,8 +1,9 @@
 'use client'
 
 /** Compact Light / Dark stage preview toggle inside the DemoBench header. */
-import type { DemoTheme } from '../../../features/demo/demo-bridge'
-import { useMessages } from '../../../i18n/client'
+import type { DemoTheme } from '../../../../features/demo/demo-bridge'
+import { useMessages } from '../../../../i18n/client'
+import { BENCH_ACTION, BENCH_ACTION_IDLE } from './bench-action'
 
 export function StageThemeButton({ theme, onToggle }: { theme: DemoTheme; onToggle: () => void }) {
   const m = useMessages().demo.popup
@@ -15,9 +16,9 @@ export function StageThemeButton({ theme, onToggle }: { theme: DemoTheme; onTogg
       aria-label={m.stageThemeToggle(next)}
       title={m.stageThemeToggle(next)}
       onClick={onToggle}
-      className="inline-flex h-9 cursor-pointer items-center gap-1.5 whitespace-nowrap rounded-badge border border-border bg-card px-2.5 text-xs font-medium text-foreground transition-colors hover:border-primary/50 hover:bg-muted focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring active:scale-[0.97]"
+      className={`${BENCH_ACTION} ${BENCH_ACTION_IDLE}`}
     >
-      <svg viewBox="0 0 20 20" className="size-3.5 shrink-0" aria-hidden="true">
+      <svg viewBox="0 0 20 20" className="size-4 shrink-0" aria-hidden="true">
         {theme === 'light' ? (
           <g stroke="currentColor" strokeWidth="1.7" strokeLinecap="round" fill="none">
             <circle cx="10" cy="10" r="3.4" />
@@ -33,9 +34,6 @@ export function StageThemeButton({ theme, onToggle }: { theme: DemoTheme; onTogg
           />
         )}
       </svg>
-      <span className="hidden sm:inline">
-        {theme === 'light' ? m.stageThemeLight : m.stageThemeDark}
-      </span>
     </button>
   )
 }

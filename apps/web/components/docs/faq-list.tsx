@@ -1,12 +1,13 @@
 /**
  * FAQ answers on native <details>: keyboard and screen reader support come
- * from the browser, and the page needs no client script.
+ * from the browser, and the page needs no client script. The negative margin cancels
+ * the DocPage gap, so the lines of its header and links close the list.
  */
 export function FaqList({ items }: { items: readonly { id: string; q: string; a: string }[] }) {
   return (
-    <div className="flex flex-col border-t border-border">
+    <div className="-my-10 flex flex-col divide-y divide-border">
       {items.map((item) => (
-        <details key={item.id} id={item.id} className="group scroll-mt-24 border-b border-border">
+        <details key={item.id} id={item.id} className="group scroll-mt-24">
           <summary className="flex min-h-14 cursor-pointer list-none items-center justify-between gap-4 rounded-sm py-4 text-base font-medium text-foreground focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring [&::-webkit-details-marker]:hidden">
             <span>{item.q}</span>
             <span

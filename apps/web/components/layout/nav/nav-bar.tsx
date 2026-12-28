@@ -9,8 +9,8 @@ import { Logo } from '@marketplace/web-kit/brand/logo'
 import { ComingSoonLink, NavLink } from '@marketplace/web-kit/ui/nav-link'
 import { getMessages } from '../../../i18n/server'
 import { StickyHeader } from '../sticky-header'
-import { AmbientMusicButton } from './ambient-music-button'
 import { MobileMenu } from './menus/mobile-menu'
+import { MusicControl } from './music-control'
 import { NavAuth } from './nav-auth'
 import { NavBackdrop } from './nav-backdrop'
 import { NAV_LINKS, NAV_SOON } from './nav-items'
@@ -46,11 +46,11 @@ export async function NavBar() {
         </div>
 
         <div className="hidden items-center justify-end gap-2 whitespace-nowrap lg:flex">
-          <AmbientMusicButton className="size-9 border border-border/80 bg-muted/60" />
+          <MusicControl />
           <NavAuth />
         </div>
         <div className="flex items-center gap-1.5 lg:hidden">
-          <AmbientMusicButton className="size-9 border border-border/80 bg-muted/60" />
+          <MusicControl />
           <MobileMenu />
         </div>
       </div>

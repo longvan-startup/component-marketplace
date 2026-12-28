@@ -12,8 +12,8 @@ import {
  * focus return to the opener.
  */
 import { type MouseEvent, type RefObject, useCallback, useEffect, useRef, useState } from 'react'
+import { useSuspendAmbient } from '../../../features/audio/ambient-context'
 import { isAudioDemoSlug } from '../../../features/audio/ambient-engine'
-import { useSuspendAmbient } from '../../../features/audio/ambient-provider'
 import type { ApiMode, CatalogItem } from '../../../features/catalog/catalog-source'
 import type { DemoTheme } from '../../../features/demo/demo-bridge'
 import {

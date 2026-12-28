@@ -5,6 +5,7 @@
  */
 import Link from 'next/link'
 import type { ReactNode } from 'react'
+import { BackLink } from './back-link'
 
 export const DOC_LINK_CLASS =
   'inline-flex min-h-11 items-center rounded-sm text-sm font-medium text-primary hover:underline focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring'
@@ -21,6 +22,7 @@ export function DocPage({
   return (
     <article className="mx-auto flex w-full max-w-3xl flex-col gap-10 py-4">
       <header className="flex flex-col gap-3 border-b border-border pb-8">
+        <BackLink />
         <h1 className="text-3xl font-bold tracking-tight sm:text-4xl">{title}</h1>
         <p className="max-w-2xl text-base leading-7 text-muted-foreground">{lead}</p>
       </header>
