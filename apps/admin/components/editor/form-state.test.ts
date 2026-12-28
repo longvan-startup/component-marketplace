@@ -74,3 +74,29 @@ describe('component form', () => {
     expect(toUpdateRequest(cleared, initial, true)).toEqual({ tags: [] })
   })
 })
+
+describe('deprecation fields', () => {
+  const initial = emptyValues()
+  const on = { ...initial, deprecated: true }
+
+  test('sends the flag, with the message only when one is written', () => {
+    expect(toUpdateRequest(on, initial, true)).toEqual({ isDeprecated: true })
+    expect(
+      toUpdateRequest({ ...on, deprecationMessage: '  Use Button v2 ' }, initial, true),
+    ).toEqual({ isDeprecated: true, deprecationMessage: 'Use Button v2' })
+  })
+
+  test('clears a message with null, never with an empty string', () => {
+    const saved = { ...on, deprecationMessage: 'Old' }
+    expect(toUpdateRequest({ ...saved, deprecationMessage: '  ' }, saved, true)).toEqual({
+      deprecationMessage: null,
+    })
+  })
+
+  test('turning it off sends only the flag', () => {
+    const saved = { ...on, deprecationMessage: 'Old' }
+    expect(toUpdateRequest({ ...saved, deprecated: false }, saved, true)).toEqual({
+      isDeprecated: false,
+    })
+  })
+})

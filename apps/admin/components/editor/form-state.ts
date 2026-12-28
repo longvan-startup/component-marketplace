@@ -16,6 +16,8 @@ export type FormValues = {
   tags: string[]
   version: string
   tier: 'free' | 'pro'
+  deprecated: boolean
+  deprecationMessage: string
 }
 
 export type FieldError = 'name' | 'description' | 'version' | 'tags'
@@ -28,6 +30,8 @@ export function emptyValues(): FormValues {
     tags: [],
     version: '0.1.0',
     tier: 'free',
+    deprecated: false,
+    deprecationMessage: '',
   }
 }
 
@@ -40,6 +44,8 @@ export function valuesFrom(item: AdminItem, details: ComponentDetails | null): F
     tags: details?.tags ?? [],
     version: item.latestVersion,
     tier: item.accessTier,
+    deprecated: item.isDeprecated ?? false,
+    deprecationMessage: details?.deprecationMessage ?? '',
   }
 }
 
@@ -90,5 +96,12 @@ export function toUpdateRequest(
   }
   const tagsChanged = values.tags.join('\n') !== initial.tags.join('\n')
   if (tagsChanged && (detailsKnown || values.tags.length)) patch.tags = values.tags
+  if (values.deprecated !== initial.deprecated) patch.isDeprecated = values.deprecated
+  // The API clears the message itself when deprecation is turned off, and rejects ''.
+  const message = values.deprecationMessage.trim() || null
+  const messageChanged = message !== (initial.deprecationMessage.trim() || null)
+  if (values.deprecated && messageChanged && (detailsKnown || message)) {
+    patch.deprecationMessage = message
+  }
   return patch
 }
