@@ -7,7 +7,7 @@
   "rewrites": [
     {
       "source": "/api/:path*",
-      "destination": "https://component-marketplace-theta.vercel.app/api/:path*"
+      "destination": "https://luva-ui.vercel.app/api/:path*"
     }
   ],
   "headers": [

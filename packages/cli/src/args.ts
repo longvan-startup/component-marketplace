@@ -1,4 +1,4 @@
-export const DEFAULT_REGISTRY_URL = 'https://component-marketplace-theta.vercel.app/api'
+export const DEFAULT_REGISTRY_URL = 'https://luva-ui.vercel.app/api'
 export const REGISTRY_NAMESPACE = '@luva'
 export const TOKEN_ENV_VAR = 'LUVA_TOKEN'
 
