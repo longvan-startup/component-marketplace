@@ -8,6 +8,7 @@ import { useId } from 'react'
 import { CATEGORY_ORDER } from '../../features/admin/admin-stats'
 import { useMessages } from '../../i18n/client'
 import { Segmented } from '../segmented'
+import { DeprecationFields } from './deprecation-fields'
 import type { FieldError, FormValues } from './form-state'
 import { TagInput } from './tag-input'
 
@@ -17,10 +18,13 @@ export function ComponentForm({
   values,
   onChange,
   errors,
+  editing,
 }: {
   values: FormValues
   onChange: (patch: Partial<FormValues>) => void
   errors: Set<FieldError>
+  /** Deprecation applies to a saved component only; the create request has no such field. */
+  editing: boolean
 }) {
   const m = useMessages()
   const t = m.catalog
@@ -110,6 +114,7 @@ export function ComponentForm({
           />
         </div>
       </div>
+      {editing ? <DeprecationFields values={values} onChange={onChange} /> : null}
     </div>
   )
 }
