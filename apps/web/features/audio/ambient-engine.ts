@@ -1,23 +1,21 @@
 /**
- * Pure Web Audio upbeat lounge synthesizer for Luva UI. Plays sunny kalimba /
- * marimba plucks over warm Rhodes chords with smooth fades and zero audio files.
+ * Plays the site's background music: "Calm Currents" by HoliznaCC0, released as
+ * CC0 on freemusicarchive.org. The file streams on first playback only, and the
+ * gain node carries the volume because iOS ignores `volume` on media elements.
  */
-import {
-  AMBIENT_BARS,
-  AMBIENT_MASTER_VOLUME,
-  AMBIENT_STEP_MS,
-  AMBIENT_STEPS_PER_BAR,
-  type AmbientBar,
-} from './ambient-score'
+export { AUDIO_DEMO_SLUGS, isAudioDemoSlug } from './audio-demo-slugs'
 
-export { AUDIO_DEMO_SLUGS, isAudioDemoSlug } from './ambient-score'
+const MUSIC_URL = '/audio/ambient.mp3'
+const MASTER_VOLUME = 0.08
+const SILENCE = 0.0001
+const FADE_IN_SECONDS = 1.2
+const FADE_OUT_SECONDS = 0.28
 
 export class AmbientEngine {
   private ctx: AudioContext | null = null
   private master: GainNode | null = null
-  private filter: BiquadFilterNode | null = null
-  private timer: ReturnType<typeof setInterval> | null = null
-  private step = 0
+  private music: HTMLAudioElement | null = null
+  private stopTimer: ReturnType<typeof setTimeout> | null = null
   private active = false
   private wantPlay = false
   private onStateChange?: (playing: boolean) => void
@@ -42,157 +40,89 @@ export class AmbientEngine {
         (window as unknown as { webkitAudioContext?: typeof AudioContext }).webkitAudioContext
       if (!Ctor) return null
       const ctx = new Ctor()
-      const filter = ctx.createBiquadFilter()
-      filter.type = 'lowpass'
-      filter.frequency.value = 3400
-      filter.Q.value = 0.6
+      const music = new Audio()
+      music.preload = 'none'
+      music.loop = true
+      music.src = MUSIC_URL
 
       const master = ctx.createGain()
-      master.gain.value = 0.0001
-      filter.connect(master)
+      master.gain.value = SILENCE
+      ctx.createMediaElementSource(music).connect(master)
       master.connect(ctx.destination)
 
       this.ctx = ctx
-      this.filter = filter
+      this.music = music
       this.master = master
     }
     return this.ctx
   }
 
-  private triggerPluck(freq: number, now: number, peak: number, decay: number): void {
-    const ctx = this.ctx
-    const target = this.filter
-    if (!ctx || !target) return
-    const osc = ctx.createOscillator()
-    const overtone = ctx.createOscillator()
-    const gain = ctx.createGain()
-    const overGain = ctx.createGain()
-    osc.type = 'sine'
-    osc.frequency.setValueAtTime(freq, now)
-    overtone.type = 'triangle'
-    overtone.frequency.setValueAtTime(freq * 2, now)
-    gain.gain.setValueAtTime(0.0001, now)
-    gain.gain.linearRampToValueAtTime(peak, now + 0.012)
-    gain.gain.exponentialRampToValueAtTime(0.0001, now + decay)
-    overGain.gain.setValueAtTime(0.0001, now)
-    overGain.gain.linearRampToValueAtTime(peak * 0.22, now + 0.008)
-    overGain.gain.exponentialRampToValueAtTime(0.0001, now + decay * 0.45)
-    osc.connect(gain)
-    overtone.connect(overGain)
-    gain.connect(target)
-    overGain.connect(target)
-    osc.start(now)
-    overtone.start(now)
-    osc.stop(now + decay + 0.04)
-    overtone.stop(now + decay * 0.5 + 0.04)
+  private fadeTo(level: number, seconds: number): void {
+    if (!this.ctx || !this.master) return
+    const now = this.ctx.currentTime
+    const gain = this.master.gain
+    gain.cancelScheduledValues(now)
+    gain.setValueAtTime(Math.max(SILENCE, gain.value), now)
+    gain.linearRampToValueAtTime(level, now + seconds)
   }
 
-  private triggerPad(bar: AmbientBar, now: number): void {
-    const ctx = this.ctx
-    const target = this.filter
-    if (!ctx || !target) return
-    const dur = (AMBIENT_STEP_MS * AMBIENT_STEPS_PER_BAR) / 1000 + 0.35
-
-    this.triggerPluck(bar.bass, now, 0.26, 1.35)
-    bar.pad.forEach((freq, idx) => {
-      const osc = ctx.createOscillator()
-      const gain = ctx.createGain()
-      osc.type = 'triangle'
-      osc.frequency.setValueAtTime(freq, now)
-      osc.detune.setValueAtTime((idx - 1.5) * 3, now)
-
-      gain.gain.setValueAtTime(0.0001, now)
-      gain.gain.linearRampToValueAtTime(0.075, now + 0.18 + idx * 0.03)
-      gain.gain.exponentialRampToValueAtTime(0.0001, now + dur)
-
-      osc.connect(gain)
-      gain.connect(target)
-      osc.start(now + idx * 0.02)
-      osc.stop(now + dur + 0.05)
-    })
-  }
-
-  private playStep(): void {
-    const ctx = this.ctx
-    if (ctx?.state !== 'running') return
-
-    const barIdx = Math.floor(this.step / AMBIENT_STEPS_PER_BAR) % AMBIENT_BARS.length
-    const beat = this.step % AMBIENT_STEPS_PER_BAR
-    const bar = AMBIENT_BARS[barIdx] ?? AMBIENT_BARS[0]
-    this.step = (this.step + 1) % (AMBIENT_BARS.length * AMBIENT_STEPS_PER_BAR)
-
-    const now = ctx.currentTime
-    if (beat === 0) this.triggerPad(bar, now)
-    if (beat === 4) this.triggerPluck(bar.bass * 1.5, now, 0.14, 0.65)
-
-    const note = bar.plucks[beat]
-    if (note) {
-      const accent = beat === 0 || beat === 3 ? 0.22 : 0.15
-      this.triggerPluck(note, now, accent, 0.42)
+  private playMusic(): void {
+    if (this.stopTimer) {
+      clearTimeout(this.stopTimer)
+      this.stopTimer = null
     }
+    this.music
+      ?.play()
+      .then(() => this.kickoff())
+      .catch(() => {})
   }
 
   private kickoff(): void {
-    const ctx = this.ctx
-    const master = this.master
-    if (!ctx || !master || ctx.state !== 'running') return
-    if (this.active) {
-      this.onStateChange?.(true)
-      return
+    if (!this.wantPlay || this.ctx?.state !== 'running' || this.music?.paused !== false) return
+    if (!this.active) {
+      this.fadeTo(MASTER_VOLUME, FADE_IN_SECONDS)
+      this.active = true
     }
-    const now = ctx.currentTime
-    master.gain.cancelScheduledValues(now)
-    master.gain.setValueAtTime(Math.max(0.0001, master.gain.value), now)
-    master.gain.linearRampToValueAtTime(AMBIENT_MASTER_VOLUME, now + 0.55)
-    this.active = true
-    this.playStep()
-    this.timer = setInterval(() => this.playStep(), AMBIENT_STEP_MS)
     this.onStateChange?.(true)
   }
 
   start(): boolean {
     const ctx = this.ensureContext()
-    if (!ctx || !this.master) return false
+    if (!ctx) return false
     this.wantPlay = true
     if (ctx.state === 'running') {
-      this.kickoff()
+      this.playMusic()
       return true
     }
-    if (ctx.state === 'suspended') {
-      void ctx
-        .resume()
-        .then(() => {
-          if (this.wantPlay && this.ctx?.state === 'running') this.kickoff()
-        })
-        .catch(() => {})
-    }
+    // Safari only allows play() inside the gesture itself, before resume() settles.
+    if (navigator.userActivation?.isActive) this.playMusic()
+    void ctx
+      .resume()
+      .then(() => {
+        if (this.wantPlay) this.playMusic()
+      })
+      .catch(() => {})
     return false
   }
 
   pause(): void {
     this.wantPlay = false
-    if (this.timer) {
-      clearInterval(this.timer)
-      this.timer = null
-    }
     const wasActive = this.active
     this.active = false
-    if (this.ctx && this.master) {
-      const now = this.ctx.currentTime
-      this.master.gain.cancelScheduledValues(now)
-      this.master.gain.setValueAtTime(Math.max(0.0001, this.master.gain.value), now)
-      this.master.gain.linearRampToValueAtTime(0.0001, now + 0.28)
-    }
+    this.fadeTo(SILENCE, FADE_OUT_SECONDS)
+    if (this.stopTimer) clearTimeout(this.stopTimer)
+    this.stopTimer = setTimeout(() => this.music?.pause(), FADE_OUT_SECONDS * 1000)
     if (wasActive) this.onStateChange?.(false)
   }
 
   dispose(): void {
     this.pause()
-    if (this.ctx) {
-      void this.ctx.close().catch(() => {})
-      this.ctx = null
-      this.master = null
-      this.filter = null
-    }
+    if (this.stopTimer) clearTimeout(this.stopTimer)
+    this.stopTimer = null
+    this.music?.pause()
+    void this.ctx?.close().catch(() => {})
+    this.ctx = null
+    this.master = null
+    this.music = null
   }
 }

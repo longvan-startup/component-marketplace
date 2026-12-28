@@ -1,6 +1,6 @@
 /**
- * Background music, the web's lounge score rendered to a loop. It pauses in the
- * background and while a component with its own sound is open.
+ * Background music, the same recording as the web. It pauses in the background
+ * and while a component with its own sound is open.
  */
 import { setAudioModeAsync, useAudioPlayer } from 'expo-audio'
 import {
@@ -17,8 +17,8 @@ import { AppState } from 'react-native'
 
 import { savePreference } from '../preferences-store'
 
-/** Loudness of the web's master gain for this recording's peak level. */
-const VOLUME = 0.033
+/** Same loudness as the web's master gain. */
+const VOLUME = 0.08
 const FADE_MS = 550
 const FADE_STEPS = 11
 
@@ -50,7 +50,7 @@ export function AmbientProvider({
   initialEnabled: boolean
   children: ReactNode
 }) {
-  const player = useAudioPlayer(require('../../../assets/audio/ambient.wav'))
+  const player = useAudioPlayer(require('../../../assets/audio/ambient.mp3'))
   const [enabled, setEnabled] = useState(initialEnabled)
   const [suspended, setLock] = useState(false)
   const [visible, setVisible] = useState(AppState.currentState === 'active')
