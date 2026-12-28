@@ -1,5 +1,5 @@
 /** Live Luva UI site. Override with EXPO_PUBLIC_WEB_URL to test a local or preview build. */
-export const DEFAULT_WEB_BASE_URL = 'https://component-marketplace-theta.vercel.app'
+export const DEFAULT_WEB_BASE_URL = 'https://luva-ui.vercel.app'
 
 export function resolveWebBaseUrl(value: string | undefined): string {
   const url = new URL(value && value.length > 0 ? value : DEFAULT_WEB_BASE_URL)
