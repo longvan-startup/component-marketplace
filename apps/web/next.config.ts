@@ -34,6 +34,11 @@ const nextConfig = (phase: string): NextConfig => ({
         source: '/demo/:asset*',
         headers: [{ key: 'Access-Control-Allow-Origin', value: '*' }],
       },
+      {
+        // The song keeps its file name, so give a new song a new name.
+        source: '/audio/:asset*',
+        headers: [{ key: 'Cache-Control', value: 'public, max-age=2592000' }],
+      },
     ]
   },
   ...(phase === PHASE_PRODUCTION_BUILD && {

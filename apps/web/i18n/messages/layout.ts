@@ -44,6 +44,9 @@ const vi = {
   ambientOn: 'Bật nhạc nền nhẹ',
   ambientOff: 'Tắt nhạc nền',
   ambientPaused: 'Nhạc nền tạm dừng khi component phát âm thanh',
+  musicVolume: 'Âm lượng nhạc nền',
+  musicLoading: 'Đang tải nhạc…',
+  musicPaused: 'Nhường tiếng cho demo',
   splashLabel: 'Đang mở Luva UI',
   splashStatus: 'Thư viện component · Hiệu ứng tương tác',
   footer: {
@@ -113,6 +116,9 @@ const en: typeof vi = {
   ambientOn: 'Turn on ambient music',
   ambientOff: 'Mute ambient music',
   ambientPaused: 'Ambient music paused while component audio plays',
+  musicVolume: 'Music volume',
+  musicLoading: 'Loading music…',
+  musicPaused: 'Paused for the demo',
   splashLabel: 'Opening Luva UI',
   splashStatus: 'Component library · Interactive motion',
   footer: {
