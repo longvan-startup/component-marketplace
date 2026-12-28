@@ -23,6 +23,17 @@ const vi = {
   later: 'Để sau',
   statusLive: 'Đang hiện',
   statusDraft: 'Nháp',
+  installsTitle: 'Lượt cài',
+  installsRangeLabel: 'Khoảng thời gian',
+  rangeToday: 'Hôm nay',
+  rangeYesterday: 'Hôm qua',
+  range7d: '7 ngày',
+  range30d: '30 ngày',
+  installsTotal: 'Tổng (giờ UTC)',
+  installsTop: 'Cài nhiều nhất',
+  installsEmpty: 'Chưa có lượt cài trong khoảng này.',
+  installsFailed: 'Chưa tải được lượt cài.',
+  installsRetry: 'Thử lại',
 }
 
 const en: typeof vi = {
@@ -49,6 +60,17 @@ const en: typeof vi = {
   later: 'Later',
   statusLive: 'Live',
   statusDraft: 'Draft',
+  installsTitle: 'Installs',
+  installsRangeLabel: 'Time range',
+  rangeToday: 'Today',
+  rangeYesterday: 'Yesterday',
+  range7d: '7 days',
+  range30d: '30 days',
+  installsTotal: 'Total (UTC)',
+  installsTop: 'Top components',
+  installsEmpty: 'No installs in this range.',
+  installsFailed: 'Could not load installs.',
+  installsRetry: 'Retry',
 }
 
 export const adminOverview = { vi, en }

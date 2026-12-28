@@ -7,7 +7,7 @@ import {
   AdminRequestError,
   createHttpAdminSource,
 } from './admin-source'
-import { adminStats, adminStatsFromApi, filterItems } from './admin-stats'
+import { adminStats, adminStatsFromApi } from './admin-stats'
 
 function fakeFetch(responses: { status: number; body: unknown }[]) {
   const calls: { url: string; init?: RequestInit }[] = []
@@ -214,13 +214,6 @@ describe('admin stats', () => {
       { category: 'tool', count: 1, published: 1 },
     ])
     expect(adminStats([]).publishedShare).toBe(0)
-  })
-
-  test('filters by status and by name or slug', () => {
-    const items = [row('glass-orb'), row('orbit-loader', false)]
-    expect(filterItems(items, 'draft', '').map((i) => i.slug)).toEqual(['orbit-loader'])
-    expect(filterItems(items, 'all', 'ORB').length).toBe(2)
-    expect(filterItems(items, 'published', 'loader').length).toBe(0)
   })
 
   test('maps /admin/stats into overview stats including user counts', () => {

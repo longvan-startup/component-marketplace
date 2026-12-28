@@ -34,12 +34,3 @@ export function catalogHref(scope: Partial<CatalogScope>): string {
   const query = params.toString()
   return query ? `/components?${query}` : '/components'
 }
-
-/** Rows matching the tier and category narrowing. */
-export function narrowItems(items: readonly AdminItem[], scope: CatalogScope): AdminItem[] {
-  return items.filter(
-    (item) =>
-      (!scope.tier || item.accessTier === scope.tier) &&
-      (!scope.category || item.category === scope.category),
-  )
-}

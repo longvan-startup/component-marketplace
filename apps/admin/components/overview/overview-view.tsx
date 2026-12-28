@@ -11,6 +11,7 @@ import { IconPlus } from '../admin-icons'
 import { INK_BUTTON, PageHeader } from '../page-header'
 import { ComponentTabs } from './component-tabs'
 import { DraftsQueue } from './drafts-queue'
+import { InstallCard } from './install-card'
 import { StatRow } from './stat-row'
 
 /* The overview: four shares, the components by state, and the drafts waiting
@@ -68,6 +69,7 @@ function OverviewReady() {
         </button>
       </PageHeader>
       <StatRow stats={stats} />
+      <InstallCard />
       <div className="grid gap-3 xl:grid-cols-[minmax(0,1fr)_288px]">
         <ComponentTabs items={items} />
         <DraftsQueue items={items} />

@@ -67,18 +67,3 @@ export function adminStatsFromApi(
 }
 
 export type StatusFilter = 'all' | 'published' | 'draft'
-
-/** Rows matching the status filter and a name or slug search. */
-export function filterItems(
-  items: readonly AdminItem[],
-  status: StatusFilter,
-  query: string,
-): AdminItem[] {
-  const needle = query.trim().toLowerCase()
-  return items.filter((item) => {
-    if (status === 'published' && !item.isPublished) return false
-    if (status === 'draft' && item.isPublished) return false
-    if (!needle) return true
-    return item.name.toLowerCase().includes(needle) || item.slug.includes(needle)
-  })
-}

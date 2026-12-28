@@ -4,6 +4,7 @@ import type { StatusFilter } from '../../features/admin/admin-stats'
 import { useMessages } from '../../i18n/client'
 import { IconGrid, IconTable } from '../admin-icons'
 import { Segmented } from '../segmented'
+import type { AdminSort } from './use-catalog-page'
 
 type Counts = Record<StatusFilter, number>
 export type CatalogViewMode = 'table' | 'grid'
@@ -16,6 +17,8 @@ export function CatalogToolbar({
   query,
   onQuery,
   counts,
+  sort,
+  onSort,
   view,
   onView,
 }: {
@@ -24,12 +27,20 @@ export function CatalogToolbar({
   query: string
   onQuery: (query: string) => void
   counts: Counts
+  sort: AdminSort
+  onSort: (sort: AdminSort) => void
   view: CatalogViewMode
   onView: (view: CatalogViewMode) => void
 }) {
   const t = useMessages().catalog
+  const sorts: Record<AdminSort, string> = {
+    newest: t.sortNewest,
+    updated: t.sortUpdated,
+    name: t.sortName,
+    popular: t.sortPopular,
+  }
   return (
-    <div className="flex flex-col gap-3 lg:flex-row lg:items-center lg:justify-between">
+    <div className="flex flex-col gap-3 xl:flex-row xl:items-center xl:justify-between">
       <Segmented
         label={t.filterLabel}
         value={status}
@@ -40,19 +51,32 @@ export function CatalogToolbar({
           { value: 'draft', label: t.filterDraft, count: counts.draft },
         ]}
       />
-      <div className="flex items-center gap-2.5">
-        <div className="flex h-10 min-w-0 flex-1 items-center gap-2 rounded-md border border-border bg-card px-3 transition-colors focus-within:border-ring focus-within:ring-1 focus-within:ring-ring sm:w-64 lg:w-72">
+      <div className="flex flex-wrap items-center gap-2.5">
+        <div className="flex h-10 min-w-0 flex-1 items-center gap-2 rounded-md border border-border bg-card px-3 transition-colors focus-within:border-ring focus-within:ring-1 focus-within:ring-ring max-sm:basis-full sm:w-64 lg:w-72">
           <IconSearch className="size-4 shrink-0 text-muted-foreground" />
           <Input
             variant="bare"
             type="search"
             aria-label={t.searchLabel}
             value={query}
+            maxLength={100}
             onChange={(event) => onQuery(event.target.value)}
             placeholder={t.searchLabel}
             className="text-sm"
           />
         </div>
+        <select
+          aria-label={t.sortLabel}
+          value={sort}
+          onChange={(event) => onSort(event.target.value as AdminSort)}
+          className="h-10 min-w-0 rounded-md border border-border bg-card px-3 text-sm text-foreground focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring max-sm:flex-1"
+        >
+          {Object.entries(sorts).map(([value, label]) => (
+            <option key={value} value={value}>
+              {label}
+            </option>
+          ))}
+        </select>
         <div
           role="radiogroup"
           aria-label={t.viewLabel}

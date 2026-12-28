@@ -1,4 +1,5 @@
 import { TIER_LABEL } from '@marketplace/web-kit/catalog/labels'
+import { useLocale } from '@marketplace/web-kit/i18n/locale'
 import type { AdminItem } from '../../features/admin/admin-source'
 import { useMarketplaceUrl } from '../../features/config/marketplace-url'
 import { useMessages } from '../../i18n/client'
@@ -6,6 +7,7 @@ import { useAdminData } from '../admin-data'
 import { IconExternal, IconPencil } from '../admin-icons'
 import { AdminStageThumb } from '../admin-stage-thumb'
 import { PublishSwitch } from '../publish-switch'
+import { DeprecatedBadge } from './deprecated-badge'
 
 /* Precision component ledger: displays authentic miniature visual stages for
    every row alongside tier tags, semver, status-labeled switches,
@@ -13,6 +15,7 @@ import { PublishSwitch } from '../publish-switch'
 export function CatalogTable({ rows }: { rows: AdminItem[] }) {
   const m = useMessages()
   const t = m.catalog
+  const locale = useLocale()
   const marketplaceUrl = useMarketplaceUrl()
   const { openEditor } = useAdminData()
   if (rows.length === 0) {
@@ -61,6 +64,11 @@ export function CatalogTable({ rows }: { rows: AdminItem[] }) {
                     <span className="truncate font-mono text-xs text-muted-foreground">
                       {item.slug}
                     </span>
+                    {item.isDeprecated ? (
+                      <span className="mt-1 flex">
+                        <DeprecatedBadge />
+                      </span>
+                    ) : null}
                   </div>
                 </div>
               </td>
@@ -71,7 +79,10 @@ export function CatalogTable({ rows }: { rows: AdminItem[] }) {
                 <TierTag tier={item.accessTier} />
               </td>
               <td className="whitespace-nowrap px-4 py-3 font-mono text-xs tabular-nums text-muted-foreground">
-                v{item.latestVersion}
+                <span className="block">v{item.latestVersion}</span>
+                <span className="block">
+                  {t.installs((item.installCount ?? 0).toLocaleString(locale))}
+                </span>
               </td>
               <td className="px-4 py-1.5">
                 <span className="flex items-center gap-2 whitespace-nowrap text-xs">
@@ -108,6 +119,12 @@ export function CatalogTable({ rows }: { rows: AdminItem[] }) {
               <span className="flex items-center gap-2 text-xs text-muted-foreground">
                 <TierTag tier={item.accessTier} />
                 <span className="truncate">{m.categories[item.category]}</span>
+              </span>
+              <span className="flex flex-wrap items-center gap-2 text-xs text-muted-foreground">
+                <span className="whitespace-nowrap tabular-nums">
+                  {t.installs((item.installCount ?? 0).toLocaleString(locale))}
+                </span>
+                {item.isDeprecated ? <DeprecatedBadge /> : null}
               </span>
             </div>
             {editButton(item)}
