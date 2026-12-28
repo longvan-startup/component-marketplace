@@ -15,14 +15,14 @@ interface FaqItem {
   a: string
 }
 
-function FaqRow({ item }: { item: FaqItem }) {
+function FaqRow({ item, first }: { item: FaqItem; first: boolean }) {
   const { palette } = useTheme()
   const [open, setOpen] = useState(false)
   const cross = useAnimatedStyle(() => ({
     transform: [{ rotate: withTiming(open ? '45deg' : '0deg', TURN) }],
   }))
   return (
-    <View style={[styles.row, { borderBottomColor: palette.border }]}>
+    <View style={first ? undefined : [styles.divided, { borderTopColor: palette.border }]}>
       <Pressable
         onPress={() => setOpen(!open)}
         accessibilityRole="button"
@@ -42,19 +42,19 @@ function FaqRow({ item }: { item: FaqItem }) {
 }
 
 export function FaqList({ items }: { items: readonly FaqItem[] }) {
-  const { palette } = useTheme()
   return (
-    <View style={[styles.list, { borderTopColor: palette.border }]}>
-      {items.map((item) => (
-        <FaqRow key={item.id} item={item} />
+    <View style={styles.list}>
+      {items.map((item, index) => (
+        <FaqRow key={item.id} item={item} first={index === 0} />
       ))}
     </View>
   )
 }
 
 const styles = StyleSheet.create({
-  list: { borderTopWidth: 1 },
-  row: { borderBottomWidth: 1 },
+  /* Cancels the DocPage gap, so the lines of its header and links close the list. */
+  list: { marginVertical: -40 },
+  divided: { borderTopWidth: 1 },
   head: {
     minHeight: 56,
     flexDirection: 'row',
