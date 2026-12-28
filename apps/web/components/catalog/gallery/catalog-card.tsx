@@ -108,6 +108,11 @@ export function GalleryCard({
               {m.catalog.status.draft}
             </span>
           )}
+          {item.isDeprecated ? (
+            <span className="inline-flex h-6 items-center whitespace-nowrap rounded-badge border border-red-400/50 bg-red-950/92 px-2.5 text-[11px] font-medium text-red-300">
+              {m.deprecation.badge}
+            </span>
+          ) : null}
           {item.accessTier ? (
             <span
               className={`inline-flex h-6 items-center whitespace-nowrap rounded-badge border px-2.5 font-mono text-[10px] font-semibold uppercase tracking-wider ${

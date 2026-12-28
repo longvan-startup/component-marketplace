@@ -19,6 +19,7 @@ import { wave1ProRuntime } from './craft/wave1-pro-runtime'
 import { wave2Runtime } from './craft/wave2-runtime'
 import { demo } from './demo'
 import { demoGuides } from './demo-guides'
+import { deprecation } from './deprecation'
 import { faq } from './docs/faq'
 import { guides } from './docs/guides'
 import { legal } from './docs/legal'
@@ -46,6 +47,7 @@ export function messagesFor(locale: Locale) {
     },
     demo: demo[locale],
     demoGuides: demoGuides[locale],
+    deprecation: deprecation[locale],
     faq: faq[locale],
     guides: guides[locale],
     home: home[locale],
