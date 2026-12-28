@@ -5,8 +5,8 @@
  * Links directly to component-scoped discussions in the Luva UI Forum.
  */
 import Link from 'next/link'
-import type { CatalogItem } from '../../../features/catalog/catalog-source'
-import { useMessages } from '../../../i18n/client'
+import type { CatalogItem } from '../../../../features/catalog/catalog-source'
+import { useMessages } from '../../../../i18n/client'
 
 export function CommunityButton({ item }: { item: CatalogItem }) {
   const m = useMessages().demo.popup

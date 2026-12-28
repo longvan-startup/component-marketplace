@@ -14,14 +14,11 @@ import {
   localizeKnobs,
 } from '../../../features/demo/demo-manifest'
 import { useMessages } from '../../../i18n/client'
-import { FavoriteButton } from '../favorite-button'
+import { BenchActions } from '../popup/actions/bench-actions'
 import { BenchHeading } from '../popup/bench-heading'
 import { BenchTabs, type BenchView } from '../popup/bench-tabs'
-import { CommunityButton } from '../popup/community-button'
 import { ComponentDetails } from '../popup/component-details'
 import { DeprecationNotice } from '../popup/deprecation-notice'
-import { ShareLinkButton } from '../popup/share-link-button'
-import { StageThemeButton } from '../popup/stage-theme-button'
 import { DemoCodePanel } from './demo-code-panel'
 import { KnobControls } from './knob-controls'
 
@@ -117,12 +114,11 @@ export function DemoBenchContent({
             </div>
           ) : null}
           <div className="order-2 flex w-full items-center justify-start gap-2 md:order-3 md:w-auto">
-            {demo && onToggleTheme ? (
-              <StageThemeButton theme={stageTheme} onToggle={onToggleTheme} />
-            ) : null}
-            <FavoriteButton slug={item.slug} name={item.name} variant="bench" />
-            <ShareLinkButton item={item} />
-            <CommunityButton item={item} />
+            <BenchActions
+              item={item}
+              stageTheme={stageTheme}
+              onToggleTheme={demo ? onToggleTheme : undefined}
+            />
           </div>
         </div>
 
