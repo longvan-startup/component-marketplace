@@ -51,7 +51,7 @@ export function StickyHeader({ children }: { children: ReactNode }) {
   }, [])
 
   return (
-    <header ref={ref} className="sticky top-0 z-40">
+    <header ref={ref} data-site-nav="" className="sticky top-0 z-40">
       {children}
     </header>
   )

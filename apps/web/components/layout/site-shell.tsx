@@ -17,6 +17,7 @@ import { AccountListsSync } from '../../features/synced-slugs/account-lists-sync
 import { Footer } from './footer/footer'
 import { FooterVisibility, SiteFrame, SiteMain } from './footer/footer-visibility'
 import { NavBar } from './nav/nav-bar'
+import { SamePageScroll } from './same-page-scroll'
 import { NavSearchProvider } from './search/search-context'
 
 export async function SiteShell({ children }: { children: ReactNode }) {
@@ -31,6 +32,7 @@ export async function SiteShell({ children }: { children: ReactNode }) {
       <NavSessionProvider apiMode={resolveAuthApiMode()}>
         <AccountListsSync />
         <NavSearchProvider initialItems={initialSearch} sourceMode={catalogMode}>
+          <SamePageScroll />
           <SiteFrame>
             <NavBar />
             <NavSessionFeedback />
