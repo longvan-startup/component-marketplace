@@ -1,9 +1,9 @@
 /**
- * A list of component slugs that lives in localStorage for guests and on the
- * account once someone signs in (issue #439 §3). Favorites and joined groups
- * share it.
+ * A list of component slugs: in localStorage for guests, on the account for a
+ * signed-in user (issues #439 §3 and #499). Favorites and joined groups share it.
  *
- * - Sign-in adds the guest list to the account; it never replaces either one.
+ * - The two lists never mix. A shared browser must not put one person's picks on
+ *   another person's account.
  * - The account list stays in memory, so signing out leaves nothing behind.
  * - A failed save undoes only its own slug.
  */
@@ -19,12 +19,15 @@ export interface SyncedSlugsOptions {
 
 interface Account {
   userId: string
-  /** What the page shows; `null` until the account list has loaded. */
-  slugs: readonly string[] | null
+  /** What the page shows. */
+  slugs: readonly string[]
   /** What the server is known to hold. */
   saved: Set<string>
   saving: Set<string>
+  /** Changed since the last list request, so its answer may be older. */
+  touched: Set<string>
   loading: boolean
+  loaded: boolean
 }
 
 const EMPTY: readonly string[] = []
@@ -44,6 +47,8 @@ export function createSyncedSlugs(options: SyncedSlugsOptions) {
   const { storageKey, newestFirst = false, fetchSlugs, saveSlug } = options
   const listeners = new Set<() => void>()
   let account: Account | null = null
+  /** Picked before the session was known; `null` once it is. */
+  let early: Set<string> | null = new Set()
   let guestRaw: string | null = null
   let guestSlugs = EMPTY
 
@@ -57,9 +62,8 @@ export function createSyncedSlugs(options: SyncedSlugsOptions) {
     return newestFirst ? [slug, ...slugs] : [...slugs, slug]
   }
 
-  /** Same array until the stored text changes, as `useSyncExternalStore` needs. */
+  /** Same array until the stored text changes. Empty on the server, which has no window. */
   function readGuest(): readonly string[] {
-    if (typeof window === 'undefined') return EMPTY
     try {
       const raw = window.localStorage.getItem(storageKey)
       if (raw !== guestRaw) {
@@ -72,43 +76,36 @@ export function createSyncedSlugs(options: SyncedSlugsOptions) {
     }
   }
 
-  function writeGuest(next: readonly string[]): void {
-    if (typeof window === 'undefined' || next === readGuest()) return
+  function setGuest(slug: string, on: boolean): void {
     try {
-      window.localStorage.setItem(storageKey, JSON.stringify(next))
+      window.localStorage.setItem(storageKey, JSON.stringify(withSlug(readGuest(), slug, on)))
     } catch {}
   }
 
   const read = (): readonly string[] => account?.slugs ?? readGuest()
 
   function show(target: Account, slug: string, on: boolean): void {
-    target.slugs = withSlug(target.slugs ?? EMPTY, slug, on)
+    target.slugs = withSlug(target.slugs, slug, on)
     if (account === target) notify()
   }
 
   /** Saves one slug, one request at a time, until the server matches the page. */
-  async function push(target: Account, slug: string): Promise<boolean> {
-    if (target.saving.has(slug)) return true
+  async function push(target: Account, slug: string): Promise<void> {
+    target.touched.add(slug)
+    if (target.saving.has(slug)) return
     target.saving.add(slug)
     try {
       while (account === target) {
-        const on = target.slugs?.includes(slug) ?? false
-        if (on === target.saved.has(slug) && !readGuest().includes(slug)) break
+        const on = target.slugs.includes(slug)
+        if (on === target.saved.has(slug)) break
         await saveSlug(slug, on)
         if (on) target.saved.add(slug)
         else target.saved.delete(slug)
-        writeGuest(withSlug(readGuest(), slug, false))
       }
-      return true
     } catch (error) {
-      const gone = error instanceof ApiClientError && error.status === 404
-      if (gone) {
-        target.saved.delete(slug)
-        writeGuest(withSlug(readGuest(), slug, false))
-      }
-      // A guest slug that could not be added yet stays, and is tried again next time.
-      show(target, slug, target.saved.has(slug) || readGuest().includes(slug))
-      return gone
+      if (error instanceof ApiClientError && error.status === 404) target.saved.delete(slug)
+      target.touched.delete(slug)
+      show(target, slug, target.saved.has(slug))
     } finally {
       target.saving.delete(slug)
     }
@@ -116,49 +113,74 @@ export function createSyncedSlugs(options: SyncedSlugsOptions) {
 
   async function load(): Promise<void> {
     const target = account
-    if (!target || target.slugs || target.loading) return
+    if (!target || target.loaded || target.loading) return
     target.loading = true
+    target.touched = new Set(target.saving)
     try {
       const server = await fetchSlugs()
       if (account !== target) return
-      target.saved = new Set(server)
-      const extra = readGuest().filter((slug) => !target.saved.has(slug))
-      target.slugs = newestFirst ? [...extra, ...server] : [...server, ...extra]
-      writeGuest(extra)
-      notify()
-      for (const slug of newestFirst ? extra.toReversed() : extra) {
-        if (account !== target || !(await push(target, slug))) break
+      const saved = new Set(server)
+      let slugs = server
+      for (const slug of target.touched) {
+        if (target.saved.has(slug)) saved.add(slug)
+        else saved.delete(slug)
+        slugs = withSlug(slugs, slug, target.slugs.includes(slug))
       }
+      target.saved = saved
+      target.slugs = slugs
+      target.loaded = true
+      notify()
     } catch {
-      // Still on the guest list; the next toggle or page tries again.
+      // The next toggle or page tries again.
     } finally {
       target.loading = false
     }
+  }
+
+  function addToAccount(target: Account, slug: string, on: boolean): void {
+    show(target, slug, on)
+    void push(target, slug)
   }
 
   return {
     read,
     /** Call with the signed-in user's id, or `null` for a guest. */
     setUser(userId: string | null): void {
+      const picked = early
+      early = null
       if (userId === (account?.userId ?? null)) return
       account = userId
-        ? { userId, slugs: null, saved: new Set(), saving: new Set(), loading: false }
+        ? {
+            userId,
+            slugs: EMPTY,
+            saved: new Set(),
+            saving: new Set(),
+            touched: new Set(),
+            loading: false,
+            loaded: false,
+          }
         : null
       notify()
       if (listeners.size > 0) void load()
+      if (!account || !picked) return
+      // This user picked these while the page was still asking who they are.
+      for (const slug of picked) {
+        setGuest(slug, false)
+        addToAccount(account, slug, true)
+      }
     },
     /** Flips a slug and returns its new state. */
     toggle(slug: string): boolean {
       const on = !read().includes(slug)
-      if (account?.slugs) {
-        const target = account
-        show(target, slug, on)
-        void push(target, slug)
-      } else {
-        writeGuest(withSlug(readGuest(), slug, on))
-        notify()
+      if (account) {
+        addToAccount(account, slug, on)
         void load()
+        return on
       }
+      setGuest(slug, on)
+      if (on) early?.add(slug)
+      else early?.delete(slug)
+      notify()
       return on
     },
     /** The account list is fetched only once a page shows it. */
