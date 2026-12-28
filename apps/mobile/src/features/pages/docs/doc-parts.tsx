@@ -1,25 +1,28 @@
 /** Building blocks of the reading pages: header, numbered section, list, step, links. */
 import type { ReactNode } from 'react'
 import { Pressable, StyleSheet, View } from 'react-native'
-
 import { useTheme } from '../../../theme/theme-context'
 import { LAYOUT } from '../../../theme/tokens'
 import { MONO } from '../../../ui/typography/fonts'
 import { Text } from '../../../ui/typography/text'
+import { BackLink } from './back-link'
 
 export function DocPage({
   title,
   lead,
+  onBack,
   children,
 }: {
   title: string
   lead: string
+  onBack: () => void
   children: ReactNode
 }) {
   const { palette } = useTheme()
   return (
     <View style={styles.page}>
       <View style={[styles.header, { borderBottomColor: palette.border }]}>
+        <BackLink onPress={onBack} />
         <Text accessibilityRole="header" style={[styles.title, { color: palette.foreground }]}>
           {title}
         </Text>

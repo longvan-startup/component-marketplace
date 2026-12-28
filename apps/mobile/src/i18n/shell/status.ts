@@ -1,6 +1,7 @@
 /** Copy of the 404 and error pages. Same strings as the web's `common` messages. */
 const vi = {
   retry: 'Thử lại',
+  back: 'Quay lại',
   backHome: 'Về trang chủ',
   errorTitle: 'Có lỗi xảy ra',
   errorBody: 'Chồng khối bị đổ rồi. Bạn thử tải lại trang nhé.',
@@ -17,6 +18,7 @@ const vi = {
 
 const en: typeof vi = {
   retry: 'Try again',
+  back: 'Back',
   backHome: 'Back to home',
   errorTitle: 'Something went wrong',
   errorBody: 'The stack fell over. Try loading the page again.',
