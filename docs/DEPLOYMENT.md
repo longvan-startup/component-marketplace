@@ -55,6 +55,14 @@ Do not set the enable flags until all required steps below are complete and a st
 3. Create separate Vercel tokens for the Marketplace project if the account supports that scope: `VERCEL_PREPARATION_TOKEN` as a repository secret for staging and `VERCEL_RELEASE_TOKEN` as a `production` environment secret for promotion. Keep both server-side and limited to the Marketplace team/project. They are used in different workflows so either can be revoked independently.
 4. Add repository variables `VERCEL_TEAM_ID` (`team_…`) and `VERCEL_PROJECT_ID` (`prj_…`). Set `VERCEL_PREPARATION_ENABLED=true` only after a CI-green main commit can be staged with an empty deployment-alias list from `GET /v2/deployments/{id}/aliases` and metadata containing the same full SHA.
 
+### Changing a production variable or the address
+
+The Marketplace is served at `https://luva-ui.vercel.app`. The older `component-marketplace-theta.vercel.app` stays connected to Production: do not redirect it to another domain while a client still calls it.
+
+A new variable value reaches production only through a new build. `CD preparation` reuses the staged deployment it already has for a commit, so change the variable before the commit is merged, or release the next commit.
+
+To change the address, update `BETTER_AUTH_URL`, the Google and GitHub redirect URIs, `MARKETPLACE_URL` on the admin project, and `apps/admin/vercel.json`. A GitHub OAuth app takes one callback URL, so change it when the new build is promoted.
+
 ### 1b. Admin project
 
 1. Create a second Vercel project in the same team from this repository with **Root Directory** `apps/admin`. Keep automatic deployments off, as for the Marketplace project.
