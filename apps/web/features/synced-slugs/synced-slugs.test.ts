@@ -82,16 +82,34 @@ describe('guest', () => {
 })
 
 describe('signing in', () => {
-  test('adds the guest list to the account instead of replacing it', async () => {
+  test('never mixes the guest list with the account', async () => {
     storage.set(KEY, '["a","b"]')
     const { state, store } = setup(['b', 'c'])
     store.subscribe(noop)
+    store.setUser(null)
+    store.setUser('u1')
+    expect(store.read()).toEqual([])
+    await settle()
+    expect(store.read()).toEqual(['b', 'c'])
+    store.toggle('d')
+    await settle()
+    expect([...state.server]).toEqual(['b', 'c', 'd'])
+    expect(state.calls).toEqual(['list', '+d'])
+    expect(guest()).toEqual(['a', 'b'])
+  })
+
+  test('a pick made before the session was known goes to its owner only', async () => {
+    storage.set(KEY, '["a"]')
+    const { state, store } = setup(['c'])
+    store.subscribe(noop)
+    store.toggle('b')
+    store.toggle('x')
+    store.toggle('x')
     store.setUser('u1')
     await settle()
-    expect(store.read()).toEqual(['b', 'c', 'a'])
-    expect([...state.server].sort()).toEqual(['a', 'b', 'c'])
-    expect(state.calls).toEqual(['list', '+a'])
-    expect(guest()).toEqual([])
+    expect(store.read()).toEqual(['c', 'b'])
+    expect([...state.server]).toEqual(['c', 'b'])
+    expect(guest()).toEqual(['a'])
   })
 
   test('loads the list only when a page shows it, and once', async () => {
@@ -106,15 +124,14 @@ describe('signing in', () => {
     expect(store.read()).toEqual(['a'])
   })
 
-  test('keeps guest slugs that could not be saved, and drops deleted components', async () => {
-    storage.set(KEY, '["gone","a"]')
-    const { state, store } = setup()
-    state.fail = (slug) => refused(slug === 'gone' ? 404 : 500)
+  test('a pick made while the list loads is kept', async () => {
+    const { state, store } = setup(['a'])
     store.subscribe(noop)
     store.setUser('u1')
+    store.toggle('b')
     await settle()
-    expect(store.read()).toEqual(['a'])
-    expect(guest()).toEqual(['a'])
+    expect(store.read()).toEqual(['a', 'b'])
+    expect([...state.server]).toEqual(['a', 'b'])
   })
 
   test('tries again after the account list failed to load', async () => {

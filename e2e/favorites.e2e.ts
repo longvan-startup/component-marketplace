@@ -27,15 +27,15 @@ test('a signed-in favorite is stored on the account', async ({ page, browser }) 
   await other.close()
 })
 
-test('a guest favorite moves to the account after sign-in', async ({ page }) => {
+test('a guest favorite stays off the account after sign-in', async ({ page }) => {
   await page.goto('/components')
   await saveButton(page).click()
   await expect(unsaveButton(page)).toBeVisible()
 
   await signInNewUser(page.context(), 'guest')
+  const loaded = page.waitForResponse((response) => response.url().endsWith('/me/favorites'))
   await page.goto('/components')
-  await expect(unsaveButton(page)).toBeVisible()
-  await expect
-    .poll(async () => (await page.request.get('/api/me/favorites')).json())
-    .toMatchObject({ slugs: ['stone-skip'] })
+  expect(await (await loaded).json()).toMatchObject({ slugs: [] })
+  await expect(saveButton(page)).toBeVisible()
+  expect(await (await page.request.get('/api/me/favorites')).json()).toMatchObject({ slugs: [] })
 })

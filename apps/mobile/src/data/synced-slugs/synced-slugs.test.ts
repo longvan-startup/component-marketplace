@@ -64,23 +64,39 @@ describe('guest', () => {
 })
 
 describe('signing in and out', () => {
-  test('adds the phone list to the account instead of replacing it', async () => {
+  test('never mixes the phone list with the account', async () => {
     const { state, store, signIn } = setup(['a', 'b'], ['b', 'c'])
+    store.subscribe(() => {})
+    store.setUser(null, API)
     await signIn()
-    expect(store.read()).toEqual(['b', 'c', 'a'])
-    expect(state.calls).toEqual(['list', '+a'])
-    expect(state.phone).toEqual([])
+    expect(store.read()).toEqual(['b', 'c'])
+    store.toggle('d')
+    await settle()
+    expect([...state.server]).toEqual(['b', 'c', 'd'])
+    expect(state.calls).toEqual(['list', '+d'])
+    expect(state.phone).toEqual(['a', 'b'])
+    store.setUser(null, API)
+    expect(store.read()).toEqual(['a', 'b'])
   })
 
-  test('keeps what could not be saved, and drops deleted components', async () => {
-    const { state, store, signIn } = setup(['gone', 'a'])
-    state.fail = (slug) => refused(slug === 'gone' ? 404 : 500)
+  test('a pick made before the session was known goes to its owner only', async () => {
+    const { state, store, signIn } = setup(['a'], ['c'])
+    store.toggle('b')
+    await settle()
     await signIn()
-    expect(store.read()).toEqual(['a'])
+    expect(store.read()).toEqual(['c', 'b'])
+    expect([...state.server]).toEqual(['c', 'b'])
     expect(state.phone).toEqual(['a'])
-    state.fail = () => null
-    await store.refresh()
-    expect([...state.server]).toEqual(['a'])
+  })
+
+  test('a failed save while signed in is not kept on the phone', async () => {
+    const { state, store, signIn } = setup()
+    state.listFails = true
+    state.fail = () => refused(500)
+    await signIn()
+    store.toggle('a')
+    await settle()
+    expect(store.read()).toEqual([])
     expect(state.phone).toEqual([])
   })
 
