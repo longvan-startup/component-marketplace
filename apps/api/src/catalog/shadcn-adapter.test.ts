@@ -93,6 +93,22 @@ describe('toShadcnRegistryItem & toShadcnRegistryIndex', () => {
     ])
   })
 
+  test('places shared helpers where release files import them from', () => {
+    const item = toShadcnRegistryItem({
+      slug: 'rotary-knob',
+      name: 'Rotary Knob',
+      description: null,
+      version: '1.0.0',
+      useSlugTargets: true,
+      sharedFiles: [{ path: 'frame-loop.ts', content: 'export {}' }],
+      files: [{ path: 'rotary-knob.tsx', content: 'export {}' }],
+    })
+    expect(item.files.map((file) => [file.type, file.target])).toEqual([
+      ['registry:component', 'components/luva/rotary-knob/rotary-knob.tsx'],
+      ['registry:lib', 'lib/luva/frame-loop.ts'],
+    ])
+  })
+
   test('formats published catalog rows as shadcn registry.json index', () => {
     const index = toShadcnRegistryIndex([
       {

@@ -71,11 +71,8 @@ import {
   incrementComponentInstallCount,
   listComponents,
 } from './catalog/queries'
-import {
-  RegistryReleaseIntegrityError,
-  readRegistryReleaseDependencies,
-  readVerifiedRegistryRelease,
-} from './catalog/registry'
+import { RegistryReleaseIntegrityError, readVerifiedRegistryRelease } from './catalog/registry'
+import { readInstallDependencies } from './catalog/registry-releases/install-dependencies'
 import { resolveRegistryRoot } from './catalog/registry-root'
 import { registerReleaseRoutes } from './catalog/release-routes'
 import { parseListRequest, parseRegistryVersionQuery, parseSlugParam } from './catalog/requests'
@@ -413,14 +410,13 @@ export function createServer(options: ServerOptions = {}) {
     try {
       const [verified, releaseDeps] = await Promise.all([
         readVerifiedRegistryRelease(registryRoot, row.slug, targetVersion, release.files),
-        readRegistryReleaseDependencies(registryRoot, row.slug, targetVersion),
+        readInstallDependencies(registryRoot, row.slug, targetVersion),
       ])
       return {
         row,
         targetVersion,
         verified,
-        dependencies: releaseDeps.dependencies,
-        registryDependencies: releaseDeps.registryDependencies,
+        installDependencies: releaseDeps,
       }
     } catch (error) {
       if (error instanceof RegistryReleaseIntegrityError) {
@@ -507,18 +503,18 @@ export function createServer(options: ServerOptions = {}) {
 
     const slug = parseShadcnSlugJsonParam(rawParam)
     const requestedVersion = parseRegistryVersionQuery(req.query)
-    const { row, targetVersion, verified, dependencies, registryDependencies } =
-      await resolveVerifiedRelease(req, slug, requestedVersion)
+    const release = await resolveVerifiedRelease(req, slug, requestedVersion)
+    const { row } = release
     await incrementComponentInstallCount(requireDb(), row.id, 'shadcn')
     res.status(200).json(
       toShadcnRegistryItem({
         slug: row.slug,
         name: row.name,
         description: row.description,
-        version: targetVersion,
-        dependencies,
-        registryDependencies,
-        files: verified.files,
+        version: release.targetVersion,
+        ...release.installDependencies,
+        useSlugTargets: true,
+        files: release.verified.files,
       }),
     )
   })

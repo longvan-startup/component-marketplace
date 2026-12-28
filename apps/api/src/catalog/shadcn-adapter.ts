@@ -90,6 +90,8 @@ export function toShadcnRegistryItem(input: {
   dependencies?: string[]
   registryDependencies?: string[]
   useSlugTargets?: boolean
+  /** Helper sources that release files import from `@/lib/luva/*`. */
+  sharedFiles?: RegistryFile[]
   files: RegistryFile[]
 }): ShadcnRegistryItem {
   const codeFiles = input.files.filter((file) => isInstallableCodeFile(file.path))
@@ -104,12 +106,20 @@ export function toShadcnRegistryItem(input: {
     ...(input.registryDependencies?.length
       ? { registryDependencies: input.registryDependencies }
       : {}),
-    files: codeFiles.map((file) => ({
-      path: file.path,
-      content: file.content,
-      type: mapShadcnFileType(file.path),
-      ...(input.useSlugTargets ? { target: `components/luva/${input.slug}/${file.path}` } : {}),
-    })),
+    files: [
+      ...codeFiles.map((file) => ({
+        path: file.path,
+        content: file.content,
+        type: mapShadcnFileType(file.path),
+        ...(input.useSlugTargets ? { target: `components/luva/${input.slug}/${file.path}` } : {}),
+      })),
+      ...(input.sharedFiles ?? []).map((file) => ({
+        path: file.path,
+        content: file.content,
+        type: 'registry:lib' as const,
+        target: `lib/luva/${file.path}`,
+      })),
+    ],
   }
 }
 

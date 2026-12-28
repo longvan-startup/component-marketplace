@@ -1,4 +1,6 @@
 import { describe, expect, test } from 'bun:test'
+import { readdir, readFile } from 'node:fs/promises'
+import { join, resolve } from 'node:path'
 import {
   assertDeclaredDependencies,
   isPackagedReleaseFile,
@@ -7,7 +9,21 @@ import {
   toLf,
 } from './registry-release'
 
+const ROOT = resolve(import.meta.dir, '..')
+
 describe('registry-release helpers', () => {
+  test('the API copy of every shared helper matches its source', async () => {
+    const sourceDir = join(ROOT, 'packages/registry/src/_shared')
+    const copyDir = join(ROOT, 'apps/api/registry/_shared')
+    const names = (await readdir(sourceDir)).sort()
+    expect((await readdir(copyDir)).sort()).toEqual(names)
+    for (const name of names) {
+      expect(toLf(await readFile(join(copyDir, name), 'utf8'))).toBe(
+        toLf(await readFile(join(sourceDir, name), 'utf8')),
+      )
+    }
+  })
+
   test('toLf normalizes CRLF without altering LF', () => {
     expect(toLf('a\r\nb\r\n')).toBe('a\nb\n')
     expect(sha256Hex(toLf('a\r\nb'))).toBe(sha256Hex('a\nb'))
