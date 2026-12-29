@@ -57,6 +57,13 @@ const PRO_SLUGS = new Set([
   'giant-tooltip',
   'glass-bubble',
   ...CRAFT_CATALOG_SLUGS.filter((slug) => slug !== 'command-vault'),
+  // Pro releases seeded by 0025.
+  'rotary-knob',
+  'live-order-book',
+  'sand-earth-globe',
+  'glyph-morph-cube',
+  'still-pond-ripple',
+  'fluid-ink-ribbon',
 ])
 const AUTH_TEST_SECRET = 'auth-integration-test-secret-long-enough-32'
 const AUTH_TEST_EMAILS: string[] = []
