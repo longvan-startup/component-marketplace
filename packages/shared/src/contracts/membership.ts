@@ -57,6 +57,27 @@ export const cancelResponseSchema = z.object({
   currentPeriodEnd: z.string().datetime(),
 })
 
+/* ------------------------------------------------------------------ */
+/* History (issue #505)                                               */
+/* ------------------------------------------------------------------ */
+
+/** One subscription period. Never carries `providerRef` or any payment token. */
+export const membershipHistoryItemSchema = z.object({
+  plan: membershipPlanSchema,
+  interval: membershipBillingIntervalSchema,
+  status: membershipStatusSchema,
+  currentPeriodStart: z.string().datetime(),
+  currentPeriodEnd: z.string().datetime(),
+  createdAt: z.string().datetime(),
+})
+
+/** `GET /me/membership/history`, newest first. */
+export const membershipHistoryResponseSchema = z.object({
+  items: z.array(membershipHistoryItemSchema),
+})
+
+export type MembershipHistoryItem = z.infer<typeof membershipHistoryItemSchema>
+export type MembershipHistoryResponse = z.infer<typeof membershipHistoryResponseSchema>
 export type MembershipPlan = z.infer<typeof membershipPlanSchema>
 export type MembershipBillingInterval = z.infer<typeof membershipBillingIntervalSchema>
 export type MembershipStatus = z.infer<typeof membershipStatusSchema>
