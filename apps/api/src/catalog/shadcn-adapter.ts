@@ -29,6 +29,8 @@ export interface ShadcnRegistryItem {
   version: string
   dependencies?: string[]
   registryDependencies?: string[]
+  /** Message the shadcn CLI prints after the install. */
+  docs?: string
   files: ShadcnRegistryItemFile[]
 }
 
@@ -92,6 +94,7 @@ export function toShadcnRegistryItem(input: {
   useSlugTargets?: boolean
   /** Helper sources that release files import from `@/lib/luva/*`. */
   sharedFiles?: RegistryFile[]
+  docs?: string
   files: RegistryFile[]
 }): ShadcnRegistryItem {
   const codeFiles = input.files.filter((file) => isInstallableCodeFile(file.path))
@@ -106,6 +109,7 @@ export function toShadcnRegistryItem(input: {
     ...(input.registryDependencies?.length
       ? { registryDependencies: input.registryDependencies }
       : {}),
+    ...(input.docs ? { docs: input.docs } : {}),
     files: [
       ...codeFiles.map((file) => ({
         path: file.path,

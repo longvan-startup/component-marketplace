@@ -1,5 +1,5 @@
 import { describe, expect, test } from 'bun:test'
-import { mkdtempSync, readFileSync, rmSync } from 'node:fs'
+import { mkdtempSync, readFileSync, rmSync, writeFileSync } from 'node:fs'
 import { tmpdir } from 'node:os'
 import { join } from 'node:path'
 import { parseCliArgs } from './args.js'
@@ -167,6 +167,7 @@ describe('login & logout commands', () => {
     const credentialsPath = join(dir, 'credentials.json')
     const secret = 'luva_pat_saved_login_456'
     saveStoredToken('https://api.example.test', secret, 3600, { credentialsPath })
+    writeFileSync(join(dir, 'components.json'), '{}', 'utf8')
     try {
       let seenToken: string | undefined
       const code = runAddCommand(

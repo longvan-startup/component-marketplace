@@ -63,6 +63,7 @@ import {
   revokePersonalAccessToken,
 } from './auth/pat'
 import { registerFavoriteRoutes } from './catalog/favorites-routes'
+import { toInstallDocs } from './catalog/install-docs'
 import { parseShadcnSlugMdParam, toComponentMarkdown, toLlmsTxt } from './catalog/llms-adapter'
 import { toCatalogComponent } from './catalog/mapper'
 import {
@@ -332,6 +333,9 @@ export function createServer(options: ServerOptions = {}) {
     return dbHandle
   }
 
+  /** Address of the marketplace site: the device login page and links to a component. */
+  const webBaseUrl = env.CORS_ORIGINS?.[0] ?? env.BETTER_AUTH_URL ?? 'https://luva-ui.dev'
+
   const PUBLIC_CATALOG_CACHE_CONTROL = 'public, s-maxage=60, stale-while-revalidate=300'
 
   // GET /components — list công khai; query: q, category, sort, page, pageSize
@@ -450,13 +454,20 @@ export function createServer(options: ServerOptions = {}) {
     res.status(200).json(response)
   })
 
+  // Links for people and agents outside. Vercel serves the API under `/api` and
+  // ends TLS before this process, so `req.protocol` says `http` there.
+  const publicApiUrl = (req: express.Request): string => {
+    const prefix = (resolveMountPaths()[0] ?? '/').replace(/\/$/, '')
+    const protocol = process.env.VERCEL ? 'https' : req.protocol
+    const host = req.get('host')
+    const origin = host ? `${protocol}://${host}` : webBaseUrl
+    return `${origin}${prefix}`
+  }
+
   // GET /llms.txt — AI-native registry index of published components.
   apiRouter.get('/llms.txt', async (req, res) => {
     const result = await listComponents(requireDb(), { page: 1, pageSize: 100, sort: 'name' })
-    const host = req.get('host')
-    const baseUrl = host
-      ? `${req.protocol}://${host}`
-      : (env.BETTER_AUTH_URL ?? 'https://luva-ui.dev')
+    const baseUrl = publicApiUrl(req)
     res.status(200).type('text/plain; charset=utf-8').send(toLlmsTxt(result.rows, baseUrl))
   })
 
@@ -475,10 +486,7 @@ export function createServer(options: ServerOptions = {}) {
       if (!row) {
         throw new ApiHttpError(404, 'NOT_FOUND', 'Component not found')
       }
-      const host = req.get('host')
-      const baseUrl = host
-        ? `${req.protocol}://${host}`
-        : (env.BETTER_AUTH_URL ?? 'https://luva-ui.dev')
+      const baseUrl = publicApiUrl(req)
 
       let files: Awaited<ReturnType<typeof readVerifiedRegistryRelease>>['files'] | undefined
       if (row.accessTier === 'free') {
@@ -515,6 +523,7 @@ export function createServer(options: ServerOptions = {}) {
         version: release.targetVersion,
         ...release.installDependencies,
         useSlugTargets: true,
+        docs: toInstallDocs({ slug: row.slug, files: release.verified.files, webBaseUrl }),
         files: release.verified.files,
       }),
     )
@@ -631,7 +640,6 @@ export function createServer(options: ServerOptions = {}) {
    * `/device/token` accepts both `application/x-www-form-urlencoded` (RFC 8628)
    * and `application/json` (convenience for our first-party CLI).
    */
-  const verificationBaseUrl = env.CORS_ORIGINS?.[0] ?? env.BETTER_AUTH_URL ?? 'https://luva-ui.dev'
   const noStoreDeviceHeaders: express.RequestHandler = (_req, res, next) => {
     res.setHeader('Cache-Control', 'no-store')
     res.setHeader('Pragma', 'no-cache')
@@ -675,7 +683,7 @@ export function createServer(options: ServerOptions = {}) {
       requireDb(),
       {
         clientName: parsed.data.client_name,
-        verificationBaseUrl,
+        verificationBaseUrl: webBaseUrl,
       },
       now(),
     )

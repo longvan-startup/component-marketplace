@@ -26,4 +26,6 @@ npx luva-ui logout
 npx luva-ui add stone-skip --registry-url http://localhost:4000
 ```
 
+Run `npx shadcn@latest init` in your project first. Pro installs stop without a `components.json`.
+
 When installing Pro components, `luva-ui` merges the `@luva` registry entry into `components.json` using the `${LUVA_TOKEN}` placeholder. It never writes raw token values to disk or logs.
