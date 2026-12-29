@@ -1,4 +1,4 @@
-import { afterAll, describe, expect, test } from 'bun:test'
+import { afterAll, beforeAll, describe, expect, test } from 'bun:test'
 import { createHash } from 'node:crypto'
 import { mkdir, mkdtemp, rm, writeFile } from 'node:fs/promises'
 import { tmpdir } from 'node:os'
@@ -55,6 +55,15 @@ async function writeFixture(root: string, version: string): Promise<void> {
 describe.skipIf(!DB_URL)('registry sync (requires TEST_DATABASE_URL)', () => {
   const handle = createDbHandle(DB_URL ?? 'postgres://localhost/unused')
   const bySlug = eq(schema.components.slug, SLUG)
+
+  // CI hands the tests an empty database; each suite migrates it for itself.
+  beforeAll(() => {
+    const migrate = Bun.spawnSync(['bun', 'run', 'db:migrate'], {
+      cwd: resolve(REPO_ROOT, 'packages/db'),
+      env: { ...process.env, DATABASE_URL: DB_URL },
+    })
+    if (migrate.exitCode !== 0) throw new Error(`db:migrate failed (exit ${migrate.exitCode})`)
+  })
 
   afterAll(async () => {
     if (DB_URL) await handle.db.delete(schema.components).where(bySlug)
