@@ -45,6 +45,9 @@ const vi = {
     toLogin: 'Đến trang đăng nhập',
     done: 'Tài khoản đã được xác minh. Bạn đã đăng nhập.',
     redirect: (seconds: number) => `Chuyển về trang chủ sau ${seconds} giây.`,
+    closing: (seconds: number) =>
+      `Trang bạn đang mở lúc nãy đã về trang chủ. Tab này tự đóng sau ${seconds} giây.`,
+    closeNow: 'Đóng tab này',
     goHome: 'Về trang chủ ngay',
   },
 }
@@ -92,6 +95,9 @@ const en: typeof vi = {
     toLogin: 'Go to sign in',
     done: 'Your account is verified. You are signed in.',
     redirect: (seconds: number) => `Going to the home page in ${seconds} seconds.`,
+    closing: (seconds: number) =>
+      `The page you left open has gone to the home page. This tab closes in ${seconds} seconds.`,
+    closeNow: 'Close this tab',
     goHome: 'Go home now',
   },
 }

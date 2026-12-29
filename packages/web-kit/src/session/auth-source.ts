@@ -37,7 +37,8 @@ import {
 import { ApiClientError, apiFetchJson, apiMutateJson } from '../lib/api-client'
 
 export interface AuthSource {
-  signIn(email: string, password: string): Promise<SignInEmailResponse>
+  /** `callbackURL` is where the link sent to an unverified account ends. */
+  signIn(email: string, password: string, callbackURL?: string): Promise<SignInEmailResponse>
   signInSocial(
     provider: SocialProvider,
     callbackURL: string,
@@ -183,11 +184,11 @@ export function createHttpAuthSource(deps: HttpDeps = {}): AuthSource {
   }
 
   return {
-    signIn: async (email, password) => {
+    signIn: async (email, password, callbackURL) => {
       try {
         const payload = await apiMutateJson<unknown>(
           '/api/auth/sign-in/email',
-          { email, password },
+          { email, password, callbackURL },
           authDeps,
         )
         return signInEmailResponseSchema.parse(payload)

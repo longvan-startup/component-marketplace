@@ -24,7 +24,9 @@ import {
   validateCurrentPassword,
   validateEmail,
 } from '../../../features/auth/form-validation'
+import { verifyEmailCallbackUrl } from '../../../features/auth/safe-callback-url'
 import { useMessages } from '../../../i18n/client'
+import { useVerifiedRedirect } from '../use-verified-redirect'
 import { focusFirstInvalid } from './focus-first-invalid'
 
 type Words = ReturnType<typeof useMessages>['authForms']
@@ -51,6 +53,9 @@ export function SignInForm({ apiMode }: { apiMode: ApiMode }) {
   const [submitting, setSubmitting] = useState(false)
   const [error, setError] = useState<string | null>(null)
   const [errors, setErrors] = useState<FieldErrors<'email' | 'password'>>({})
+  /* an unverified account gets a fresh link, so this page waits for it too */
+  const [unverified, setUnverified] = useState(false)
+  useVerifiedRedirect(unverified, apiMode)
 
   async function submit(event: React.FormEvent<HTMLFormElement>) {
     event.preventDefault()
@@ -65,12 +70,14 @@ export function SignInForm({ apiMode }: { apiMode: ApiMode }) {
     }
     setSubmitting(true)
     setError(null)
+    setUnverified(false)
     try {
-      await getAuthSource(apiMode).signIn(email.trim(), password)
+      await getAuthSource(apiMode).signIn(email.trim(), password, verifyEmailCallbackUrl())
       router.push('/')
       router.refresh()
     } catch (caught) {
       setError(signInErrorMessage(caught, m))
+      setUnverified(caught instanceof AuthRequestError && caught.code === 'EMAIL_NOT_VERIFIED')
       setSubmitting(false)
     }
   }

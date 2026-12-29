@@ -107,10 +107,13 @@ types use Resend when configured. The API does not log tokenized URLs.
 Auth redirects to exactly `X` with no extra query params — unlike the error
 case, which appends `?error=...`. So the frontend genuinely cannot tell "just
 verified successfully" apart from "visited this page directly, nothing
-happened yet" from query params alone. `apps/web/app/verify-email/page.tsx`
-doesn't guess: absent `?error=`, it shows one calm message that's true either
-way ("if you just clicked the link, you're verified — otherwise request a new
-one below") instead of claiming a success it can't actually confirm.
+happened yet" from query params alone.
+
+The link sent by a blocked sign-in ends at the `callbackURL` of that request, or
+at `/` without one, so clients send `/verify-email/success` there too. That page
+tells a tab still waiting on the sign-up or sign-in page in the same browser; the
+waiting tab goes home and the new one closes itself after 5 seconds. When no tab
+is waiting, the new one goes home.
 
 ## Frontend state mapping
 
