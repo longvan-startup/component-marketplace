@@ -22,6 +22,8 @@ Tài liệu sống mô tả toàn bộ lớp ràng buộc kỹ thuật của `co
 
 **Phiên Claude Code trên cloud:** hook SessionStart `.claude/hooks/session-start.sh` cài đúng Bun trong `.bun-version`, thư viện, git hook, và bật Postgres + Redis riêng cho test (đặt `TEST_DATABASE_URL`, `TEST_REDIS_URL`). Script không làm gì trên máy cá nhân. Nếu phiên thiếu `node_modules` hoặc git hook, chạy tay `CLAUDE_CODE_REMOTE=true bash .claude/hooks/session-start.sh` rồi export các biến được in ra. Postgres trong image cloud có thể khác bản 17 của CI, nên CI vẫn là kết quả quyết định.
 
+**URL database production:** chỉ lưu `DATABASE_URL_DIRECT` và `PROD_DATABASE_URL` trong **Environment secrets** của environment `production`, không bao giờ trong Environment variables (GitHub hiện dạng chữ thường) hay repository secrets. `API_HEALTH_DB_URL` là địa chỉ công khai nên để ở Environment variables. `DB Migrate` dừng sớm khi URL sai scheme hoặc chứa `-pooler`. Sau khi migrate nó so journal trong database với repo (`scripts/check-migrations.ts`), vì `/health/db` lúc đó còn chạy code của bản release trước nên không biết migration mới. Cách đọc lỗi nằm ở [`DEPLOYMENT.md`](DEPLOYMENT.md).
+
 ---
 
 ## 2. Nguyên tắc thực thi chắt lọc (`pstack` + `mattpocock/skills`)
