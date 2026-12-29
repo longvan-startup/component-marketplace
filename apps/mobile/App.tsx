@@ -79,7 +79,7 @@ export default function App() {
       <SafeAreaProvider>
         <ThemeProvider initialPreference={preferences.theme} onChange={saveTheme}>
           <LocaleProvider initialLocale={preferences.locale} onChange={saveLocale}>
-            <AmbientProvider initialEnabled={preferences.music}>
+            <AmbientProvider initialEnabled={preferences.music} initialVolume={preferences.volume}>
               <AppearanceProvider>
                 <MobileRoot />
               </AppearanceProvider>

@@ -15,6 +15,7 @@ import { BenchStage } from './bench-stage'
 import { BenchTabs, type BenchView } from './bench-tabs'
 import { CodePanel } from './code/code-panel'
 import type { SourceAccess } from './code/source-files'
+import { DeprecationNotice } from './deprecation-notice'
 import { Details } from './details'
 import { TunePanel } from './tune/tune-panel'
 import { type OriginRect, useBenchMotion } from './use-bench-motion'
@@ -128,6 +129,7 @@ export function Bench(props: BenchProps) {
             onOpenCommunity={() => closeThen(() => props.onOpenCommunity(item.slug))}
             onClose={motion.close}
           />
+          <DeprecationNotice item={item} />
           {knobs ? (
             <View
               onTouchStart={() => setTouchingStage(true)}

@@ -65,7 +65,8 @@ function Bar({
   )
 }
 
-export function MusicButton() {
+/** While music plays, the first tap only opens the volume; the next one turns it off. */
+export function MusicButton({ open, onOpen }: { open: boolean; onOpen: () => void }) {
   const { palette } = useTheme()
   const { locale } = useLocale()
   const m = layoutCopy[locale]
@@ -73,6 +74,7 @@ export function MusicButton() {
   const clock = useClock(playing)
   const live = useSharedValue(playing ? 1 : 0)
   const muted = !enabled || suspended
+  const opensOnly = playing && !open
   const slash = useSharedValue(muted ? 1 : 0)
   const press = useSharedValue(1)
 
@@ -98,12 +100,21 @@ export function MusicButton() {
           withTiming(0.82, { duration: 80 }),
           withTiming(1, { duration: 280, easing: pop }),
         )
-        toggle()
+        if (!opensOnly) toggle()
+        onOpen()
       }}
       hitSlop={4}
       accessibilityRole="switch"
-      accessibilityState={{ checked: playing }}
-      accessibilityLabel={suspended ? m.ambientPaused : enabled ? m.ambientOff : m.ambientOn}
+      accessibilityState={{ checked: playing, expanded: open }}
+      accessibilityLabel={
+        opensOnly
+          ? m.musicVolume
+          : suspended
+            ? m.ambientPaused
+            : enabled
+              ? m.ambientOff
+              : m.ambientOn
+      }
       style={[styles.button, { backgroundColor: fill, borderColor: alpha(palette.border, 0.8) }]}
     >
       <Animated.View style={[styles.icon, icon]}>

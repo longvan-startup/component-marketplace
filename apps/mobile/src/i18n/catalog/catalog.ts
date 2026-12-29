@@ -34,6 +34,11 @@ const vi = {
   loadMore: (count: number) => `Xem thêm (+${count})`,
   loadMorePro: (count: number) => `Mở xem Pro (+${count})`,
   showAll: (total: number) => `Hiện tất cả (${total})`,
+  deprecation: {
+    badge: 'Ngừng hỗ trợ',
+    fallback:
+      'Component này đã ngừng hỗ trợ. Bạn vẫn cài được, nhưng nên chọn component khác cho dự án mới.',
+  },
 }
 
 const en: typeof vi = {
@@ -70,6 +75,11 @@ const en: typeof vi = {
   loadMore: (count) => `Load more (+${count})`,
   loadMorePro: (count) => `Reveal Pro (+${count})`,
   showAll: (total) => `Show all (${total})`,
+  deprecation: {
+    badge: 'Deprecated',
+    fallback:
+      'This component is deprecated. You can still install it, but pick another one for new projects.',
+  },
 }
 
 export const catalogCopy = { vi, en }
