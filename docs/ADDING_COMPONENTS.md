@@ -32,7 +32,7 @@ What these two commands automate:
 
 - `bun run registry:codegen` regenerates `apps/web/features/craft/generated/registry-index.ts` and `apps/web/i18n/messages/craft/generated-labels.ts`. The dynamic route `apps/web/app/[lang]/runtime/[slug]/page.tsx` (`generateStaticParams`) and `apps/web/i18n/line-parity.ts` pick up the new slug automatically.
 - `bun scripts/registry-release.ts <slug> 1.0.0` rewrites `../_shared/*` imports to `@/lib/luva/*`, checks declared dependencies, verifies the bundle with `Bun.build`, and emits the immutable snapshot + SHA-256 `release.json` under `apps/api/registry/<slug>/1.0.0/`.
-- Production gets release rows from migrations only. Add a forward migration with the component, release and file checksum rows (see `packages/db/drizzle/0025_wave_releases_seed.sql`); `release-ledger.test.ts` fails without it. `bun run registry:sync` is for a local database.
+- No SQL is needed. The production release runs `bun run registry:sync`, which adds the components and releases the database does not have yet. It never edits an existing component row, changes a published release or lowers `latestVersion`. For a new version, raise `latestVersion` and package it again. Run the same command with a local `DATABASE_URL` to try a component locally.
 
 ## Security & verification
 

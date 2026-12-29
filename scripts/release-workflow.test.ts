@@ -66,4 +66,16 @@ describe('production release targets', () => {
     expect(migrate).toHaveLength(1)
     expect(migrate[0]?.if).toContain("inputs.target == 'vercel-services'")
   })
+
+  test('component releases are published after promotion, also on a retry', () => {
+    const sync = steps.findIndex((step) => step.run?.includes('registry:sync'))
+    const promote = steps.findIndex((step) => step.run?.includes('/promote/'))
+    expect(promote).toBeGreaterThanOrEqual(0)
+    expect(sync).toBeGreaterThan(promote)
+    expect(steps[sync]?.if).toContain("inputs.target == 'vercel-services'")
+    // Everything the sync needs must still run when the deployment is already live.
+    for (const step of [steps[sync], steps.find((s) => s.run?.startsWith('bun install'))]) {
+      expect(step?.if).not.toContain('already_live')
+    }
+  })
 })
