@@ -13,14 +13,14 @@ const free = MOCK_COMPONENTS.find((item) => item.accessTier === 'free')
 const pro = MOCK_COMPONENTS.find((item) => item.accessTier === 'pro')
 if (!free || !pro) throw new Error('Expected a Free and a Pro component in the fixture')
 
-test('a Free component shows one shadcn command with its item URL', () => {
+test('a Free component shows one luva-ui command', () => {
   const html = renderToStaticMarkup(
     inLocale(
       'vi',
       createElement(InstallCommandView, { item: free, apiUrl: 'https://api.luva.test' }),
     ),
   )
-  expect(html).toContain(`npx shadcn@latest add https://api.luva.test/r/${free.slug}.json`)
+  expect(html).toContain(`npx luva-ui add ${free.slug} --registry-url https://api.luva.test`)
   expect(html).toContain('Sao chép lệnh cài')
   expect(html).not.toContain('LUVA_TOKEN')
 })

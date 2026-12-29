@@ -1,6 +1,7 @@
 import { expect, test } from 'bun:test'
 import {
   absoluteApiUrl,
+  CLI_DEFAULT_API_URL,
   freeInstallCommand,
   proInstallCommand,
   proRegistryConfig,
@@ -14,20 +15,22 @@ test('a same-origin API path gets the page origin, an absolute URL stays as it i
   )
 })
 
-test('the Free command points at the shadcn item URL of the latest version', () => {
+test('the Free command runs luva-ui, with no flag for the API it calls by default', () => {
   const command = freeInstallCommand({
-    apiUrl: 'https://api.luva.test',
+    apiUrl: CLI_DEFAULT_API_URL,
     slug: 'stone-skip',
     latestVersion: '1.0.0',
   })
-  expect(command).toBe('npx shadcn@latest add https://api.luva.test/r/stone-skip.json')
+  expect(command).toBe('npx luva-ui add stone-skip')
 })
 
-test('the Free command pins a version only when it is not the latest', () => {
+test('another API is named, and a version only when it is not the latest', () => {
   const base = { apiUrl: 'https://api.luva.test', slug: 'stone-skip', latestVersion: '1.2.0' }
-  expect(freeInstallCommand({ ...base, version: '1.2.0' })).not.toContain('version=')
+  expect(freeInstallCommand({ ...base, version: '1.2.0' })).toBe(
+    'npx luva-ui add stone-skip --registry-url https://api.luva.test',
+  )
   expect(freeInstallCommand({ ...base, version: '1.0.0' })).toBe(
-    'npx shadcn@latest add https://api.luva.test/r/stone-skip.json?version=1.0.0',
+    'npx luva-ui add stone-skip@1.0.0 --registry-url https://api.luva.test',
   )
 })
 

@@ -11,6 +11,12 @@ import { buttonClasses } from '@marketplace/web-kit/ui/button'
 import Link from 'next/link'
 import { useEffect, useRef, useState } from 'react'
 import type { CatalogItem } from '../../../features/catalog/catalog-source'
+import {
+  browserApiUrl,
+  CLI_DEFAULT_API_URL,
+  freeInstallCommand,
+  proInstallCommand,
+} from '../../../features/catalog/registry-install-command'
 import { useMessages } from '../../../i18n/client'
 import { CatalogStage } from '../../catalog/gallery/catalog-stage'
 import { ForumIcon, HashIcon } from '../hub/community-icons'
@@ -33,7 +39,12 @@ export function ComponentGuidePane({
   const rootRef = useRef<HTMLDivElement>(null)
   const gsapRef = useRef<GsapScopeApi['gsap'] | null>(null)
   const summary = m.catalog.componentCopy[component.slug]?.summary ?? component.summary
-  const installCmd = `npx shadcn@latest add @luva/${component.slug}`
+  const [apiUrl, setApiUrl] = useState(CLI_DEFAULT_API_URL)
+  useEffect(() => setApiUrl(browserApiUrl(window.location.origin)), [])
+  const installCmd =
+    component.accessTier === 'pro'
+      ? proInstallCommand(component.slug)
+      : freeInstallCommand({ apiUrl, ...component })
 
   useGsapScope(rootRef, ({ gsap }) => {
     gsapRef.current = gsap
