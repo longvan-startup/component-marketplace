@@ -150,7 +150,11 @@ export function AmbientProvider({ children }: { children: ReactNode }) {
       getEngine().start()
       return
     }
-    if (!enabledRef.current) applyVolume(restoredVolume(volumeRef.current))
+    if (!enabledRef.current) {
+      const next = restoredVolume(volumeRef.current)
+      applyVolume(next)
+      saveMusicVolume(next)
+    }
     switchMusic(!enabledRef.current)
   }, [applyVolume, getEngine, switchMusic])
 
