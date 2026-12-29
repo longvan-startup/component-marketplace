@@ -13,7 +13,7 @@ import { useLocale } from '../../../i18n/locale-context'
 import { alpha, BLACK, VIOLET, WHITE, ZINC } from '../../../theme/scale'
 import { useTheme } from '../../../theme/theme-context'
 import { ScalePressable } from '../../../ui/primitives'
-import { StageCategoryPill, StageTierPill } from '../../../ui/stage-pills'
+import { StageCategoryPill, StageDeprecatedPill, StageTierPill } from '../../../ui/stage-pills'
 import { MONO } from '../../../ui/typography/fonts'
 import { Text } from '../../../ui/typography/text'
 import type { OriginRect } from '../bench/use-bench-motion'
@@ -62,6 +62,7 @@ export function CatalogCard(props: CatalogCardProps) {
           <View style={styles.pills}>
             <StageCategoryPill label={m.categories[item.category]} />
             <View style={styles.pillGroup}>
+              {item.isDeprecated ? <StageDeprecatedPill label={m.deprecation.badge} /> : null}
               <StageTierPill isPro={resolveAccessTier(item) === 'pro'} />
               <FavoriteButton
                 name={item.name}
@@ -140,6 +141,7 @@ const styles = StyleSheet.create({
     flexDirection: 'row',
     alignItems: 'center',
     justifyContent: 'space-between',
+    gap: 8,
     padding: 14,
   },
   pillGroup: { flexDirection: 'row', alignItems: 'center', gap: 6 },

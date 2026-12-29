@@ -1,77 +1,29 @@
-/** Popup header: name, version, tier, then stage theme, save, link and community. */
-import type { CatalogComponent } from '@marketplace/shared'
+/** Popup header: name, version, tier, then the actions and the view tabs. */
 import type { ReactNode } from 'react'
 import { StyleSheet, View } from 'react-native'
-import Animated from 'react-native-reanimated'
 
-import { componentShareUrl, resolveAccessTier } from '../../../data/catalog/catalog-view'
+import { resolveAccessTier } from '../../../data/catalog/catalog-view'
 import { benchCopy } from '../../../i18n/catalog/bench'
-import { catalogCopy } from '../../../i18n/catalog/catalog'
 import { useLocale } from '../../../i18n/locale-context'
-import { alpha, ROSE } from '../../../theme/scale'
+import { alpha } from '../../../theme/scale'
 import { useTheme } from '../../../theme/theme-context'
 import { Badge } from '../../../ui/controls/badge'
-import { useCopy } from '../../../ui/controls/copy-button'
 import { LuvaIcon } from '../../../ui/icons'
 import { ScalePressable } from '../../../ui/primitives'
 import { MONO } from '../../../ui/typography/fonts'
 import { Text } from '../../../ui/typography/text'
-import { WEB_BASE_URL } from '../../../web-url'
-import { useHeartPop } from '../gallery/favorite-button'
+import { BenchActions, type BenchActionsProps } from './bench-actions'
 
-function Action({
-  label,
-  selected,
-  tint,
-  onPress,
-  children,
-}: {
-  label: string
-  selected?: boolean
-  tint?: string
-  onPress: () => void
-  children: ReactNode
-}) {
-  const { palette } = useTheme()
-  return (
-    <ScalePressable
-      scaleTo={0.96}
-      onPress={onPress}
-      hitSlop={4}
-      accessibilityRole="button"
-      accessibilityLabel={label}
-      accessibilityState={selected === undefined ? undefined : { selected }}
-      style={[
-        styles.action,
-        {
-          backgroundColor: tint ? alpha(tint, 0.1) : palette.surface,
-          borderColor: tint ? alpha(tint, 0.35) : palette.border,
-        },
-      ]}
-    >
-      {children}
-    </ScalePressable>
-  )
-}
-
-interface BenchHeaderProps {
-  item: CatalogComponent
-  saved: boolean
-  stageTheme: 'dark' | 'light' | null
+interface BenchHeaderProps extends BenchActionsProps {
   tabs: ReactNode
-  onToggleSave: () => void
-  onToggleTheme: () => void
-  onOpenCommunity: () => void
   onClose: () => void
 }
 
 export function BenchHeader(props: BenchHeaderProps) {
-  const { item, saved, stageTheme } = props
+  const { item } = props
   const { palette } = useTheme()
   const { locale } = useLocale()
   const m = benchCopy[locale].popup
-  const heart = useHeartPop()
-  const [copied, copy] = useCopy()
   const tier = resolveAccessTier(item)
   return (
     <View style={[styles.header, { borderBottomColor: palette.border }]}>
@@ -110,58 +62,7 @@ export function BenchHeader(props: BenchHeaderProps) {
           <LuvaIcon name="close" color={palette.foreground} size={20} />
         </ScalePressable>
       </View>
-      <View style={styles.actions}>
-        {stageTheme ? (
-          <Action
-            label={m.stageThemeToggle(stageTheme === 'dark' ? 'light' : 'dark')}
-            selected={stageTheme === 'light'}
-            onPress={props.onToggleTheme}
-          >
-            <LuvaIcon
-              name={stageTheme === 'light' ? 'stage-sun' : 'stage-moon'}
-              color={palette.foreground}
-              size={14}
-            />
-          </Action>
-        ) : null}
-        <Action
-          label={
-            saved ? catalogCopy[locale].unsave(item.name) : catalogCopy[locale].save(item.name)
-          }
-          selected={saved}
-          tint={saved ? ROSE[500] : undefined}
-          onPress={() => {
-            props.onToggleSave()
-            heart.pop(!saved)
-          }}
-        >
-          <Animated.View style={heart.style}>
-            <LuvaIcon
-              name={saved ? 'heart-filled' : 'heart'}
-              color={saved ? ROSE[500] : palette.foreground}
-              size={16}
-            />
-          </Animated.View>
-        </Action>
-        <Action
-          label={copied === 'copied' ? benchCopy[locale].guide.copied : m.copyLink(item.name)}
-          onPress={() => void copy(componentShareUrl(WEB_BASE_URL, item.slug))}
-        >
-          <LuvaIcon
-            name={copied === 'copied' ? 'copied' : 'link'}
-            color={copied === 'copied' ? palette.primary : palette.foreground}
-            size={15}
-          />
-        </Action>
-        <Action
-          label={m.communityLabel(item.name)}
-          tint={palette.primary}
-          onPress={props.onOpenCommunity}
-        >
-          <LuvaIcon name="users" color={palette.primary} size={15} />
-          <Text style={[styles.community, { color: palette.primary }]}>{m.community}</Text>
-        </Action>
-      </View>
+      <BenchActions {...props} />
       {props.tabs ? <View style={styles.tabs}>{props.tabs}</View> : null}
     </View>
   )
@@ -182,16 +83,5 @@ const styles = StyleSheet.create({
     paddingVertical: 2,
   },
   close: { width: 44, height: 44, alignItems: 'center', justifyContent: 'center' },
-  actions: { flexDirection: 'row', alignItems: 'center', gap: 8 },
-  action: {
-    height: 36,
-    flexDirection: 'row',
-    alignItems: 'center',
-    gap: 6,
-    borderRadius: 999,
-    borderWidth: 1,
-    paddingHorizontal: 11,
-  },
-  community: { fontSize: 12, lineHeight: 16, fontWeight: '600' },
   tabs: { alignItems: 'center' },
 })

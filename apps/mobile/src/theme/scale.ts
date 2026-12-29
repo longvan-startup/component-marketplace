@@ -19,6 +19,7 @@ export const BRAND_SHADES = {
 export const SKY = { 300: '#7DD3FC', 400: '#38BDF8', 500: '#0EA5E9', 600: '#0284C7' } as const
 export const AMBER = { 500: '#F59E0B', 600: '#D97706' } as const
 export const ROSE = { 400: '#FB7185', 500: '#F43F5E', 600: '#E11D48' } as const
+export const RED = { 300: '#FFA2A2', 400: '#FF6467', 950: '#460809' } as const
 /** Light stage behind a demo, same as the runtime page. */
 export const STAGE_LIGHT = '#F3F2ED'
 export const INDIGO = { 400: '#818CF8' } as const

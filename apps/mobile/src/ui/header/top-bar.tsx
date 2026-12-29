@@ -13,9 +13,15 @@ import { LuvaLogo } from '../logo/luva-logo'
 import { ScalePressable } from '../primitives'
 import { MenuPanel } from './menu-panel'
 import { MusicButton } from './music-button'
+import { MusicPanel } from './music-panel'
 import { useStickyHeader } from './use-sticky-header'
 
 const BAR_HEIGHT = 64
+const EDGE = 16
+const GAP = 6
+const MENU = 44
+/** The volume panel lines up with the right edge of the music button. */
+const MUSIC_RIGHT = EDGE + MENU + GAP
 
 /** Space the bar covers at the top of the screen, status bar included. */
 export function useHeaderHeight(): number {
@@ -29,8 +35,9 @@ export function TopBar({ scrollY }: { scrollY: SharedValue<number> }) {
   const nav = useNav()
   const insets = useSafeAreaInsets()
   const height = useHeaderHeight()
-  const [open, setOpen] = useState(false)
-  const close = useCallback(() => setOpen(false), [])
+  const [panel, setPanel] = useState<'menu' | 'music' | null>(null)
+  const open = panel === 'menu'
+  const close = useCallback(() => setPanel(null), [])
   const { slideStyle, solidStyle } = useStickyHeader(scrollY, height)
 
   return (
@@ -57,9 +64,9 @@ export function TopBar({ scrollY }: { scrollY: SharedValue<number> }) {
           <LuvaLogo />
         </Pressable>
         <View style={styles.controls}>
-          <MusicButton />
+          <MusicButton open={panel === 'music'} onOpen={() => setPanel('music')} />
           <ScalePressable
-            onPress={() => setOpen((value) => !value)}
+            onPress={() => setPanel(open ? null : 'menu')}
             accessibilityRole="button"
             accessibilityState={{ expanded: open }}
             accessibilityLabel={open ? m.closeMenu : m.openMenu}
@@ -69,6 +76,13 @@ export function TopBar({ scrollY }: { scrollY: SharedValue<number> }) {
           </ScalePressable>
         </View>
       </Animated.View>
+      <MusicPanel
+        open={panel === 'music'}
+        top={height}
+        right={MUSIC_RIGHT}
+        style={slideStyle}
+        onClose={close}
+      />
       {/* the bar slides away, but content must never run under the clock */}
       <Animated.View
         pointerEvents="none"
@@ -93,7 +107,7 @@ const styles = StyleSheet.create({
     flexDirection: 'row',
     alignItems: 'center',
     justifyContent: 'space-between',
-    paddingHorizontal: 16,
+    paddingHorizontal: EDGE,
   },
   status: {
     position: 'absolute',
@@ -106,6 +120,6 @@ const styles = StyleSheet.create({
     shadowColor: 'transparent',
   },
   backdrop: { borderBottomWidth: 1 },
-  controls: { flexDirection: 'row', alignItems: 'center', gap: 6 },
-  menu: { width: 44, height: 44, alignItems: 'center', justifyContent: 'center' },
+  controls: { flexDirection: 'row', alignItems: 'center', gap: GAP },
+  menu: { width: MENU, height: MENU, alignItems: 'center', justifyContent: 'center' },
 })

@@ -1,13 +1,23 @@
 import { StyleSheet, View } from 'react-native'
 
-import { alpha, EMERALD, VIOLET, WHITE, ZINC } from '../theme/scale'
+import { alpha, EMERALD, RED, VIOLET, WHITE, ZINC } from '../theme/scale'
 import { MONO } from './typography/fonts'
 import { Text } from './typography/text'
 
 export function StageCategoryPill({ label }: { label: string }) {
   return (
     <View style={styles.catPill}>
-      <Text style={styles.catPillText}>{label}</Text>
+      <Text numberOfLines={1} style={styles.catPillText}>
+        {label}
+      </Text>
+    </View>
+  )
+}
+
+export function StageDeprecatedPill({ label }: { label: string }) {
+  return (
+    <View style={[styles.catPill, styles.deprecatedPill]}>
+      <Text style={[styles.catPillText, { color: RED[300] }]}>{label}</Text>
     </View>
   )
 }
@@ -25,6 +35,7 @@ export function StageTierPill({ isPro }: { isPro: boolean }) {
 const styles = StyleSheet.create({
   catPill: {
     height: 24,
+    flexShrink: 1,
     justifyContent: 'center',
     paddingHorizontal: 10,
     borderRadius: 999,
@@ -33,6 +44,11 @@ const styles = StyleSheet.create({
     borderColor: alpha(WHITE, 0.15),
   },
   catPillText: { color: ZINC[100], fontSize: 11, lineHeight: 15, fontWeight: '500' },
+  deprecatedPill: {
+    flexShrink: 0,
+    backgroundColor: alpha(RED[950], 0.92),
+    borderColor: alpha(RED[400], 0.5),
+  },
   tierPill: {
     height: 24,
     justifyContent: 'center',
