@@ -69,6 +69,7 @@ describe('checkoutMock (#365)', () => {
     expect(result).toEqual({
       status: 'active',
       currentPeriodEnd: futureEnd.toISOString(),
+      changed: true,
     })
     expect(updates).toEqual([{ status: 'active', updatedAt: now }])
     expect(inserts).toHaveLength(0)
@@ -90,6 +91,7 @@ describe('checkoutMock (#365)', () => {
     expect(result).toEqual({
       status: 'active',
       currentPeriodEnd: futureEnd.toISOString(),
+      changed: false,
     })
     expect(updates).toHaveLength(0)
     expect(inserts).toHaveLength(0)

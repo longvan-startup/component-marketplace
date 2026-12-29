@@ -120,13 +120,13 @@ export function createAuth(db: Database, env: AuthEnvironment) {
       resetPasswordTokenExpiresIn: AUTH_LINK_TTL_MINUTES * 60,
       // Old password stops working everywhere the moment a reset succeeds.
       revokeSessionsOnPasswordReset: true,
-      sendResetPassword: async ({ user, url }) => {
-        await sendAuthEmail({ kind: 'password-reset', user, url })
+      sendResetPassword: async ({ user, url }, request) => {
+        await sendAuthEmail({ kind: 'password-reset', user, url, request })
       },
     },
     emailVerification: {
-      sendVerificationEmail: async ({ user, url }) => {
-        await sendAuthEmail({ kind: 'verification', user, url })
+      sendVerificationEmail: async ({ user, url }, request) => {
+        await sendAuthEmail({ kind: 'verification', user, url, request })
       },
       sendOnSignUp: true,
       // A failed sign-in due to an unverified email quietly sends a fresh

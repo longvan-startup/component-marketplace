@@ -14,7 +14,7 @@ import { PasswordInput } from '@marketplace/web-kit/ui/password-input'
 /**
  * Sign-up form — client island for Figma "Đăng ký" (154:5839). The API
  * requires email verification, so a successful sign-up never signs the user
- * in: we show a "check your inbox" banner instead of redirecting.
+ * in: we show a "check your inbox" banner, and leave once the link is used.
  */
 import { useEffect, useId, useState } from 'react'
 import {
@@ -26,6 +26,7 @@ import {
 } from '../../../features/auth/form-validation'
 import { verifyEmailCallbackUrl } from '../../../features/auth/safe-callback-url'
 import { useMessages } from '../../../i18n/client'
+import { useVerifiedRedirect } from '../use-verified-redirect'
 import { focusFirstInvalid } from './focus-first-invalid'
 
 const RESEND_COOLDOWN_SECONDS = 30
@@ -62,6 +63,7 @@ export function SignUpForm({ apiMode }: { apiMode: ApiMode }) {
   const [state, setState] = useState<FormState>({ kind: 'idle' })
   const [resend, setResend] = useState<'idle' | 'sending' | 'sent' | 'error'>('idle')
   const [cooldown, setCooldown] = useState(0)
+  useVerifiedRedirect(state.kind === 'done' && apiMode === 'live', apiMode)
 
   // Đếm ngược 30 giây sau mỗi lần bấm gửi lại, để tránh spam email.
   useEffect(() => {

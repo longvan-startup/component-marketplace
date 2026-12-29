@@ -5,36 +5,46 @@ import { Button } from '@marketplace/web-kit/ui/button'
 import { Card } from '@marketplace/web-kit/ui/card'
 /**
  * Kết quả xác minh email. Thành công: cookie phiên đã được API đặt khi bấm
- * link, nên NavBar trên trang chủ sẽ hiện người dùng đã đăng nhập. Đếm ngược
- * rồi tự chuyển về trang chủ; có nút để chuyển ngay.
+ * link. Nếu trang đăng ký còn mở ở tab khác thì tab đó về trang chủ, còn tab
+ * này đếm ngược rồi tự đóng. Không có tab nào chờ thì chính tab này về trang chủ.
  */
 import Link from 'next/link'
 import { useRouter } from 'next/navigation'
-import { useEffect, useState } from 'react'
+import { useCallback, useEffect, useState } from 'react'
+import { announceEmailVerified } from '../../features/auth/email-verified'
 import { useMessages } from '../../i18n/client'
 
 const REDIRECT_SECONDS = 5
+/** A browser that refuses to close the tab leaves this page running. */
+const CLOSE_REFUSED_MS = 400
 
 export function VerifyEmailResult({ failed }: { failed: boolean }) {
   const router = useRouter()
   const m = useMessages().auth.verify
   const [seconds, setSeconds] = useState(REDIRECT_SECONDS)
+  const [heard, setHeard] = useState(false)
+
+  useEffect(() => (failed ? undefined : announceEmailVerified(() => setHeard(true))), [failed])
+
+  const finish = useCallback(() => {
+    const goHome = () => {
+      router.replace('/')
+      router.refresh()
+    }
+    if (!heard) return goHome()
+    window.close()
+    setTimeout(goHome, CLOSE_REFUSED_MS)
+  }, [heard, router])
 
   useEffect(() => {
     if (failed) return
     if (seconds === 0) {
-      router.replace('/')
-      router.refresh()
+      finish()
       return
     }
     const timer = setTimeout(() => setSeconds((s) => s - 1), 1000)
     return () => clearTimeout(timer)
-  }, [failed, seconds, router])
-
-  function goHome() {
-    router.replace('/')
-    router.refresh()
-  }
+  }, [failed, seconds, finish])
 
   return (
     <section className="mx-auto flex w-full max-w-sm flex-col gap-6">
@@ -55,8 +65,10 @@ export function VerifyEmailResult({ failed }: { failed: boolean }) {
         ) : (
           <>
             <AuthStatusBanner variant="success">{m.done}</AuthStatusBanner>
-            <p className="text-center text-sm text-muted-foreground">{m.redirect(seconds)}</p>
-            <Button onClick={goHome}>{m.goHome}</Button>
+            <p className="text-center text-sm text-muted-foreground">
+              {heard ? m.closing(seconds) : m.redirect(seconds)}
+            </p>
+            <Button onClick={finish}>{heard ? m.closeNow : m.goHome}</Button>
           </>
         )}
       </Card>

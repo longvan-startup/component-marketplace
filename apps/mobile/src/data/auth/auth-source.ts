@@ -51,7 +51,9 @@ export function createHttpAuthSource(options: ApiOptions, webUrl: string): AuthS
     signIn: async (email, password) => {
       /* the cookie jar takes over from an earlier browser sign-in */
       holdSession(null)
-      return signInEmailResponseSchema.parse(await post('/sign-in/email', { email, password })).user
+      /* an unverified account gets a new link, which ends on this page */
+      const body = { email, password, callbackURL: `${webUrl}/verify-email/success` }
+      return signInEmailResponseSchema.parse(await post('/sign-in/email', body)).user
     },
     signInSocial: async (provider, returnUrl) => {
       const reply = await post('/sign-in/social', {
