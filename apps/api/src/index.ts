@@ -91,6 +91,7 @@ import { ApiHttpError, errorHandler, notFoundHandler, sendError } from './errors
 import { createRedisHandle, type RedisHandle } from './infra/redis'
 import { registerAvatarRoutes } from './media/avatar-routes'
 import { createMediaStore, type MediaStore } from './media/media-store'
+import { createMembershipEmailSender } from './membership/email'
 import { registerMembershipRoutes } from './membership/routes'
 import { hasActiveProSubscription } from './membership/service'
 import { createRateLimiter, type RateLimiterOptions, resolveClientIp } from './rate-limit'
@@ -558,6 +559,7 @@ export function createServer(options: ServerOptions = {}) {
     redisHandle,
     mockCheckoutEnabled: env.MEMBERSHIP_MOCK_CHECKOUT_ENABLED,
     now,
+    sendEmail: createMembershipEmailSender(env),
   })
 
   /* --- Profile photo (issue #378) -------------------------------------- */

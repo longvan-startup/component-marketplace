@@ -150,6 +150,8 @@ export function listPlans() {
 export interface CheckoutResult {
   status: 'active'
   currentPeriodEnd: string
+  /** False when the plan was already active and nothing was written. */
+  changed: boolean
 }
 
 export async function checkoutMock(
@@ -196,7 +198,11 @@ export async function checkoutMock(
           .where(eq(subscriptions.id, row.id))
       }
       // Same interval: reactivate if canceled, keep existing period end.
-      return { status: 'active' as const, currentPeriodEnd: row.currentPeriodEnd.toISOString() }
+      return {
+        status: 'active' as const,
+        currentPeriodEnd: row.currentPeriodEnd.toISOString(),
+        changed: row.status === 'canceled',
+      }
     }
 
     // Canceled-but-active already handled above (activeRows includes canceled).
@@ -215,7 +221,7 @@ export async function checkoutMock(
       createdAt: now,
       updatedAt: now,
     })
-    return { status: 'active' as const, currentPeriodEnd: end.toISOString() }
+    return { status: 'active' as const, currentPeriodEnd: end.toISOString(), changed: true }
   })
   invalidateMembershipCache(db, userId)
   if (redis) await deleteMembershipFromRedis(redis, userId)
@@ -227,7 +233,7 @@ export async function cancelMembership(
   userId: string,
   now: Date,
   redis?: RedisHandle,
-): Promise<{ status: 'canceled'; currentPeriodEnd: string } | null> {
+): Promise<{ status: 'canceled'; currentPeriodEnd: string; changed: boolean } | null> {
   const rows = await db.db
     .select()
     .from(subscriptions)
@@ -240,13 +246,17 @@ export async function cancelMembership(
   if (!row || row.currentPeriodEnd.getTime() <= now.getTime()) {
     return null
   }
+  let changed = false
   if (row.status === 'active') {
-    await db.db
+    // The status in the condition lets only one of two simultaneous cancels report a change.
+    const updated = await db.db
       .update(subscriptions)
       .set({ status: 'canceled', updatedAt: now })
-      .where(eq(subscriptions.id, row.id))
+      .where(and(eq(subscriptions.id, row.id), eq(subscriptions.status, 'active')))
+      .returning({ id: subscriptions.id })
+    changed = updated.length > 0
   }
   invalidateMembershipCache(db, userId)
   if (redis) await deleteMembershipFromRedis(redis, userId)
-  return { status: 'canceled', currentPeriodEnd: row.currentPeriodEnd.toISOString() }
+  return { status: 'canceled', currentPeriodEnd: row.currentPeriodEnd.toISOString(), changed }
 }

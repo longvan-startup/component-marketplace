@@ -72,22 +72,27 @@ maps Better Auth error codes/messages to UI states.
 Every email uses the same layout as the auth emails. A new email reuses it
 (`src/auth/email-template.ts` for layout, `email-copy.ts` for wording,
 `email-images.ts` for artwork); do not design a second one.
+The Pro plan emails (`src/membership/email.ts`) are an example: `renderEmail`
+plus their own copy. They never show an amount while checkout is a mock.
 
-Blocks, in order, on a white page at most 700px wide:
+It looks like the web app: the same tokens (as hex values), Inter, cards with a
+thin border, and the web's own artwork and wording. Blocks, in order:
 
-1. Logo wordmark in solid colours, as the web `Logo` component draws it.
-2. Centred 466px column: 44px two-line heading, 16px light paragraph, violet
-   pill button, a small note, 466px hero picture.
-3. 20px section title and a two-column list with dark top rules (one column on
+1. Logo: the three blocks as a picture, the name as live text.
+2. Card, at most 560px: 44px two-line heading with the second line violet, 16px
+   paragraph, violet pill button, a small note, 466px hero picture.
+3. 20px section title and a two-column list with thin top rules (one column on
    phones).
-4. Grey rounded thank-you block: two round team photos and the solid wordmark.
-5. Grey footer with rounded top: legal lines and the large faded brand name,
-   the only place with a gradient.
+4. Card with the two round team photos, a thank-you line and the web tagline.
+5. Footer: note, blurb, links to `/legal`, and the web's dot mountain.
 
-Rules: tables with inline styles; pictures are inline attachments referenced by
-`cid:`; hex colours are allowed here because mail clients ignore CSS variables;
-escape every user value; no links to pages that do not exist, no invented postal
-address, no photos or marks that are not ours.
+Rules: tables with inline styles in the light theme; the dark theme comes from
+the classes in `DARK`, which only mail apps that support `prefers-color-scheme`
+apply, so text stays live text and pictures work on both backgrounds; wording in
+Vietnamese and English, picked from the `luva-locale` cookie of the request;
+pictures are inline attachments referenced by `cid:`; escape every user value; no
+links to pages that do not exist, no invented postal address, no photos or marks
+that are not ours.
 
 ## Device flow hardening (issue #358)
 

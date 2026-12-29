@@ -42,10 +42,10 @@ describe('createAuthEmailSender', () => {
     expect(payload.subject).toBe('Xác minh email tài khoản Luva UI')
     // The artwork travels inline and the HTML points at each picture with cid:.
     expect(payload.attachments.map((file) => file.content_id)).toEqual([
-      'luva-wordmark',
+      'luva-mark',
       'luva-hero',
       'luva-team',
-      'luva-footer',
+      'luva-dots',
     ])
     for (const file of payload.attachments) {
       expect(payload.html).toContain(`src="cid:${file.content_id}"`)
