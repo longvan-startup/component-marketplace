@@ -58,6 +58,8 @@ access. The public Free registry therefore does not serve this source.
 
 The forward catalog migration `0009_production_catalog_seed.sql` seeds the three Free demos and Glass Bubble `1.0.0` with their release rows and file checksums. Forward migration `0012_craft_catalog_seed.sql` adds the seven tactile craft releases (`command-vault` Free plus `vernier-ruler`, `vinyl-sleeve`, `paper-fold`, `split-flap`, `market-candle-chart`, and `metallic-card` Pro at `1.0.0`) and registers the spherical-lens `glass-bubble` `1.1.0` release (bumping `latest_version` from `1.0.0` to `1.1.0` only after ledger rows are present). Both migrations run count-only preflights and never overwrite manual catalog edits. Production applies migrations only through the protected, owner-approved release workflow.
 
+Later components need no seed migration: `Production release` runs `bun run registry:sync`, which adds the missing components and releases from `packages/registry/registry.json` after promotion.
+
 Do not store component source in the `components` table. This directory is copied into the API build output for Docker; the API Vercel service explicitly includes it in the function bundle.
 
 ## Package dependencies in `release.json`

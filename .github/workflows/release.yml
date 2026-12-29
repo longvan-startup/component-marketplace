@@ -150,13 +150,13 @@ jobs:
           echo "url=https://$deployment_url" >> "$GITHUB_OUTPUT"
 
       - name: Set up Bun for production database migrations
-        if: steps.duplicate.outputs.already_released != 'true' && steps.staged.outputs.already_live != 'true' && inputs.target == 'vercel-services'
+        if: steps.duplicate.outputs.already_released != 'true' && inputs.target == 'vercel-services'
         uses: oven-sh/setup-bun@0c5077e51419868618aeaa5fe8019c62421857d6 # v2.2.0
         with:
           bun-version-file: .bun-version
 
       - name: Install locked dependencies
-        if: steps.duplicate.outputs.already_released != 'true' && steps.staged.outputs.already_live != 'true' && inputs.target == 'vercel-services'
+        if: steps.duplicate.outputs.already_released != 'true' && inputs.target == 'vercel-services'
         run: bun install --frozen-lockfile
 
       - name: Apply database migrations after release approval
@@ -213,3 +213,16 @@ jobs:
           done
           echo '::error::Vercel did not assign production aliases to the requested deployment within five minutes.'
           exit 1
+
+      # After promotion, so no row points at files the live API does not have yet.
+      # It only adds rows, so a retry of a release that is already live runs it again.
+      - name: Publish new component releases to the database
+        if: steps.duplicate.outputs.already_released != 'true' && inputs.target == 'vercel-services'
+        env:
+          DATABASE_URL: ${{ secrets.PROD_DATABASE_URL }}
+        shell: bash
+        run: |
+          case "$DATABASE_URL" in
+            *localhost*|*127.0.0.1*|*\[::1\]*) echo "::error::Refusing to write to a loopback database URL."; exit 1 ;;
+          esac
+          bun run registry:sync
