@@ -69,7 +69,7 @@ const vi = {
   },
   install: {
     title: 'Cài bằng lệnh',
-    freeHint: 'Chạy một dòng trong dự án của bạn, shadcn CLI sẽ tải đủ các file của component.',
+    freeHint: 'Chạy một dòng trong dự án của bạn, luva-ui sẽ tải đủ các file của component.',
     proHint:
       'Component Pro cần token. Thêm registry này vào components.json, đặt biến LUVA_TOKEN rồi chạy lệnh bên dưới.',
     configLabel: 'components.json',
@@ -158,8 +158,7 @@ const en: typeof vi = {
   },
   install: {
     title: 'Install with a command',
-    freeHint:
-      'Run one line in your project and the shadcn CLI fetches every file of the component.',
+    freeHint: 'Run one line in your project and luva-ui fetches every file of the component.',
     proHint:
       'A Pro component needs a token. Add this registry to components.json, set LUVA_TOKEN, then run the command below.',
     configLabel: 'components.json',
