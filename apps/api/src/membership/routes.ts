@@ -4,6 +4,7 @@ import type { RequestHandler, Router } from 'express'
 
 import { ApiHttpError } from '../errors'
 import type { RedisHandle } from '../infra/redis'
+import { listMembershipHistory } from './history'
 import { cancelMembership, checkoutMock, getMembership, listPlans } from './service'
 
 export interface MembershipRoutesDeps {
@@ -14,7 +15,7 @@ export interface MembershipRoutesDeps {
   now: () => Date
 }
 
-/** Registers `/plans`, `/me/membership`, `/membership/checkout`, and `/membership/cancel`. */
+/** Registers `/plans`, `/me/membership` (+ `/history`), and `/membership/checkout|cancel`. */
 export function registerMembershipRoutes(apiRouter: Router, deps: MembershipRoutesDeps): void {
   const { membershipGuard, requireDb, redisHandle, mockCheckoutEnabled, now } = deps
 
@@ -27,6 +28,12 @@ export function registerMembershipRoutes(apiRouter: Router, deps: MembershipRout
     if (!session) throw new ApiHttpError(401, 'UNAUTHENTICATED', 'Authentication is required')
     const membership = await getMembership(requireDb(), session.user.id, now(), redisHandle)
     res.status(200).json(membership)
+  })
+
+  apiRouter.get('/me/membership/history', ...membershipGuard, async (req, res) => {
+    const session = req.authSession
+    if (!session) throw new ApiHttpError(401, 'UNAUTHENTICATED', 'Authentication is required')
+    res.status(200).json(await listMembershipHistory(requireDb(), session.user.id, now()))
   })
 
   apiRouter.post('/membership/checkout', ...membershipGuard, async (req, res) => {
