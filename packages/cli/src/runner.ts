@@ -1,4 +1,5 @@
 import { spawnSync } from 'node:child_process'
+import { basename, dirname, join } from 'node:path'
 import { type AddCommand, REGISTRY_NAMESPACE, TOKEN_ENV_VAR } from './args.js'
 import { loadStoredToken } from './auth-store.js'
 import { ensureLuvaRegistryConfig } from './config.js'
@@ -32,13 +33,34 @@ export function buildShadcnArgs(cmd: AddCommand): string[] {
   return args
 }
 
+/**
+ * Where `npx` lives. On Windows it is `npx.cmd`, which cannot be started without
+ * a shell, so Node runs npm's own `npx-cli.js` there instead.
+ */
+export function resolveNpx(
+  args: string[],
+  platform: string = process.platform,
+  env: Record<string, string | undefined> = process.env,
+  nodePath: string = process.execPath,
+): { command: string; args: string[] } {
+  if (platform !== 'win32') return { command: 'npx', args }
+  // npm sets `npm_execpath` for what it runs; other package managers set their own binary.
+  const fromNpm = env.npm_execpath
+  const npmBin =
+    fromNpm && /^np[mx]-cli\.js$/.test(basename(fromNpm))
+      ? dirname(fromNpm)
+      : join(dirname(nodePath), 'node_modules', 'npm', 'bin')
+  return { command: nodePath, args: [join(npmBin, 'npx-cli.js'), ...args] }
+}
+
 function defaultSpawn(
-  command: string,
+  _command: string,
   args: string[],
   cwd: string,
   childEnv: Record<string, string | undefined>,
 ): { status: number | null; error?: Error } {
-  const result = spawnSync(command, args, {
+  const npx = resolveNpx(args, process.platform, childEnv)
+  const result = spawnSync(npx.command, npx.args, {
     cwd,
     env: childEnv,
     stdio: 'inherit',
