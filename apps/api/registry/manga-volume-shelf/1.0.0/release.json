@@ -1,0 +1,26 @@
+{
+  "slug": "manga-volume-shelf",
+  "version": "1.0.0",
+  "dependencies": [],
+  "registryDependencies": [
+    "@luva/tactile-click"
+  ],
+  "files": [
+    {
+      "path": "manga-volume-shelf.tsx",
+      "checksumSha256": "89a62ed00eb06fb386ceb0cd96004a132adb958fd720de8cbdb85236de649a3e"
+    },
+    {
+      "path": "shelf-labels.ts",
+      "checksumSha256": "b423a3641630fe42a3c53afea7ad329fafec638a38d93f2cccd27a2b37dbd0b6"
+    },
+    {
+      "path": "shelf-logic.ts",
+      "checksumSha256": "decd87d862a3fb79e1e241dc9143751b3012d8263c6c725e56960428a63ee9f2"
+    },
+    {
+      "path": "shelf-volume-card.tsx",
+      "checksumSha256": "e28e8a8046d602dc3251f69b3c394e0f7580e802e93192e0f4c4503311413048"
+    }
+  ]
+}

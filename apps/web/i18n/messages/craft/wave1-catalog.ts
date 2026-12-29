@@ -71,6 +71,48 @@ const vi: Record<string, { summary: string; description: string }> = {
     description:
       'Xếp lớp 4 bộ hồ sơ chất liệu khác nhau với tai đánh dấu thực tế. Rê chuột để bung quạt theo cung lò xo, bấm bất kỳ thẻ nào để nhảy lên đầu hoặc kéo ngang lật vòng mượt mà trên cả desktop và mobile.',
   },
+  'vietqr-transfer-pad': {
+    summary:
+      'Bàn phím chuyển khoản số thực chiến kết hợp tạo mã VietQR tự động nhúng số tiền và biên lai xác nhận.',
+    description:
+      'Bàn phím chuyển khoản số thực chiến cho ứng dụng ngân hàng số: nhập số tiền có phím 000 và mệnh giá nhanh, tự hiển thị đơn vị tiền, chuyển tab tạo mã VietQR nhúng đúng số tiền vừa nhập kèm biên lai xác nhận.',
+  },
+  'balance-vault-card': {
+    summary:
+      'Thẻ số dư ngân hàng số đa tài khoản với hiệu ứng giải mã ẩn/hiện số dư và thanh phân bổ chi tiêu lọc giao dịch.',
+    description:
+      'Thẻ số dư ngân hàng số hỗ trợ chuyển đổi nhiều tài khoản (Thanh toán, Tiết kiệm, Tín dụng), ẩn/hiện số dư bằng hiệu ứng giải mã số mượt và thanh tỷ trọng chi tiêu tương tác lọc danh sách giao dịch.',
+  },
+  'manga-spread-reader': {
+    summary:
+      'Trình đọc truyện tranh mở 2 trang đôi có hiệu ứng lật tờ giấy 3D qua gáy sách và đổi ánh sáng Tối/Giấy ngà/Sáng.',
+    description:
+      'Trình đọc truyện tranh mở 2 trang đôi có gáy sách và hiệu ứng lật tờ giấy 3D mượt mà, hỗ trợ đổi ánh sáng Tối/Giấy ngà/Sáng, phím mũi tên trái phải và truyền mảng ảnh trang truyện thực tế.',
+  },
+  'manga-volume-shelf': {
+    summary:
+      'Kệ trưng bày bìa tập truyện tranh 3D có gáy sách, ánh sáng nghiêng theo chuột, đánh dấu tủ truyện và đọc tiếp.',
+    description:
+      'Kệ bìa tập truyện tranh 3D với nếp gáy sách, hiệu ứng nghiêng và ánh sáng lướt theo con trỏ chuột, hiển thị chương mới nhất, thanh tiến độ đọc dở, nút lưu tủ truyện và thanh đọc tiếp nhanh.',
+  },
+  'tactile-volume-slider': {
+    summary:
+      'Thanh tăng giảm âm lượng cảm ứng với 24 cột đo cường độ dB, icon loa biến đổi theo mức âm và âm thử Web Audio.',
+    description:
+      'Thanh tăng giảm âm lượng cảm ứng vật lý với 24 cột đo cường độ sáng theo mức dB, icon loa biến đổi theo mức âm thanh, kéo đàn hồi ở 2 mép biên và âm thử Web Audio trực tiếp.',
+  },
+  'studio-eq-mixer': {
+    summary:
+      'Bộ chỉnh âm phòng thu 5 dải tần (60Hz–16kHz) với bộ lọc BiquadFilterNode thật, đường cong tần số live và 5 preset.',
+    description:
+      'Bộ chỉnh âm phòng thu 5 dải tần (60Hz đến 16kHz) với bộ lọc BiquadFilterNode Web Audio thật, 5 cần gạt cơ học -12dB đến +12dB, đồ thị đường cong tần số live và 5 preset chuẩn phòng thu.',
+  },
+  'spectrum-audio-player': {
+    summary:
+      'Trình phát nhạc có 24 cột sóng âm lượng nhảy lên xuống thời gian thực theo Web Audio AnalyserNode FFT kèm đỉnh rơi mượt.',
+    description:
+      'Trình phát nhạc tích hợp 24 cột sóng âm lượng nhấp nháy lên xuống theo thời gian thực từ Web Audio AnalyserNode FFT kèm đỉnh rơi trọng lực mượt mà, chuyển bài nhanh và đổi bảng màu cột sóng.',
+  },
 }
 
 const en: Record<string, { summary: string; description: string }> = {
@@ -145,6 +187,48 @@ const en: Record<string, { summary: string; description: string }> = {
       'Tactile archival dossier stack fanning open with spring lift, horizontal drag-to-flick, and click-to-front ordering.',
     description:
       'Four layered material dossiers with crisp top index tabs. Hover to fan open in an editorial spring arc, click any underlying folder to bring it forward, or flick the top card horizontally on desktop and touch.',
+  },
+  'vietqr-transfer-pad': {
+    summary:
+      'Tactile digital banking transfer keypad with live currency hints, synchronized VietQR generator, and confirmation receipt.',
+    description:
+      'Production-ready digital banking transfer keypad featuring quick amount presets, live currency readouts, a synchronized VietQR code tab bound to the active amount, and an instant confirmation receipt.',
+  },
+  'balance-vault-card': {
+    summary:
+      'Multi-account digital banking overview with scramble balance privacy toggle and interactive spending breakdown ledger.',
+    description:
+      'Digital banking account vault supporting Checking, Savings, and Credit tabs, smooth digit-scramble privacy masking, and an interactive spending bar that filters recent transactions live.',
+  },
+  'manga-spread-reader': {
+    summary:
+      'Double-page manga reader with 3D spine page-turn fold, dark/sepia/crisp lighting modes, and custom page images.',
+    description:
+      'Two-page book spread manga viewer with realistic spine shading, 3D leaf-fold page transitions, Dark/Sepia/Crisp reading themes, keyboard arrow navigation, and full image array support.',
+  },
+  'manga-volume-shelf': {
+    summary:
+      '3D manga tankobon cover shelf with spine highlights, pointer glare tilt, bookmark toggle, and quick resume bar.',
+    description:
+      'Interactive 3D manga volume showcase with physical spine creases, pointer-driven glare tilt, latest chapter badges, reading progress bars, bookmark toggles, and a quick continue-reading dock.',
+  },
+  'tactile-volume-slider': {
+    summary:
+      'Tactile acoustic volume controller with 24 graduated LED meter bars, dynamic speaker icon, dB readout, and live Web Audio monitor.',
+    description:
+      'Physical output volume slider featuring 24 graduated meter bars, elastic edge stretch, acoustic speaker wave states, dB telemetry, and an optional live Web Audio test monitor.',
+  },
+  'studio-eq-mixer': {
+    summary:
+      '5-band studio graphic equalizer (60Hz to 16kHz) with live Web Audio BiquadFilterNode shaping, response curve SVG, and presets.',
+    description:
+      'Hardware-inspired 5-band equalizer wired to real Web Audio BiquadFilterNodes with -12dB to +12dB vertical faders, a live cubic response curve SVG, and five instant studio presets.',
+  },
+  'spectrum-audio-player': {
+    summary:
+      'Music player with 24 real-time vertical FFT audio spectrum columns, gravity peak-hold caps, and Web Audio playback.',
+    description:
+      'Interactive music deck featuring 24 bouncing vertical audio spectrum bars driven by Web Audio AnalyserNode FFT data, smooth gravity peak-hold caps, track switching, and color palettes.',
   },
 }
 

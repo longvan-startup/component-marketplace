@@ -1,0 +1,54 @@
+{
+  "summary": {
+    "vi": "Thanh tăng giảm âm lượng cảm ứng với 24 cột đo cường độ dB, icon loa biến đổi theo mức âm, khấc cơ học và âm thử Web Audio.",
+    "en": "Tactile acoustic volume controller with 24 graduated LED meter bars, dynamic speaker icon, dB readout, and live Web Audio monitor."
+  },
+  "knobs": [
+    {
+      "key": "defaultValue",
+      "label": { "vi": "Âm lượng khởi tạo (%)", "en": "Initial volume (%)" },
+      "type": "range",
+      "min": 0,
+      "max": 100,
+      "step": 2,
+      "default": 64
+    },
+    {
+      "key": "barCount",
+      "label": { "vi": "Số cột đo âm lượng", "en": "Meter bar count" },
+      "type": "range",
+      "min": 16,
+      "max": 32,
+      "step": 2,
+      "default": 24
+    }
+  ],
+  "autoplay": { "everyMs": 2200 },
+  "frame": { "maxWidth": "xl" },
+  "labels": {
+    "vi": {
+      "stageLabel": "Thanh tăng giảm âm lượng cảm ứng vật lý",
+      "heading": "ÂM LƯỢNG ĐẦU RA",
+      "muteToggle": "Tắt tiếng",
+      "unmuteToggle": "Bật lại tiếng",
+      "maxButton": "Đặt âm lượng 100%",
+      "monitorOn": "Âm thử: Đang bật",
+      "monitorOff": "Âm thử: Tắt",
+      "mutedBadge": "ĐÃ TẮT TIẾNG",
+      "sliderAria": "Thanh điều chỉnh âm lượng chính",
+      "hint": "Kéo ngang trên thanh cột, cuộn chuột hoặc dùng phím mũi tên trái phải"
+    },
+    "en": {
+      "stageLabel": "Tactile volume slider with live acoustic metering",
+      "heading": "OUTPUT VOLUME",
+      "muteToggle": "Mute audio",
+      "unmuteToggle": "Unmute audio",
+      "maxButton": "Set volume to 100%",
+      "monitorOn": "Test tone: On",
+      "monitorOff": "Test tone: Off",
+      "mutedBadge": "MUTED",
+      "sliderAria": "Master output volume",
+      "hint": "Drag the bar, scroll wheel, or press Left and Right arrow keys"
+    }
+  }
+}

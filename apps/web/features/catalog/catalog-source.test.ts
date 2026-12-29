@@ -34,9 +34,12 @@ describe('mock catalog source', () => {
   })
 
   test('filters by category', async () => {
+    const expectedToolCount = MOCK_COMPONENTS.filter(
+      (item) => item.category === 'tool' && item.isPublished,
+    ).length
     const result = await mockSource.list({ category: 'tool' })
     expect(result.items.every((item) => item.category === 'tool')).toBe(true)
-    expect(result.total).toBe(2)
+    expect(result.total).toBe(expectedToolCount)
   })
 
   test('filters by tag case-insensitively like GET /components?tag=', async () => {

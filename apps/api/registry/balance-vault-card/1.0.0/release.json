@@ -1,0 +1,26 @@
+{
+  "slug": "balance-vault-card",
+  "version": "1.0.0",
+  "dependencies": [],
+  "registryDependencies": [
+    "@luva/frame-loop"
+  ],
+  "files": [
+    {
+      "path": "balance-vault-card.tsx",
+      "checksumSha256": "e47c46747135197245ba673d161490393211f474f4b1871dba21d2db669c00d5"
+    },
+    {
+      "path": "vault-labels.ts",
+      "checksumSha256": "a161bc820d80ea1c40565fd984a5f464dc88ac974aa39b7df5391bda636439a9"
+    },
+    {
+      "path": "vault-logic.ts",
+      "checksumSha256": "2c6a3cec5992c4c76aa16a5639f94cf26a8a2e0f3d622f82002b73d41bd43b85"
+    },
+    {
+      "path": "vault-spending-bar.tsx",
+      "checksumSha256": "88a4ecad4cba5b1e0dd7c4923f2f803a073dba51fd6365c1528d89989a77b2bd"
+    }
+  ]
+}

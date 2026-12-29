@@ -1,0 +1,54 @@
+{
+  "summary": {
+    "vi": "Trình phát nhạc có 24 cột sóng âm thanh nhảy lên xuống thời gian thực theo Web Audio AnalyserNode FFT kèm đỉnh rơi mượt.",
+    "en": "Music player with 24 real-time vertical FFT audio spectrum columns, gravity peak-hold caps, and Web Audio playback."
+  },
+  "knobs": [
+    {
+      "key": "barCount",
+      "label": { "vi": "Số cột sóng âm", "en": "Spectrum bar count" },
+      "type": "range",
+      "min": 14,
+      "max": 32,
+      "step": 2,
+      "default": 24
+    },
+    {
+      "key": "palette",
+      "label": { "vi": "Bảng màu cột sóng", "en": "Spectrum color palette" },
+      "type": "enum",
+      "options": [
+        { "value": "violet", "label": { "vi": "Tím Luva", "en": "Luva Violet" } },
+        { "value": "emerald", "label": { "vi": "Xanh Studio", "en": "Studio Emerald" } },
+        { "value": "sunset", "label": { "vi": "Hoàng hôn", "en": "Warm Sunset" } }
+      ],
+      "default": "violet"
+    }
+  ],
+  "autoplay": { "everyMs": 450 },
+  "frame": { "maxWidth": "2xl" },
+  "labels": {
+    "vi": {
+      "stageLabel": "Trình phát nhạc với cột sóng âm thanh nhảy theo nhịp",
+      "heading": "CỘT SÓNG ÂM THANH LIVE",
+      "play": "Phát nhạc",
+      "pause": "Tạm dừng",
+      "prevTrack": "Bài trước",
+      "nextTrack": "Bài tiếp theo",
+      "liveBadge": "ĐANG PHÁT FFT",
+      "idleBadge": "TẠM DỪNG",
+      "hint": "Bấm Phát nhạc để nghe âm thanh và xem 24 cột sóng âm thanh nhảy theo nhịp thật"
+    },
+    "en": {
+      "stageLabel": "Music player with real-time vertical audio spectrum bars",
+      "heading": "LIVE SPECTRUM DECK",
+      "play": "Play track",
+      "pause": "Pause track",
+      "prevTrack": "Previous track",
+      "nextTrack": "Next track",
+      "liveBadge": "LIVE FFT",
+      "idleBadge": "PAUSED",
+      "hint": "Press Play to drive the 24 real-time FFT spectrum columns with Web Audio"
+    }
+  }
+}

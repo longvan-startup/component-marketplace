@@ -40,6 +40,13 @@ export const GENERATED_REGISTRY_SLUGS = [
   'kinetic-otp-vault',
   'tactile-controls',
   'sculpted-buttons',
+  'vietqr-transfer-pad',
+  'balance-vault-card',
+  'manga-spread-reader',
+  'manga-volume-shelf',
+  'tactile-volume-slider',
+  'studio-eq-mixer',
+  'spectrum-audio-player',
 ] as const
 
 export const GENERATED_CRAFT_RUNTIME: Record<string, GeneratedRuntimeEntry> = {
@@ -162,5 +169,75 @@ export const GENERATED_CRAFT_RUNTIME: Record<string, GeneratedRuntimeEntry> = {
     autoplay: { everyMs: 1650 },
     frame: { maxWidth: '2xl' },
     labels: GENERATED_CRAFT_LABELS['sculpted-buttons'],
+  },
+  'vietqr-transfer-pad': {
+    loader: () =>
+      import('@marketplace/registry/components/vietqr-transfer-pad/vietqr-transfer-pad').then(
+        (mod) => mod.VietQrTransferPad as ComponentType<Record<string, unknown>>,
+      ),
+    defaultProps: { initialAmount: 500000, accentTone: 'violet' },
+    autoplay: { everyMs: 2600 },
+    frame: { maxWidth: 'lg' },
+    labels: GENERATED_CRAFT_LABELS['vietqr-transfer-pad'],
+  },
+  'balance-vault-card': {
+    loader: () =>
+      import('@marketplace/registry/components/balance-vault-card/balance-vault-card').then(
+        (mod) => mod.BalanceVaultCard as ComponentType<Record<string, unknown>>,
+      ),
+    defaultProps: { scrambleMs: 280 },
+    autoplay: { everyMs: 2800 },
+    frame: { maxWidth: 'xl' },
+    labels: GENERATED_CRAFT_LABELS['balance-vault-card'],
+  },
+  'manga-spread-reader': {
+    loader: () =>
+      import('@marketplace/registry/components/manga-spread-reader/manga-spread-reader').then(
+        (mod) => mod.MangaSpreadReader as ComponentType<Record<string, unknown>>,
+      ),
+    defaultProps: { turnDurationMs: 420, paperTone: 'dark' },
+    autoplay: { everyMs: 2600 },
+    frame: { maxWidth: '2xl' },
+    labels: GENERATED_CRAFT_LABELS['manga-spread-reader'],
+  },
+  'manga-volume-shelf': {
+    loader: () =>
+      import('@marketplace/registry/components/manga-volume-shelf/manga-volume-shelf').then(
+        (mod) => mod.MangaVolumeShelf as ComponentType<Record<string, unknown>>,
+      ),
+    defaultProps: { tiltStrength: 12 },
+    autoplay: { everyMs: 2400 },
+    frame: { maxWidth: '2xl' },
+    labels: GENERATED_CRAFT_LABELS['manga-volume-shelf'],
+  },
+  'tactile-volume-slider': {
+    loader: () =>
+      import('@marketplace/registry/components/tactile-volume-slider/tactile-volume-slider').then(
+        (mod) => mod.TactileVolumeSlider as ComponentType<Record<string, unknown>>,
+      ),
+    defaultProps: { defaultValue: 64, barCount: 24 },
+    autoplay: { everyMs: 2200 },
+    frame: { maxWidth: 'xl' },
+    labels: GENERATED_CRAFT_LABELS['tactile-volume-slider'],
+  },
+  'studio-eq-mixer': {
+    loader: () =>
+      import('@marketplace/registry/components/studio-eq-mixer/studio-eq-mixer').then(
+        (mod) => mod.StudioEqMixer as ComponentType<Record<string, unknown>>,
+      ),
+    defaultProps: { qFactor: 1.1, defaultPreset: 'flat' },
+    autoplay: { everyMs: 2200 },
+    frame: { maxWidth: '2xl' },
+    labels: GENERATED_CRAFT_LABELS['studio-eq-mixer'],
+  },
+  'spectrum-audio-player': {
+    loader: () =>
+      import('@marketplace/registry/components/spectrum-audio-player/spectrum-audio-player').then(
+        (mod) => mod.AudioSpectrumPlayer as ComponentType<Record<string, unknown>>,
+      ),
+    defaultProps: { barCount: 24, palette: 'violet' },
+    autoplay: { everyMs: 450 },
+    frame: { maxWidth: '2xl' },
+    labels: GENERATED_CRAFT_LABELS['spectrum-audio-player'],
   },
 }

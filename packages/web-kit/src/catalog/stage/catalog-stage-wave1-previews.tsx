@@ -2,8 +2,10 @@
 
 import { Wave1HardwarePreview } from './wave1-hardware-previews'
 import { Wave2StagePreview } from './wave2-previews'
+import { Wave3AudioStagePreview } from './wave3-audio-previews'
+import { Wave3StagePreview } from './wave3-previews'
 
-/** Bespoke miniature card posters for Wave 1 & Wave 2 craft components. */
+/** Bespoke miniature card posters for Wave 1, Wave 2 & Wave 3 craft components. */
 export const WAVE1_STAGE_SLUGS = [
   'sand-earth-globe',
   'glyph-morph-cube',
@@ -17,6 +19,13 @@ export const WAVE1_STAGE_SLUGS = [
   'hold-to-confirm',
   'live-order-book',
   'spring-file-stack',
+  'vietqr-transfer-pad',
+  'balance-vault-card',
+  'manga-spread-reader',
+  'manga-volume-shelf',
+  'tactile-volume-slider',
+  'studio-eq-mixer',
+  'spectrum-audio-player',
 ] as const
 
 export type Wave1StageSlug = (typeof WAVE1_STAGE_SLUGS)[number]
@@ -35,6 +44,21 @@ const CUBE_FACES = [
 const CUBE_GLYPHS = ['#', '@', '%', '*', '7', '1', '0', '+'] as const
 
 export function Wave1StagePreview({ slug }: { slug: Wave1StageSlug }) {
+  if (
+    slug === 'tactile-volume-slider' ||
+    slug === 'studio-eq-mixer' ||
+    slug === 'spectrum-audio-player'
+  ) {
+    return <Wave3AudioStagePreview slug={slug} />
+  }
+  if (
+    slug === 'vietqr-transfer-pad' ||
+    slug === 'balance-vault-card' ||
+    slug === 'manga-spread-reader' ||
+    slug === 'manga-volume-shelf'
+  ) {
+    return <Wave3StagePreview slug={slug} />
+  }
   if (slug === 'live-order-book' || slug === 'spring-file-stack') {
     return <Wave2StagePreview slug={slug} />
   }

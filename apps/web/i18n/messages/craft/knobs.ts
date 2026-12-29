@@ -36,6 +36,17 @@ const vi = {
   levels: 'Số mức giá hiển thị',
   stackSpread: 'Độ xòe quạt thẻ',
   stackLift: 'Độ nâng tầng thẻ (px)',
+  initialAmount: 'Số tiền khởi tạo (VND)',
+  accentTone: 'Tông màu chủ đạo',
+  scrambleMs: 'Thời gian giải mã số (ms)',
+  turnDurationMs: 'Tốc độ lật trang (ms)',
+  paperTone: 'Ánh sáng trang đọc',
+  tiltStrength: 'Độ nghiêng bìa 3D (độ)',
+  defaultValue: 'Âm lượng khởi tạo (%)',
+  barCount: 'Số cột sóng / đo',
+  qFactor: 'Độ sắc nét bộ lọc (Q)',
+  defaultPreset: 'Preset khởi tạo',
+  palette: 'Bảng màu cột sóng',
 }
 
 const en: typeof vi = {
@@ -75,6 +86,17 @@ const en: typeof vi = {
   levels: 'Depth levels per side',
   stackSpread: 'Fan spread angle',
   stackLift: 'Stack vertical lift (px)',
+  initialAmount: 'Initial amount (VND)',
+  accentTone: 'Accent tone',
+  scrambleMs: 'Balance scramble duration (ms)',
+  turnDurationMs: 'Page turn duration (ms)',
+  paperTone: 'Paper lighting',
+  tiltStrength: '3D cover tilt (deg)',
+  defaultValue: 'Initial volume (%)',
+  barCount: 'Meter / spectrum bars',
+  qFactor: 'Filter resonance (Q)',
+  defaultPreset: 'Initial EQ preset',
+  palette: 'Spectrum palette',
 }
 
 export const craftKnobLabels = { vi, en }

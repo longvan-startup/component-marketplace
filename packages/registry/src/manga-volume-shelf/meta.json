@@ -1,0 +1,39 @@
+{
+  "summary": {
+    "vi": "Kệ trưng bày bìa tập truyện tranh 3D có gáy sách, ánh sáng nghiêng theo chuột, đánh dấu tủ truyện và thanh tiếp tục đọc.",
+    "en": "3D manga tankobon cover shelf with spine highlights, pointer glare tilt, bookmark toggle, and quick resume bar."
+  },
+  "knobs": [
+    {
+      "key": "tiltStrength",
+      "label": { "vi": "Độ nghiêng bìa 3D (độ)", "en": "3D cover tilt (deg)" },
+      "type": "range",
+      "min": 4,
+      "max": 20,
+      "step": 2,
+      "default": 12
+    }
+  ],
+  "autoplay": { "everyMs": 2400 },
+  "frame": { "maxWidth": "2xl" },
+  "labels": {
+    "vi": {
+      "stageLabel": "Kệ bìa truyện tranh 3D và tiến độ đọc",
+      "heading": "KỆ TRUYỆN ĐANG ĐỌC",
+      "continueCta": "Đọc tiếp",
+      "bookmarkAdd": "Lưu vào tủ truyện",
+      "bookmarkRemove": "Bỏ lưu tủ truyện",
+      "savedCountSuffix": "đã lưu",
+      "readingPrefix": "Đang đọc"
+    },
+    "en": {
+      "stageLabel": "3D manga volume cover shelf with reading progress",
+      "heading": "MANGA READING SHELF",
+      "continueCta": "Continue reading",
+      "bookmarkAdd": "Save to shelf",
+      "bookmarkRemove": "Remove bookmark",
+      "savedCountSuffix": "saved",
+      "readingPrefix": "Reading"
+    }
+  }
+}
