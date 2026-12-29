@@ -1,4 +1,5 @@
 /** Catalog list, component cards and the details shown in the card popup. */
+import { catalogCollectionsCopy } from './catalog-collections'
 import { catalogTagsCopy } from './catalog-tags'
 import { wave1CatalogCopy } from './craft/wave1-catalog'
 import { favoritesCopy } from './favorites'
@@ -6,6 +7,7 @@ import { favoritesCopy } from './favorites'
 const vi = {
   ...favoritesCopy.vi,
   ...catalogTagsCopy.vi,
+  ...catalogCollectionsCopy.vi,
   title: 'Component',
   metaTitle: 'Danh mục component',
   metaDescription: 'Duyệt các component và hiệu ứng UI đã publish trên thư viện.',
@@ -104,6 +106,7 @@ const vi = {
 const en: typeof vi = {
   ...favoritesCopy.en,
   ...catalogTagsCopy.en,
+  ...catalogCollectionsCopy.en,
   title: 'Components',
   metaTitle: 'Component catalog',
   metaDescription: 'Browse published UI components and motion in the library.',

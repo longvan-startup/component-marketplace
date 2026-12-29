@@ -20,6 +20,7 @@ import { BenchTabs, type BenchView } from '../popup/bench-tabs'
 import { ComponentDetails } from '../popup/component-details'
 import { DeprecationNotice } from '../popup/deprecation-notice'
 import { DemoCodePanel } from './demo-code-panel'
+import { DemoInPageFrame } from './demo-in-page-frame'
 import { KnobControls } from './knob-controls'
 
 interface DemoBenchContentProps {
@@ -84,6 +85,7 @@ export function DemoBenchContent({
       : demo
         ? `${localizedDemoSrc(demo.src, locale)}?theme=${initialThemeRef.current}`
         : undefined
+  const inPageActive = view === 'in-page' && Boolean(demo)
   const knobs = demo ? localizeKnobs(demo.knobs, m.knobLabels, m.knobOptions) : []
 
   return (
@@ -110,7 +112,12 @@ export function DemoBenchContent({
           </div>
           {demo ? (
             <div className="order-3 flex w-full justify-center md:order-2 md:w-auto">
-              <BenchTabs view={view} hasCode={Boolean(demo.guide)} onChange={onViewChange} />
+              <BenchTabs
+                view={view}
+                hasInPage
+                hasCode={Boolean(demo.guide)}
+                onChange={onViewChange}
+              />
             </div>
           ) : null}
           <div className="order-2 flex w-full items-center justify-start gap-2 md:order-3 md:w-auto">
@@ -125,9 +132,26 @@ export function DemoBenchContent({
         <DeprecationNotice item={item} />
         {/* Main workbench body */}
         {demo ? (
-          <div className="grid md:h-[min(600px,calc(100dvh-220px))] md:grid-cols-[minmax(0,1fr)_340px]">
-            <div className="flex h-[min(500px,62dvh)] min-h-0 flex-col bg-background/40 p-3 sm:p-4 md:h-auto md:border-r md:border-border">
-              {view === 'code' && demo.guide ? (
+          <div
+            className={`grid md:h-[min(600px,calc(100dvh-220px))] ${
+              inPageActive ? 'grid-cols-1' : 'md:grid-cols-[minmax(0,1fr)_340px]'
+            }`}
+          >
+            <div
+              className={`flex h-[min(500px,62dvh)] min-h-0 flex-col bg-background/40 p-3 sm:p-4 md:h-auto ${
+                inPageActive ? '' : 'md:border-r md:border-border'
+              }`}
+            >
+              {inPageActive ? (
+                <DemoInPageFrame
+                  slug={item.slug}
+                  componentName={item.name}
+                  initialTheme={initialThemeRef.current}
+                  stageTheme={stageTheme}
+                  frameRef={frameRef}
+                  onNavigateFullscreen={onClose}
+                />
+              ) : view === 'code' && demo.guide ? (
                 <div className="min-h-0 flex-1 overflow-hidden rounded-2xl border border-border bg-card">
                   <DemoCodePanel item={item} guide={demo.guide} sourceMode={sourceMode} />
                 </div>
@@ -161,28 +185,30 @@ export function DemoBenchContent({
               )}
             </div>
 
-            <aside className="flex min-h-0 flex-col gap-5 overflow-y-auto border-t border-border bg-muted/20 p-4 sm:p-5 md:border-t-0">
-              <p className="text-sm leading-6 text-muted-foreground">{summary}</p>
-              {knobs.length > 0 ? (
-                <div className="flex flex-col gap-3.5 border-t border-border/80 pt-4">
-                  <div className="flex items-center justify-between gap-2">
-                    <h3 className="text-xs font-semibold uppercase tracking-wider text-muted-foreground">
-                      {m.tune}
-                    </h3>
-                    {isDirty && onReset ? (
-                      <button
-                        type="button"
-                        onClick={onReset}
-                        className="rounded-badge border border-border bg-card px-2.5 py-1 text-xs font-medium text-muted-foreground transition-colors hover:border-primary/50 hover:text-primary focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring active:scale-[0.96]"
-                      >
-                        {m.resetKnobs}
-                      </button>
-                    ) : null}
+            {!inPageActive ? (
+              <aside className="flex min-h-0 flex-col gap-5 overflow-y-auto border-t border-border bg-muted/20 p-4 sm:p-5 md:border-t-0">
+                <p className="text-sm leading-6 text-muted-foreground">{summary}</p>
+                {knobs.length > 0 ? (
+                  <div className="flex flex-col gap-3.5 border-t border-border/80 pt-4">
+                    <div className="flex items-center justify-between gap-2">
+                      <h3 className="text-xs font-semibold uppercase tracking-wider text-muted-foreground">
+                        {m.tune}
+                      </h3>
+                      {isDirty && onReset ? (
+                        <button
+                          type="button"
+                          onClick={onReset}
+                          className="rounded-badge border border-border bg-card px-2.5 py-1 text-xs font-medium text-muted-foreground transition-colors hover:border-primary/50 hover:text-primary focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring active:scale-[0.96]"
+                        >
+                          {m.resetKnobs}
+                        </button>
+                      ) : null}
+                    </div>
+                    <KnobControls knobs={knobs} values={values} onChange={onChange} />
                   </div>
-                  <KnobControls knobs={knobs} values={values} onChange={onChange} />
-                </div>
-              ) : null}
-            </aside>
+                ) : null}
+              </aside>
+            ) : null}
           </div>
         ) : (
           <div className="flex flex-col gap-2 bg-muted/15 px-5 py-6 sm:px-6">

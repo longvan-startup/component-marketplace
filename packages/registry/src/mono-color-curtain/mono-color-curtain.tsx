@@ -32,10 +32,14 @@ const DEFAULT_LABELS: MonoColorCurtainLabels = {
 
 const AUTOPLAY_SNAPS = [15, 85, 50] as const
 
+const DEFAULT_EDITORIAL_IMAGE = '/demo/mono-color-curtain/editorial-scene.jpg'
+
 export function MonoColorCurtain({
   initialPos,
   curtainPos = 50,
   contrast = 116,
+  imageUrl = DEFAULT_EDITORIAL_IMAGE,
+  imageAlt = 'Coastal concrete pavilion at golden hour',
   autoplayTick,
   theme = 'dark',
   labels,
@@ -43,6 +47,8 @@ export function MonoColorCurtain({
   initialPos?: number
   curtainPos?: number
   contrast?: number
+  imageUrl?: string
+  imageAlt?: string
   autoplayTick?: number
   theme?: 'dark' | 'light'
   labels?: Partial<MonoColorCurtainLabels>
@@ -51,6 +57,7 @@ export function MonoColorCurtain({
   const light = theme === 'light'
   const effectivePos = initialPos ?? curtainPos
   const [readout, setReadout] = useState(effectivePos)
+  const [imgFailed, setImgFailed] = useState(false)
   const stageRef = useRef<HTMLDivElement>(null)
   const bwRef = useRef<HTMLDivElement>(null)
   const lineRef = useRef<HTMLDivElement>(null)
@@ -163,7 +170,17 @@ export function MonoColorCurtain({
         className="relative aspect-[16/10] w-full max-w-[540px] cursor-ew-resize touch-none overflow-hidden rounded-2xl border border-white/12 bg-[#0c0d12] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-white/70"
       >
         <div className="absolute inset-0">
-          <EditorialCoastalArt />
+          {!imgFailed && imageUrl ? (
+            <img
+              src={imageUrl}
+              alt={imageAlt}
+              draggable={false}
+              onError={() => setImgFailed(true)}
+              className="h-full w-full object-cover"
+            />
+          ) : (
+            <EditorialCoastalArt />
+          )}
         </div>
         <div
           ref={bwRef}
@@ -173,7 +190,17 @@ export function MonoColorCurtain({
             filter: `grayscale(1) contrast(${contrast}%) brightness(1.02)`,
           }}
         >
-          <EditorialCoastalArt />
+          {!imgFailed && imageUrl ? (
+            <img
+              src={imageUrl}
+              alt=""
+              aria-hidden="true"
+              draggable={false}
+              className="h-full w-full object-cover"
+            />
+          ) : (
+            <EditorialCoastalArt />
+          )}
         </div>
         <span className="pointer-events-none absolute left-2.5 top-2.5 rounded-md border border-white/15 bg-black/65 px-2 py-0.5 font-mono text-[9.5px] font-semibold tracking-wider text-white">
           {m.badgeBw}

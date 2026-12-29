@@ -8,7 +8,9 @@
 import type { CatalogCategory } from '@marketplace/shared'
 import { CATEGORIES_IN_ORDER } from '@marketplace/web-kit/catalog/labels'
 import { useEffect, useRef } from 'react'
+import type { CollectionCounts, CollectionId } from '../../../features/catalog/catalog-collections'
 import { useMessages } from '../../../i18n/client'
+import { CatalogDomainMenu } from './catalog-collection-bar'
 import type { CategoryCounts, TierFilter } from './catalog-filter-state'
 import { useTabDockMotion } from './use-tab-dock-motion'
 
@@ -19,15 +21,25 @@ const CATEGORY_FILTERS: readonly (CatalogCategory | undefined)[] = [
 
 export function CatalogFilters({
   activeCategory,
+  activeCollection,
+  activeTag,
   counts,
+  collectionCounts,
   tier,
   onCategoryChange,
+  onCollectionChange,
+  onClearTag,
   onTierChange,
 }: {
   activeCategory?: CatalogCategory
+  activeCollection?: CollectionId
+  activeTag?: string
   counts: CategoryCounts
+  collectionCounts: CollectionCounts
   tier: TierFilter
   onCategoryChange: (category?: CatalogCategory) => void
+  onCollectionChange: (collection?: CollectionId) => void
+  onClearTag: () => void
   onTierChange: (tier: TierFilter) => void
 }) {
   const m = useMessages().catalog
@@ -132,49 +144,59 @@ export function CatalogFilters({
         </div>
       </nav>
 
-      <fieldset className="min-w-0">
-        <legend className="sr-only">{m.tierLabel}</legend>
-        <div
-          ref={tierDockRef}
-          onPointerLeave={tierMotion.onDockLeave}
-          className="relative inline-flex w-fit items-center gap-1 rounded-2xl border border-border/80 bg-card p-1.5 shadow-xs"
-        >
-          <span
-            ref={tierHoverRef}
-            aria-hidden="true"
-            className="pointer-events-none absolute left-0 top-0 rounded-xl bg-muted/85 opacity-0 will-change-transform"
-          />
-          <span
-            ref={tierPillRef}
-            aria-hidden="true"
-            data-tier-pill=""
-            className="pointer-events-none absolute left-0 top-0 overflow-hidden rounded-xl bg-foreground opacity-0 shadow-xs will-change-transform"
+      <div className="flex flex-wrap items-center gap-2.5">
+        <CatalogDomainMenu
+          activeCollection={activeCollection}
+          counts={collectionCounts}
+          activeTag={activeTag}
+          onSelectCollection={onCollectionChange}
+          onClearTag={onClearTag}
+        />
+
+        <fieldset className="min-w-0">
+          <legend className="sr-only">{m.tierLabel}</legend>
+          <div
+            ref={tierDockRef}
+            onPointerLeave={tierMotion.onDockLeave}
+            className="relative inline-flex w-fit items-center gap-1 rounded-2xl border border-border/80 bg-card p-1.5 shadow-xs"
           >
             <span
-              data-pill-sheen=""
-              className="pointer-events-none absolute inset-y-0 left-0 w-1/2 -skew-x-20 bg-linear-to-r from-transparent via-background/30 to-transparent opacity-0"
+              ref={tierHoverRef}
+              aria-hidden="true"
+              className="pointer-events-none absolute left-0 top-0 rounded-xl bg-muted/85 opacity-0 will-change-transform"
             />
-          </span>
-          {tiers.map((entry) => {
-            const active = tier === entry.id
-            return (
-              <button
-                key={entry.id}
-                type="button"
-                data-tier-tab={entry.id}
-                aria-pressed={active}
-                onPointerEnter={tierMotion.onItemEnter}
-                onClick={() => onTierChange(entry.id)}
-                className={`relative z-10 min-h-10 cursor-pointer whitespace-nowrap rounded-xl px-3.5 text-xs font-semibold transition-[color,transform] duration-150 active:scale-[0.97] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring sm:text-sm ${
-                  active ? 'text-background' : 'text-muted-foreground hover:text-foreground'
-                }`}
-              >
-                {entry.label}
-              </button>
-            )
-          })}
-        </div>
-      </fieldset>
+            <span
+              ref={tierPillRef}
+              aria-hidden="true"
+              data-tier-pill=""
+              className="pointer-events-none absolute left-0 top-0 overflow-hidden rounded-xl bg-foreground opacity-0 shadow-xs will-change-transform"
+            >
+              <span
+                data-pill-sheen=""
+                className="pointer-events-none absolute inset-y-0 left-0 w-1/2 -skew-x-20 bg-linear-to-r from-transparent via-background/30 to-transparent opacity-0"
+              />
+            </span>
+            {tiers.map((entry) => {
+              const active = tier === entry.id
+              return (
+                <button
+                  key={entry.id}
+                  type="button"
+                  data-tier-tab={entry.id}
+                  aria-pressed={active}
+                  onPointerEnter={tierMotion.onItemEnter}
+                  onClick={() => onTierChange(entry.id)}
+                  className={`relative z-10 min-h-10 cursor-pointer whitespace-nowrap rounded-xl px-3.5 text-xs font-semibold transition-[color,transform] duration-150 active:scale-[0.97] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring sm:text-sm ${
+                    active ? 'text-background' : 'text-muted-foreground hover:text-foreground'
+                  }`}
+                >
+                  {entry.label}
+                </button>
+              )
+            })}
+          </div>
+        </fieldset>
+      </div>
     </div>
   )
 }

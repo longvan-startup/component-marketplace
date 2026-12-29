@@ -144,6 +144,24 @@ describe('deriveCatalogView', () => {
     )
   })
 
+  test('filters by UI pattern group and keeps URL sync and counts consistent', () => {
+    const view = deriveCatalogView(MOCK_COMPONENTS, {
+      query: '',
+      collection: 'media',
+      tier: 'all',
+    })
+    expect(view.visibleItems.length).toBe(view.collectionCounts.media)
+    expect(view.visibleItems.some((item) => item.slug === 'spectrum-audio-player')).toBe(true)
+    expect(view.visibleItems.some((item) => item.slug === 'studio-eq-mixer')).toBe(true)
+    expect(view.counts.all).toBe(view.visibleItems.length)
+    expect(buildCatalogUrl('', undefined, undefined, undefined, 'media')).toBe(
+      '/components?collection=media',
+    )
+    expect(buildCatalogUrl('', 'tool', 'studio-eq-mixer', undefined, 'media')).toBe(
+      '/components?category=tool&collection=media&open=studio-eq-mixer',
+    )
+  })
+
   test('builds a share link without a language prefix', () => {
     expect(componentShareUrl('https://luva.dev', 'metallic-card')).toBe(
       'https://luva.dev/components?open=metallic-card',

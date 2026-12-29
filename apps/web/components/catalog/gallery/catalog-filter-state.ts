@@ -7,6 +7,13 @@
 import { type CatalogCategory, catalogCategorySchema } from '@marketplace/shared'
 import { type GsapScopeApi, useGsapScope } from '@marketplace/web-kit/lib/gsap'
 import { type RefObject, useEffect, useRef } from 'react'
+import {
+  type CollectionCounts,
+  type CollectionId,
+  deriveCollectionCounts,
+  itemMatchesCollection,
+  parseCollectionId,
+} from '../../../features/catalog/catalog-collections'
 import { searchCatalogItems } from '../../../features/catalog/catalog-search'
 import type { CatalogItem } from '../../../features/catalog/catalog-source'
 
@@ -63,6 +70,7 @@ export function deriveCatalogView(
   filters: {
     query: string
     category?: CatalogCategory
+    collection?: CollectionId
     tag?: string
     tier: TierFilter
     savedOnly?: boolean
@@ -71,6 +79,7 @@ export function deriveCatalogView(
 ): {
   visibleItems: CatalogItem[]
   counts: CategoryCounts
+  collectionCounts: CollectionCounts
 } {
   const needle = filters.query.trim()
   const tagNeedle = filters.tag?.trim().toLowerCase() ?? ''
@@ -84,28 +93,40 @@ export function deriveCatalogView(
   const byTier =
     filters.tier === 'all' ? bySaved : bySaved.filter((item) => item.accessTier === filters.tier)
 
-  const counts: CategoryCounts = { all: byTier.length, animation: 0, 'react-component': 0, tool: 0 }
-  for (const item of byTier) counts[item.category] += 1
-
-  const visibleItems = filters.category
-    ? byTier.filter((item) => item.category === filters.category)
+  const collectionCounts = deriveCollectionCounts(byTier)
+  const byCollection = filters.collection
+    ? byTier.filter((item) => itemMatchesCollection(item, filters.collection as CollectionId))
     : byTier
 
-  return { visibleItems, counts }
+  const counts: CategoryCounts = {
+    all: byCollection.length,
+    animation: 0,
+    'react-component': 0,
+    tool: 0,
+  }
+  for (const item of byCollection) counts[item.category] += 1
+
+  const visibleItems = filters.category
+    ? byCollection.filter((item) => item.category === filters.category)
+    : byCollection
+
+  return { visibleItems, counts, collectionCounts }
 }
 
-/** The /components URL for search, category, tag and open popup. */
+/** The /components URL for search, category, tag, collection and open popup. */
 export function buildCatalogUrl(
   query: string,
   category?: CatalogCategory,
   open?: string,
   tag?: string,
+  collection?: CollectionId,
 ): string {
   const params = new URLSearchParams()
   const trimmed = query.trim()
   const trimmedTag = tag?.trim().toLowerCase()
   if (trimmed) params.set('q', trimmed)
   if (category) params.set('category', category)
+  if (collection) params.set('collection', collection)
   if (trimmedTag) params.set('tag', trimmedTag)
   if (open) params.set('open', open)
   const qs = params.toString()
@@ -134,21 +155,23 @@ export function slideDirection<T>(order: readonly T[], prev: T, next: T): 1 | -1
   return order.indexOf(next) >= order.indexOf(prev) ? 1 : -1
 }
 
-/** Mirrors search, category, tag and open popup in the URL, and restores state on Back/Forward. */
+/** Mirrors search, category, tag, collection and open popup in the URL, and restores state on Back/Forward. */
 export function useCatalogUrlSync(
   query: string,
   category?: CatalogCategory,
   open?: string,
   tag?: string,
+  collection?: CollectionId,
   onHistoryPop?: (next: {
     q: string
     category?: CatalogCategory
     tag?: string
+    collection?: CollectionId
     open?: string
   }) => void,
 ) {
   const mountedRef = useRef(false)
-  const prevNavRef = useRef(`${category ?? ''}|${tag ?? ''}`)
+  const prevNavRef = useRef(`${category ?? ''}|${tag ?? ''}|${collection ?? ''}`)
   const popRef = useRef(onHistoryPop)
   popRef.current = onHistoryPop
 
@@ -157,15 +180,15 @@ export function useCatalogUrlSync(
       mountedRef.current = true
       return
     }
-    const nextUrl = buildCatalogUrl(query, category, open, tag)
-    const navKey = `${category ?? ''}|${tag ?? ''}`
+    const nextUrl = buildCatalogUrl(query, category, open, tag, collection)
+    const navKey = `${category ?? ''}|${tag ?? ''}|${collection ?? ''}`
     const shouldPush = navKey !== prevNavRef.current
     prevNavRef.current = navKey
     if (`${window.location.pathname}${window.location.search}` !== nextUrl) {
       if (shouldPush) window.history.pushState(window.history.state, '', nextUrl)
       else window.history.replaceState(window.history.state, '', nextUrl)
     }
-  }, [query, category, open, tag])
+  }, [query, category, open, tag, collection])
 
   useEffect(() => {
     const onPop = () => {
@@ -173,11 +196,13 @@ export function useCatalogUrlSync(
       const catParsed = catalogCategorySchema.safeParse(sp.get('category') ?? '')
       const nextCat = catParsed.success ? catParsed.data : undefined
       const nextTag = sp.get('tag')?.trim().toLowerCase() || undefined
-      prevNavRef.current = `${nextCat ?? ''}|${nextTag ?? ''}`
+      const nextCol = parseCollectionId(sp.get('collection') ?? undefined)
+      prevNavRef.current = `${nextCat ?? ''}|${nextTag ?? ''}|${nextCol ?? ''}`
       popRef.current?.({
         q: sp.get('q') ?? '',
         category: nextCat,
         tag: nextTag,
+        collection: nextCol,
         open: sp.get('open') ?? undefined,
       })
     }

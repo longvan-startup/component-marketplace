@@ -26,6 +26,7 @@ import { legal } from './docs/legal'
 import { home } from './home'
 import { layout } from './layout'
 import { pricing } from './pricing'
+import { showcase } from './showcase'
 import { tokens } from './tokens'
 
 export function messagesFor(locale: Locale) {
@@ -54,6 +55,7 @@ export function messagesFor(locale: Locale) {
     layout: layout[locale],
     legal: legal[locale],
     pricing: pricing[locale],
+    showcase: showcase[locale],
     tokens: tokens[locale],
   }
 }

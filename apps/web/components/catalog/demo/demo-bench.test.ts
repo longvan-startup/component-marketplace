@@ -83,8 +83,41 @@ test('Bench keeps the preview and controls in a responsive dialog', () => {
   expect(html).toContain('>Thử điều chỉnh</h3>')
   expect(html).toContain('md:grid-cols-[minmax(0,1fr)_340px]')
   expect(html).toContain('>Tự chạy</button>')
+  expect(html).toContain('>Trong trang</button>')
   expect(html).toContain('>Chi tiết</h3>')
   expect(html).not.toContain('Mã nguồn')
+})
+
+test('DemoBenchContent renders the live In-Page sample browser frame when view is in-page', () => {
+  const demo = MOCK_DEMOS.find((entry) => entry.slug === 'vietqr-transfer-pad')
+  const item = MOCK_COMPONENTS.find((entry) => entry.slug === 'vietqr-transfer-pad')
+  if (!demo || !item) throw new Error('Expected VietQR fixture')
+
+  const html = renderToStaticMarkup(
+    inVietnamese(
+      createElement(DemoBenchContent, {
+        demo,
+        item,
+        sourceMode: 'mock',
+        values: {},
+        view: 'in-page',
+        onViewChange: () => {},
+        showFrame: true,
+        dialogRef: { current: null },
+        closeRef: { current: null },
+        frameRef: { current: null },
+        onChange: () => {},
+        onClose: () => {},
+        onBackdropClick: () => {},
+      }),
+    ),
+  )
+
+  expect(html).toContain('app.luva-bank.vn/transfer')
+  expect(html).toContain('/vi/runtime/showcase/vietqr-transfer-pad')
+  expect(html).toContain('/showcase/vietqr-transfer-pad')
+  expect(html).toContain('Mở toàn màn hình')
+  expect(html).toContain('grid-cols-1')
 })
 
 test('Image Accordion dialog exposes a code and usage view', () => {
