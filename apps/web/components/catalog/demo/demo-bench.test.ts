@@ -113,7 +113,7 @@ test('DemoBenchContent renders the live In-Page sample browser frame when view i
     ),
   )
 
-  expect(html).toContain('app.luva-bank.vn/transfer')
+  expect(html).toContain('app.kovapay.vn/transfer')
   expect(html).toContain('/vi/runtime/showcase/vietqr-transfer-pad')
   expect(html).toContain('/showcase/vietqr-transfer-pad')
   expect(html).toContain('Mở toàn màn hình')

@@ -28,7 +28,7 @@ describe('per-component showcase scenes', () => {
   test('provides a clean fallback for future registry slugs and cycles prev/next cleanly', () => {
     const fallback = getComponentScene('future-widget-slug')
     expect(fallback.slug).toBe('future-widget-slug')
-    expect(fallback.mockDomain).toBe('preview.luva.ui/future-widget-slug')
+    expect(fallback.mockDomain).toBe('studio.example.co/future-widget-slug')
 
     const first = SHOWCASE_SLUGS[0]
     if (!first) throw new Error('Expected at least one showcase slug')

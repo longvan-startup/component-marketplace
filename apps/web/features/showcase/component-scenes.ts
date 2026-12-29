@@ -1,219 +1,264 @@
 /**
- * Per-component "In Page" showcase definitions for all 30 Luva components.
- * Every component renders inside its own authentic real-world product context
- * (never forced into an unrelated domain page) with an automatic fallback for
- * future registry additions.
+ * Per-component "In Page" showcase definitions for all 30 catalog components.
+ * Each component is placed inside an independent, realistic product brand and
+ * bespoke layout archetype (never a generic wireframe or "Luva" brand wrapper).
  */
 import { isAudioDemoSlug } from '../audio/ambient-engine'
 
-export type SceneLayout = 'hero-split' | 'app-workspace' | 'focused-panel' | 'media-stage'
+export type SceneLayout =
+  | 'full-bleed-hero'
+  | 'editorial-magazine'
+  | 'fintech-app'
+  | 'trading-terminal'
+  | 'auth-checkout-split'
+  | 'dev-docs-landing'
+  | 'audio-room'
+  | 'reader-transit'
 
 export interface ComponentSceneConfig {
   readonly slug: string
   readonly layout: SceneLayout
   readonly mockDomain: string
   readonly brand: string
+  readonly accent: string
   readonly hasAudio?: boolean
-  /** Optional sibling component only when both genuinely belong on the same screen. */
   readonly companionSlug?: string
 }
 
 export const COMPONENT_SCENES: readonly ComponentSceneConfig[] = [
-  // Hero / Product Landing pages
-  {
-    slug: 'sand-earth-globe',
-    layout: 'hero-split',
-    mockDomain: 'edge.luva.cloud/network',
-    brand: 'Luva Cloud',
-  },
+  // Full-Bleed Atmospheric / Sculptural Heroes
   {
     slug: 'fluid-ink-ribbon',
-    layout: 'hero-split',
-    mockDomain: 'atelier.luva.studio',
-    brand: 'Luva Atelier',
+    layout: 'full-bleed-hero',
+    mockDomain: 'kuroatelier.co',
+    brand: 'Kuro Atelier',
+    accent: '#4f6bff',
   },
   {
     slug: 'still-pond-ripple',
-    layout: 'hero-split',
-    mockDomain: 'calm.luva.space',
-    brand: 'Luva Space',
+    layout: 'full-bleed-hero',
+    mockDomain: 'nomaspace.jp',
+    brand: 'Nōma Space',
+    accent: '#38bdf8',
+  },
+  {
+    slug: 'sand-earth-globe',
+    layout: 'full-bleed-hero',
+    mockDomain: 'meridian.cloud/edge',
+    brand: 'Meridian Cloud',
+    accent: '#eab354',
   },
   {
     slug: 'glyph-morph-cube',
-    layout: 'hero-split',
-    mockDomain: 'compute.luva.ai',
-    brand: 'Luva Compute',
+    layout: 'full-bleed-hero',
+    mockDomain: 'helios.dev',
+    brand: 'Helios Compute',
+    accent: '#a78bfa',
   },
   {
     slug: 'glass-bubble',
-    layout: 'hero-split',
-    mockDomain: 'optics.luva.design',
-    brand: 'Luva Optics',
+    layout: 'full-bleed-hero',
+    mockDomain: 'vetro.design',
+    brand: 'Vetro Optics',
+    accent: '#e4e4e7',
   },
   {
     slug: 'stone-skip',
-    layout: 'hero-split',
-    mockDomain: 'play.luva.studio',
-    brand: 'Luva Play',
+    layout: 'full-bleed-hero',
+    mockDomain: 'kaze.studio',
+    brand: 'Atelier Kaze',
+    accent: '#34d399',
+  },
+
+  // Editorial Photography & Industrial Spec Journals
+  {
+    slug: 'mono-color-curtain',
+    layout: 'editorial-magazine',
+    mockDomain: 'koanjournal.com/issue-14',
+    brand: 'Kōan Journal',
+    accent: '#d97706',
   },
   {
-    slug: 'metallic-card',
-    layout: 'hero-split',
-    mockDomain: 'private.luva-bank.vn/card',
-    brand: 'Luva Private',
+    slug: 'image-accordion',
+    layout: 'editorial-magazine',
+    mockDomain: 'monolithpress.org/spaces',
+    brand: 'Monolith Press',
+    accent: '#71717a',
   },
   {
     slug: 'vernier-ruler',
-    layout: 'hero-split',
-    mockDomain: 'camera.luva.gear/m11',
-    brand: 'Luva Optics Gear',
+    layout: 'editorial-magazine',
+    mockDomain: 'kogaku.jp/m11-lens',
+    brand: 'Kōgaku Optical',
+    accent: '#ef4444',
   },
 
-  // Real Web App Workspaces
+  // Neobank & Private Card Apps
   {
     slug: 'vietqr-transfer-pad',
-    layout: 'app-workspace',
-    mockDomain: 'app.luva-bank.vn/transfer',
-    brand: 'Luva Bank',
+    layout: 'fintech-app',
+    mockDomain: 'app.kovapay.vn/transfer',
+    brand: 'Kova Pay',
+    accent: '#7c3aed',
     companionSlug: 'balance-vault-card',
   },
   {
     slug: 'balance-vault-card',
-    layout: 'app-workspace',
-    mockDomain: 'app.luva-bank.vn/accounts',
-    brand: 'Luva Bank',
+    layout: 'fintech-app',
+    mockDomain: 'app.kovapay.vn/accounts',
+    brand: 'Kova Pay',
+    accent: '#7c3aed',
     companionSlug: 'vietqr-transfer-pad',
   },
   {
+    slug: 'metallic-card',
+    layout: 'fintech-app',
+    mockDomain: 'vespera.bank/titanium',
+    brand: 'Vespera Private',
+    accent: '#d4af37',
+  },
+
+  // Institutional Market Desk & Analytics
+  {
     slug: 'market-candle-chart',
-    layout: 'app-workspace',
-    mockDomain: 'markets.luva.vn/LUVA-USD',
-    brand: 'Luva Markets',
+    layout: 'trading-terminal',
+    mockDomain: 'trade.apexmarkets.io/BTC-USD',
+    brand: 'Apex Exchange',
+    accent: '#10b981',
     companionSlug: 'live-order-book',
   },
   {
     slug: 'live-order-book',
-    layout: 'app-workspace',
-    mockDomain: 'exchange.luva.vn/orderbook',
-    brand: 'Luva Markets',
+    layout: 'trading-terminal',
+    mockDomain: 'trade.apexmarkets.io/depth',
+    brand: 'Apex Exchange',
+    accent: '#10b981',
     companionSlug: 'market-candle-chart',
   },
   {
     slug: 'stacked-bars',
-    layout: 'app-workspace',
-    mockDomain: 'analytics.luva.app/revenue',
-    brand: 'Luva Analytics',
-  },
-  {
-    slug: 'spring-file-stack',
-    layout: 'app-workspace',
-    mockDomain: 'drive.luva.work/clients',
-    brand: 'Luva Drive',
-  },
-  {
-    slug: 'manga-spread-reader',
-    layout: 'app-workspace',
-    mockDomain: 'reader.luva-comics.vn/ch-42',
-    brand: 'Luva Reader',
-  },
-  {
-    slug: 'manga-volume-shelf',
-    layout: 'app-workspace',
-    mockDomain: 'library.luva-comics.vn',
-    brand: 'Luva Library',
+    layout: 'trading-terminal',
+    mockDomain: 'app.pulsefinance.co/revenue',
+    brand: 'Pulse Finance',
+    accent: '#6366f1',
   },
 
-  // Focused Product Flows (Auth, Checkout, Docs, Preferences)
+  // Split-Screen Auth, Checkout, Danger Zone & Client Archive
   {
     slug: 'kinetic-otp-vault',
-    layout: 'focused-panel',
-    mockDomain: 'auth.luva.dev/verify',
-    brand: 'Luva ID',
-  },
-  {
-    slug: 'hold-to-confirm',
-    layout: 'focused-panel',
-    mockDomain: 'console.luva.dev/settings',
-    brand: 'Luva Console',
+    layout: 'auth-checkout-split',
+    mockDomain: 'auth.keystone.id/verify',
+    brand: 'Keystone ID',
+    accent: '#10b981',
   },
   {
     slug: 'paper-fold',
-    layout: 'focused-panel',
-    mockDomain: 'orders.luva.store/8421',
-    brand: 'Luva Store',
+    layout: 'auth-checkout-split',
+    mockDomain: 'moriobjects.com/orders/8421',
+    brand: 'Mori Objects',
+    accent: '#a8a29e',
   },
   {
+    slug: 'hold-to-confirm',
+    layout: 'auth-checkout-split',
+    mockDomain: 'dash.northstar.sh/settings',
+    brand: 'Northstar Cloud',
+    accent: '#e11d48',
+  },
+  {
+    slug: 'spring-file-stack',
+    layout: 'auth-checkout-split',
+    mockDomain: 'workspace.archivestudio.co',
+    brand: 'Archive Studio',
+    accent: '#8b5cf6',
+  },
+
+  // Developer SDK & Design System Landings
+  {
     slug: 'command-vault',
-    layout: 'focused-panel',
-    mockDomain: 'docs.luva.dev/quickstart',
-    brand: 'Luva Docs',
+    layout: 'dev-docs-landing',
+    mockDomain: 'forge.build/quickstart',
+    brand: 'Forge CLI',
+    accent: '#a78bfa',
   },
   {
     slug: 'tactile-controls',
-    layout: 'focused-panel',
-    mockDomain: 'app.luva.os/preferences',
-    brand: 'Luva OS',
+    layout: 'dev-docs-landing',
+    mockDomain: 'forma.systems/preferences',
+    brand: 'Forma OS',
+    accent: '#f97316',
   },
   {
     slug: 'sculpted-buttons',
-    layout: 'focused-panel',
-    mockDomain: 'design.luva.ui/actions',
-    brand: 'Luva System',
+    layout: 'dev-docs-landing',
+    mockDomain: 'cinder.design/actions',
+    brand: 'Cinder UI',
+    accent: '#7c3aed',
   },
 
-  // Media, Audio & Editorial Stages
+  // Listening Room & Mastering Studios
   {
     slug: 'spectrum-audio-player',
-    layout: 'media-stage',
-    mockDomain: 'listen.luva.fm/now-playing',
-    brand: 'Luva FM',
+    layout: 'audio-room',
+    mockDomain: 'listen.ondafm.co/session-09',
+    brand: 'Onda FM',
+    accent: '#8b5cf6',
     hasAudio: true,
   },
   {
     slug: 'studio-eq-mixer',
-    layout: 'media-stage',
-    mockDomain: 'studio.luva.fm/mastering',
-    brand: 'Luva Studio',
+    layout: 'audio-room',
+    mockDomain: 'studio.klang.audio/rack',
+    brand: 'Klang Mastering',
+    accent: '#f59e0b',
     hasAudio: true,
   },
   {
     slug: 'tactile-volume-slider',
-    layout: 'media-stage',
-    mockDomain: 'audio.luva.os/mixer',
-    brand: 'Luva Audio OS',
+    layout: 'audio-room',
+    mockDomain: 'audio.forma.systems/output',
+    brand: 'Forma Audio',
+    accent: '#22c55e',
     hasAudio: true,
   },
   {
     slug: 'vinyl-sleeve',
-    layout: 'media-stage',
-    mockDomain: 'records.luva.fm/shelf',
-    brand: 'Luva Records',
+    layout: 'audio-room',
+    mockDomain: 'hanarecords.jp/listening',
+    brand: 'Hana Records',
+    accent: '#ef4444',
     hasAudio: true,
   },
   {
     slug: 'rotary-knob',
-    layout: 'media-stage',
-    mockDomain: 'synth.luva.fm/analog-1',
-    brand: 'Luva Synth',
+    layout: 'audio-room',
+    mockDomain: 'modulo.audio/analog-1',
+    brand: 'Modulo Synth',
+    accent: '#f97316',
     hasAudio: true,
   },
+
+  // Digital Comic Press & Airport Departure Board
   {
-    slug: 'image-accordion',
-    layout: 'media-stage',
-    mockDomain: 'journal.luva.photo/spaces',
-    brand: 'Luva Photo',
+    slug: 'manga-spread-reader',
+    layout: 'reader-transit',
+    mockDomain: 'sorapress.jp/star-hunter/42',
+    brand: 'Sora Press',
+    accent: '#8b5cf6',
   },
   {
-    slug: 'mono-color-curtain',
-    layout: 'media-stage',
-    mockDomain: 'studio.luva.photo/grade',
-    brand: 'Luva Color Lab',
+    slug: 'manga-volume-shelf',
+    layout: 'reader-transit',
+    mockDomain: 'sorapress.jp/library',
+    brand: 'Sora Press',
+    accent: '#8b5cf6',
   },
   {
     slug: 'split-flap',
-    layout: 'media-stage',
-    mockDomain: 'departures.luva-air.vn',
-    brand: 'Luva Terminal',
+    layout: 'reader-transit',
+    mockDomain: 'board.solariair.aero/t2',
+    brand: 'Solari Air',
+    accent: '#f59e0b',
   },
 ] as const
 
@@ -228,9 +273,10 @@ export function getComponentScene(slug: string): ComponentSceneConfig {
   if (existing) return existing
   return {
     slug,
-    layout: 'focused-panel',
-    mockDomain: `preview.luva.ui/${slug}`,
-    brand: 'Luva Preview',
+    layout: 'dev-docs-landing',
+    mockDomain: `studio.example.co/${slug}`,
+    brand: 'Studio Demo',
+    accent: '#7c3aed',
     hasAudio: isAudioDemoSlug(slug),
   }
 }
