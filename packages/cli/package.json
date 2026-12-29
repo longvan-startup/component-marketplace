@@ -4,6 +4,13 @@
   "description": "Thin CLI wrapper delegating Luva UI component installs to the shadcn registry.",
   "type": "module",
   "license": "MIT",
+  "homepage": "https://luva-ui.vercel.app",
+  "repository": {
+    "type": "git",
+    "url": "git+https://github.com/longvan-startup/component-marketplace.git",
+    "directory": "packages/cli"
+  },
+  "bugs": "https://github.com/longvan-startup/component-marketplace/issues",
   "bin": {
     "luva-ui": "./dist/index.js"
   },
@@ -13,6 +20,9 @@
   ],
   "engines": {
     "node": ">=18"
+  },
+  "publishConfig": {
+    "access": "public"
   },
   "scripts": {
     "build": "tsc",
