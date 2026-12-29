@@ -486,29 +486,42 @@ describeIntegration('catalog endpoints (integration, requires TEST_DATABASE_URL)
       version: string
       dependencies?: string[]
       registryDependencies?: string[]
-      files: Array<{ path: string; content: string; type: string }>
+      files: Array<{ path: string; content: string; type: string; target?: string }>
     }
     expect(item.name).toBe('hero-section')
     expect(item.version).toBe('1.2.3')
     expect(item.dependencies).toBeUndefined()
     expect(item.registryDependencies).toBeUndefined()
     expect(item.files).toEqual([
-      { path: 'index.tsx', content: HERO_SOURCE, type: 'registry:component' },
-      { path: 'styles.css', content: HERO_STYLES, type: 'registry:style' },
+      {
+        path: 'index.tsx',
+        content: HERO_SOURCE,
+        type: 'registry:component',
+        target: 'components/luva/hero-section/index.tsx',
+      },
+      {
+        path: 'styles.css',
+        content: HERO_STYLES,
+        type: 'registry:style',
+        target: 'components/luva/hero-section/styles.css',
+      },
     ])
   })
 
   test('GET /r/hero-section.json → exposes validated dependencies from release.json and rejects invalid ones', async () => {
     if (!registryRoot) throw new Error('registryRoot not initialized')
     const manifestPath = join(registryRoot, 'hero-section', '1.2.3', 'release.json')
+    const sharedDir = join(registryRoot, '_shared')
     try {
+      await mkdir(sharedDir)
+      await writeFile(join(sharedDir, 'frame-loop.ts'), 'export const loop = 1\n')
       await writeFile(
         manifestPath,
         JSON.stringify({
           slug: 'hero-section',
           version: '1.2.3',
           dependencies: ['gsap@^3.12.0', 'lucide-react'],
-          registryDependencies: ['@luva/frame-loop'],
+          registryDependencies: ['@luva/frame-loop', 'button'],
         }),
       )
       const validRes = await get('/r/hero-section.json')
@@ -516,10 +529,11 @@ describeIntegration('catalog endpoints (integration, requires TEST_DATABASE_URL)
       const item = validRes.body as {
         dependencies?: string[]
         registryDependencies?: string[]
-        files: Array<{ path: string }>
+        files: Array<{ path: string; target?: string }>
       }
       expect(item.dependencies).toEqual(['gsap@^3.12.0', 'lucide-react'])
-      expect(item.registryDependencies).toEqual(['@luva/frame-loop'])
+      expect(item.registryDependencies).toEqual(['button'])
+      expect(item.files.at(-1)?.target).toBe('lib/luva/frame-loop.ts')
       expect(item.files.map((f) => f.path)).not.toContain('release.json')
 
       await writeFile(
@@ -535,6 +549,7 @@ describeIntegration('catalog endpoints (integration, requires TEST_DATABASE_URL)
       expect(apiErrorSchema.parse(invalidRes.body).code).toBe('REGISTRY_RELEASE_INVALID')
     } finally {
       await rm(manifestPath, { force: true })
+      await rm(sharedDir, { recursive: true, force: true })
     }
   })
 

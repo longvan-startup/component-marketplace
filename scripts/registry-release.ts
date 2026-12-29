@@ -65,6 +65,18 @@ export function isPackagedReleaseFile(name: string): boolean {
   return name !== 'meta.json' && !name.includes('.test.')
 }
 
+/** Copies the declared shared helpers next to the releases, where the API reads them at install time. */
+async function copySharedHelpers(registryDeps: readonly string[], root: string): Promise<void> {
+  const outDir = resolve(root, 'apps/api/registry/_shared')
+  await mkdir(outDir, { recursive: true })
+  for (const dep of registryDeps) {
+    if (!dep.startsWith('@luva/')) continue
+    const name = `${dep.slice('@luva/'.length)}.ts`
+    const source = await readFile(resolve(root, 'packages/registry/src/_shared', name), 'utf8')
+    await writeFile(join(outDir, name), toLf(source), 'utf8')
+  }
+}
+
 /** Packages a standalone release snapshot from packages/registry/src/<slug> into apps/api/registry. */
 export async function releaseComponent(slug: string, version: string, root = process.cwd()) {
   const rawManifest = JSON.parse(
@@ -103,6 +115,7 @@ export async function releaseComponent(slug: string, version: string, root = pro
     throw new Error(`Bun.build failed for ${slug}@${version}: ${logs}`)
   }
 
+  await copySharedHelpers(item.registryDependencies, root)
   const snapshot = releaseSnapshotSchema.parse({
     slug,
     version,
