@@ -1,0 +1,82 @@
+{
+  "summary": {
+    "vi": "Bàn phím chuyển khoản số thực chiến kết hợp tạo mã VietQR tự động nhúng số tiền và biên lai xác nhận.",
+    "en": "Tactile digital banking transfer keypad with live currency hints, synchronized VietQR generator, and instant confirmation receipt."
+  },
+  "knobs": [
+    {
+      "key": "initialAmount",
+      "label": { "vi": "Số tiền khởi tạo (VND)", "en": "Initial amount (VND)" },
+      "type": "range",
+      "min": 100000,
+      "max": 5000000,
+      "step": 100000,
+      "default": 500000
+    },
+    {
+      "key": "accentTone",
+      "label": { "vi": "Tông màu chủ đạo", "en": "Accent tone" },
+      "type": "enum",
+      "options": [
+        { "value": "violet", "label": { "vi": "Tím Luva", "en": "Luva Violet" } },
+        { "value": "emerald", "label": { "vi": "Xanh ngân hàng", "en": "Bank Emerald" } },
+        { "value": "cobalt", "label": { "vi": "Xanh Cobalt", "en": "Cobalt Blue" } }
+      ],
+      "default": "violet"
+    }
+  ],
+  "autoplay": { "everyMs": 2600 },
+  "frame": { "maxWidth": "lg" },
+  "labels": {
+    "vi": {
+      "stageLabel": "Bàn phím chuyển khoản và tạo mã VietQR",
+      "heading": "CHUYỂN KHOẢN NHANH 24/7",
+      "modeTransfer": "Chuyển khoản",
+      "modeQr": "Tạo mã VietQR",
+      "recipientPrefix": "Đến",
+      "zeroFee": "Miễn phí",
+      "soundOn": "Âm phím: Bật",
+      "soundOff": "Âm phím: Tắt",
+      "zeroAmount": "Nhập số tiền cần chuyển",
+      "thousandUnit": "nghìn đồng",
+      "millionUnit": "triệu đồng",
+      "billionUnit": "tỷ đồng",
+      "baseUnit": "đồng",
+      "confirmPrefix": "Xác nhận chuyển",
+      "enterAmountCta": "Nhập số tiền",
+      "successTitle": "Chuyển khoản thành công",
+      "newTransfer": "Giao dịch mới",
+      "qrBadge": "VIETQR · NAPAS 247",
+      "qrCaption": "Số tiền vừa nhập được nhúng trực tiếp vào mã QR này",
+      "copyAccount": "Sao chép STK",
+      "copiedAccount": "Đã chép STK",
+      "clearKey": "Xóa hết",
+      "backspaceLabel": "Xóa chữ số cuối"
+    },
+    "en": {
+      "stageLabel": "VietQR transfer keypad and QR generator",
+      "heading": "INSTANT BANK TRANSFER",
+      "modeTransfer": "Transfer",
+      "modeQr": "VietQR Code",
+      "recipientPrefix": "To",
+      "zeroFee": "Zero fee",
+      "soundOn": "Sound: On",
+      "soundOff": "Sound: Off",
+      "zeroAmount": "Enter transfer amount",
+      "thousandUnit": "thousand VND",
+      "millionUnit": "million VND",
+      "billionUnit": "billion VND",
+      "baseUnit": "VND",
+      "confirmPrefix": "Confirm transfer",
+      "enterAmountCta": "Enter an amount",
+      "successTitle": "Transfer completed",
+      "newTransfer": "New transfer",
+      "qrBadge": "VIETQR · NAPAS 247",
+      "qrCaption": "Amount is embedded automatically inside this QR code",
+      "copyAccount": "Copy account",
+      "copiedAccount": "Copied",
+      "clearKey": "Clear",
+      "backspaceLabel": "Delete last digit"
+    }
+  }
+}

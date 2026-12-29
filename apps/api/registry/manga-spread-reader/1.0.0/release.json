@@ -1,0 +1,31 @@
+{
+  "slug": "manga-spread-reader",
+  "version": "1.0.0",
+  "dependencies": [],
+  "registryDependencies": [
+    "@luva/frame-loop",
+    "@luva/tactile-click"
+  ],
+  "files": [
+    {
+      "path": "manga-spread-reader.tsx",
+      "checksumSha256": "2e0c01cfccf3f8ff3781dd60edc13600805c16ec18adb22b3983a71b72e79aa6"
+    },
+    {
+      "path": "spread-labels.ts",
+      "checksumSha256": "c717f9339b96eda4336760481ed9878bf6d35188643316c63d94ffba60adcb86"
+    },
+    {
+      "path": "spread-leaf-3d.tsx",
+      "checksumSha256": "90228aed7f7bc650ddc3d886007d4ceee05900005b8189d7e7f7ef7604cbceaa"
+    },
+    {
+      "path": "spread-logic.ts",
+      "checksumSha256": "69dc2ab95a919034a47bc3c21d30ba86bb6f687ed591e75db381a53ddce16eee"
+    },
+    {
+      "path": "spread-page-face.tsx",
+      "checksumSha256": "dbada5cabed54968efe1dbb654110c4f1a19db092098e305034810b5366494b5"
+    }
+  ]
+}

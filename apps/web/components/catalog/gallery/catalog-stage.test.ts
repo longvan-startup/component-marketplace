@@ -15,6 +15,13 @@ describe('resolveStageKind', () => {
       'split-flap',
       'market-candle-chart',
       'metallic-card',
+      'vietqr-transfer-pad',
+      'balance-vault-card',
+      'manga-spread-reader',
+      'manga-volume-shelf',
+      'tactile-volume-slider',
+      'studio-eq-mixer',
+      'spectrum-audio-player',
     ] as const
 
     for (const slug of known) {

@@ -1,0 +1,58 @@
+{
+  "summary": {
+    "vi": "Trình đọc truyện tranh mở 2 trang đôi có hiệu ứng lật tờ giấy 3D qua gáy sách, đổi ánh sáng Tối/Giấy ngà/Sáng và hỗ trợ mảng ảnh thật.",
+    "en": "Double-page manga reader with 3D spine page-turn fold, dark/sepia/crisp lighting modes, keyboard shortcuts, and custom page images."
+  },
+  "knobs": [
+    {
+      "key": "turnDurationMs",
+      "label": { "vi": "Tốc độ lật trang (ms)", "en": "Page turn duration (ms)" },
+      "type": "range",
+      "min": 220,
+      "max": 760,
+      "step": 20,
+      "default": 420
+    },
+    {
+      "key": "paperTone",
+      "label": { "vi": "Ánh sáng trang đọc", "en": "Paper lighting" },
+      "type": "enum",
+      "options": [
+        { "value": "dark", "label": { "vi": "Tối ban đêm", "en": "Night Dark" } },
+        { "value": "sepia", "label": { "vi": "Giấy ngà Sepia", "en": "Warm Sepia" } },
+        { "value": "crisp", "label": { "vi": "Trắng sáng", "en": "Crisp Light" } }
+      ],
+      "default": "dark"
+    }
+  ],
+  "autoplay": { "everyMs": 2600 },
+  "frame": { "maxWidth": "2xl" },
+  "labels": {
+    "vi": {
+      "stageLabel": "Trình đọc truyện tranh lật 2 trang đôi 3D",
+      "chapterHeading": "Kẻ Săn Sao · Chương 42",
+      "pagePrefix": "Trang",
+      "prevSpread": "Trang trước",
+      "nextSpread": "Trang sau",
+      "toneDark": "Tối",
+      "toneSepia": "Giấy ngà",
+      "toneCrisp": "Sáng",
+      "soundOn": "Tiếng giấy: Bật",
+      "soundOff": "Tiếng giấy: Tắt",
+      "hint": "Kéo trực tiếp mép trang qua giữa sách để lật 3D thật, bấm nút hoặc dùng phím mũi tên"
+    },
+    "en": {
+      "stageLabel": "Double-page manga reader with 3D page turn",
+      "chapterHeading": "Star Hunter · Chapter 42",
+      "pagePrefix": "Page",
+      "prevSpread": "Prev",
+      "nextSpread": "Next",
+      "toneDark": "Dark",
+      "toneSepia": "Sepia",
+      "toneCrisp": "Crisp",
+      "soundOn": "Page SFX: On",
+      "soundOff": "Page SFX: Off",
+      "hint": "Drag across the book to flip the page live, click Prev/Next, or use Left/Right arrows"
+    }
+  }
+}

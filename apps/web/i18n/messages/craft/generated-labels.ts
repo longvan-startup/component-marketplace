@@ -395,6 +395,208 @@ export const GENERATED_CRAFT_LABELS: Record<
       hint: 'Hover, click, or Tab through all six button styles across dark and light finishes',
     },
   },
+  'vietqr-transfer-pad': {
+    vi: {
+      stageLabel: 'Bàn phím chuyển khoản và tạo mã VietQR',
+      heading: 'CHUYỂN KHOẢN NHANH 24/7',
+      modeTransfer: 'Chuyển khoản',
+      modeQr: 'Tạo mã VietQR',
+      recipientPrefix: 'Đến',
+      zeroFee: 'Miễn phí',
+      soundOn: 'Âm phím: Bật',
+      soundOff: 'Âm phím: Tắt',
+      zeroAmount: 'Nhập số tiền cần chuyển',
+      thousandUnit: 'nghìn đồng',
+      millionUnit: 'triệu đồng',
+      billionUnit: 'tỷ đồng',
+      baseUnit: 'đồng',
+      confirmPrefix: 'Xác nhận chuyển',
+      enterAmountCta: 'Nhập số tiền',
+      successTitle: 'Chuyển khoản thành công',
+      newTransfer: 'Giao dịch mới',
+      qrBadge: 'VIETQR · NAPAS 247',
+      qrCaption: 'Số tiền vừa nhập được nhúng trực tiếp vào mã QR này',
+      copyAccount: 'Sao chép STK',
+      copiedAccount: 'Đã chép STK',
+      clearKey: 'Xóa hết',
+      backspaceLabel: 'Xóa chữ số cuối',
+    },
+    en: {
+      stageLabel: 'VietQR transfer keypad and QR generator',
+      heading: 'INSTANT BANK TRANSFER',
+      modeTransfer: 'Transfer',
+      modeQr: 'VietQR Code',
+      recipientPrefix: 'To',
+      zeroFee: 'Zero fee',
+      soundOn: 'Sound: On',
+      soundOff: 'Sound: Off',
+      zeroAmount: 'Enter transfer amount',
+      thousandUnit: 'thousand VND',
+      millionUnit: 'million VND',
+      billionUnit: 'billion VND',
+      baseUnit: 'VND',
+      confirmPrefix: 'Confirm transfer',
+      enterAmountCta: 'Enter an amount',
+      successTitle: 'Transfer completed',
+      newTransfer: 'New transfer',
+      qrBadge: 'VIETQR · NAPAS 247',
+      qrCaption: 'Amount is embedded automatically inside this QR code',
+      copyAccount: 'Copy account',
+      copiedAccount: 'Copied',
+      clearKey: 'Clear',
+      backspaceLabel: 'Delete last digit',
+    },
+  },
+  'balance-vault-card': {
+    vi: {
+      stageLabel: 'Thẻ số dư tài khoản và phân bổ chi tiêu',
+      heading: 'KÉT TÀI KHOẢN',
+      hideBalance: 'Ẩn số dư',
+      showBalance: 'Hiện số dư',
+      allCategories: 'Tất cả',
+      recentActivity: 'Giao dịch gần đây',
+      tabChecking: 'Thanh toán',
+      tabSavings: 'Tiết kiệm',
+      tabCredit: 'Tín dụng',
+      emptyTransactions: 'Chưa có giao dịch trong danh mục này.',
+    },
+    en: {
+      stageLabel: 'Digital banking balance and spending breakdown card',
+      heading: 'ACCOUNT VAULT',
+      hideBalance: 'Hide balance',
+      showBalance: 'Show balance',
+      allCategories: 'All',
+      recentActivity: 'Recent activity',
+      tabChecking: 'Checking',
+      tabSavings: 'Savings',
+      tabCredit: 'Credit',
+      emptyTransactions: 'No transactions in this category.',
+    },
+  },
+  'manga-spread-reader': {
+    vi: {
+      stageLabel: 'Trình đọc truyện tranh lật 2 trang đôi 3D',
+      chapterHeading: 'Kẻ Săn Sao · Chương 42',
+      pagePrefix: 'Trang',
+      prevSpread: 'Trang trước',
+      nextSpread: 'Trang sau',
+      toneDark: 'Tối',
+      toneSepia: 'Giấy ngà',
+      toneCrisp: 'Sáng',
+      soundOn: 'Tiếng giấy: Bật',
+      soundOff: 'Tiếng giấy: Tắt',
+      hint: 'Kéo trực tiếp mép trang qua giữa sách để lật 3D thật, bấm nút hoặc dùng phím mũi tên',
+    },
+    en: {
+      stageLabel: 'Double-page manga reader with 3D page turn',
+      chapterHeading: 'Star Hunter · Chapter 42',
+      pagePrefix: 'Page',
+      prevSpread: 'Prev',
+      nextSpread: 'Next',
+      toneDark: 'Dark',
+      toneSepia: 'Sepia',
+      toneCrisp: 'Crisp',
+      soundOn: 'Page SFX: On',
+      soundOff: 'Page SFX: Off',
+      hint: 'Drag across the book to flip the page live, click Prev/Next, or use Left/Right arrows',
+    },
+  },
+  'manga-volume-shelf': {
+    vi: {
+      stageLabel: 'Kệ bìa truyện tranh 3D và tiến độ đọc',
+      heading: 'KỆ TRUYỆN ĐANG ĐỌC',
+      continueCta: 'Đọc tiếp',
+      bookmarkAdd: 'Lưu vào tủ truyện',
+      bookmarkRemove: 'Bỏ lưu tủ truyện',
+      savedCountSuffix: 'đã lưu',
+      readingPrefix: 'Đang đọc',
+    },
+    en: {
+      stageLabel: '3D manga volume cover shelf with reading progress',
+      heading: 'MANGA READING SHELF',
+      continueCta: 'Continue reading',
+      bookmarkAdd: 'Save to shelf',
+      bookmarkRemove: 'Remove bookmark',
+      savedCountSuffix: 'saved',
+      readingPrefix: 'Reading',
+    },
+  },
+  'tactile-volume-slider': {
+    vi: {
+      stageLabel: 'Thanh tăng giảm âm lượng cảm ứng vật lý',
+      heading: 'ÂM LƯỢNG ĐẦU RA',
+      muteToggle: 'Tắt tiếng',
+      unmuteToggle: 'Bật lại tiếng',
+      maxButton: 'Đặt âm lượng 100%',
+      monitorOn: 'Âm thử: Đang bật',
+      monitorOff: 'Âm thử: Tắt',
+      mutedBadge: 'ĐÃ TẮT TIẾNG',
+      sliderAria: 'Thanh điều chỉnh âm lượng chính',
+      hint: 'Kéo ngang trên thanh cột, cuộn chuột hoặc dùng phím mũi tên trái phải',
+    },
+    en: {
+      stageLabel: 'Tactile volume slider with live acoustic metering',
+      heading: 'OUTPUT VOLUME',
+      muteToggle: 'Mute audio',
+      unmuteToggle: 'Unmute audio',
+      maxButton: 'Set volume to 100%',
+      monitorOn: 'Test tone: On',
+      monitorOff: 'Test tone: Off',
+      mutedBadge: 'MUTED',
+      sliderAria: 'Master output volume',
+      hint: 'Drag the bar, scroll wheel, or press Left and Right arrow keys',
+    },
+  },
+  'studio-eq-mixer': {
+    vi: {
+      stageLabel: 'Bộ chỉnh âm phòng thu 5 dải tần trực tiếp',
+      heading: 'EQ PHÒNG THU 5 DẢI TẦN',
+      playTest: 'Bật âm test EQ',
+      stopTest: 'Tắt âm test EQ',
+      presetFlat: 'Cân bằng',
+      presetBass: 'Tăng Bass',
+      presetVocal: 'Giọng hát',
+      presetLofi: 'Lo-Fi',
+      presetClub: 'Club',
+      hint: 'Kéo 5 cần gạt (-12dB đến +12dB) hoặc chọn preset để nghe âm thanh thay đổi trực tiếp',
+    },
+    en: {
+      stageLabel: '5-band studio graphic equalizer with live Web Audio filters',
+      heading: '5-BAND STUDIO EQ',
+      playTest: 'Play EQ test',
+      stopTest: 'Stop EQ test',
+      presetFlat: 'Flat',
+      presetBass: 'Bass Boost',
+      presetVocal: 'Vocal',
+      presetLofi: 'Lo-Fi',
+      presetClub: 'Club',
+      hint: 'Drag any vertical fader (-12dB to +12dB) or pick a preset to shape live audio',
+    },
+  },
+  'spectrum-audio-player': {
+    vi: {
+      stageLabel: 'Trình phát nhạc với cột sóng âm thanh nhảy theo nhịp',
+      heading: 'CỘT SÓNG ÂM THANH LIVE',
+      play: 'Phát nhạc',
+      pause: 'Tạm dừng',
+      prevTrack: 'Bài trước',
+      nextTrack: 'Bài tiếp theo',
+      liveBadge: 'ĐANG PHÁT FFT',
+      idleBadge: 'TẠM DỪNG',
+      hint: 'Bấm Phát nhạc để nghe âm thanh và xem 24 cột sóng âm thanh nhảy theo nhịp thật',
+    },
+    en: {
+      stageLabel: 'Music player with real-time vertical audio spectrum bars',
+      heading: 'LIVE SPECTRUM DECK',
+      play: 'Play track',
+      pause: 'Pause track',
+      prevTrack: 'Previous track',
+      nextTrack: 'Next track',
+      liveBadge: 'LIVE FFT',
+      idleBadge: 'PAUSED',
+      hint: 'Press Play to drive the 24 real-time FFT spectrum columns with Web Audio',
+    },
+  },
 }
 
 export const GENERATED_WEB_META: Record<string, GeneratedWebMetaEntry> = {
@@ -889,6 +1091,377 @@ export const GENERATED_WEB_META: Record<string, GeneratedWebMetaEntry> = {
     ],
     autoplay: {
       everyMs: 1650,
+    },
+    frame: {
+      maxWidth: '2xl',
+    },
+  },
+  'vietqr-transfer-pad': {
+    name: 'QR Transfer Keypad',
+    category: 'react-component',
+    accessTier: 'free',
+    tags: ['banking', 'vietqr', 'transfer', 'fintech'],
+    latestVersion: '1.0.0',
+    summary: {
+      vi: 'Bàn phím chuyển khoản số thực chiến kết hợp tạo mã VietQR tự động nhúng số tiền và biên lai xác nhận.',
+      en: 'Tactile digital banking transfer keypad with live currency hints, synchronized VietQR generator, and instant confirmation receipt.',
+    },
+    knobs: [
+      {
+        key: 'initialAmount',
+        label: {
+          vi: 'Số tiền khởi tạo (VND)',
+          en: 'Initial amount (VND)',
+        },
+        type: 'range',
+        min: 100000,
+        max: 5000000,
+        step: 100000,
+        default: 500000,
+      },
+      {
+        key: 'accentTone',
+        label: {
+          vi: 'Tông màu chủ đạo',
+          en: 'Accent tone',
+        },
+        type: 'enum',
+        options: [
+          {
+            value: 'violet',
+            label: {
+              vi: 'Tím Luva',
+              en: 'Luva Violet',
+            },
+          },
+          {
+            value: 'emerald',
+            label: {
+              vi: 'Xanh ngân hàng',
+              en: 'Bank Emerald',
+            },
+          },
+          {
+            value: 'cobalt',
+            label: {
+              vi: 'Xanh Cobalt',
+              en: 'Cobalt Blue',
+            },
+          },
+        ],
+        default: 'violet',
+      },
+    ],
+    autoplay: {
+      everyMs: 2600,
+    },
+    frame: {
+      maxWidth: 'lg',
+    },
+  },
+  'balance-vault-card': {
+    name: 'Spending Ledger Card',
+    category: 'react-component',
+    accessTier: 'free',
+    tags: ['banking', 'balance', 'spending', 'fintech'],
+    latestVersion: '1.0.0',
+    summary: {
+      vi: 'Thẻ số dư ngân hàng số đa tài khoản với hiệu ứng giải mã ẩn/hiện số dư và thanh phân bổ chi tiêu lọc giao dịch trực tiếp.',
+      en: 'Multi-account digital banking overview with scramble balance privacy toggle and interactive spending breakdown ledger.',
+    },
+    knobs: [
+      {
+        key: 'scrambleMs',
+        label: {
+          vi: 'Thời gian giải mã số (ms)',
+          en: 'Balance scramble duration (ms)',
+        },
+        type: 'range',
+        min: 80,
+        max: 600,
+        step: 20,
+        default: 280,
+      },
+    ],
+    autoplay: {
+      everyMs: 2800,
+    },
+    frame: {
+      maxWidth: 'xl',
+    },
+  },
+  'manga-spread-reader': {
+    name: 'Comic Page Flip',
+    category: 'animation',
+    accessTier: 'free',
+    tags: ['manga', 'comic', 'reader', '3d'],
+    latestVersion: '1.0.0',
+    summary: {
+      vi: 'Trình đọc truyện tranh mở 2 trang đôi có hiệu ứng lật tờ giấy 3D qua gáy sách, đổi ánh sáng Tối/Giấy ngà/Sáng và hỗ trợ mảng ảnh thật.',
+      en: 'Double-page manga reader with 3D spine page-turn fold, dark/sepia/crisp lighting modes, keyboard shortcuts, and custom page images.',
+    },
+    knobs: [
+      {
+        key: 'turnDurationMs',
+        label: {
+          vi: 'Tốc độ lật trang (ms)',
+          en: 'Page turn duration (ms)',
+        },
+        type: 'range',
+        min: 220,
+        max: 760,
+        step: 20,
+        default: 420,
+      },
+      {
+        key: 'paperTone',
+        label: {
+          vi: 'Ánh sáng trang đọc',
+          en: 'Paper lighting',
+        },
+        type: 'enum',
+        options: [
+          {
+            value: 'dark',
+            label: {
+              vi: 'Tối ban đêm',
+              en: 'Night Dark',
+            },
+          },
+          {
+            value: 'sepia',
+            label: {
+              vi: 'Giấy ngà Sepia',
+              en: 'Warm Sepia',
+            },
+          },
+          {
+            value: 'crisp',
+            label: {
+              vi: 'Trắng sáng',
+              en: 'Crisp Light',
+            },
+          },
+        ],
+        default: 'dark',
+      },
+    ],
+    autoplay: {
+      everyMs: 2600,
+    },
+    frame: {
+      maxWidth: '2xl',
+    },
+  },
+  'manga-volume-shelf': {
+    name: '3D Comic Bookshelf',
+    category: 'animation',
+    accessTier: 'free',
+    tags: ['manga', 'comic', 'shelf', '3d'],
+    latestVersion: '1.0.0',
+    summary: {
+      vi: 'Kệ trưng bày bìa tập truyện tranh 3D có gáy sách, ánh sáng nghiêng theo chuột, đánh dấu tủ truyện và thanh tiếp tục đọc.',
+      en: '3D manga tankobon cover shelf with spine highlights, pointer glare tilt, bookmark toggle, and quick resume bar.',
+    },
+    knobs: [
+      {
+        key: 'tiltStrength',
+        label: {
+          vi: 'Độ nghiêng bìa 3D (độ)',
+          en: '3D cover tilt (deg)',
+        },
+        type: 'range',
+        min: 4,
+        max: 20,
+        step: 2,
+        default: 12,
+      },
+    ],
+    autoplay: {
+      everyMs: 2400,
+    },
+    frame: {
+      maxWidth: '2xl',
+    },
+  },
+  'tactile-volume-slider': {
+    name: 'Tactile Volume Slider',
+    category: 'tool',
+    accessTier: 'free',
+    tags: ['audio', 'volume', 'slider', 'tactile'],
+    latestVersion: '1.0.0',
+    summary: {
+      vi: 'Thanh tăng giảm âm lượng cảm ứng với 24 cột đo cường độ dB, icon loa biến đổi theo mức âm, khấc cơ học và âm thử Web Audio.',
+      en: 'Tactile acoustic volume controller with 24 graduated LED meter bars, dynamic speaker icon, dB readout, and live Web Audio monitor.',
+    },
+    knobs: [
+      {
+        key: 'defaultValue',
+        label: {
+          vi: 'Âm lượng khởi tạo (%)',
+          en: 'Initial volume (%)',
+        },
+        type: 'range',
+        min: 0,
+        max: 100,
+        step: 2,
+        default: 64,
+      },
+      {
+        key: 'barCount',
+        label: {
+          vi: 'Số cột đo âm lượng',
+          en: 'Meter bar count',
+        },
+        type: 'range',
+        min: 16,
+        max: 32,
+        step: 2,
+        default: 24,
+      },
+    ],
+    autoplay: {
+      everyMs: 2200,
+    },
+    frame: {
+      maxWidth: 'xl',
+    },
+  },
+  'studio-eq-mixer': {
+    name: 'Studio EQ Mixer',
+    category: 'tool',
+    accessTier: 'pro',
+    tags: ['audio', 'equalizer', 'mixer', 'studio'],
+    latestVersion: '1.0.0',
+    summary: {
+      vi: 'Bộ chỉnh âm phòng thu 5 dải tần (60Hz–16kHz) với bộ lọc BiquadFilterNode thật, đường cong tần số live và 5 preset.',
+      en: '5-band studio graphic equalizer (60Hz to 16kHz) with live Web Audio BiquadFilterNode shaping, response curve SVG, and presets.',
+    },
+    knobs: [
+      {
+        key: 'qFactor',
+        label: {
+          vi: 'Độ sắc nét bộ lọc (Q)',
+          en: 'Filter resonance (Q)',
+        },
+        type: 'range',
+        min: 0.5,
+        max: 3,
+        step: 0.1,
+        default: 1.1,
+      },
+      {
+        key: 'defaultPreset',
+        label: {
+          vi: 'Preset khởi tạo',
+          en: 'Initial EQ preset',
+        },
+        type: 'enum',
+        options: [
+          {
+            value: 'flat',
+            label: {
+              vi: 'Cân bằng (Flat)',
+              en: 'Flat',
+            },
+          },
+          {
+            value: 'bass',
+            label: {
+              vi: 'Tăng Bass',
+              en: 'Bass Boost',
+            },
+          },
+          {
+            value: 'vocal',
+            label: {
+              vi: 'Giọng hát (Vocal)',
+              en: 'Vocal',
+            },
+          },
+          {
+            value: 'lofi',
+            label: {
+              vi: 'Lo-Fi ấm',
+              en: 'Warm Lo-Fi',
+            },
+          },
+          {
+            value: 'club',
+            label: {
+              vi: 'Sôi động (Club)',
+              en: 'Club',
+            },
+          },
+        ],
+        default: 'flat',
+      },
+    ],
+    autoplay: {
+      everyMs: 2200,
+    },
+    frame: {
+      maxWidth: '2xl',
+    },
+  },
+  'spectrum-audio-player': {
+    name: 'Audio Spectrum Player',
+    category: 'react-component',
+    accessTier: 'free',
+    tags: ['audio', 'music', 'visualizer', 'spectrum'],
+    latestVersion: '1.0.0',
+    summary: {
+      vi: 'Trình phát nhạc có 24 cột sóng âm thanh nhảy lên xuống thời gian thực theo Web Audio AnalyserNode FFT kèm đỉnh rơi mượt.',
+      en: 'Music player with 24 real-time vertical FFT audio spectrum columns, gravity peak-hold caps, and Web Audio playback.',
+    },
+    knobs: [
+      {
+        key: 'barCount',
+        label: {
+          vi: 'Số cột sóng âm',
+          en: 'Spectrum bar count',
+        },
+        type: 'range',
+        min: 14,
+        max: 32,
+        step: 2,
+        default: 24,
+      },
+      {
+        key: 'palette',
+        label: {
+          vi: 'Bảng màu cột sóng',
+          en: 'Spectrum color palette',
+        },
+        type: 'enum',
+        options: [
+          {
+            value: 'violet',
+            label: {
+              vi: 'Tím Luva',
+              en: 'Luva Violet',
+            },
+          },
+          {
+            value: 'emerald',
+            label: {
+              vi: 'Xanh Studio',
+              en: 'Studio Emerald',
+            },
+          },
+          {
+            value: 'sunset',
+            label: {
+              vi: 'Hoàng hôn',
+              en: 'Warm Sunset',
+            },
+          },
+        ],
+        default: 'violet',
+      },
+    ],
+    autoplay: {
+      everyMs: 450,
     },
     frame: {
       maxWidth: '2xl',

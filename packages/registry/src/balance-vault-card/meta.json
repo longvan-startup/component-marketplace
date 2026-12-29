@@ -1,0 +1,45 @@
+{
+  "summary": {
+    "vi": "Thẻ số dư ngân hàng số đa tài khoản với hiệu ứng giải mã ẩn/hiện số dư và thanh phân bổ chi tiêu lọc giao dịch trực tiếp.",
+    "en": "Multi-account digital banking overview with scramble balance privacy toggle and interactive spending breakdown ledger."
+  },
+  "knobs": [
+    {
+      "key": "scrambleMs",
+      "label": { "vi": "Thời gian giải mã số (ms)", "en": "Balance scramble duration (ms)" },
+      "type": "range",
+      "min": 80,
+      "max": 600,
+      "step": 20,
+      "default": 280
+    }
+  ],
+  "autoplay": { "everyMs": 2800 },
+  "frame": { "maxWidth": "xl" },
+  "labels": {
+    "vi": {
+      "stageLabel": "Thẻ số dư tài khoản và phân bổ chi tiêu",
+      "heading": "KÉT TÀI KHOẢN",
+      "hideBalance": "Ẩn số dư",
+      "showBalance": "Hiện số dư",
+      "allCategories": "Tất cả",
+      "recentActivity": "Giao dịch gần đây",
+      "tabChecking": "Thanh toán",
+      "tabSavings": "Tiết kiệm",
+      "tabCredit": "Tín dụng",
+      "emptyTransactions": "Chưa có giao dịch trong danh mục này."
+    },
+    "en": {
+      "stageLabel": "Digital banking balance and spending breakdown card",
+      "heading": "ACCOUNT VAULT",
+      "hideBalance": "Hide balance",
+      "showBalance": "Show balance",
+      "allCategories": "All",
+      "recentActivity": "Recent activity",
+      "tabChecking": "Checking",
+      "tabSavings": "Savings",
+      "tabCredit": "Credit",
+      "emptyTransactions": "No transactions in this category."
+    }
+  }
+}

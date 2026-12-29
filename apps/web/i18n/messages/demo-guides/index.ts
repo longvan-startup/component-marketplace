@@ -23,6 +23,13 @@ import { stillPondRippleGuide } from './wave1/still-pond-ripple'
 import { tactileControlsGuide } from './wave1/tactile-controls'
 import { liveOrderBookGuide } from './wave2/live-order-book'
 import { springFileStackGuide } from './wave2/spring-file-stack'
+import { balanceVaultCardGuide } from './wave3/balance-vault-card'
+import { mangaSpreadReaderGuide } from './wave3/manga-spread-reader'
+import { mangaVolumeShelfGuide } from './wave3/manga-volume-shelf'
+import { spectrumAudioPlayerGuide } from './wave3/spectrum-audio-player'
+import { studioEqMixerGuide } from './wave3/studio-eq-mixer'
+import { tactileVolumeSliderGuide } from './wave3/tactile-volume-slider'
+import { vietqrTransferPadGuide } from './wave3/vietqr-transfer-pad'
 
 const vi: Record<string, DemoGuide> = {
   'glass-bubble': glassBubbleGuide.vi,
@@ -48,6 +55,13 @@ const vi: Record<string, DemoGuide> = {
   'hold-to-confirm': holdToConfirmGuide.vi,
   'live-order-book': liveOrderBookGuide.vi,
   'spring-file-stack': springFileStackGuide.vi,
+  'vietqr-transfer-pad': vietqrTransferPadGuide.vi,
+  'balance-vault-card': balanceVaultCardGuide.vi,
+  'manga-spread-reader': mangaSpreadReaderGuide.vi,
+  'manga-volume-shelf': mangaVolumeShelfGuide.vi,
+  'tactile-volume-slider': tactileVolumeSliderGuide.vi,
+  'studio-eq-mixer': studioEqMixerGuide.vi,
+  'spectrum-audio-player': spectrumAudioPlayerGuide.vi,
 }
 
 const en: Record<string, DemoGuide> = {
@@ -74,6 +88,13 @@ const en: Record<string, DemoGuide> = {
   'hold-to-confirm': holdToConfirmGuide.en,
   'live-order-book': liveOrderBookGuide.en,
   'spring-file-stack': springFileStackGuide.en,
+  'vietqr-transfer-pad': vietqrTransferPadGuide.en,
+  'balance-vault-card': balanceVaultCardGuide.en,
+  'manga-spread-reader': mangaSpreadReaderGuide.en,
+  'manga-volume-shelf': mangaVolumeShelfGuide.en,
+  'tactile-volume-slider': tactileVolumeSliderGuide.en,
+  'studio-eq-mixer': studioEqMixerGuide.en,
+  'spectrum-audio-player': spectrumAudioPlayerGuide.en,
 }
 
 export const demoGuides = { vi, en }

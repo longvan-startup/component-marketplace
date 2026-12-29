@@ -62,7 +62,8 @@ describe('catalog search — keywords and first letters', () => {
       tool: 'Công cụ',
     }
     const toolHits = searchCatalogItems(MOCK_COMPONENTS, 'cong cu', labels)
-    expect(toolHits.length).toBe(2)
+    const expectedToolCount = MOCK_COMPONENTS.filter((item) => item.category === 'tool').length
+    expect(toolHits.length).toBe(expectedToolCount)
     expect(toolHits.every((item) => item.category === 'tool')).toBe(true)
 
     expect(searchCatalogItems(MOCK_COMPONENTS, 'zzzznope')).toEqual([])

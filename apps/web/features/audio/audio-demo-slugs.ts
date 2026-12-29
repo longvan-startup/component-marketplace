@@ -9,6 +9,9 @@ export const AUDIO_DEMO_SLUGS = new Set([
   'spring-file-stack',
   'vernier-ruler',
   'sculpted-buttons',
+  'tactile-volume-slider',
+  'studio-eq-mixer',
+  'spectrum-audio-player',
 ])
 
 export function isAudioDemoSlug(slug: string): boolean {
