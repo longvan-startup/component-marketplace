@@ -226,3 +226,11 @@ jobs:
             *localhost*|*127.0.0.1*|*\[::1\]*) echo "::error::Refusing to write to a loopback database URL."; exit 1 ;;
           esac
           bun run registry:sync
+
+      # The live API now has this release's migration list, so a database that
+      # differs from the one migrated above shows up as migrations_pending.
+      - name: Probe the released API and its database
+        if: steps.duplicate.outputs.already_released != 'true' && inputs.target == 'vercel-services'
+        env:
+          API_HEALTH_DB_URL: ${{ vars.API_HEALTH_DB_URL }}
+        run: bash scripts/probe-health-db.sh
