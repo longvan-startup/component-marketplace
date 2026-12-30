@@ -57,6 +57,22 @@ physical anchor brief, or post-capture visual self-critique.
    `bun run previews:capture`, open `apps/web/public/previews/<slug>.webp`
    beside 3 recent previews to verify distinct silhouette and palette, exact
    caption-to-image accuracy, and zero AI-tells before reporting done.
+8. **Buyer POV (shippable, not novelty art).** Design from the buyer's chair:
+   would a real engineer run `npx luva-ui add <slug>` and leave it in their
+   production app? Avoid costume gimmicks on everyday functional widgets
+   (forms, banking, checkout, controls).
+9. **Coherent typography & font hygiene.** Match fonts to the real product
+   domain. Never use clunky OS serif fallbacks (`Cambria`, `Times New Roman`)
+   on numeric keypads, fintech amounts, tables, or controls, and never mix
+   serif numerals inside sans-serif buttons/tabs. Inherit
+   `var(--font-sans, ui-sans-serif, system-ui, sans-serif)` with
+   `lining-nums tabular-nums` for functional UI and money; add a second
+   typeface only when the physical anchor genuinely warrants it.
+10. **Real functional protocols (zero fake money/QR/crypto).** Banking,
+    payment, QR, OTP, and calculation components must implement the real
+    standard (for example: EMVCo / NAPAS 247 TLV + CRC16-CCITT + real ISO/IEC
+    18004 scannable QR with a 4-module quiet zone) instead of decorative hash
+    grids. Label any default demo account clearly as sample data.
 
 ## Automated guard & quality gates
 

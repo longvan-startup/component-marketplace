@@ -34,9 +34,9 @@ export function BankTransfer() {
     },
   ],
   behavior: [
-    'Bấm bàn phím số (gồm phím 000, Xóa và 4 chip mệnh giá nhanh) với âm click nhẹ.',
-    'Chuyển sang tab Tạo mã VietQR để sinh mã QR đồng bộ trực tiếp với số tiền vừa nhập.',
-    'Bấm Xác nhận chuyển để hiển thị biên lai và gọi callback onTransfer ra ngoài.',
+    'Bàn phím chuyển khoản số gồm phím 000, xóa, 4 mức tiền nhanh và ô nhập nội dung tùy chọn.',
+    'Chuyển sang tab VietQR để tạo mã EMVCo / NAPAS 247 thật (CRC16-CCITT + ISO/IEC 18004 QR), có thể chép STK, chép chuỗi mã QR hoặc tải SVG.',
+    'Bấm Chuyển để hiển thị biên lai xác nhận và gọi callback onTransfer ra ngoài.',
   ],
   license: 'MIT',
 }
@@ -75,9 +75,9 @@ export function BankTransfer() {
     },
   ],
   behavior: [
-    'Tap numeric keys (with 000, backspace, and quick presets) accompanied by tactile click audio.',
-    'Switch to VietQR Code tab to generate an amount-bound QR matrix and copy the account number.',
-    'Confirm transfer to display a verified receipt state and emit the result via onTransfer.',
+    'Numeric keypad with 000, backspace, quick presets, and optional transfer note.',
+    'Switch to VietQR to generate a real scannable EMVCo / NAPAS 247 QR (CRC16-CCITT + ISO/IEC 18004) with copy account, copy payload, and SVG download.',
+    'Confirm to show a receipt summary and emit the transfer details via onTransfer.',
   ],
   license: 'MIT',
 }

@@ -1,51 +1,64 @@
 'use client'
 
+import type { VietQrTransferLabels } from './vietqr-labels'
 import { formatCurrencyValue } from './vietqr-math'
 
 interface ReceiptViewProps {
-  successTitle: string
-  recipientPrefix: string
-  newTransfer: string
+  labels: VietQrTransferLabels
   recipientName: string
   bankName: string
   amount: number
   currency: string
+  memo?: string
   referenceCode: string
   onReset: () => void
 }
 
-/** Stamped confirmation slip shown after submitting a transfer. */
-export function VietQrReceiptView({
-  successTitle,
-  recipientPrefix,
-  newTransfer,
-  recipientName,
-  bankName,
-  amount,
-  currency,
-  referenceCode,
-  onReset,
-}: ReceiptViewProps) {
+/** Clean confirmation summary shown after submitting a transfer. */
+export function VietQrReceiptView(props: ReceiptViewProps) {
+  const { labels: m } = props
   return (
-    <div className="vqr-ledger flex min-w-0 flex-col items-center gap-3.5 py-6 text-center">
-      <span className="vqr-stamp">{successTitle}</span>
-      <p className="vqr-amount text-[var(--vqr-ink)]">{formatCurrencyValue(amount, currency)}</p>
-      <dl className="w-full space-y-1.5 border-y border-dashed border-[var(--vqr-line)] py-3 text-left text-xs">
+    <div className="flex min-w-0 flex-col items-center gap-3.5 py-4 text-center">
+      <span className="grid size-11 place-items-center rounded-full bg-[var(--vqr-accent-soft)] text-[var(--vqr-accent)]">
+        <svg
+          viewBox="0 0 20 20"
+          className="size-6"
+          fill="none"
+          stroke="currentColor"
+          strokeWidth="2.3"
+          aria-hidden="true"
+        >
+          <path d="m4.5 10.5 3.5 3.5 7.5-8" strokeLinecap="round" strokeLinejoin="round" />
+        </svg>
+      </span>
+      <p className="text-xs font-semibold text-[var(--vqr-accent)]">{m.successTitle}</p>
+      <p className="vqr-amount text-[var(--vqr-ink)]">
+        {formatCurrencyValue(props.amount, props.currency)}
+      </p>
+      <dl className="w-full space-y-2 rounded-xl bg-[var(--vqr-well)] p-3.5 text-left text-xs">
         <div className="flex justify-between gap-2">
-          <dt className="text-[var(--vqr-muted)]">{recipientPrefix}</dt>
-          <dd className="min-w-0 truncate font-semibold text-[var(--vqr-ink)]">{recipientName}</dd>
+          <dt className="text-[var(--vqr-muted)]">{m.recipientPrefix}</dt>
+          <dd className="min-w-0 truncate font-semibold text-[var(--vqr-ink)]">
+            {props.recipientName}
+          </dd>
         </div>
         <div className="flex justify-between gap-2">
-          <dt className="text-[var(--vqr-muted)]">{bankName}</dt>
-          <dd className="tabular-nums text-[var(--vqr-ink)]">#{referenceCode}</dd>
+          <dt className="text-[var(--vqr-muted)]">{props.bankName}</dt>
+          <dd className="tabular-nums text-[var(--vqr-ink)]">#{props.referenceCode}</dd>
         </div>
+        {props.memo ? (
+          <div className="flex justify-between gap-2">
+            <dt className="text-[var(--vqr-muted)]">{m.memoLabel ?? 'Note'}</dt>
+            <dd className="min-w-0 truncate text-[var(--vqr-ink)]">{props.memo}</dd>
+          </div>
+        ) : null}
       </dl>
       <button
         type="button"
-        onClick={onReset}
+        onClick={props.onReset}
         className="vqr-confirm px-5 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[var(--vqr-accent)]"
       >
-        {newTransfer}
+        {m.newTransfer}
       </button>
     </div>
   )

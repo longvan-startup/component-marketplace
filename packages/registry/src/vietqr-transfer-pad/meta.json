@@ -1,19 +1,19 @@
 {
   "summary": {
-    "vi": "Phiếu chuyển khoản giấy cotton kết hợp bàn phím số stoneware, mã VietQR đồng bộ số tiền và dấu mộc xác nhận giao dịch.",
-    "en": "Cotton-paper bank transfer slip and stoneware numeric keypad with live VietQR voucher and rubber-stamped receipt confirmation."
+    "vi": "Bàn phím chuyển khoản số gọn sạch chuẩn fintech với nội dung chuyển khoản và mã VietQR / NAPAS 247 thật có thể quét được.",
+    "en": "Clean fintech transfer keypad with optional transfer note and real scannable EMVCo / NAPAS 247 VietQR encoding."
   },
   "design": {
-    "archetype": "warm-paper",
-    "anchor": "Vietnamese private-bank teller transfer slip and matte stoneware POS keypad on cotton paper",
+    "archetype": "daylight-minimal",
+    "anchor": "Modern instant bank transfer sheet (Wise / Revolut / MoMo) with clean host sans numerals and scannable VietQR",
     "previewTheme": "light",
-    "previewBg": "#e4ddd0",
+    "previewBg": "#eef1f4",
     "previewBare": false,
     "previewFullBleed": false,
-    "palette": ["#faf6ee", "#ede6d8", "#113c2f", "#c23b2b", "#1c1b18"],
-    "surface": "matte cotton paper slip with serrated tear-off edge and tactile stoneware keycaps",
-    "typography": "tabular serif ledger amounts paired with crisp humanist sans labels",
-    "signatureDetail": "scalloped receipt bottom edge with tilted vermilion rubber stamp on confirmation"
+    "palette": ["#ffffff", "#f4f6f8", "#047857", "#101828"],
+    "surface": "crisp white rounded card with hairline borders, segmented pill switch, and soft layered elevation",
+    "typography": "host sans-serif with tight lining tabular numerals for amounts and keypad",
+    "signatureDetail": "real zero-dependency EMVCo/NAPAS 247 VietQR (CRC16-CCITT + ISO/IEC 18004 QR) with live note binding and SVG export"
   },
   "knobs": [
     {
@@ -27,12 +27,12 @@
     },
     {
       "key": "accentTone",
-      "label": { "vi": "Màu mực ngân hàng", "en": "Bank ink tone" },
+      "label": { "vi": "Tông màu chủ đạo", "en": "Accent tone" },
       "type": "enum",
       "options": [
-        { "value": "emerald", "label": { "vi": "Xanh rêu ngân hàng", "en": "Bank Forest" } },
-        { "value": "cobalt", "label": { "vi": "Xanh chàm mực ký", "en": "Indigo Ink" } },
-        { "value": "vermilion", "label": { "vi": "Đỏ son dấu mộc", "en": "Seal Vermilion" } }
+        { "value": "emerald", "label": { "vi": "Xanh ngọc ngân hàng", "en": "Emerald" } },
+        { "value": "cobalt", "label": { "vi": "Xanh Cobalt", "en": "Cobalt" } },
+        { "value": "vermilion", "label": { "vi": "Đỏ Crimson", "en": "Crimson" } }
       ],
       "default": "emerald"
     }
@@ -41,15 +41,15 @@
   "frame": { "maxWidth": "lg" },
   "labels": {
     "vi": {
-      "stageLabel": "Phiếu chuyển khoản và bàn phím tạo mã VietQR",
-      "heading": "Phiếu chuyển khoản",
+      "stageLabel": "Bàn phím chuyển khoản và mã VietQR thật",
+      "heading": "Chuyển khoản",
       "modeTransfer": "Chuyển khoản",
-      "modeQr": "Mã VietQR",
+      "modeQr": "VietQR",
       "recipientPrefix": "Đến",
       "zeroFee": "Miễn phí",
       "soundOn": "Âm phím: Bật",
       "soundOff": "Âm phím: Tắt",
-      "zeroAmount": "Nhập số tiền cần chuyển",
+      "zeroAmount": "Nhập số tiền",
       "thousandUnit": "nghìn đồng",
       "millionUnit": "triệu đồng",
       "billionUnit": "tỷ đồng",
@@ -57,24 +57,30 @@
       "confirmPrefix": "Chuyển",
       "enterAmountCta": "Nhập số tiền",
       "successTitle": "Đã ghi nhận",
-      "newTransfer": "Lập phiếu mới",
-      "qrBadge": "VietQR / Napas 247",
-      "qrCaption": "Số tiền tự cập nhật trong mã QR khi bạn gõ",
-      "copyAccount": "Sao chép STK",
-      "copiedAccount": "Đã chép STK",
-      "clearKey": "Xóa hết",
-      "backspaceLabel": "Xóa chữ số cuối"
+      "newTransfer": "Giao dịch mới",
+      "qrBadge": "VietQR / NAPAS 247",
+      "qrCaption": "Mã EMVCo chuẩn quét thật, tự cập nhật theo số tiền và nội dung",
+      "copyAccount": "Chép STK",
+      "copiedAccount": "Đã chép",
+      "clearKey": "Xóa",
+      "backspaceLabel": "Xóa chữ số cuối",
+      "memoPlaceholder": "Nội dung chuyển khoản (tùy chọn)",
+      "memoLabel": "Nội dung",
+      "demoNotice": "Tài khoản mẫu để xem trước",
+      "copyPayload": "Chép mã QR",
+      "copiedPayload": "Đã chép mã",
+      "downloadQr": "Tải SVG"
     },
     "en": {
-      "stageLabel": "VietQR transfer slip and keypad",
-      "heading": "Bank transfer slip",
+      "stageLabel": "VietQR transfer keypad and QR code generator",
+      "heading": "Bank transfer",
       "modeTransfer": "Transfer",
-      "modeQr": "VietQR Code",
+      "modeQr": "VietQR",
       "recipientPrefix": "To",
-      "zeroFee": "Zero fee",
+      "zeroFee": "Free",
       "soundOn": "Sound: On",
       "soundOff": "Sound: Off",
-      "zeroAmount": "Enter transfer amount",
+      "zeroAmount": "Enter amount",
       "thousandUnit": "thousand VND",
       "millionUnit": "million VND",
       "billionUnit": "billion VND",
@@ -82,13 +88,19 @@
       "confirmPrefix": "Send",
       "enterAmountCta": "Enter an amount",
       "successTitle": "Transfer recorded",
-      "newTransfer": "New slip",
-      "qrBadge": "VietQR / Napas 247",
-      "qrCaption": "Amount updates inside this code as you type",
-      "copyAccount": "Copy account",
+      "newTransfer": "New transfer",
+      "qrBadge": "VietQR / NAPAS 247",
+      "qrCaption": "Updates live with amount and note",
+      "copyAccount": "Copy acct",
       "copiedAccount": "Copied",
       "clearKey": "Clear",
-      "backspaceLabel": "Delete last digit"
+      "backspaceLabel": "Delete last digit",
+      "memoPlaceholder": "Add a note (optional)",
+      "memoLabel": "Note",
+      "demoNotice": "Sample account for preview",
+      "copyPayload": "Copy QR",
+      "copiedPayload": "QR copied",
+      "downloadQr": "Save SVG"
     }
   }
 }

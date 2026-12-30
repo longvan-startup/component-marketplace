@@ -5,6 +5,7 @@ import { registryManifestSchema, type WebDesignMeta, webDesignSchema } from '@ma
 import {
   checkBatchDiversity,
   checkDesignMetaRequired,
+  checkFontHygiene,
   checkNoAiClicheCopy,
   checkNoBrandBleed,
   checkNoChromeSandwich,
@@ -15,6 +16,7 @@ import {
 export {
   checkBatchDiversity,
   checkDesignMetaRequired,
+  checkFontHygiene,
   checkNoAiClicheCopy,
   checkNoBrandBleed,
   checkNoChromeSandwich,
@@ -111,6 +113,7 @@ export function runRegistryDiversityChecks(rootDir: string = ROOT_DIR): Diversit
     results.push(checkNoBrandBleed(item.slug, source, parsedDesign))
     results.push(checkNoChromeSandwich(item.slug, source))
     results.push(checkNoAiClicheCopy(item.slug, source))
+    results.push(checkFontHygiene(item.slug, source, parsedDesign))
   }
   results.push(checkBatchDiversity(validatedForBatch))
   return results

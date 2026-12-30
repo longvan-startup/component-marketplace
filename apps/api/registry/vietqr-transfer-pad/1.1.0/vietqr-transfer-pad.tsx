@@ -1,22 +1,28 @@
 'use client'
 
 /**
- * VietQR Transfer Pad — Cotton-paper teller slip and stoneware numeric keypad
- * with live currency wording, synchronized QR voucher, and stamped receipt state.
+ * VietQR Transfer Pad — Clean daylight-minimal fintech transfer keypad with
+ * live currency wording, optional memo field, and real scannable EMVCo /
+ * NAPAS 247 VietQR generation (zero external dependencies).
  */
-import { useEffect, useRef, useState } from 'react'
+import { useEffect, useMemo, useRef, useState } from 'react'
 import { playTactileClick } from '@/lib/luva/tactile-click'
 import { VietQrKeypad } from './vietqr-keypad'
 import {
-  ACCENT_HEX,
+  ACCENT_TONE_MAP,
   DEFAULT_RECIPIENT,
   DEFAULT_VIETQR_LABELS,
-  type NormalizedAccent,
   type TransferRecipient,
   type TransferResult,
   type VietQrTransferLabels,
 } from './vietqr-labels'
-import { applyKeypadInput, formatMagnitudeHint, type KeypadKey } from './vietqr-math'
+import {
+  applyKeypadInput,
+  buildVietQrPayload,
+  formatMagnitudeHint,
+  type KeypadKey,
+  resolveBankBin,
+} from './vietqr-math'
 import { VietQrPanel } from './vietqr-qr-panel'
 import { VietQrReceiptView } from './vietqr-receipt'
 import './vietqr-transfer-pad.css'
@@ -46,17 +52,11 @@ export function VietQrTransferPad({
   onTransfer?: (result: TransferResult) => void
 }) {
   const m: VietQrTransferLabels = { ...DEFAULT_VIETQR_LABELS, ...labels }
-  const normalizedAccent: NormalizedAccent =
-    accentTone === 'cobalt' || accentTone === 'violet'
-      ? 'cobalt'
-      : accentTone === 'vermilion'
-        ? 'vermilion'
-        : 'emerald'
-  const accentHex =
-    theme === 'dark' ? ACCENT_HEX[normalizedAccent].dark : ACCENT_HEX[normalizedAccent].light
+  const normalizedAccent = ACCENT_TONE_MAP[accentTone] ?? 'emerald'
 
   const [mode, setMode] = useState<'transfer' | 'qr'>('transfer')
   const [digits, setDigits] = useState(() => String(Math.max(0, Math.floor(initialAmount))))
+  const [memo, setMemo] = useState('')
   const [receipt, setReceipt] = useState<TransferResult | null>(null)
   const [copied, setCopied] = useState(false)
   const audioRef = useRef<AudioContext | null>(null)
@@ -79,10 +79,18 @@ export function VietQrTransferPad({
     billion: m.billionUnit,
     unit: m.baseUnit,
   })
+  const payload = useMemo(() => {
+    const bankBin = resolveBankBin(recipient.bankName, recipient.bankBin)
+    return buildVietQrPayload({
+      bankBin,
+      accountNumber: recipient.accountNumber,
+      amount,
+      memo,
+      currency,
+    })
+  }, [amount, currency, memo, recipient.accountNumber, recipient.bankBin, recipient.bankName])
 
-  const clickSfx = (kind: 'on' | 'off' | 'latch') => {
-    playTactileClick(audioRef, kind)
-  }
+  const clickSfx = (kind: 'on' | 'off' | 'latch') => playTactileClick(audioRef, kind)
 
   const pressKey = (key: KeypadKey) => {
     setReceipt(null)
@@ -96,6 +104,7 @@ export function VietQrTransferPad({
       recipient,
       amount,
       currency,
+      memo: memo.trim() || undefined,
       referenceCode: `TX${String((amount % 8999) + 1000)}`,
     }
     setReceipt(result)
@@ -103,15 +112,10 @@ export function VietQrTransferPad({
     onTransfer?.(result)
   }
 
-  const handleCopyAccount = () => {
-    if (typeof navigator !== 'undefined' && navigator.clipboard) {
-      void navigator.clipboard
-        .writeText(recipient.accountNumber.replace(/\s+/g, ''))
-        .catch(() => {})
-    }
-    setCopied(true)
+  const copyText = (text: string) => {
+    if (typeof navigator !== 'undefined' && navigator.clipboard)
+      void navigator.clipboard.writeText(text).catch(() => {})
     clickSfx('on')
-    setTimeout(() => setCopied(false), 1600)
   }
 
   return (
@@ -120,9 +124,9 @@ export function VietQrTransferPad({
       data-theme={theme}
       data-accent={normalizedAccent}
       data-bare={bare ? 'true' : 'false'}
-      className="vqr-slip flex min-w-0 flex-col gap-3.5"
+      className="vqr-card flex min-w-0 flex-col gap-3.5"
     >
-      <div className="vqr-tabs">
+      <div className="vqr-seg">
         {(['transfer', 'qr'] as const).map((tab) => (
           <button
             key={tab}
@@ -132,7 +136,7 @@ export function VietQrTransferPad({
               setMode(tab)
               clickSfx('on')
             }}
-            className="vqr-tab focus-visible:outline-2 focus-visible:outline-offset-[-2px] focus-visible:outline-[var(--vqr-accent)]"
+            className="vqr-seg-btn focus-visible:outline-2 focus-visible:outline-offset-[-2px] focus-visible:outline-[var(--vqr-accent)]"
           >
             {tab === 'transfer' ? m.modeTransfer : m.modeQr}
           </button>
@@ -146,23 +150,25 @@ export function VietQrTransferPad({
           accountNumber={recipient.accountNumber}
           amount={amount}
           currency={currency}
-          accentHex={accentHex}
-          qrBadge={m.qrBadge}
-          qrCaption={m.qrCaption}
-          copyLabel={m.copyAccount}
-          copiedLabel={m.copiedAccount}
+          payload={payload}
+          isSampleRecipient={recipient === DEFAULT_RECIPIENT}
           copied={copied}
-          onCopyAccount={handleCopyAccount}
+          labels={m}
+          onCopyAccount={() => {
+            copyText(recipient.accountNumber.replace(/\s+/g, ''))
+            setCopied(true)
+            setTimeout(() => setCopied(false), 1600)
+          }}
+          onCopyPayload={() => copyText(payload)}
         />
       ) : receipt ? (
         <VietQrReceiptView
-          successTitle={m.successTitle}
-          recipientPrefix={m.recipientPrefix}
-          newTransfer={m.newTransfer}
+          labels={m}
           recipientName={receipt.recipient.name}
           bankName={receipt.recipient.bankName}
           amount={receipt.amount}
           currency={receipt.currency}
+          memo={receipt.memo}
           referenceCode={receipt.referenceCode}
           onReset={() => setReceipt(null)}
         />
@@ -170,15 +176,13 @@ export function VietQrTransferPad({
         <VietQrKeypad
           recipientName={recipient.name}
           bankName={recipient.bankName}
+          accountNumber={recipient.accountNumber}
           amount={amount}
           currency={currency}
           hint={hint}
-          recipientPrefix={m.recipientPrefix}
-          zeroFee={m.zeroFee}
-          clearKey={m.clearKey}
-          backspaceLabel={m.backspaceLabel}
-          confirmPrefix={m.confirmPrefix}
-          enterAmountCta={m.enterAmountCta}
+          memo={memo}
+          labels={m}
+          onMemoChange={setMemo}
           onPreset={(preset) => {
             setDigits(String(preset))
             clickSfx('on')

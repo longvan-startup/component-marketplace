@@ -4,6 +4,7 @@ import type { WebDesignMeta } from '@marketplace/registry'
 import {
   checkBatchDiversity,
   checkDesignMetaRequired,
+  checkFontHygiene,
   checkNoAiClicheCopy,
   checkNoBrandBleed,
   checkNoChromeSandwich,
@@ -103,6 +104,37 @@ describe('verify-registry-diversity', () => {
         },
         { slug: 'c', design: sampleDesign({ archetype: 'neo-brutalist', previewTheme: 'dark' }) },
       ]).ok,
+    ).toBe(true)
+  })
+
+  test('checkFontHygiene rejects OS serif fallbacks outside editorial archetypes', () => {
+    expect(
+      checkFontHygiene(
+        'demo',
+        'font-family: Cambria, serif;',
+        sampleDesign({ archetype: 'daylight-minimal' }),
+      ).ok,
+    ).toBe(false)
+    expect(
+      checkFontHygiene(
+        'demo',
+        'font-family: "Times New Roman", serif;',
+        sampleDesign({ archetype: 'warm-paper' }),
+      ).ok,
+    ).toBe(false)
+    expect(
+      checkFontHygiene(
+        'demo',
+        'font-family: Cambria, serif;',
+        sampleDesign({ archetype: 'swiss-editorial' }),
+      ).ok,
+    ).toBe(true)
+    expect(
+      checkFontHygiene(
+        'demo',
+        'font-family: var(--font-sans, ui-sans-serif, system-ui, sans-serif);',
+        sampleDesign({ archetype: 'daylight-minimal' }),
+      ).ok,
     ).toBe(true)
   })
 

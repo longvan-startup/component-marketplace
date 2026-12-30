@@ -312,7 +312,7 @@
   {
     "slug": "vietqr-transfer-pad",
     "name": "QR Transfer Keypad",
-    "description": "Phiếu chuyển khoản giấy cotton kết hợp bàn phím số stoneware, mã VietQR đồng bộ số tiền và dấu mộc xác nhận giao dịch.",
+    "description": "Bàn phím chuyển khoản số gọn sạch chuẩn fintech với nội dung chuyển khoản và mã VietQR / NAPAS 247 thật (EMVCo TLV + CRC16-CCITT + ISO/IEC 18004 QR) có thể quét được.",
     "category": "react-component",
     "tags": ["banking", "vietqr", "transfer", "fintech"],
     "accessTier": "free",

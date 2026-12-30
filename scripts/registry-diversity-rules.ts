@@ -12,6 +12,8 @@ export const BRAND_VIOLET_RE = /#7c3aed/i
 export const EYEBROW_RE = /font-mono[^\n"']*text-\[10(?:\.5)?px\][^\n"']*tracking-\[0\.1/
 export const HINT_RE = /text-center[^\n"']*font-mono[\s\S]{0,120}\.hint\b/
 export const UPPER_DOT_RE = /[A-Z0-9][A-Z0-9 -]{3,}\s+·\s+[A-Z0-9][A-Z0-9 -]{1,}/
+export const CLUNKY_SERIF_RE = /\b(Cambria|Times New Roman)\b/i
+const SERIF_ALLOWED_ARCHETYPES = new Set(['swiss-editorial', 'photo-editorial'])
 
 export const AI_CLICHE_TERMS = [
   'Kuro Atelier',
@@ -123,6 +125,23 @@ export function checkNoAiClicheCopy(slug: string, combinedSource: string): Diver
     ok: true,
     message: `"${slug}" contains no banned cliché or technical-manual copy.`,
   }
+}
+
+export function checkFontHygiene(
+  slug: string,
+  combinedSource: string,
+  design?: Pick<WebDesignMeta, 'archetype'>,
+): DiversityRuleResult {
+  const rule = `font-hygiene:${slug}`
+  const match = combinedSource.match(CLUNKY_SERIF_RE)
+  if (match && !SERIF_ALLOWED_ARCHETYPES.has(design?.archetype ?? '')) {
+    return {
+      rule,
+      ok: false,
+      message: `"${slug}" uses OS fallback serif "${match[1]}" outside an editorial archetype. Inherit var(--font-sans) with tabular-nums for functional UI.`,
+    }
+  }
+  return { rule, ok: true, message: `"${slug}" passes typography hygiene.` }
 }
 
 export function checkBatchDiversity(
