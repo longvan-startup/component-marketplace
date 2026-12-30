@@ -72,7 +72,7 @@ export function ensureLuvaRegistryConfig(
   try {
     parsed = JSON.parse(readFileSync(filePath, 'utf8'))
   } catch {
-    throw new Error(`Could not parse ${filePath} as JSON. Fix it before running with --pro.`)
+    throw new Error(`Could not parse ${filePath} as JSON. Fix it and try again.`)
   }
   if (!parsed || typeof parsed !== 'object' || Array.isArray(parsed)) {
     throw new Error(`Expected ${filePath} to contain a JSON object.`)
