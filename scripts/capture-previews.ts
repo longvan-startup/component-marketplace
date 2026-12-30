@@ -9,7 +9,11 @@ import { spawn } from 'node:child_process'
 import { existsSync, mkdirSync, mkdtempSync, writeFileSync } from 'node:fs'
 import { tmpdir } from 'node:os'
 import { join } from 'node:path'
-import { GENERATED_REGISTRY_SLUGS } from '../apps/web/features/craft/generated/registry-index'
+import {
+  GENERATED_REGISTRY_SLUGS,
+  GENERATED_WEB_META,
+} from '../apps/web/features/craft/generated/registry-index'
+import { buildPreviewRuntimeUrl, resolvePreviewConfig } from './preview-config'
 
 const BASE = process.argv.slice(2).find((arg) => !arg.startsWith('--')) ?? 'http://localhost:3000'
 const ONLY_ARG = process.argv.find((arg) => arg.startsWith('--only='))
@@ -20,16 +24,6 @@ const TARGET_SLUGS = ONLY_ARG
       .filter(Boolean)
   : [...GENERATED_REGISTRY_SLUGS]
 const OUT_DIR = join(process.cwd(), 'apps', 'web', 'public', 'previews')
-
-const FULL_BLEED_SLUGS = new Set([
-  'fluid-ink-ribbon',
-  'still-pond-ripple',
-  'mono-color-curtain',
-  'image-accordion',
-  'glass-bubble',
-  'stone-skip',
-  'sand-earth-globe',
-])
 
 function chromePath(): string {
   const found = [
@@ -95,29 +89,23 @@ const send = (method: string, params: object = {}) =>
 await send('Network.enable')
 await send('Page.enable')
 await send('Runtime.enable')
-await send('Emulation.setDefaultBackgroundColorOverride', {
-  color: { r: 9, g: 9, b: 11, a: 1 },
-})
-
-function runtimeUrl(slug: string): string {
-  if (slug === 'glass-bubble') {
-    return `${BASE}/runtime/glass-bubble/index.html?lang=en&theme=dark&title=Glass+Bubble`
-  }
-  return `${BASE}/en/runtime/${slug}?theme=dark`
-}
 
 let totalBytes = 0
 for (const slug of TARGET_SLUGS) {
-  const isBleed = FULL_BLEED_SLUGS.has(slug)
+  const config = resolvePreviewConfig(slug, GENERATED_WEB_META[slug])
+  const isBleed = config.fullBleed
   const vw = isBleed ? 640 : 720
   const vh = isBleed ? 480 : 620
+  await send('Emulation.setDefaultBackgroundColorOverride', {
+    color: { ...config.bgRgb, a: 1 },
+  })
   await send('Emulation.setDeviceMetricsOverride', {
     width: vw,
     height: vh,
     deviceScaleFactor: 2,
     mobile: false,
   })
-  await send('Page.navigate', { url: runtimeUrl(slug) })
+  await send('Page.navigate', { url: buildPreviewRuntimeUrl(BASE, slug, config) })
   await sleep(slug === 'fluid-ink-ribbon' || slug === 'sand-earth-globe' ? 1400 : 1000)
 
   let clip: { x: number; y: number; width: number; height: number; scale: number } | undefined
@@ -178,7 +166,8 @@ for (const slug of TARGET_SLUGS) {
   const outPath = join(OUT_DIR, `${slug}.webp`)
   writeFileSync(outPath, buf)
   totalBytes += buf.length
-  console.log(`${slug}.webp (${(buf.length / 1024).toFixed(1)} KB)`)
+  const modeTag = `${config.theme}${config.bare ? ',bare' : ''}`
+  console.log(`${slug}.webp (${(buf.length / 1024).toFixed(1)} KB, ${modeTag})`)
 }
 
 console.log(`Captured ${TARGET_SLUGS.length} previews (${(totalBytes / 1024).toFixed(1)} KB total)`)

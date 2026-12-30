@@ -15,7 +15,10 @@ import {
 import Image from 'next/image'
 import { useEffect, useRef, useState } from 'react'
 import type { CatalogItem } from '../../../features/catalog/catalog-source'
-import { GENERATED_REGISTRY_SLUGS } from '../../../features/craft/generated/registry-index'
+import {
+  GENERATED_REGISTRY_SLUGS,
+  GENERATED_WEB_META,
+} from '../../../features/craft/generated/registry-index'
 
 export {
   isWave1Stage,
@@ -44,10 +47,16 @@ function CapturedStageImage({
   inset: 'overlay' | 'flush'
   onError: () => void
 }) {
-  const fullBleed = FULL_BLEED_SLUGS.has(slug)
+  const design = GENERATED_WEB_META[slug]?.design
+  const fullBleed = design?.previewFullBleed ?? FULL_BLEED_SLUGS.has(slug)
+  const isLightStage = design?.previewTheme === 'light'
+  const stageBg = design?.previewBg ?? (isLightStage ? '#f5f4f0' : '#09090b')
   if (fullBleed) {
     return (
-      <div className="absolute inset-0 overflow-hidden bg-zinc-950 transition-transform duration-300 ease-out group-hover:scale-[1.04]">
+      <div
+        style={{ backgroundColor: stageBg }}
+        className="absolute inset-0 overflow-hidden transition-transform duration-300 ease-out group-hover:scale-[1.04]"
+      >
         <Image
           src={`/previews/${slug}.webp`}
           alt=""
@@ -63,7 +72,8 @@ function CapturedStageImage({
 
   return (
     <div
-      className={`absolute inset-x-0 top-0 overflow-hidden bg-[#09090b] transition-transform duration-300 ease-out group-hover:scale-[1.03] ${
+      style={{ backgroundColor: stageBg }}
+      className={`absolute inset-x-0 top-0 overflow-hidden transition-transform duration-300 ease-out group-hover:scale-[1.03] ${
         inset === 'overlay' ? 'bottom-[92px] p-3.5 pt-11 pb-2' : 'bottom-0 p-4'
       }`}
     >
@@ -75,7 +85,11 @@ function CapturedStageImage({
           unoptimized
           sizes="(max-width: 640px) 100vw, (max-width: 1024px) 50vw, 33vw"
           onError={onError}
-          className="rounded-xl object-contain drop-shadow-[0_8px_20px_rgba(0,0,0,0.45)]"
+          className={`rounded-xl object-contain ${
+            isLightStage
+              ? 'drop-shadow-[0_6px_16px_rgba(0,0,0,0.12)]'
+              : 'drop-shadow-[0_8px_20px_rgba(0,0,0,0.45)]'
+          }`}
         />
       </div>
     </div>
@@ -97,6 +111,9 @@ export function CatalogStage({
   const [imgFailed, setImgFailed] = useState(false)
   const kind: StageKind = resolveStageKind(item.slug)
   const useCapture = !imgFailed && CAPTURED_SLUGS.has(item.slug)
+  const design = GENERATED_WEB_META[item.slug]?.design
+  const isLightStage = design?.previewTheme === 'light'
+  const isFullBleed = design?.previewFullBleed ?? FULL_BLEED_SLUGS.has(item.slug)
 
   useEffect(() => {
     if (mounted) return
@@ -131,7 +148,11 @@ export function CatalogStage({
       ) : (
         <div className="absolute inset-0 bg-[radial-gradient(circle_at_50%_35%,rgba(124,58,237,0.12),transparent_70%)]" />
       )}
-      <div className="pointer-events-none absolute inset-x-0 top-0 h-16 bg-linear-to-b from-black/60 to-transparent" />
+      <div
+        className={`pointer-events-none absolute inset-x-0 top-0 h-16 bg-linear-to-b to-transparent ${
+          isLightStage && !isFullBleed ? 'from-black/20' : 'from-black/60'
+        }`}
+      />
     </div>
   )
 }

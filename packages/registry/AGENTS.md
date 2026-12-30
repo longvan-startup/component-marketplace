@@ -1,0 +1,77 @@
+# packages/registry — Standalone component rules
+
+Domain rules for portable marketplace components under `packages/registry/`.
+Repo-wide safety lives in the root `AGENTS.md` (+ `docs/ENGINEERING.md`).
+Owners: @DaoDungVan (visual/frontend craft) + @NguyenTuMinhLong (registry/API).
+
+## Scope & boundaries (`bun run boundary`)
+
+- Zero internal `@marketplace/*` imports inside `packages/registry/**` so every
+  component installs cleanly into consumer apps.
+- Do not import from `apps/web/**`, `apps/api/**`, or `packages/web-kit/**`.
+  Share helpers only through `../_shared/<helper>` and declare them in
+  `registryDependencies`.
+- Never use `<form>` or `type="submit"` inside runtime components
+  (`DemoBench` iframes run `sandbox="allow-scripts"` without `allow-forms`).
+- Keep new non-test source files at or below 200 lines (`docs/ENGINEERING.md`).
+
+## Required skill
+
+Before creating or redesigning any component under `packages/registry/src/`,
+load `.agents/skills/component-craft/SKILL.md`. Do not skip its neighbor audit,
+physical anchor brief, or post-capture visual self-critique.
+
+## Mandatory craft rules (anti-homogeneity & anti-AI-tell)
+
+1. **Zero Luva brand bleed & zero legacy shell.** Do not default to Luva's
+   site violet (`#7c3aed`, `#8b5cf6`, `#a78bfa`) without a written
+   `design.brandAccentReason` in `meta.json`. Never reuse the legacy wrapper
+   `rounded-[22px]` + `bg-[#111218]`/`#121319` + `shadow-[0_20px_48px]`.
+2. **Pure object, no demo-chrome sandwich.** Render the real UI artifact a
+   buyer embeds in their product. Do not bake top tracked-out `ALL-CAPS`
+   monospace eyebrows, non-sequential `01 / 02 / 03` grid numbers, decorative
+   middle dots (`·`), corner `Sound: On` pills, or centered bottom monospace
+   instruction hints (`m.hint`) into the component. Put demo toggles, presets,
+   and parameter controls in `meta.json` `knobs` (owned by `DemoBench`).
+3. **No batch context contamination.** Never copy shell markup or Tailwind
+   class strings from neighbor folders in `packages/registry/src/`. Limit each
+   PR to **1–2 new components**. When building more than one component, run
+   each in its own subagent or session with contrasting `design.archetype` and
+   `design.previewTheme`.
+4. **Physical anchor & bespoke surface craft.** Every new component MUST
+   declare a `design` block in `meta.json` anchored to a concrete real-world
+   object, print artifact, or hardware piece (`design.anchor`). Prefer a
+   companion `<slug>.css` for real surface lighting, layered contact + ambient
+   shadows, subtle grain/texture, and intentional typography instead of flat
+   `Inter` + `JetBrains Mono` defaults.
+5. **Zero fake art.** Components centered on photography, manga/comics, book
+   covers, or album art MUST use real visual assets (mirrored under
+   `apps/web/public/demo/` and `apps/admin/public/demo/`, checked by
+   `scripts/demo-pictures.test.ts`). Never substitute 5-line geometric
+   circle/triangle SVGs or CSS dot-grid `"WHOOSH"` boxes for real artwork.
+6. **Native theme & canvas first.** Design around the component's strongest
+   native `design.previewTheme` (`light` or `dark`) and `design.previewBg`
+   instead of assuming dark `#09090b`. Both `light` and `dark` modes must
+   still meet WCAG AA contrast.
+7. **Mandatory visual self-critique.** After running
+   `bun run previews:capture`, open `apps/web/public/previews/<slug>.webp`
+   beside 3 recent previews to verify distinct silhouette and palette, exact
+   caption-to-image accuracy, and zero AI-tells before reporting done.
+
+## Automated guard & quality gates
+
+`scripts/verify-registry-diversity.ts` enforces the `design` block, legacy
+shell ban, brand-bleed ban, chrome-sandwich ban, AI-cliche copy ban, and
+batch archetype/theme rotation on every slug outside
+`LEGACY_GRANDFATHERED_SLUGS`. Never add new slugs to that legacy set; remove
+a slug when redesigning it.
+
+Run before declaring done:
+
+- `bun run verify:rules` (includes `verify-registry-diversity.ts`)
+- `bun run registry:codegen`
+- `bun run --cwd packages/registry typecheck`
+- `bun run typecheck`
+- `bun run lint`
+- `bun run boundary`
+- `bun test`

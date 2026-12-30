@@ -21,6 +21,7 @@ import {
   type DemoValues,
   defaultValues,
 } from '../../../features/demo/demo-manifest'
+import { getInitialStageTheme } from '../../../features/demo/initial-stage-theme'
 import { getComponentScene } from '../../../features/showcase/component-scenes'
 import type { BenchView } from '../popup/bench-tabs'
 import { useBenchFrame } from '../popup/use-bench-frame'
@@ -68,11 +69,7 @@ export function DemoBench({
   const [values, setValues] = useState<DemoValues>(() => defaultValues(demo?.knobs ?? []))
   const [showFrame, setShowFrame] = useState(false)
   const [view, setView] = useState<BenchView>('preview')
-  const [stageTheme, setStageTheme] = useState<DemoTheme>(() =>
-    typeof document !== 'undefined' && document.documentElement.dataset.theme === 'light'
-      ? 'light'
-      : 'dark',
-  )
+  const [stageTheme, setStageTheme] = useState<DemoTheme>(() => getInitialStageTheme(item.slug))
   const scene = getComponentScene(item.slug)
   useBenchFrame(frameRef, values, view === 'animate', stageTheme)
   useSuspendAmbient(

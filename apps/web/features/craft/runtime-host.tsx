@@ -5,7 +5,9 @@ import { type ComponentType, useEffect, useState } from 'react'
 import { DEMO_CHANNEL, DEMO_PROTOCOL_VERSION, parseDemoMessage } from '../demo/demo-bridge'
 import { useRuntimeTheme } from '../demo/runtime-theme'
 import { useDemoAutoplay } from '../demo/use-demo-autoplay'
-import { GENERATED_CRAFT_RUNTIME } from './generated/registry-index'
+import { GENERATED_CRAFT_RUNTIME, GENERATED_WEB_META } from './generated/registry-index'
+
+const HEX_BG_RE = /^#[0-9a-fA-F]{6}$/
 
 const MAX_WIDTH_CLASS = {
   lg: 'max-w-lg',
@@ -23,6 +25,15 @@ export function CraftRuntimeHost({ slug }: { slug: string }) {
   )
   const [autoplayTick, setAutoplayTick] = useState(0)
   const [Loaded, setLoaded] = useState<ComponentType<Record<string, unknown>> | null>(null)
+  const [bareOverride, setBareOverride] = useState(false)
+  const [bgOverride, setBgOverride] = useState<string | null>(null)
+
+  useEffect(() => {
+    const params = new URLSearchParams(window.location.search)
+    setBareOverride(params.get('bare') === '1')
+    const bg = params.get('bg')
+    setBgOverride(bg && HEX_BG_RE.test(bg) ? bg : null)
+  }, [])
 
   useDemoAutoplay({
     everyMs: entry?.autoplay?.everyMs ?? 60_000,
@@ -65,14 +76,22 @@ export function CraftRuntimeHost({ slug }: { slug: string }) {
 
   const widthClass = MAX_WIDTH_CLASS[entry?.frame?.maxWidth ?? '2xl']
   const labels = entry?.labels?.[locale]
+  const design = GENERATED_WEB_META[slug]?.design
+  const stageBg =
+    bgOverride ??
+    (design?.previewBg && design.previewTheme === theme ? design.previewBg : undefined)
 
   return (
-    <main className="grid min-h-screen w-full min-w-0 place-items-center bg-background p-2.5 transition-colors duration-200 sm:p-6">
+    <main
+      style={stageBg ? { backgroundColor: stageBg } : undefined}
+      className="grid min-h-screen w-full min-w-0 place-items-center bg-background p-2.5 transition-colors duration-200 sm:p-6"
+    >
       <div className={`w-full min-w-0 ${widthClass}`}>
         {Loaded ? (
           <Loaded
             {...values}
             theme={theme}
+            {...(bareOverride ? { bare: true } : {})}
             {...(labels ? { labels } : {})}
             {...(entry?.autoplay ? { autoplayTick } : {})}
           />
