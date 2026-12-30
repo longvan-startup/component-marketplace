@@ -75,6 +75,16 @@ jobs:
             done < <(git diff --name-only --diff-filter=ACMR -z "$BASE_SHA" HEAD)
           fi
 
+      # Production refuses a published version whose files changed, but only after
+      # the deployment is live. This stops the change in the pull request.
+      - name: Published registry releases stay unchanged
+        if: github.event_name == 'pull_request'
+        env:
+          BASE_SHA: ${{ github.event.pull_request.base.sha }}
+        run: |
+          git fetch --no-tags --depth=1 origin "$BASE_SHA"
+          bun scripts/verify-registry-releases.ts --base="$BASE_SHA"
+
       - name: Dependency advisory policy
         run: bun run audit:policy
 

@@ -1,0 +1,26 @@
+{
+  "slug": "tactile-volume-slider",
+  "version": "1.1.0",
+  "dependencies": [],
+  "registryDependencies": [
+    "@luva/tactile-click"
+  ],
+  "files": [
+    {
+      "path": "tactile-volume-slider.tsx",
+      "checksumSha256": "688e3dd36423b75e94564c6537803df49376f1876ff3e708781cdc789b542f34"
+    },
+    {
+      "path": "volume-labels.ts",
+      "checksumSha256": "ba8ab0942a6df5f9b4bdec8b62f61062f1a18e2fc04e7b92547cc47891654f60"
+    },
+    {
+      "path": "volume-math.ts",
+      "checksumSha256": "76f5f0d7229def22403e26cd1929155e65e02980b2e389b4cd53b838b10d0956"
+    },
+    {
+      "path": "volume-speaker-icon.tsx",
+      "checksumSha256": "3527b12156615b916646971358b38ad8bd338d5e11e9670a68cf94c7ca1c940a"
+    }
+  ]
+}
