@@ -1,12 +1,10 @@
-/** Pure hold-progress physics stepper, hook, and rising tension Web Audio cues for HoldToConfirm. */
-import { type MutableRefObject, useCallback, useEffect, useRef, useState } from 'react'
-import { createFrameLoop } from '../_shared/frame-loop'
+/** Pure hold-progress physics stepper and synthesized tactile audio cues for HoldToConfirm. */
+import type { MutableRefObject } from 'react'
 
 export type HoldScenario = 'delete' | 'deploy' | 'transfer'
 export type HoldAudioCue = 'tick' | 'recoil' | 'confirm'
 
 const RECOIL_MS = 240
-const TICK_THRESHOLDS = [0.25, 0.5, 0.75] as const
 
 /** Advances or recoils a 0..1 hold gauge deterministically over `dtMs`. */
 export function stepHoldProgress(
@@ -69,104 +67,41 @@ export function playHoldAudio(
   }
 }
 
-/** Manages spring-recoil hold timing, ratchet audio ticks, and early-release feedback. */
-export function useHoldInterlock(
-  holdDuration: number,
-  soundOn: boolean,
-  autoplayPhase?: 'idle' | 'charge' | 'reset',
-) {
-  const [pct, setPct] = useState(0)
-  const [holding, setHolding] = useState(false)
-  const [locked, setLocked] = useState(false)
-  const [earlyRelease, setEarlyRelease] = useState(false)
-  const [recoilFlash, setRecoilFlash] = useState(false)
+/** Returns true when a callback return value exposes a callable `.then`. */
+export function isPromiseLike(value: unknown): value is PromiseLike<unknown> {
+  return (
+    value !== null &&
+    (typeof value === 'object' || typeof value === 'function') &&
+    typeof (value as { then?: unknown }).then === 'function'
+  )
+}
 
-  const audioRef = useRef<AudioContext | null>(null)
-  const soundRef = useRef(soundOn)
-  soundRef.current = soundOn
-  const stateRef = useRef({ holding: false, pct: 0, locked: false, tick: 0, dur: holdDuration })
-  stateRef.current.dur = holdDuration
-  const loopRef = useRef<{ wake: () => void; sleep: () => void } | null>(null)
-  const recoilTimerRef = useRef<ReturnType<typeof setTimeout> | null>(null)
+export interface ConfirmDispatchCallbacks {
+  onPending: () => void
+  onResolved: () => void
+  onRejected: () => void
+}
 
-  const reset = useCallback(() => {
-    Object.assign(stateRef.current, { holding: false, pct: 0, locked: false, tick: 0 })
-    setHolding(false)
-    setLocked(false)
-    setPct(0)
-    setEarlyRelease(false)
-    setRecoilFlash(false)
-    loopRef.current?.sleep()
-  }, [])
-
-  useEffect(() => {
-    const loop = createFrameLoop((dt) => {
-      const s = stateRef.current
-      if (s.locked) return loop.sleep()
-      const next = stepHoldProgress(s.pct, s.holding, Math.min(dt, 0.05) * 1000, s.dur)
-      s.pct = next.pct
-      const threshold = TICK_THRESHOLDS[s.tick]
-      if (s.holding && threshold !== undefined && s.pct >= threshold) {
-        s.tick += 1
-        if (soundRef.current) playHoldAudio(audioRef, 'tick', s.pct)
-      }
-      if (next.latched) {
-        s.locked = true
-        s.holding = false
-        setHolding(false)
-        setLocked(true)
-        setEarlyRelease(false)
-        setPct(1)
-        if (soundRef.current) playHoldAudio(audioRef, 'confirm', 1)
-        return loop.sleep()
-      }
-      setPct(s.pct)
-      if (!s.holding && s.pct <= 0) {
-        s.tick = 0
-        loop.sleep()
-      }
-    })
-    loopRef.current = loop
-    return () => {
-      loop.sleep()
-      if (recoilTimerRef.current) clearTimeout(recoilTimerRef.current)
-    }
-  }, [])
-
-  useEffect(() => {
-    if (autoplayPhase === 'charge') {
-      reset()
-      stateRef.current.holding = true
-      setHolding(true)
-      loopRef.current?.wake()
-    } else if (autoplayPhase === 'reset') {
-      reset()
-    }
-  }, [autoplayPhase, reset])
-
-  const onStart = () => {
-    if (stateRef.current.locked) return
-    stateRef.current.holding = true
-    setHolding(true)
-    setEarlyRelease(false)
-    setRecoilFlash(false)
-    loopRef.current?.wake()
+/** Runs sync or async `onConfirm`, routing pending, resolved, and rejected outcomes safely. */
+export function dispatchHoldConfirm(
+  handler: (() => void | Promise<void>) | undefined,
+  callbacks: ConfirmDispatchCallbacks,
+): void {
+  if (!handler) {
+    callbacks.onResolved()
+    return
   }
-
-  const onEnd = () => {
-    const s = stateRef.current
-    if (!s.holding) return
-    s.holding = false
-    setHolding(false)
-    if (!s.locked && s.pct > 0.08) {
-      setEarlyRelease(true)
-      setRecoilFlash(true)
-      if (soundRef.current) playHoldAudio(audioRef, 'recoil', s.pct)
-      if (recoilTimerRef.current) clearTimeout(recoilTimerRef.current)
-      recoilTimerRef.current = setTimeout(() => setRecoilFlash(false), 180)
-    }
-    loopRef.current?.wake()
+  let result: void | Promise<void>
+  try {
+    result = handler()
+  } catch {
+    callbacks.onRejected()
+    return
   }
-
-  return { pct, holding, locked, earlyRelease, recoilFlash, onStart, onEnd, reset }
+  if (isPromiseLike(result)) {
+    callbacks.onPending()
+    result.then(callbacks.onResolved, callbacks.onRejected)
+    return
+  }
+  callbacks.onResolved()
 }

@@ -1,0 +1,63 @@
+{
+  "slug": "spectrum-audio-player",
+  "version": "1.2.0",
+  "dependencies": [],
+  "registryDependencies": [
+    "@luva/frame-loop",
+    "@luva/tactile-click"
+  ],
+  "files": [
+    {
+      "path": "spectrum-audio-engine.ts",
+      "checksumSha256": "2339b57e3e937045dc2f4945a598c9de8c57b7647d28d12ff90c750b9b5b7a19"
+    },
+    {
+      "path": "spectrum-audio-player.css",
+      "checksumSha256": "887184a1e8268e3fb24a1f3f63ce31c62dedea7db31e4d94f4e9396a289fa7df"
+    },
+    {
+      "path": "spectrum-audio-player.tsx",
+      "checksumSha256": "cc0cfc23bb6b20eb18aea302edeb34a6066a354edd404e0575dcb48d5ea53cd5"
+    },
+    {
+      "path": "spectrum-controls.css",
+      "checksumSha256": "3d0b4e81d3f9db64af71110794979a18cae0c36bedeb4cb57e19f5a04520091f"
+    },
+    {
+      "path": "spectrum-labels.ts",
+      "checksumSha256": "26c96c470bf440d75b960a10480a557f7488b8c633e8ad1f696fdce3cd3b882c"
+    },
+    {
+      "path": "spectrum-logic.ts",
+      "checksumSha256": "c2670c8abce256d6203d91e2176758650806c50c44beade03a327df8b0547cc5"
+    },
+    {
+      "path": "spectrum-media-binding.ts",
+      "checksumSha256": "06a69fb01a3b9c3b75a47ab5f45f87118444cc37d8ca64e672336b943eec7753"
+    },
+    {
+      "path": "spectrum-meter.css",
+      "checksumSha256": "3613e810d452408764008fcb17dc0429064c804b60e5a0fffa406f6073e2cd45"
+    },
+    {
+      "path": "spectrum-meter.tsx",
+      "checksumSha256": "d210509a95fe78d48eb87eb91f2741c1a6cbbf578b4a23e7039471844fe4e0ee"
+    },
+    {
+      "path": "spectrum-playback-runner.ts",
+      "checksumSha256": "753195869c15d78c4a58050d7a51024351b854a889b764cd3c5f4f2a91d44389"
+    },
+    {
+      "path": "spectrum-timeline.css",
+      "checksumSha256": "81e7b3df3f1d7b9e40acdac26d7614a0de8f31f856dd923f934ea1af0d2da214"
+    },
+    {
+      "path": "spectrum-transport.css",
+      "checksumSha256": "2ffd118b0f89d8ddcdf5f5a9c0d7671f1fce906861c0179b97cf6b1f8dd66a1b"
+    },
+    {
+      "path": "use-spectrum-playback.ts",
+      "checksumSha256": "56e73e91636b49633c28f69bf4716f275ee2ccfd7f6f94658958f2510254351e"
+    }
+  ]
+}

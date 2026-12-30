@@ -1,7 +1,19 @@
 {
   "summary": {
-    "vi": "Dải thẻ ảnh trượt liên tục từ phải sang trái: thẻ hình thành từ hạt pixel ở mép phải, sắc nét ở giữa rồi phân rã thành pixel khi biến mất bên trái.",
-    "en": "Continuous right-to-left photo card marquee that materializes from crisp square pixels on entry and disintegrates into pixel particles on exit."
+    "vi": "Dải thẻ ảnh phong cảnh trượt liên tục từ phải sang trái: mỗi tấm ảnh tụ từ hạt pixel vuông ở mép phải, hiện sắc nét ở giữa rồi phân rã khi trượt sang trái.",
+    "en": "Continuous right-to-left landscape print strip that materializes from crisp square pixels on entry and disperses into pixel particles on exit."
+  },
+  "design": {
+    "archetype": "photo-editorial",
+    "anchor": "Sunlit editorial photography showcase strip with real landscape cards assembling from and dissolving into crisp square pixels",
+    "previewTheme": "light",
+    "previewBg": "#f2efe9",
+    "previewBare": false,
+    "previewFullBleed": false,
+    "palette": ["#faf8f4", "#18181b", "#0f766e", "#e2dcd1", "#645f57"],
+    "surface": "sunlit warm gallery strip with 1px architectural borders, calm editorial typography, and crisp pixel-dissolve entry/exit edges",
+    "typography": "clean host-inherited sans-serif card titles and compact controls with lining tabular speed readout",
+    "signatureDetail": "continuous right-to-left landscape print strip materializing from crisp square pixels on entry and dispersing on exit"
   },
   "knobs": [
     {
@@ -27,56 +39,78 @@
   "frame": { "maxWidth": "xl" },
   "labels": {
     "vi": {
-      "stageLabel": "Dải thẻ ảnh trượt từ phải sang trái kèm hiệu ứng hình thành và phân rã pixel ở hai mép",
-      "heading": "PIXEL SLIDE STREAM · PHÂN RÃ HAI MÉP",
+      "stageLabel": "Dải ảnh phong cảnh trượt từ phải sang trái với hiệu ứng tụ và tan hạt pixel ở hai mép",
+      "heading": "Dải ảnh biên tập",
       "pause": "Tạm dừng",
       "play": "Chạy tiếp",
       "speedSlow": "0.6x",
       "speedNormal": "1.0x",
       "speedFast": "1.5x",
-      "hint": "Thẻ ảnh tụ từ hạt pixel bên phải, hiện sắc nét ở giữa và vỡ thành pixel khi trôi sang trái"
+      "speedUnit": "px/s",
+      "speedLabel": "Tốc độ trượt",
+      "cardAmberRidgeTitle": "Thung lũng băng",
+      "cardAmberRidgeSubtitle": "Núi tuyết nhìn xuống dòng sông băng",
+      "cardBlueHorizonTitle": "Sóng bình minh",
+      "cardBlueHorizonSubtitle": "Biển xanh ngọc vỗ bờ cát nắng",
+      "cardRoseCanyonTitle": "Hẻm đá nắng",
+      "cardRoseCanyonSubtitle": "Tia nắng xuyên khe đá sa thạch đỏ",
+      "cardJadeValleyTitle": "Hoàng hôn thông",
+      "cardJadeValleySubtitle": "Đỉnh núi rừng thông lúc chiều tà",
+      "cardVioletDunesTitle": "Rừng sương mù",
+      "cardVioletDunesSubtitle": "Đỉnh đồi thông chìm trong sương sớm"
     },
     "en": {
-      "stageLabel": "Right-to-left card marquee with edge pixel materialization and disintegration",
-      "heading": "PIXEL SLIDE STREAM · EDGE DISSOLVE",
+      "stageLabel": "Right-to-left landscape print strip with square pixel assembly and dissolve edges",
+      "heading": "Editorial Prints",
       "pause": "Pause",
       "play": "Play",
       "speedSlow": "0.6x",
       "speedNormal": "1.0x",
       "speedFast": "1.5x",
-      "hint": "Cards assemble from crisp pixels on the right and dissolve into pixel particles on the left"
+      "speedUnit": "px/s",
+      "speedLabel": "Playback speed",
+      "cardAmberRidgeTitle": "Glacial Valley",
+      "cardAmberRidgeSubtitle": "Snowy peaks & braided river",
+      "cardBlueHorizonTitle": "Golden Tide",
+      "cardBlueHorizonSubtitle": "Turquoise surf on sand",
+      "cardRoseCanyonTitle": "Sandstone Beam",
+      "cardRoseCanyonSubtitle": "Red sandstone slot canyon",
+      "cardJadeValleyTitle": "Alpine Dusk",
+      "cardJadeValleySubtitle": "Alpine peak at sunset",
+      "cardVioletDunesTitle": "Misty Pines",
+      "cardVioletDunesSubtitle": "Evergreen ridge in fog"
     }
   },
   "showcase": {
     "layout": "editorial-magazine",
-    "brand": "Kino Archive",
-    "mockDomain": "kinoarchive.co/frames",
-    "accent": "#4f46e5",
+    "brand": "Field Monograph",
+    "mockDomain": "fieldmonograph.co/prints",
+    "accent": "#0f766e",
     "copy": {
       "vi": {
-        "kicker": "KINO ARCHIVE · BỘ SƯU TẬP KHUNG HÌNH 2026",
-        "title": "Dòng chảy khung hình điện ảnh không điểm dừng",
-        "subtitle": "Mỗi thước phim trôi ngang màn ảnh, tụ từ hạt điểm ảnh ở biên phải và tan vào bóng tối phía bên trái.",
-        "nav": ["Lưu trữ", "Đạo diễn", "Triển lãm"],
-        "ctaPrimary": "Xem toàn bộ cuộn phim",
-        "ctaSecondary": "Tải bản in",
+        "kicker": "Tuyển tập ảnh in 2026",
+        "title": "Dòng ảnh phong cảnh trưng bày liên tục",
+        "subtitle": "Mỗi bản in trượt nhẹ qua khung gallery, tụ từ hạt pixel vuông ở biên phải và tan dần khi rời mép trái.",
+        "nav": ["Bộ sưu tập", "Tác giả", "Triển lãm"],
+        "ctaPrimary": "Xem toàn bộ bản in",
+        "ctaSecondary": "Đặt bản lưu trữ",
         "highlights": [
-          "Tự động gom sắc tố ảnh thật làm hạt pixel",
-          "Giảm tốc nhẹ khi rê chuột để soi chi tiết",
-          "Giữ mượt 60fps trên Canvas 2D độ phân giải cao"
+          "Lấy mẫu sắc tố trực tiếp từ ảnh chụp thật",
+          "Giảm tốc êm khi rê chuột để ngắm chi tiết",
+          "Chuyển động mượt mà trên bề mặt sáng và tối"
         ]
       },
       "en": {
-        "kicker": "KINO ARCHIVE · 2026 FRAME INDEX",
-        "title": "An endless cinema reel in motion",
-        "subtitle": "Still frames glide across the viewport, coalescing from sharp pixels on entry and dissolving on exit.",
-        "nav": ["Archive", "Directors", "Exhibitions"],
-        "ctaPrimary": "Browse full reel",
-        "ctaSecondary": "Order prints",
+        "kicker": "2026 Print Edition",
+        "title": "A sunlit landscape reel in motion",
+        "subtitle": "Archival prints glide across a warm gallery window, coalescing from crisp square pixels on entry and dispersing on exit.",
+        "nav": ["Collection", "Photographers", "Exhibitions"],
+        "ctaPrimary": "Browse full edition",
+        "ctaSecondary": "Order archival prints",
         "highlights": [
-          "Samples live colors directly from real photographs",
-          "Gently slows on hover for close inspection",
-          "Sustains 60fps on Retina Canvas 2D"
+          "Samples live color directly from real photographs",
+          "Eases slower on pointer hover for close inspection",
+          "Balanced daylight and dark gallery surfaces"
         ]
       }
     }

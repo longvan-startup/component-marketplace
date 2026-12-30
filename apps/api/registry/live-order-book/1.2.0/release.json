@@ -1,0 +1,66 @@
+{
+  "slug": "live-order-book",
+  "version": "1.2.0",
+  "dependencies": [],
+  "registryDependencies": [
+    "@luva/frame-loop"
+  ],
+  "files": [
+    {
+      "path": "live-order-book.css",
+      "checksumSha256": "56ba25499a7ffa2a5ed4987512803b7302cc25c9191683b30ac0b0ad954efcf0"
+    },
+    {
+      "path": "live-order-book.tsx",
+      "checksumSha256": "cbbe530c92fadbd8950faf2e027e82b71a04390736ca1527877d935ef555ef4e"
+    },
+    {
+      "path": "order-book-engine.ts",
+      "checksumSha256": "e765d97894f9015890dd197d7e6bb9fc3f59626beefd1e6405fac29ad63cff18"
+    },
+    {
+      "path": "order-book-external.ts",
+      "checksumSha256": "858dbc46537f4d97ffaef0d9c69a2b1c8f17633587f4bfffba242ffb74fbd9aa"
+    },
+    {
+      "path": "order-book-footer.css",
+      "checksumSha256": "e7611d5cdfd0100a0fa110ab8649753080a77827103aa3e572120577b3124114"
+    },
+    {
+      "path": "order-book-footer.tsx",
+      "checksumSha256": "6d2f8c97f44a79f2b926b844249f30216253404a4f9a5b9f8de6d6b0809168e3"
+    },
+    {
+      "path": "order-book-header.css",
+      "checksumSha256": "ac981e76ae3d7a19dbc04fc2c4504c200c7e876c9b7bb5d0efe11dd44aae5a0a"
+    },
+    {
+      "path": "order-book-header.tsx",
+      "checksumSha256": "6325991d9f3306829a5b715167942625e4e1ca72aeaa7988df4a562ea21d2721"
+    },
+    {
+      "path": "order-book-labels.ts",
+      "checksumSha256": "a6b8c4c3fe4e8cd57eabad68a786e15850993f4bdbe8795d2c6b4b85bfdbafa0"
+    },
+    {
+      "path": "order-book-rows.css",
+      "checksumSha256": "ca062b352a7530fd85430963880eab4d5fecdb01850675c66675cb92255e670e"
+    },
+    {
+      "path": "order-book-rows.tsx",
+      "checksumSha256": "05b2e94308337ab5173a831306872c9bad3bb7384406e73dadebbbd54d167e14"
+    },
+    {
+      "path": "order-book-spread.css",
+      "checksumSha256": "ef422f600973ef950732ad5b73260984ba88cd2ed6cfdda093f3f089573efc67"
+    },
+    {
+      "path": "order-book-spread.tsx",
+      "checksumSha256": "bba322803ab4bef6c0dd6796efe39cf72787868bd3b85b26618a7c5a9871ec39"
+    },
+    {
+      "path": "use-order-book.ts",
+      "checksumSha256": "be8da6ea7ca177bd76d7c03f6f333431a6a6f01248a7f3c531bd66dc92b1adf1"
+    }
+  ]
+}

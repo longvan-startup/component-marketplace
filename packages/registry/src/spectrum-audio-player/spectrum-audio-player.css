@@ -1,0 +1,190 @@
+/* Brushed titanium desktop Hi-Fi deck theme & phosphor palette tokens. */
+
+.sap-deck,
+.sap-deck[data-theme="dark"] {
+  --sap-font: var(--font-sans, ui-sans-serif, system-ui, sans-serif);
+  --sap-bg-top: #262930;
+  --sap-bg-mid: #1c1e22;
+  --sap-bg-bot: #16181c;
+  --sap-brush-hi: rgba(244, 241, 234, 0.035);
+  --sap-brush-lo: rgba(0, 0, 0, 0.08);
+  --sap-bevel-outer: #343942;
+  --sap-bevel-top: rgba(244, 241, 234, 0.14);
+  --sap-bevel-bot: rgba(0, 0, 0, 0.55);
+  --sap-seam-dark: rgba(0, 0, 0, 0.58);
+  --sap-seam-light: rgba(244, 241, 234, 0.07);
+  --sap-deck-shadow: 0 24px 48px -20px rgba(0, 0, 0, 0.72), 0 8px 18px -8px rgba(0, 0, 0, 0.52);
+  --sap-ink: #f4f1ea;
+  --sap-ink-muted: #b1b5be;
+  --sap-ink-dim: #8f95a0;
+  --sap-glass-bg-top: #0b0c0f;
+  --sap-glass-bg-bot: #121418;
+  --sap-glass-lip: #2b2f37;
+  --sap-glass-sheen: rgba(244, 241, 234, 0.055);
+  --sap-grid-line: rgba(244, 241, 234, 0.065);
+  --sap-scale-ink: #8e94a0;
+  --sap-bed-cell: rgba(244, 241, 234, 0.042);
+  --sap-btn-top: #282b33;
+  --sap-btn-bot: #1c1e23;
+  --sap-btn-border: #3a3f49;
+  --sap-btn-ink: #f4f1ea;
+  --sap-btn-hover-top: #31353e;
+  --sap-btn-hover-bot: #23262d;
+  --sap-rail-bg: #2f333b;
+  --sap-rail-shadow: rgba(0, 0, 0, 0.6);
+  --sap-thumb-bg: #f4f1ea;
+  --sap-led-idle: #5c626e;
+  --sap-led-live: #10b981;
+  --sap-grain-opacity: 0.05;
+  --sap-pip-idle: rgba(244, 241, 234, 0.18);
+  --sap-progress-fill: var(--sap-accent);
+}
+
+.sap-deck[data-theme="light"] {
+  --sap-bg-top: #f2efe9;
+  --sap-bg-mid: #e8e4dc;
+  --sap-bg-bot: #dcd7cd;
+  --sap-brush-hi: rgba(255, 255, 255, 0.24);
+  --sap-brush-lo: rgba(28, 30, 34, 0.032);
+  --sap-bevel-outer: #bdb7ab;
+  --sap-bevel-top: rgba(255, 255, 255, 0.9);
+  --sap-bevel-bot: rgba(28, 30, 34, 0.14);
+  --sap-seam-dark: rgba(28, 30, 34, 0.14);
+  --sap-seam-light: rgba(255, 255, 255, 0.72);
+  --sap-deck-shadow:
+    0 20px 40px -22px rgba(28, 30, 34, 0.28), 0 6px 14px -8px rgba(28, 30, 34, 0.16);
+  --sap-ink: #1c1e22;
+  --sap-ink-muted: #464a53;
+  --sap-ink-dim: #525762;
+  --sap-glass-bg-top: #121418;
+  --sap-glass-bg-bot: #191c22;
+  --sap-glass-lip: #9d978c;
+  --sap-glass-sheen: rgba(255, 255, 255, 0.075);
+  --sap-grid-line: rgba(244, 241, 234, 0.075);
+  --sap-scale-ink: #9ca2ad;
+  --sap-bed-cell: rgba(244, 241, 234, 0.048);
+  --sap-btn-top: #f7f4ee;
+  --sap-btn-bot: #e3dfd6;
+  --sap-btn-border: #bdb7ab;
+  --sap-btn-ink: #1c1e22;
+  --sap-btn-hover-top: #ffffff;
+  --sap-btn-hover-bot: #ebe7de;
+  --sap-rail-bg: #c6c0b3;
+  --sap-rail-shadow: rgba(28, 30, 34, 0.22);
+  --sap-thumb-bg: #1c1e22;
+  --sap-led-idle: #878d99;
+  --sap-led-live: #059669;
+  --sap-grain-opacity: 0.032;
+  --sap-pip-idle: rgba(28, 30, 34, 0.22);
+  --sap-progress-fill: var(--sap-accent-strong);
+}
+
+.sap-deck,
+.sap-deck[data-palette="amber"] {
+  --sap-accent: #d99b38;
+  --sap-accent-strong: #a86f16;
+  --sap-accent-hover: #e5aa4a;
+  --sap-accent-ink: #141518;
+  --sap-bar-low: #8f5c14;
+  --sap-bar-mid: #d99b38;
+  --sap-bar-high: #f5d284;
+  --sap-cap: #f4f1ea;
+  --sap-glow: rgba(217, 155, 56, 0.36);
+}
+
+.sap-deck[data-palette="emerald"] {
+  --sap-accent: #10b981;
+  --sap-accent-strong: #047857;
+  --sap-accent-hover: #28ca94;
+  --sap-accent-ink: #071913;
+  --sap-bar-low: #047857;
+  --sap-bar-mid: #10b981;
+  --sap-bar-high: #6ee7b7;
+  --sap-cap: #ecfdf5;
+  --sap-glow: rgba(16, 185, 129, 0.34);
+}
+
+.sap-deck[data-palette="sunset"] {
+  --sap-accent: #f08c2e;
+  --sap-accent-strong: #c2560c;
+  --sap-accent-hover: #f5a04d;
+  --sap-accent-ink: #18110b;
+  --sap-bar-low: #b84414;
+  --sap-bar-mid: #f08c2e;
+  --sap-bar-high: #fde047;
+  --sap-cap: #fef9c3;
+  --sap-glow: rgba(240, 140, 46, 0.34);
+}
+
+/* Legacy violet prop maps to cool sapphire phosphor. */
+.sap-deck[data-palette="violet"] {
+  --sap-accent: #38bdf8;
+  --sap-accent-strong: #0369a1;
+  --sap-accent-hover: #5ccbfa;
+  --sap-accent-ink: #0b1620;
+  --sap-bar-low: #0369a1;
+  --sap-bar-mid: #38bdf8;
+  --sap-bar-high: #bae6fd;
+  --sap-cap: #f0f9ff;
+  --sap-glow: rgba(56, 189, 248, 0.34);
+}
+
+.sap-deck {
+  position: relative;
+  display: flex;
+  flex-direction: column;
+  width: 100%;
+  max-width: 560px;
+  margin-inline: auto;
+  padding: 16px;
+  gap: 14px;
+  border-radius: 12px;
+  border: 1px solid var(--sap-bevel-outer);
+  background:
+    repeating-linear-gradient(
+      0deg,
+      var(--sap-brush-hi) 0,
+      var(--sap-brush-hi) 1px,
+      var(--sap-brush-lo) 1px,
+      var(--sap-brush-lo) 2px
+    ),
+    linear-gradient(180deg, var(--sap-bg-top) 0%, var(--sap-bg-mid) 54%, var(--sap-bg-bot) 100%);
+  box-shadow:
+    inset 0 1px 0 var(--sap-bevel-top),
+    inset 0 -1px 0 var(--sap-bevel-bot),
+    var(--sap-deck-shadow);
+  color: var(--sap-ink);
+  font-family: var(--sap-font);
+  font-variant-numeric: lining-nums tabular-nums;
+  user-select: none;
+  overflow: hidden;
+}
+
+.sap-deck::before {
+  content: "";
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+  opacity: var(--sap-grain-opacity);
+  background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='120' height='120'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.88' numOctaves='2' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)' opacity='0.6'/%3E%3C/svg%3E");
+}
+
+.sap-deck[data-bare="true"] {
+  padding: 0;
+  border: 0;
+  border-radius: 0;
+  background: transparent;
+  box-shadow: none;
+  overflow: visible;
+}
+
+.sap-deck[data-bare="true"]::before {
+  display: none;
+}
+
+.sap-seam {
+  position: relative;
+  height: 1px;
+  background: var(--sap-seam-dark);
+  box-shadow: 0 1px 0 var(--sap-seam-light);
+}

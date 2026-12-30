@@ -5,20 +5,46 @@ import { clampGainDb, formatGainDb } from './eq-logic'
 
 interface EqFaderColumnProps {
   label: string
+  filterTag: string
   gain: number
-  isLight: boolean
+  level: number
+  playing: boolean
   onChange: (nextGain: number) => void
 }
 
-/** Single precision vertical hardware fader column (-12dB to +12dB) with center 0dB detent. */
-export function EqFaderColumn({ label, gain, isLight, onChange }: EqFaderColumnProps) {
+const SCALE_TICKS = [
+  { id: 'p12', pct: 0, cls: 'eqm-tick-row eqm-tick-row--major' },
+  { id: 'p9', pct: 12.5, cls: 'eqm-tick-row' },
+  { id: 'p6', pct: 25, cls: 'eqm-tick-row eqm-tick-row--major' },
+  { id: 'p3', pct: 37.5, cls: 'eqm-tick-row' },
+  { id: 'z0', pct: 50, cls: 'eqm-tick-row eqm-tick-row--zero' },
+  { id: 'n3', pct: 62.5, cls: 'eqm-tick-row' },
+  { id: 'n6', pct: 75, cls: 'eqm-tick-row eqm-tick-row--major' },
+  { id: 'n9', pct: 87.5, cls: 'eqm-tick-row' },
+  { id: 'n12', pct: 100, cls: 'eqm-tick-row eqm-tick-row--major' },
+] as const
+
+const LED_SEGMENTS = [7, 6, 5, 4, 3, 2, 1, 0] as const
+const TRACK_TRAVEL_PX = 108
+const TRACK_PAD_PX = 12
+const TRACK_MID_PX = TRACK_PAD_PX + TRACK_TRAVEL_PX / 2
+
+/** Single calibrated console fader column (-12dB to +12dB) with 0dB detent and level LEDs. */
+export function EqFaderColumn({
+  label,
+  filterTag,
+  gain,
+  level,
+  playing,
+  onChange,
+}: EqFaderColumnProps) {
   const trackRef = useRef<HTMLDivElement>(null)
   const draggingRef = useRef(false)
 
   const updateFromPointer = (clientY: number) => {
     const rect = trackRef.current?.getBoundingClientRect()
     if (!rect || rect.height <= 0) return
-    const ratio = Math.max(0, Math.min(1, (clientY - rect.top) / rect.height))
+    const ratio = Math.max(0, Math.min(1, (clientY - rect.top - TRACK_PAD_PX) / TRACK_TRAVEL_PX))
     onChange(clampGainDb(12 - ratio * 24))
   }
 
@@ -29,92 +55,115 @@ export function EqFaderColumn({ label, gain, isLight, onChange }: EqFaderColumnP
   }
 
   const onMove = (e: PointerEvent<HTMLDivElement>) => {
-    if (!draggingRef.current) return
-    updateFromPointer(e.clientY)
+    if (draggingRef.current) updateFromPointer(e.clientY)
+  }
+
+  const stopDrag = () => {
+    draggingRef.current = false
   }
 
   const onKeyDown = (e: KeyboardEvent<HTMLDivElement>) => {
+    const step = e.shiftKey ? 3 : 1
     if (e.key === 'ArrowUp' || e.key === 'ArrowRight') {
       e.preventDefault()
-      onChange(clampGainDb(gain + 1))
+      onChange(clampGainDb(gain + step))
     } else if (e.key === 'ArrowDown' || e.key === 'ArrowLeft') {
       e.preventDefault()
-      onChange(clampGainDb(gain - 1))
+      onChange(clampGainDb(gain - step))
+    } else if (e.key === 'Home') {
+      e.preventDefault()
+      onChange(-12)
+    } else if (e.key === 'End') {
+      e.preventDefault()
+      onChange(12)
     } else if (e.key === '0') {
       e.preventDefault()
       onChange(0)
     }
   }
 
-  const pct = (12 - clampGainDb(gain)) / 24
-  const topPx = 8 + pct * 104
-  const mid = 60
+  const safeGain = clampGainDb(gain)
+  const knobTopPx = TRACK_PAD_PX + ((12 - safeGain) / 24) * TRACK_TRAVEL_PX
+  const state = safeGain > 0 ? 'boost' : safeGain < 0 ? 'cut' : 'flat'
+  const mod = state === 'flat' ? '' : `--${state}`
+  const litCount = playing ? Math.round(Math.max(0, Math.min(1, level)) * LED_SEGMENTS.length) : 0
 
   return (
-    <div
-      className={`flex flex-col items-center gap-2 rounded-2xl border px-1.5 py-3 ${
-        isLight ? 'border-black/10 bg-[#f6f6f8]' : 'border-white/10 bg-[#181922]'
-      }`}
-    >
-      <span className="font-mono text-[10.5px] font-extrabold text-[#a78bfa] tabular-nums">
-        {formatGainDb(gain)}
-      </span>
-
-      <div
-        ref={trackRef}
-        role="slider"
-        tabIndex={0}
-        aria-label={`${label} EQ band`}
-        aria-valuemin={-12}
-        aria-valuemax={12}
-        aria-valuenow={gain}
-        onPointerDown={onDown}
-        onPointerMove={onMove}
-        onPointerUp={() => {
-          draggingRef.current = false
-        }}
-        onPointerCancel={() => {
-          draggingRef.current = false
-        }}
-        onKeyDown={onKeyDown}
-        className="relative flex h-[120px] w-7 cursor-ns-resize touch-none justify-center outline-none focus-visible:ring-2 focus-visible:ring-[#7c3aed]"
-      >
+    <div className="eqm-channel">
+      <div className="eqm-readout-row">
         <span
           aria-hidden="true"
-          className={`absolute inset-y-1.5 w-[5px] rounded-full ${
-            isLight ? 'bg-black/15' : 'bg-white/15'
-          }`}
+          className={mod ? `eqm-band-led eqm-band-led${mod}` : 'eqm-band-led'}
         />
-        <span
-          aria-hidden="true"
-          className={`pointer-events-none absolute inset-x-1 top-1/2 h-px ${
-            isLight ? 'bg-black/30' : 'bg-white/30'
-          }`}
-        />
-        <span
-          aria-hidden="true"
-          style={{
-            top: `${Math.min(mid, topPx)}px`,
-            height: `${Math.abs(topPx - mid)}px`,
-          }}
-          className="pointer-events-none absolute w-[5px] rounded-full bg-[#7c3aed]"
-        />
-        <span
-          aria-hidden="true"
-          style={{ top: `${topPx}px` }}
-          className="pointer-events-none absolute left-1/2 h-3.5 w-6 -translate-x-1/2 -translate-y-1/2 rounded-[4px] border border-black/45 bg-linear-to-b from-[#f4f4f5] to-[#a1a1aa] shadow-[0_3px_10px_rgba(0,0,0,0.4)]"
-        >
-          <span className="absolute inset-x-1 top-1/2 h-[1.5px] -translate-y-1/2 bg-[#18181b]" />
+        <span className={mod ? `eqm-db-readout eqm-db-readout${mod}` : 'eqm-db-readout'}>
+          {formatGainDb(safeGain)}
         </span>
       </div>
 
-      <span
-        className={`font-mono text-[10px] font-bold ${
-          isLight ? 'text-[#52525b]' : 'text-[#8b90a0]'
-        }`}
-      >
-        {label}
-      </span>
+      <div className="eqm-fader-bay">
+        <div
+          ref={trackRef}
+          role="slider"
+          tabIndex={0}
+          aria-label={`${label} EQ band`}
+          aria-valuemin={-12}
+          aria-valuemax={12}
+          aria-valuenow={safeGain}
+          aria-valuetext={formatGainDb(safeGain)}
+          onPointerDown={onDown}
+          onPointerMove={onMove}
+          onPointerUp={stopDrag}
+          onPointerCancel={stopDrag}
+          onDoubleClick={() => onChange(0)}
+          onKeyDown={onKeyDown}
+          className="eqm-fader-hit"
+        >
+          <div className="eqm-scale-ticks" aria-hidden="true">
+            {SCALE_TICKS.map((t) => (
+              <span
+                key={t.id}
+                style={{ top: `${TRACK_PAD_PX + (t.pct / 100) * TRACK_TRAVEL_PX}px` }}
+                className={t.cls}
+              />
+            ))}
+          </div>
+          <span aria-hidden="true" className="eqm-slot-groove" />
+          <span aria-hidden="true" className="eqm-slot-detent" />
+          <span
+            aria-hidden="true"
+            style={{
+              top: `${Math.min(TRACK_MID_PX, knobTopPx)}px`,
+              height: `${Math.abs(knobTopPx - TRACK_MID_PX)}px`,
+            }}
+            className={mod ? `eqm-slot-fill eqm-slot-fill${mod}` : 'eqm-slot-fill'}
+          />
+          <span
+            aria-hidden="true"
+            style={{ top: `${knobTopPx}px` }}
+            className={mod ? `eqm-cap eqm-cap${mod}` : 'eqm-cap'}
+          >
+            <span className="eqm-cap-slit" />
+          </span>
+        </div>
+
+        <div className="eqm-meter" aria-hidden="true">
+          {LED_SEGMENTS.map((seg) => (
+            <span
+              key={seg}
+              className={
+                seg < litCount
+                  ? `eqm-meter-seg eqm-meter-seg--${seg >= 5 ? 'amber' : 'emerald'}`
+                  : 'eqm-meter-seg'
+              }
+            />
+          ))}
+        </div>
+      </div>
+
+      <div className="eqm-band-meta">
+        <span className="eqm-band-freq">{label}</span>
+        <span className="eqm-band-tag">{filterTag}</span>
+      </div>
     </div>
   )
 }

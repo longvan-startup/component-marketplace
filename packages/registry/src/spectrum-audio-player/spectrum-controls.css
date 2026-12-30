@@ -1,0 +1,115 @@
+/* Track metadata console, status jewel LED, and track selector pips. */
+
+.sap-console {
+  position: relative;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 14px;
+  min-width: 0;
+}
+
+.sap-meta {
+  display: flex;
+  align-items: flex-start;
+  gap: 10px;
+  min-width: 0;
+  flex: 1 1 auto;
+}
+
+.sap-led {
+  flex: 0 0 auto;
+  width: 7px;
+  height: 7px;
+  margin-top: 6px;
+  border-radius: 999px;
+  background: var(--sap-led-idle);
+  box-shadow: inset 0 1px 1px rgba(255, 255, 255, 0.25);
+  transition:
+    background-color 180ms ease,
+    box-shadow 180ms ease;
+}
+
+.sap-led[data-playing="true"] {
+  background: var(--sap-led-live);
+  box-shadow:
+    0 0 8px rgba(16, 185, 129, 0.65),
+    inset 0 1px 1px rgba(255, 255, 255, 0.45);
+}
+
+.sap-track-copy {
+  min-width: 0;
+  flex: 1 1 auto;
+}
+
+.sap-title {
+  margin: 0;
+  font-size: 15px;
+  font-weight: 600;
+  line-height: 1.25;
+  letter-spacing: -0.015em;
+  color: var(--sap-ink);
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+.sap-subrow {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  margin-top: 2px;
+  min-width: 0;
+}
+
+.sap-artist {
+  margin: 0;
+  font-size: 12.5px;
+  line-height: 1.3;
+  color: var(--sap-ink-muted);
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+.sap-pips {
+  display: inline-flex;
+  align-items: center;
+  flex: 0 0 auto;
+  gap: 2px;
+  margin: 0;
+  padding: 0;
+  border: 0;
+  min-inline-size: 0;
+}
+
+.sap-pip-btn {
+  display: grid;
+  place-items: center;
+  padding: 6px 2px;
+  border: 0;
+  background: transparent;
+  cursor: pointer;
+}
+
+.sap-pip-mark {
+  display: block;
+  width: 10px;
+  height: 2px;
+  border-radius: 1px;
+  background: var(--sap-pip-idle);
+  transition:
+    background-color 160ms ease,
+    width 160ms ease;
+}
+
+.sap-pip-btn[aria-current="true"] .sap-pip-mark {
+  width: 16px;
+  background: var(--sap-progress-fill);
+}
+
+.sap-pip-btn:focus-visible {
+  outline: 2px solid var(--sap-accent);
+  outline-offset: 1px;
+  border-radius: 3px;
+}

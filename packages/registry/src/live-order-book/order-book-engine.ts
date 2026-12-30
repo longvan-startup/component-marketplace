@@ -140,7 +140,25 @@ export function stepOrderBook(book: OrderBookState, groupMult = 1): OrderBookSta
   return recomputeTotals(asksAsc, bids, book.pair, dir, nextSeq)
 }
 
-export function formatBookPrice(pair: MarketPair, price: number): string {
-  const dec = PAIR_CONFIG[pair].dec
+export { buildExternalBook, inferPriceDecimals } from './order-book-external'
+
+export function formatBookPrice(pair: MarketPair, price: number, decimals?: number): string {
+  const dec =
+    decimals !== undefined && Number.isFinite(decimals)
+      ? Math.max(0, Math.min(6, Math.round(decimals)))
+      : PAIR_CONFIG[pair].dec
   return price.toLocaleString('en-US', { minimumFractionDigits: dec, maximumFractionDigits: dec })
+}
+
+export function getPairDecimals(pair: MarketPair): number {
+  return PAIR_CONFIG[pair].dec
+}
+
+export function formatBookSize(value: number): string {
+  return value.toLocaleString('en-US', { minimumFractionDigits: 2, maximumFractionDigits: 2 })
+}
+
+export function getPairTickLabel(pair: MarketPair, groupMult: number): string {
+  const cfg = PAIR_CONFIG[pair]
+  return (cfg.tick * Math.max(1, groupMult)).toFixed(cfg.dec)
 }

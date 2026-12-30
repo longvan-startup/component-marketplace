@@ -1,0 +1,179 @@
+.pmb-root {
+  --pmb-font-sans: var(--font-sans, ui-sans-serif, system-ui, -apple-system, sans-serif);
+  --pmb-accent: #f59e0b;
+  --pmb-accent-hover: #fbbf24;
+  --pmb-accent-press: #d97706;
+  --pmb-accent-ink: #161105;
+  --pmb-focus-ring: rgba(245, 158, 11, 0.72);
+  box-sizing: border-box;
+  width: 100%;
+  max-width: 720px;
+  margin-inline: auto;
+  font-family: var(--pmb-font-sans);
+  font-variant-numeric: lining-nums tabular-nums;
+  user-select: none;
+}
+
+.pmb-root[data-theme="dark"] {
+  --pmb-chassis-top: #2c2f36;
+  --pmb-chassis-mid: #202226;
+  --pmb-chassis-bot: #17191c;
+  --pmb-chassis-border: #3a3e46;
+  --pmb-chassis-shadow:
+    0 1px 0 rgba(255, 255, 255, 0.08) inset, 0 -2px 4px rgba(0, 0, 0, 0.55) inset,
+    0 4px 10px rgba(0, 0, 0, 0.45), 0 18px 38px rgba(0, 0, 0, 0.48);
+  --pmb-bolt-core: #141518;
+  --pmb-bolt-rim: rgba(255, 255, 255, 0.14);
+  --pmb-bezel-bg: #141518;
+  --pmb-bezel-top: rgba(0, 0, 0, 0.85);
+  --pmb-bezel-bot: rgba(255, 255, 255, 0.1);
+  --pmb-rail-seam: #0d0e11;
+  --pmb-rail-sheen: rgba(255, 255, 255, 0.06);
+  --pmb-input-bg: #111214;
+  --pmb-input-border: #343841;
+  --pmb-input-ink: #f3f4f6;
+  --pmb-input-placeholder: #9097a5;
+  --pmb-key-bg: #262930;
+  --pmb-key-hover: #2e323b;
+  --pmb-key-border: #3c414b;
+  --pmb-key-ink: #e5e7eb;
+  --pmb-divider: rgba(255, 255, 255, 0.1);
+  --pmb-pip-collar: #111214;
+  --pmb-pip-ring: #f3f4f6;
+  --pmb-pip-offset: #202226;
+  --pmb-grain: rgba(255, 255, 255, 0.018);
+}
+
+.pmb-root[data-theme="light"] {
+  --pmb-chassis-top: #eceef2;
+  --pmb-chassis-mid: #dde1e7;
+  --pmb-chassis-bot: #cbd1da;
+  --pmb-chassis-border: #aeb6c2;
+  --pmb-chassis-shadow:
+    0 1px 0 rgba(255, 255, 255, 0.92) inset, 0 -2px 4px rgba(15, 23, 42, 0.12) inset,
+    0 4px 10px rgba(15, 23, 42, 0.1), 0 16px 32px rgba(15, 23, 42, 0.12);
+  --pmb-bolt-core: #788292;
+  --pmb-bolt-rim: rgba(255, 255, 255, 0.72);
+  --pmb-bezel-bg: #23262c;
+  --pmb-bezel-top: rgba(0, 0, 0, 0.78);
+  --pmb-bezel-bot: rgba(255, 255, 255, 0.35);
+  --pmb-rail-seam: #aeb6c2;
+  --pmb-rail-sheen: rgba(255, 255, 255, 0.78);
+  --pmb-input-bg: #f6f7f9;
+  --pmb-input-border: #a3acb9;
+  --pmb-input-ink: #181a1f;
+  --pmb-input-placeholder: #565e6d;
+  --pmb-key-bg: #e7eaef;
+  --pmb-key-hover: #f2f4f7;
+  --pmb-key-border: #a3acb9;
+  --pmb-key-ink: #1b1f27;
+  --pmb-divider: rgba(15, 23, 42, 0.14);
+  --pmb-pip-collar: #202226;
+  --pmb-pip-ring: #181a1f;
+  --pmb-pip-offset: #d8dce3;
+  --pmb-grain: rgba(15, 23, 42, 0.02);
+}
+
+.pmb-root[data-palette="amber"] {
+  --pmb-led-core: #fef3c7;
+  --pmb-led-lit: #f59e0b;
+  --pmb-led-edge: #b45309;
+  --pmb-led-glow: rgba(245, 158, 11, 0.56);
+  --pmb-led-halo: rgba(245, 158, 11, 0.22);
+  --pmb-led-dim: #241b0e;
+}
+
+.pmb-root[data-palette="gameboy"] {
+  --pmb-led-core: #dcfce7;
+  --pmb-led-lit: #22c55e;
+  --pmb-led-edge: #15803d;
+  --pmb-led-glow: rgba(34, 197, 94, 0.52);
+  --pmb-led-halo: rgba(34, 197, 94, 0.2);
+  --pmb-led-dim: #122117;
+}
+
+.pmb-root[data-palette="cyan"] {
+  --pmb-led-core: #e0f2fe;
+  --pmb-led-lit: #38bdf8;
+  --pmb-led-edge: #0284c7;
+  --pmb-led-glow: rgba(56, 189, 248, 0.54);
+  --pmb-led-halo: rgba(56, 189, 248, 0.22);
+  --pmb-led-dim: #10202b;
+}
+
+.pmb-root[data-palette="arcade"] {
+  --pmb-led-core: #fee2e2;
+  --pmb-led-lit: #ef4444;
+  --pmb-led-edge: #b91c1c;
+  --pmb-led-glow: rgba(239, 68, 68, 0.54);
+  --pmb-led-halo: rgba(239, 68, 68, 0.22);
+  --pmb-led-dim: #261214;
+}
+
+.pmb-chassis {
+  position: relative;
+  overflow: hidden;
+  border: 1px solid var(--pmb-chassis-border);
+  border-radius: 6px;
+  background-color: var(--pmb-chassis-mid);
+  background-image:
+    repeating-linear-gradient(
+      0deg,
+      var(--pmb-grain) 0px,
+      var(--pmb-grain) 1px,
+      transparent 1px,
+      transparent 3px
+    ),
+    linear-gradient(
+      180deg,
+      var(--pmb-chassis-top) 0%,
+      var(--pmb-chassis-mid) 46%,
+      var(--pmb-chassis-bot) 100%
+    );
+  box-shadow: var(--pmb-chassis-shadow);
+}
+
+.pmb-root[data-bare="true"] .pmb-chassis {
+  padding: 10px;
+}
+
+.pmb-display-bay {
+  position: relative;
+  padding: 14px 16px 12px;
+}
+
+.pmb-root[data-bare="true"] .pmb-display-bay {
+  padding: 0;
+}
+
+.pmb-bolt {
+  position: absolute;
+  width: 5px;
+  height: 5px;
+  border-radius: 999px;
+  background: radial-gradient(circle at 35% 35%, var(--pmb-bolt-rim) 0%, var(--pmb-bolt-core) 68%);
+  box-shadow:
+    inset 0 1px 1px rgba(0, 0, 0, 0.65),
+    0 1px 0 var(--pmb-bolt-rim);
+  pointer-events: none;
+}
+
+.pmb-bolt-tl {
+  top: 6px;
+  left: 6px;
+}
+
+.pmb-bolt-tr {
+  top: 6px;
+  right: 6px;
+}
+
+.pmb-bolt-bl {
+  bottom: 6px;
+  left: 6px;
+}
+
+.pmb-bolt-br {
+  bottom: 6px;
+  right: 6px;
+}

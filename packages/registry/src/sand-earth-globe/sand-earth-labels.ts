@@ -10,10 +10,10 @@ export interface SandEarthLabels {
 
 export const DEFAULT_SAND_EARTH_LABELS: SandEarthLabels = {
   stageLabel: 'Interactive 3D sand particle Earth globe',
-  disperse: 'Scatter sand',
+  disperse: 'Disperse',
   paletteGold: 'Gold sand',
-  paletteViolet: 'Violet sand',
+  paletteViolet: 'Dusk violet',
   paletteEarth: 'True Earth',
   focusVn: 'Focus SE Asia',
-  hint: 'Drag to orbit 360° with inertia · scatter grains in 3D and watch Earth reform',
+  hint: 'Drag to orbit in 3D or disperse particles to reform coastlines',
 }

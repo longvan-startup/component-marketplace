@@ -1,0 +1,71 @@
+/* Inline status feedback and reset button styles for HoldToConfirm. */
+
+.htc-status-row {
+  display: flex;
+  min-height: 28px;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px;
+}
+
+.htc-status {
+  display: flex;
+  min-width: 0;
+  flex: 1;
+  align-items: center;
+  gap: 7px;
+  margin: 0;
+  color: var(--htc-ink-muted);
+  font-size: 12.5px;
+  line-height: 1.4;
+}
+
+.htc-status[data-state="early"],
+.htc-status[data-state="error"] {
+  color: var(--htc-danger-ink);
+}
+
+.htc-status[data-state="confirmed"] {
+  color: var(--htc-success-ink);
+  font-weight: 500;
+}
+
+.htc-status-icon {
+  flex-shrink: 0;
+}
+
+.htc-reset {
+  display: inline-flex;
+  height: 28px;
+  flex-shrink: 0;
+  align-items: center;
+  gap: 5px;
+  padding: 0 10px;
+  border: 1px solid var(--htc-border-strong);
+  border-radius: 7px;
+  background-color: var(--htc-bg);
+  color: var(--htc-ink);
+  font-family: inherit;
+  font-size: 12px;
+  font-weight: 500;
+  line-height: 1;
+  cursor: pointer;
+  outline: none;
+  transition:
+    background-color 140ms ease,
+    border-color 140ms ease;
+}
+
+.htc-reset:hover {
+  background-color: var(--htc-bg-tabs);
+}
+
+.htc-reset:focus-visible {
+  box-shadow: 0 0 0 2px var(--htc-focus-ring);
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .htc-reset {
+    transition: none;
+  }
+}

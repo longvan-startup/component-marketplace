@@ -1,0 +1,42 @@
+{
+  "slug": "still-pond-ripple",
+  "version": "1.2.0",
+  "dependencies": [],
+  "registryDependencies": [
+    "@luva/frame-loop"
+  ],
+  "files": [
+    {
+      "path": "pond-controls.css",
+      "checksumSha256": "7d60cc413201aad3e553aa1a2a2c1c4c10b34b11f5673380dd1a0ea422c297ed"
+    },
+    {
+      "path": "pond-controls.tsx",
+      "checksumSha256": "47b580da5db69a91ef96a3797f43ec3043d9a165cb3d1b5017d6c76e415cbce1"
+    },
+    {
+      "path": "pond-ripple-labels.ts",
+      "checksumSha256": "9278bd5349de559576e9ba9e0b5ad85c1e93dcdf7db71471f25ac179d8df26b2"
+    },
+    {
+      "path": "pond-riverbed.ts",
+      "checksumSha256": "864c1300ac7cbffa3d44ad02052675e8b47ce753debd0735582c0f47e51eaa8d"
+    },
+    {
+      "path": "pond-wave-engine.ts",
+      "checksumSha256": "8cbc80031df0201389bcca0bcaaaab8436dfed3a0af3fefd54d9da3e121be948"
+    },
+    {
+      "path": "still-pond-ripple.css",
+      "checksumSha256": "2367f3a5bc425e4a75586a2421b54957b5fdb444fa2353737c91cee83793f3f0"
+    },
+    {
+      "path": "still-pond-ripple.tsx",
+      "checksumSha256": "e0291023a8d55fcae7373965e4c1e7813668dfab887530a269d176fa425fd957"
+    },
+    {
+      "path": "use-pond-sim.ts",
+      "checksumSha256": "a82b0ff44c125af5d25160c1a35aaee9d66ea9c867ed18ce1fd1d70b4ae2f7d3"
+    }
+  ]
+}

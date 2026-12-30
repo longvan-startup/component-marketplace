@@ -3,23 +3,21 @@ import type { DemoGuide } from '../../../../features/demo/demo-manifest'
 const vi: DemoGuide = {
   requirements: ['React 19', 'Tailwind CSS v4', 'Web Audio API (tùy chọn, tự fallback im lặng)'],
   install: 'Sao chép thư mục kinetic-otp-vault (kinetic-otp-vault.tsx và otp-vault-audio.ts).',
-  usage: `import { KineticOtpVault } from './kinetic-otp-vault'
+  usage: `import { KineticOtpVault } from '@/components/luva/kinetic-otp-vault'
 
-export function VerifyPasscode() {
-  return <KineticOtpVault expectedCode="123456" vaultSpeed={100} />
+export function TwoFactorModal({ verifyCode, resend }: { verifyCode: (c: string) => Promise<boolean>; resend: () => void }) {
+  return <KineticOtpVault onVerify={verifyCode} onResend={resend} />
 }`,
   props: [
     {
-      name: 'expectedCode',
-      type: 'string',
-      defaultValue: '"123456"',
-      description: 'Mã 6 chữ số hợp lệ để kích hoạt chuỗi hiệu ứng mở chốt bảo mật.',
+      name: 'onVerify',
+      type: '(code: string) => boolean | Promise<boolean>',
+      description: 'Hàm xác thực phía server; tự động ẩn nút demo và hiện trạng thái verifying.',
     },
     {
-      name: 'vaultSpeed',
-      type: 'number',
-      defaultValue: '100',
-      description: 'Tốc độ nhịp sóng mở khóa và quét laser báo lỗi (60 đến 150%).',
+      name: 'onResend',
+      type: '() => void',
+      description: 'Tùy chọn hiện nút gửi lại mã ở footer.',
     },
   ],
   behavior: [
@@ -33,23 +31,22 @@ export function VerifyPasscode() {
 const en: DemoGuide = {
   requirements: ['React 19', 'Tailwind CSS v4', 'Optional Web Audio API (silent fallback)'],
   install: 'Copy the kinetic-otp-vault folder (kinetic-otp-vault.tsx and otp-vault-audio.ts).',
-  usage: `import { KineticOtpVault } from './kinetic-otp-vault'
+  usage: `import { KineticOtpVault } from '@/components/luva/kinetic-otp-vault'
 
-export function VerifyPasscode() {
-  return <KineticOtpVault expectedCode="123456" vaultSpeed={100} />
+export function TwoFactorModal({ verifyCode, resend }: { verifyCode: (c: string) => Promise<boolean>; resend: () => void }) {
+  return <KineticOtpVault onVerify={verifyCode} onResend={resend} />
 }`,
   props: [
     {
-      name: 'expectedCode',
-      type: 'string',
-      defaultValue: '"123456"',
-      description: 'Expected 6-digit passcode triggering the full vault unlock choreography.',
+      name: 'onVerify',
+      type: '(code: string) => boolean | Promise<boolean>',
+      description:
+        'Server verification callback; auto-hides demo buttons and shows verifying state.',
     },
     {
-      name: 'vaultSpeed',
-      type: 'number',
-      defaultValue: '100',
-      description: 'Cadence multiplier for unlock cascade and error sweep animations (60 to 150%).',
+      name: 'onResend',
+      type: '() => void',
+      description: 'Optional callback rendering a subtle resend code action.',
     },
   ],
   behavior: [

@@ -1,0 +1,121 @@
+/* Timeline scrubber rail, responsive tweaks, and reduced-motion rules. */
+
+.sap-timeline {
+  position: relative;
+  display: grid;
+  grid-template-columns: 38px minmax(0, 1fr) 38px;
+  align-items: center;
+  gap: 10px;
+}
+
+.sap-time {
+  font-size: 11px;
+  font-weight: 500;
+  line-height: 1;
+  color: var(--sap-ink-dim);
+  font-variant-numeric: lining-nums tabular-nums;
+}
+
+.sap-time-end {
+  text-align: right;
+}
+
+.sap-scrubber {
+  -webkit-appearance: none;
+  appearance: none;
+  width: 100%;
+  height: 20px;
+  margin: 0;
+  background: transparent;
+  cursor: pointer;
+}
+
+.sap-scrubber::-webkit-slider-runnable-track {
+  height: 4px;
+  border-radius: 999px;
+  background: linear-gradient(
+    90deg,
+    var(--sap-progress-fill) 0%,
+    var(--sap-progress-fill) var(--sap-progress, 0%),
+    var(--sap-rail-bg) var(--sap-progress, 0%),
+    var(--sap-rail-bg) 100%
+  );
+  box-shadow: inset 0 1px 2px var(--sap-rail-shadow);
+}
+
+.sap-scrubber::-webkit-slider-thumb {
+  -webkit-appearance: none;
+  appearance: none;
+  width: 12px;
+  height: 12px;
+  margin-top: -4px;
+  border-radius: 999px;
+  border: 1.5px solid var(--sap-bg-mid);
+  background: var(--sap-thumb-bg);
+  box-shadow: 0 1px 4px rgba(0, 0, 0, 0.45);
+  transition: transform 120ms ease;
+}
+
+.sap-scrubber::-moz-range-track {
+  height: 4px;
+  border-radius: 999px;
+  background: var(--sap-rail-bg);
+  box-shadow: inset 0 1px 2px var(--sap-rail-shadow);
+}
+
+.sap-scrubber::-moz-range-progress {
+  height: 4px;
+  border-radius: 999px;
+  background: var(--sap-progress-fill);
+}
+
+.sap-scrubber::-moz-range-thumb {
+  width: 12px;
+  height: 12px;
+  border-radius: 999px;
+  border: 1.5px solid var(--sap-bg-mid);
+  background: var(--sap-thumb-bg);
+  box-shadow: 0 1px 4px rgba(0, 0, 0, 0.45);
+}
+
+.sap-scrubber:hover::-webkit-slider-thumb {
+  transform: scale(1.15);
+}
+
+.sap-scrubber:focus-visible {
+  outline: 2px solid var(--sap-accent);
+  outline-offset: 2px;
+  border-radius: 4px;
+}
+
+@media (max-width: 440px) {
+  .sap-deck {
+    padding: 13px;
+    gap: 12px;
+  }
+
+  .sap-glass {
+    height: 146px;
+    padding: 12px 10px 8px 8px;
+    grid-template-columns: 20px minmax(0, 1fr);
+  }
+
+  .sap-console {
+    flex-wrap: wrap;
+    gap: 10px;
+  }
+
+  .sap-transport {
+    margin-left: auto;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .sap-led,
+  .sap-pip-mark,
+  .sap-step-btn,
+  .sap-play-btn,
+  .sap-scrubber::-webkit-slider-thumb {
+    transition: none;
+  }
+}

@@ -1,11 +1,23 @@
 {
   "summary": {
-    "vi": "Khối lập phương 3D ma trận dot đứng tĩnh, rê chuột biến thành ký tự đặc biệt hoặc chữ số.",
-    "en": "Stationary isometric 3D dot-matrix cube that morphs into glyphs and digits on hover."
+    "vi": "Khối lập phương 3D ma trận chấm trên nền giấy phấn ấm, rê chuột biến thành ký tự hoặc chữ số nổi đỏ son.",
+    "en": "Stationary isometric 3D dot-matrix cube on warm chalk stock that morphs into vermilion-lit glyphs on hover."
   },
   "description": {
-    "vi": "Khối lập phương isometric dựng từ lưới chấm chính xác trên cả 3 mặt sáng tối. Rê trỏ chuột để tạo vùng biến hình mượt từ hạt dot sang ký tự đặc biệt (#@%*), chữ số (0-9) hoặc nhị phân (01).",
-    "en": "Isometric 3D cube built from a calibrated dot lattice across three shaded faces. Hovering morphs dots into symbols (#@%*), digits (0-9), or binary (01) with damped spring decay."
+    "vi": "Khối lập phương isometric dựng từ lưới chấm mực đen tương phản cao trên cả 3 mặt. Rê trỏ chuột để mở vùng biến hình từ chấm sang ký tự (#@%*), chữ số (0-9) hoặc nhị phân (01) kèm điểm nhấn đỏ son.",
+    "en": "Isometric 3D cube built from a calibrated ink-black dot lattice across three shaded faces. Hovering morphs dots into symbols (#@%*), digits (0-9), or binary (01) with a vermilion cursor highlight."
+  },
+  "design": {
+    "archetype": "swiss-editorial",
+    "anchor": "Swiss kinetic typography exhibition poster on warm chalk stock with ink-black isometric dot-to-glyph matrix and vermilion cursor morph highlight",
+    "previewTheme": "light",
+    "previewBg": "#f1efe9",
+    "previewBare": false,
+    "previewFullBleed": false,
+    "palette": ["#faf9f5", "#141413", "#d9381e", "#d6d2c8", "#57534e"],
+    "surface": "warm chalk exhibition poster board with razor 1px hairline border and flat architectural framing",
+    "typography": "crisp host-inherited sans labels paired with clean tabular monospace matrix glyphs",
+    "signatureDetail": "ink-black isometric 3D dot matrix morphing smoothly into typographic glyphs with vermilion cursor reveal highlight"
   },
   "knobs": [
     {

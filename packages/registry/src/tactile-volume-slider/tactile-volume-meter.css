@@ -1,0 +1,135 @@
+/* Recessed charcoal dB LED ladder, logarithmic scale marks, focus & responsive rules */
+
+.tvs-deck {
+  display: flex;
+  align-items: stretch;
+  gap: 10px;
+  min-width: 0;
+  transition: transform 160ms cubic-bezier(0.22, 1, 0.36, 1);
+}
+
+.tvs-meter-col {
+  display: flex;
+  flex: 1;
+  flex-direction: column;
+  gap: 6px;
+  min-width: 0;
+}
+
+.tvs-well {
+  position: relative;
+  display: flex;
+  align-items: flex-end;
+  gap: 3px;
+  height: 60px;
+  padding: 10px 11px;
+  border-radius: 10px;
+  border: 1px solid var(--tvs-well-edge);
+  background-color: var(--tvs-well-bg);
+  box-shadow:
+    var(--tvs-well-shadow),
+    0 1px 0 var(--tvs-well-lip);
+  cursor: ew-resize;
+  touch-action: none;
+  outline: none;
+}
+
+.tvs-bar {
+  flex: 1;
+  min-width: 2px;
+  border-radius: 2px;
+  background-color: var(--tvs-bar-off);
+  transition:
+    background 90ms ease,
+    box-shadow 110ms ease,
+    opacity 90ms ease;
+}
+
+.tvs-scale {
+  position: relative;
+  height: 12px;
+  margin-inline: 11px;
+}
+
+.tvs-tick {
+  position: absolute;
+  top: 0;
+  font-family: var(--tvs-font-mono);
+  font-size: 9.5px;
+  font-weight: 500;
+  line-height: 1;
+  color: var(--tvs-tick);
+  white-space: nowrap;
+  font-variant-numeric: lining-nums tabular-nums;
+}
+
+.tvs-tick-center {
+  transform: translateX(-50%);
+}
+
+.tvs-tick-end {
+  transform: translateX(-100%);
+}
+
+.tvs-bar-emerald {
+  background: linear-gradient(180deg, #4ade80 0%, #16a34a 100%);
+  box-shadow: 0 0 5px rgba(22, 163, 74, 0.38);
+}
+
+.tvs-bar-lime {
+  background: linear-gradient(180deg, #a3e635 0%, #65a30d 100%);
+  box-shadow: 0 0 5px rgba(132, 204, 22, 0.36);
+}
+
+.tvs-bar-amber {
+  background: linear-gradient(180deg, #fbbf24 0%, #d97706 100%);
+  box-shadow: 0 0 6px rgba(245, 158, 11, 0.44);
+}
+
+.tvs-bar-crimson {
+  background: linear-gradient(180deg, #f87171 0%, #dc2626 100%);
+  box-shadow: 0 0 7px rgba(220, 38, 38, 0.5);
+}
+
+.tvs-preset:focus-visible,
+.tvs-tone-btn:focus-visible,
+.tvs-key:focus-visible,
+.tvs-well:focus-visible {
+  outline: 2px solid var(--tvs-focus);
+  outline-offset: 2px;
+}
+
+@media (max-width: 400px) {
+  .tvs-root {
+    padding: 16px 14px 14px;
+  }
+
+  .tvs-value {
+    font-size: 36px;
+  }
+
+  .tvs-key {
+    width: 42px;
+  }
+
+  .tvs-well {
+    gap: 2px;
+    padding: 9px 8px;
+  }
+
+  .tvs-scale {
+    margin-inline: 8px;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .tvs-deck,
+  .tvs-preset,
+  .tvs-tone-btn,
+  .tvs-tone-pip,
+  .tvs-key,
+  .tvs-key-pip,
+  .tvs-bar {
+    transition: none;
+  }
+}

@@ -11,45 +11,53 @@ export interface SpringFileStackLabels {
   specTitle: string
   specBody: string
   specFoot: string
+  specTag?: string
   recTab: string
   recTitle: string
   recBody: string
   recFoot: string
+  recTag?: string
   cadTab: string
   cadTitle: string
   cadBody: string
   cadFoot: string
+  cadTag?: string
   arcTab: string
   arcTitle: string
   arcBody: string
   arcFoot: string
+  arcTag?: string
   hint: string
 }
 
 export const DEFAULT_SPRING_STACK_LABELS: SpringFileStackLabels = {
-  stageLabel: 'Physical dossier stack fanning smoothly with spring lift',
-  heading: 'SPRING FILE STACK',
-  soundOn: 'Paper sfx: On',
-  soundOff: 'Paper sfx: Off',
-  prev: 'Prev',
+  stageLabel: 'Archival tabbed filing folders with spring fan motion',
+  heading: 'Archival folders',
+  soundOn: 'Audio enabled',
+  soundOff: 'Audio muted',
+  prev: 'Previous',
   next: 'Next',
-  fanOut: 'Fan out',
+  fanOut: 'Fan open',
   collapse: 'Stack up',
-  specTab: 'UI SPEC',
-  specTitle: 'Luva Motion Spec v2.8',
-  specBody: '60fps spring curves, inertia glide, and tactile press feel.',
-  specFoot: 'Updated · Today',
-  recTab: 'RECEIPT',
-  recTitle: 'Luva Studio Pro License',
-  recBody: 'Full source access across every pro craft component and template.',
-  recFoot: 'Settled · #842',
-  cadTab: 'BLUEPRINT',
-  cadTitle: '12-Column Responsive Grid',
-  cadBody: 'Layout rhythm verified cleanly from 360px mobile to 1440px desktop.',
-  cadFoot: 'Scale · 1:1 Retina',
-  arcTab: 'ARCHIVE',
-  arcTitle: 'Release Sign-off Log v2.8',
-  arcBody: 'All automated suites and AA contrast checks passed cleanly.',
-  arcFoot: 'Verified · OK',
-  hint: 'Hover the deck to fan open, flick horizontally, or click any folder',
+  specTab: 'Guidelines',
+  specTitle: 'Paper Stock & Type Spec',
+  specBody: 'Weight tolerances, uncoated ink gain, and baseline rhythm notes.',
+  specFoot: 'Oct 14, 2025',
+  specTag: 'Rev 4',
+  recTab: 'Ledger',
+  recTitle: 'Bindery Invoice #418',
+  recBody: 'Smyth-sewn signature proofs, cover foil die, and batch shipping.',
+  recFoot: 'Sep 28, 2025',
+  recTag: 'Settled',
+  cadTab: 'Plans',
+  cadTitle: 'Exhibition Floor Plan',
+  cadBody: 'North wall elevation, oak plinth spacing, and reading bench clearances.',
+  cadFoot: 'Aug 19, 2025',
+  cadTag: 'Scale 1:50',
+  arcTab: 'Archive',
+  arcTitle: 'Press Approval Packet',
+  arcBody: 'Color-checked proofs, cotton rag swatches, and final sign-off sheet.',
+  arcFoot: 'Jun 03, 2025',
+  arcTag: 'Signed',
+  hint: 'Select or drag any folder tab to bring it forward',
 }

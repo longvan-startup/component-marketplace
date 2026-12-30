@@ -1,0 +1,110 @@
+.kov-cell {
+  box-sizing: border-box;
+  width: 100%;
+  min-width: 0;
+  height: 54px;
+  border-radius: 9px;
+  border: 1px solid var(--kov-cell-border);
+  background: var(--kov-cell-bg);
+  box-shadow: var(--kov-cell-shadow);
+  color: var(--kov-ink);
+  caret-color: var(--kov-accent);
+  text-align: center;
+  font-family: inherit;
+  font-size: 1.375rem;
+  font-weight: 600;
+  font-variant-numeric: lining-nums tabular-nums;
+  line-height: 1;
+  outline: none;
+  transition:
+    border-color 140ms ease,
+    box-shadow 140ms ease,
+    background-color 140ms ease,
+    color 140ms ease;
+}
+
+.kov-strip {
+  position: absolute;
+  inset: auto 0 0;
+  height: 2px;
+  background: transparent;
+  transition: background-color 220ms ease;
+}
+
+.kov-status {
+  display: flex;
+  align-items: flex-start;
+  gap: 8px;
+  min-height: 20px;
+  margin: 0;
+  font-size: 0.8125rem;
+  font-weight: 400;
+  line-height: 1.4;
+  color: var(--kov-ink-muted);
+}
+
+.kov-status-icon {
+  flex-shrink: 0;
+  margin-top: 2px;
+}
+
+.kov-footer {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px;
+  border-top: 1px solid var(--kov-border-subtle);
+  background: var(--kov-well);
+  padding: 12px 26px;
+}
+
+.kov-footer-group {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 8px;
+}
+
+.kov-btn {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  min-height: 32px;
+  border-radius: 8px;
+  border: 1px solid var(--kov-border);
+  background: var(--kov-bg);
+  padding: 0 11px;
+  color: var(--kov-ink-muted);
+  font-family: inherit;
+  font-size: 0.78125rem;
+  font-weight: 500;
+  line-height: 1;
+  white-space: nowrap;
+  cursor: pointer;
+  transition:
+    background-color 140ms ease,
+    border-color 140ms ease,
+    color 140ms ease;
+}
+
+.kov-icon-btn {
+  display: inline-grid;
+  width: 32px;
+  height: 32px;
+  place-items: center;
+  border-radius: 8px;
+  border: 1px solid var(--kov-border-subtle);
+  background: transparent;
+  color: var(--kov-ink-subtle);
+  cursor: pointer;
+  transition:
+    background-color 140ms ease,
+    border-color 140ms ease,
+    color 140ms ease;
+}
+
+.kov-shackle {
+  transform-origin: 16px 11px;
+  transition: transform 320ms cubic-bezier(0.22, 1, 0.36, 1);
+}

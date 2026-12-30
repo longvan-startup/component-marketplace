@@ -11,7 +11,7 @@ artifacts. Follow `packages/registry/AGENTS.md` and run all six phases below
 before declaring a component finished. Never copy shell markup from neighbor
 folders.
 
-## Phase 0 — Product Utility & Composable API Audit (Before Visual Design)
+## Phase 0 — Product Utility, Business & Technical DX Audit (Before Visual Design)
 
 1. **Necessity / Buyer-Install Gate:** Ask _"Who actually installs this into a
    shipped product, and what real screen does it drop into?"_ If the artifact is
@@ -19,7 +19,37 @@ folders.
    buttons, or novelty showcase no real engineer would embed, stop and either
    flag it to the user for retirement/unpublish or re-architect its public API
    before touching CSS.
-2. **Composable Primitives vs. Monolithic Toy:** Any component whose name or
+2. **Business & Product Lens:**
+   - Name the concrete product screen (checkout, 2FA modal, settings, trading
+     ladder, music player, hero background, gallery) where a buyer embeds this
+     component.
+   - **Zero demo scaffolding leaked into buyer mode:** Demo-only helpers (such
+     as `"Use valid code"` / `"Test mismatch"` buttons in OTP,
+     `Delete | Deploy | Payout` scenario tabs in Hold-to-Confirm, fake price
+     simulators in Order Book, or floating control bars on backgrounds) MUST
+     automatically step aside or hide via props when a consumer wires real
+     production handlers or data (`onVerify`, `onConfirm`, `bids`/`asks`,
+     `readOnly`, `hideControls`).
+3. **Technical / Developer DX Lens:**
+   - **Real data injection:** Never trap a buyer inside hardcoded demo arrays or
+     mock generators. Every data, media, chart, globe, weather, or folder
+     component MUST accept optional consumer data props (`items`, `accounts`,
+     `bids`/`asks`, `slides`, `audioUrl`, `beforeImageUrl`, `markers`,
+     `weather`/`humidity`/`windKmh`) and fall back to sample data only when
+     omitted.
+   - **Controlled, uncontrolled, and async contracts:** Interactive controls
+     support `value`/`defaultValue`/`onChange`,
+     `checked`/`defaultChecked`/`onCheckedChange`, and async flows
+     (`onVerify?: (code: string) => boolean | Promise<boolean>`,
+     `onConfirm?: () => void | Promise<void>`).
+   - **Background overlay slots:** Full-bleed background canvases (`*-grid`,
+     `*-ripple`, `*-globe`) accept `hideControls?: boolean` and
+     `children?: ReactNode` so engineers can wrap real hero/section content
+     directly over them.
+   - **Production usage snippets:** `demo-guides` usage code must demonstrate
+     real consumer wiring (data props, async callbacks, or standalone
+     primitives), not just `<Demo />`.
+4. **Composable Primitives vs. Monolithic Toy:** Any component whose name or
    role promises reusable controls (`*-controls`, `*-buttons`, `*-kit`, or
    micro-UI primitives) MUST export individually importable primitives with
    standard controlled/uncontrolled React props (`onClick`, `value`/`max`,
@@ -27,7 +57,7 @@ folders.
    `className`). The default registry export (`exportName`) composes those real
    primitives into a clean interactive preview, and the usage guide shows
    consumers importing the individual primitives.
-3. **No Costume Hardware Shells:** Never wrap a reusable UI kit inside a fake
+5. **No Costume Hardware Shells:** Never wrap a reusable UI kit inside a fake
    plastic handheld console, speaker grille, or decorative bezel just to look
    visually different from AI templates. Earn visual distinction through
    authentic craft grammar (stepped pixel borders, surface physics, typography,

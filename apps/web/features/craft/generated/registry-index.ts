@@ -241,7 +241,7 @@ export const GENERATED_CRAFT_RUNTIME: Record<string, GeneratedRuntimeEntry> = {
       import('@marketplace/registry/components/spectrum-audio-player/spectrum-audio-player').then(
         (mod) => mod.AudioSpectrumPlayer as ComponentType<Record<string, unknown>>,
       ),
-    defaultProps: { barCount: 24, palette: 'violet' },
+    defaultProps: { barCount: 24, palette: 'amber' },
     autoplay: { everyMs: 450 },
     frame: { maxWidth: '2xl' },
     labels: GENERATED_CRAFT_LABELS['spectrum-audio-player'],

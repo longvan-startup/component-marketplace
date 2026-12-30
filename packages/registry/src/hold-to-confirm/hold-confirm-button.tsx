@@ -1,187 +1,186 @@
 'use client'
 
 /**
- * Dual-layer sculpted Hold-to-Confirm button with SVG ring gauge, crisp clip-path
- * color inversion sweep, tactile press compression, and early-release recoil cue.
+ * Dual-layer precision hold-sweep button with SVG circular progress ring,
+ * clip-path contrast inversion, emerald confirmation state, and recoil cue.
  */
-import type { KeyboardEvent } from 'react'
-import type { HoldScenario } from './hold-confirm-audio'
+import type { KeyboardEvent, PointerEvent } from 'react'
 
-const ACCENTS: Record<
-  HoldScenario,
-  {
-    fillBg: string
-    fillText: string
-    ringStroke: string
-    borderIdle: string
-    borderDone: string
-  }
-> = {
-  delete: {
-    fillBg: 'bg-rose-600',
-    fillText: 'text-white',
-    ringStroke: '#fb7185',
-    borderIdle: 'border-rose-400/35',
-    borderDone: 'border-rose-400/70',
-  },
-  deploy: {
-    fillBg: 'bg-violet-600',
-    fillText: 'text-white',
-    ringStroke: '#a78bfa',
-    borderIdle: 'border-violet-400/35',
-    borderDone: 'border-violet-400/70',
-  },
-  transfer: {
-    fillBg: 'bg-emerald-600',
-    fillText: 'text-white',
-    ringStroke: '#34d399',
-    borderIdle: 'border-emerald-400/35',
-    borderDone: 'border-emerald-400/70',
-  },
-}
+export type HoldTone = 'danger' | 'neutral'
 
-const CIRCUMFERENCE = 2 * Math.PI * 10
+const CIRCUMFERENCE = 2 * Math.PI * 9.5
 
-interface HoldButtonProps {
-  scenario: HoldScenario
-  theme?: 'dark' | 'light'
+export interface HoldConfirmButtonProps {
+  tone?: HoldTone
   pct: number
   holding: boolean
+  confirming?: boolean
   locked: boolean
   recoilFlash: boolean
   remainingSec: string
   idleLabel: string
   holdingLabel: string
+  confirmingLabel?: string
   doneLabel: string
-  holdCue: string
+  idleMeta: string
+  confirmingCue?: string
   lockedCue: string
   onStart: () => void
   onEnd: () => void
 }
 
 export function HoldConfirmButton({
-  scenario,
-  theme = 'dark',
+  tone = 'danger',
   pct,
   holding,
+  confirming = false,
   locked,
   recoilFlash,
   remainingSec,
   idleLabel,
   holdingLabel,
+  confirmingLabel = 'Confirming...',
   doneLabel,
-  holdCue,
+  idleMeta,
+  confirmingCue = '',
   lockedCue,
   onStart,
   onEnd,
-}: HoldButtonProps) {
-  const isLight = theme === 'light'
-  const accent = ACCENTS[scenario]
-  const displayPct = locked ? 1 : pct
+}: HoldConfirmButtonProps) {
+  const displayPct = locked || confirming ? 1 : pct
   const dashOffset = CIRCUMFERENCE * (1 - displayPct)
-  const mainLabel = locked ? doneLabel : holding ? holdingLabel : idleLabel
-  const rightMeta = locked ? lockedCue : displayPct > 0.01 ? `${remainingSec}s` : holdCue
+  const mainLabel = locked
+    ? doneLabel
+    : confirming
+      ? confirmingLabel
+      : holding
+        ? holdingLabel
+        : idleLabel
+  const rightMeta = locked
+    ? lockedCue === doneLabel
+      ? ''
+      : lockedCue
+    : confirming
+      ? confirmingCue
+      : displayPct > 0.01
+        ? `${remainingSec}s`
+        : idleMeta
+
+  const onPointerDown = (e: PointerEvent<HTMLButtonElement>) => {
+    if (confirming) return
+    if (e.pointerType === 'mouse' && e.button !== 0) return
+    e.currentTarget.setPointerCapture?.(e.pointerId)
+    onStart()
+  }
 
   const onKeyDown = (e: KeyboardEvent<HTMLButtonElement>) => {
-    if ((e.key === ' ' || e.key === 'Enter') && !e.repeat) {
+    if (e.key !== ' ' && e.key !== 'Enter') return
+    if (confirming) {
+      e.preventDefault()
+      return
+    }
+    if (!e.repeat) {
       e.preventDefault()
       onStart()
     }
   }
 
   const onKeyUp = (e: KeyboardEvent<HTMLButtonElement>) => {
-    if (e.key === ' ' || e.key === 'Enter') {
-      e.preventDefault()
-      onEnd()
-    }
+    if (e.key !== ' ' && e.key !== 'Enter') return
+    e.preventDefault()
+    if (!confirming) onEnd()
   }
 
   const renderContent = (inverted: boolean) => (
-    <span className="flex w-full items-center justify-between gap-3 px-4">
-      <span className="flex min-w-0 items-center gap-3">
-        <svg viewBox="0 0 24 24" className="size-6 shrink-0" aria-hidden="true">
+    <>
+      <span className="htc-btn-main">
+        <svg viewBox="0 0 24 24" className="htc-ring" aria-hidden="true">
           <circle
             cx="12"
             cy="12"
-            r="10"
+            r="9.5"
             fill="none"
-            stroke={
-              inverted
-                ? 'rgba(255,255,255,0.35)'
-                : isLight
-                  ? 'rgba(24,24,27,0.14)'
-                  : 'rgba(255,255,255,0.14)'
-            }
+            stroke={inverted ? 'currentColor' : 'var(--htc-btn-track)'}
+            strokeOpacity={inverted ? 0.34 : 1}
             strokeWidth="2"
           />
-          <circle
-            cx="12"
-            cy="12"
-            r="10"
-            fill="none"
-            stroke={inverted ? '#ffffff' : accent.ringStroke}
-            strokeWidth="2.2"
-            strokeLinecap="round"
-            strokeDasharray={CIRCUMFERENCE}
-            strokeDashoffset={dashOffset}
-            transform="rotate(-90 12 12)"
-          />
+          {confirming ? (
+            <circle
+              className="htc-spinner"
+              cx="12"
+              cy="12"
+              r="9.5"
+              fill="none"
+              stroke={inverted ? 'currentColor' : 'var(--htc-btn-ring)'}
+              strokeWidth="2.1"
+              strokeLinecap="round"
+              strokeDasharray="40 20"
+            />
+          ) : (
+            <circle
+              cx="12"
+              cy="12"
+              r="9.5"
+              fill="none"
+              stroke={inverted ? 'currentColor' : 'var(--htc-btn-ring)'}
+              strokeWidth="2.1"
+              strokeLinecap="round"
+              strokeDasharray={CIRCUMFERENCE}
+              strokeDashoffset={dashOffset}
+              transform="rotate(-90 12 12)"
+            />
+          )}
           {locked ? (
             <path
-              d="M8.2 12.4l2.4 2.4 5.2-5.4"
+              className="htc-check"
+              d="M8.4 12.2l2.4 2.4 4.8-5.1"
               fill="none"
-              stroke="#ffffff"
+              stroke="currentColor"
               strokeWidth="2.1"
               strokeLinecap="round"
               strokeLinejoin="round"
             />
-          ) : (
-            <circle cx="12" cy="12" r="2.6" fill={inverted ? '#ffffff' : accent.ringStroke} />
+          ) : confirming ? null : (
+            <circle
+              cx="12"
+              cy="12"
+              r="2.4"
+              fill={inverted ? 'currentColor' : 'var(--htc-btn-ring)'}
+            />
           )}
         </svg>
-        <span className="truncate text-sm font-semibold">{mainLabel}</span>
+        <span className="htc-btn-label">{mainLabel}</span>
       </span>
-      <span className="shrink-0 font-mono text-[11px] font-medium tracking-[0.06em] tabular-nums opacity-85">
-        {rightMeta}
-      </span>
-    </span>
+      <span className="htc-btn-meta">{rightMeta}</span>
+    </>
   )
 
   return (
     <button
       type="button"
       data-hold-actuator=""
+      data-tone={tone}
+      data-holding={holding ? 'true' : 'false'}
+      data-confirming={confirming ? 'true' : 'false'}
+      data-locked={locked ? 'true' : 'false'}
+      data-recoil={recoilFlash ? 'true' : 'false'}
       aria-pressed={locked}
-      onPointerDown={(e) => {
-        e.currentTarget.setPointerCapture(e.pointerId)
-        onStart()
-      }}
+      aria-busy={confirming || undefined}
+      aria-disabled={confirming || undefined}
+      onPointerDown={onPointerDown}
       onPointerUp={onEnd}
       onPointerCancel={onEnd}
+      onBlur={onEnd}
       onKeyDown={onKeyDown}
       onKeyUp={onKeyUp}
       onContextMenu={(e) => e.preventDefault()}
-      style={{
-        transform: locked
-          ? 'scale(1)'
-          : recoilFlash
-            ? 'translateX(-4px)'
-            : `scale(${(1 - displayPct * 0.025).toFixed(4)})`,
-      }}
-      className={`relative flex h-[60px] w-full cursor-pointer select-none touch-none items-center overflow-hidden rounded-2xl border transition-[transform,border-color,background-color] duration-100 outline-none ${
-        isLight
-          ? 'bg-white text-[#18181b] shadow-[0_8px_22px_rgba(24,24,27,0.08)] focus-visible:ring-2 focus-visible:ring-black/40'
-          : 'bg-[#171923] text-[#f4f4f6] shadow-[0_8px_24px_rgba(0,0,0,0.4),inset_0_1px_0_rgba(255,255,255,0.1)] focus-visible:ring-2 focus-visible:ring-white/70'
-      } ${locked ? accent.borderDone : accent.borderIdle}`}
+      className="htc-btn"
     >
-      {/* Base resting layer */}
-      <span className="relative z-10 flex w-full items-center">{renderContent(false)}</span>
-
-      {/* Razor-sharp clip-path ink sweep layer with inverted contrast */}
+      <span className="htc-btn-layer">{renderContent(false)}</span>
       <span
         aria-hidden="true"
         style={{ clipPath: `inset(0 ${((1 - displayPct) * 100).toFixed(2)}% 0 0)` }}
-        className={`pointer-events-none absolute inset-0 z-20 flex items-center ${accent.fillBg} ${accent.fillText}`}
+        className="htc-btn-sweep"
       >
         {renderContent(true)}
       </span>

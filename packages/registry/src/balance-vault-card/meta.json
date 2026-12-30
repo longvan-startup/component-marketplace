@@ -1,12 +1,27 @@
 {
   "summary": {
-    "vi": "Thẻ số dư ngân hàng số đa tài khoản với hiệu ứng giải mã ẩn/hiện số dư và thanh phân bổ chi tiêu lọc giao dịch trực tiếp.",
-    "en": "Multi-account digital banking overview with scramble balance privacy toggle and interactive spending breakdown ledger."
+    "vi": "Bảng sao kê số dư ngân hàng đa tài khoản theo phong cách sổ cái Thụy Sĩ với hiệu ứng ẩn/hiện số dư và thanh phân bổ chi tiêu lọc giao dịch trực tiếp.",
+    "en": "Swiss editorial private-bank account ledger sheet with scramble privacy masking and an interactive category spending bar filtering activity rows."
+  },
+  "design": {
+    "archetype": "swiss-editorial",
+    "anchor": "Swiss private-bank account ledger sheet on crisp white paper with 1px hairline rules, forest-teal/cobalt/ochre/terracotta spending allocation, and scramble",
+    "previewTheme": "light",
+    "previewBg": "#f4f3ef",
+    "previewBare": false,
+    "previewFullBleed": false,
+    "palette": ["#ffffff", "#111315", "#0f766e", "#d97706", "#e5e3dc"],
+    "surface": "crisp Swiss white ledger sheet with 1px hairline rules, quiet flat category allocation bar, and clean row separators",
+    "typography": "host-inherited sans-serif throughout with lining tabular numerals for balances, percentages, and transaction amounts",
+    "signatureDetail": "hairline-divided account switcher and interactive spending bar in teal, cobalt, ochre, and terracotta filtering ledger activity"
   },
   "knobs": [
     {
       "key": "scrambleMs",
-      "label": { "vi": "Thời gian giải mã số (ms)", "en": "Balance scramble duration (ms)" },
+      "label": {
+        "vi": "Thời gian giải mã số (ms)",
+        "en": "Balance scramble duration (ms)"
+      },
       "type": "range",
       "min": 80,
       "max": 600,
@@ -14,12 +29,16 @@
       "default": 280
     }
   ],
-  "autoplay": { "everyMs": 2800 },
-  "frame": { "maxWidth": "xl" },
+  "autoplay": {
+    "everyMs": 2800
+  },
+  "frame": {
+    "maxWidth": "xl"
+  },
   "labels": {
     "vi": {
-      "stageLabel": "Thẻ số dư tài khoản và phân bổ chi tiêu",
-      "heading": "KÉT TÀI KHOẢN",
+      "stageLabel": "Sổ cái số dư tài khoản và phân bổ chi tiêu",
+      "heading": "Sổ cái tài khoản",
       "hideBalance": "Ẩn số dư",
       "showBalance": "Hiện số dư",
       "allCategories": "Tất cả",
@@ -30,8 +49,8 @@
       "emptyTransactions": "Chưa có giao dịch trong danh mục này."
     },
     "en": {
-      "stageLabel": "Digital banking balance and spending breakdown card",
-      "heading": "ACCOUNT VAULT",
+      "stageLabel": "Private-bank account balance ledger and spending breakdown",
+      "heading": "Account ledger",
       "hideBalance": "Hide balance",
       "showBalance": "Show balance",
       "allCategories": "All",

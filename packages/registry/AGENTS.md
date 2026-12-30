@@ -86,6 +86,13 @@ physical anchor brief, or post-capture visual self-critique.
     If a component has no credible real-world install use case, report it and
     ask the user whether to re-architect its API or retire/unpublish it rather
     than reskinning a toy.
+13. **Business & Technical DX readiness (real data + clean consumer mode).**
+    Every component must accept real consumer data and callbacks (controlled +
+    uncontrolled, async verification/confirmation where relevant, real
+    `audioUrl`/`imageUrl`/`bids`/`asks`/`items`/`markers`, and `hideControls` +
+    `children` overlay slot on background canvases) and automatically suppress
+    demo-only helper buttons, scenario tabs, or mock simulators when wired for
+    production.
 
 ## Automated guard & quality gates
 

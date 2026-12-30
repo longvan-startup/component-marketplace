@@ -1,6 +1,6 @@
 /**
- * Pure marquee geometry and deterministic pixel-dissolve / materialization
- * physics for PixelSlideStream (right-to-left card conveyor).
+ * Pure marquee geometry and deterministic pixel-dissolve physics
+ * for PixelSlideStream (right-to-left landscape print strip).
  */
 
 export interface PixelSlideCard {
@@ -15,43 +15,43 @@ export interface PixelSlideCard {
 export const DEFAULT_SLIDE_CARDS: readonly PixelSlideCard[] = [
   {
     id: 'amber-ridge',
-    title: 'Amber Ridge',
-    subtitle: '01 · GOLDEN ALPINE',
+    title: 'Glacial Valley',
+    subtitle: 'Snowy peaks & braided river',
     imageUrl: '/demo/image-accordion/amber-ridge.webp',
-    fallbackFrom: '#b45309',
-    fallbackTo: '#451a03',
+    fallbackFrom: '#647d94',
+    fallbackTo: '#2b3945',
   },
   {
     id: 'blue-horizon',
-    title: 'Blue Horizon',
-    subtitle: '02 · PACIFIC DAWN',
+    title: 'Golden Tide',
+    subtitle: 'Turquoise surf on sand',
     imageUrl: '/demo/image-accordion/blue-horizon.webp',
-    fallbackFrom: '#0284c7',
-    fallbackTo: '#0c4a6e',
+    fallbackFrom: '#0e7490',
+    fallbackTo: '#b89f7d',
   },
   {
     id: 'rose-canyon',
-    title: 'Rose Canyon',
-    subtitle: '03 · DUSK SANDSTONE',
+    title: 'Sandstone Beam',
+    subtitle: 'Red sandstone slot canyon',
     imageUrl: '/demo/image-accordion/rose-canyon.webp',
-    fallbackFrom: '#be123c',
-    fallbackTo: '#4c0519',
+    fallbackFrom: '#b45309',
+    fallbackTo: '#5c1f12',
   },
   {
     id: 'jade-valley',
-    title: 'Jade Valley',
-    subtitle: '04 · MISTY HIGHLANDS',
+    title: 'Alpine Dusk',
+    subtitle: 'Alpine peak at sunset',
     imageUrl: '/demo/image-accordion/jade-valley.webp',
-    fallbackFrom: '#047857',
-    fallbackTo: '#064e3b',
+    fallbackFrom: '#b86c35',
+    fallbackTo: '#1f332c',
   },
   {
     id: 'violet-dunes',
-    title: 'Violet Dunes',
-    subtitle: '05 · TWILIGHT DESERT',
+    title: 'Misty Pines',
+    subtitle: 'Evergreen ridge in fog',
     imageUrl: '/demo/image-accordion/violet-dunes.webp',
-    fallbackFrom: '#6d28d9',
-    fallbackTo: '#2e1065',
+    fallbackFrom: '#9aa5a2',
+    fallbackTo: '#263a35',
   },
 ]
 
@@ -71,7 +71,7 @@ export interface PixelParticlePose {
   readonly alpha: number
 }
 
-/** Deterministic integer hash in [0, 1) for stable per-tile stagger & drift. */
+/** Deterministic integer hash in [0, 1) for stable per-tile stagger and drift. */
 export function tileHash(col: number, row: number, salt: number): number {
   let n =
     Math.imul(col + 31, 374761393) + Math.imul(row + 17, 668265263) + Math.imul(salt, 1442695041)
@@ -116,7 +116,7 @@ export function computeColumnDissolve(
 
 /**
  * Computes a single square pixel block's offset, quantized size, and opacity
- * as it either materializes from the right edge or dissolves out the left edge.
+ * as it materializes from the right edge or dissolves out the left edge.
  */
 export function computePixelParticle(
   col: number,
@@ -132,7 +132,6 @@ export function computePixelParticle(
   const h2 = tileHash(col, row, 2)
   const h3 = tileHash(col, row, 3)
 
-  // Per-pixel organic stagger so edges break & form organically instead of a straight line
   const stagger = h1 * 0.42
   const p = Math.max(0, Math.min(1, (factor - stagger * 0.52) / (1 - stagger * 0.52)))
   if (p <= 0.001) {
@@ -147,7 +146,6 @@ export function computePixelParticle(
   const spreadX = dir * curve * (pixelSize * 6.5 + h2 * 44)
   const curlY = Math.sin(col * 0.45 + row * 0.35 + h3 * 6.28) * p * 10
   const spreadY = (h3 - 0.5) * p ** 1.35 * 58 + curlY
-  // Quantize tile size into crisp square pixel steps
   const size = Math.max(2, Math.round(pixelSize * (1 - p * 0.48)))
   const alpha = Math.max(0, Math.min(1, 1 - p ** 1.45))
 

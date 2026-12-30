@@ -260,8 +260,17 @@ export const pixelWeatherGuide: { vi: DemoGuide; en: DemoGuide } = {
     install: 'bunx luva-ui add pixel-weather-diorama',
     usage: `import { PixelWeatherDiorama } from '@/components/luva/pixel-weather-diorama'
 
-export function CityWeather() {
-  return <PixelWeatherDiorama city="Tokyo" defaultWeather="rain" tempOverride={14} />
+export function CityWeather({ data }: { data: { city: string; kind: 'sunny' | 'rain' | 'night' | 'snow'; tempC: number; humidity: number; windKmh: number } }) {
+  return (
+    <PixelWeatherDiorama
+      city={data.city}
+      weather={data.kind}
+      tempOverride={data.tempC}
+      humidity={data.humidity}
+      windKmh={data.windKmh}
+      hideControls
+    />
+  )
 }`,
     props: [
       {
@@ -294,8 +303,17 @@ export function CityWeather() {
     install: 'bunx luva-ui add pixel-weather-diorama',
     usage: `import { PixelWeatherDiorama } from '@/components/luva/pixel-weather-diorama'
 
-export function CityWeather() {
-  return <PixelWeatherDiorama city="Tokyo" defaultWeather="rain" tempOverride={14} />
+export function CityWeather({ data }: { data: { city: string; kind: 'sunny' | 'rain' | 'night' | 'snow'; tempC: number; humidity: number; windKmh: number } }) {
+  return (
+    <PixelWeatherDiorama
+      city={data.city}
+      weather={data.kind}
+      tempOverride={data.tempC}
+      humidity={data.humidity}
+      windKmh={data.windKmh}
+      hideControls
+    />
+  )
 }`,
     props: [
       {

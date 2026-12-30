@@ -1,0 +1,86 @@
+/* Light and dark design tokens for HoldToConfirm (daylight-minimal palette). */
+
+.htc-root {
+  --htc-font: var(--font-sans, ui-sans-serif, system-ui, -apple-system, sans-serif);
+  --htc-bg: #ffffff;
+  --htc-bg-btn: #ffffff;
+  --htc-bg-footer: #f9fafb;
+  --htc-bg-tabs: #f3f4f6;
+  --htc-bg-tab-active: #ffffff;
+  --htc-border: #e5e7eb;
+  --htc-border-subtle: #eceef2;
+  --htc-border-strong: #d1d5db;
+  --htc-ink: #111827;
+  --htc-ink-secondary: #4b5563;
+  --htc-ink-muted: #525866;
+  --htc-danger: #dc2626;
+  --htc-danger-ink: #b91c1c;
+  --htc-danger-soft: #fef2f2;
+  --htc-danger-border: #fecaca;
+  --htc-danger-border-hover: #f87171;
+  --htc-danger-track: rgba(220, 38, 38, 0.16);
+  --htc-danger-focus: rgba(220, 38, 38, 0.34);
+  --htc-neutral-fill: #111827;
+  --htc-neutral-fill-ink: #ffffff;
+  --htc-neutral-border: #d1d5db;
+  --htc-neutral-border-hover: #9ca3af;
+  --htc-neutral-text: #111827;
+  --htc-neutral-soft: #f9fafb;
+  --htc-neutral-track: rgba(17, 24, 39, 0.14);
+  --htc-neutral-focus: rgba(17, 24, 39, 0.28);
+  --htc-success: #16a34a;
+  --htc-success-fill: #15803d;
+  --htc-success-ink: #15803d;
+  --htc-shadow-card:
+    0 1px 2px rgba(17, 24, 39, 0.04), 0 4px 12px rgba(17, 24, 39, 0.03),
+    0 14px 30px -10px rgba(17, 24, 39, 0.06);
+  --htc-shadow-btn: 0 1px 2px rgba(17, 24, 39, 0.05);
+  --htc-shadow-tab: 0 1px 2px rgba(17, 24, 39, 0.07), 0 0 0 1px rgba(17, 24, 39, 0.04);
+  --htc-focus-ring: rgba(17, 24, 39, 0.28);
+
+  box-sizing: border-box;
+  width: 100%;
+  min-width: 0;
+  font-family: var(--htc-font);
+  font-variant-numeric: lining-nums tabular-nums;
+  color: var(--htc-ink);
+  -webkit-font-smoothing: antialiased;
+}
+
+.htc-root[data-theme="dark"] {
+  --htc-bg: #13161b;
+  --htc-bg-btn: #181c23;
+  --htc-bg-footer: #101318;
+  --htc-bg-tabs: rgba(255, 255, 255, 0.055);
+  --htc-bg-tab-active: #20252e;
+  --htc-border: rgba(255, 255, 255, 0.095);
+  --htc-border-subtle: rgba(255, 255, 255, 0.075);
+  --htc-border-strong: rgba(255, 255, 255, 0.16);
+  --htc-ink: #f3f4f6;
+  --htc-ink-secondary: #a1a7b3;
+  --htc-ink-muted: #94a3b8;
+  --htc-danger: #dc2626;
+  --htc-danger-ink: #fca5a5;
+  --htc-danger-soft: rgba(220, 38, 38, 0.12);
+  --htc-danger-border: rgba(248, 113, 113, 0.34);
+  --htc-danger-border-hover: rgba(248, 113, 113, 0.56);
+  --htc-danger-track: rgba(248, 113, 113, 0.24);
+  --htc-danger-focus: rgba(248, 113, 113, 0.45);
+  --htc-neutral-fill: #f3f4f6;
+  --htc-neutral-fill-ink: #111827;
+  --htc-neutral-border: rgba(255, 255, 255, 0.18);
+  --htc-neutral-border-hover: rgba(255, 255, 255, 0.34);
+  --htc-neutral-text: #f3f4f6;
+  --htc-neutral-soft: rgba(255, 255, 255, 0.06);
+  --htc-neutral-track: rgba(243, 244, 246, 0.2);
+  --htc-neutral-focus: rgba(243, 244, 246, 0.38);
+  --htc-success: #16a34a;
+  --htc-success-fill: #15803d;
+  --htc-success-ink: #4ade80;
+  --htc-shadow-card:
+    inset 0 1px 0 rgba(255, 255, 255, 0.045), 0 1px 2px rgba(0, 0, 0, 0.36),
+    0 14px 32px -12px rgba(0, 0, 0, 0.52);
+  --htc-shadow-btn: inset 0 1px 0 rgba(255, 255, 255, 0.04), 0 1px 2px rgba(0, 0, 0, 0.3);
+  --htc-shadow-tab: 0 1px 2px rgba(0, 0, 0, 0.35), 0 0 0 1px rgba(255, 255, 255, 0.07);
+  --htc-focus-ring: rgba(243, 244, 246, 0.36);
+}

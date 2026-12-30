@@ -1,0 +1,182 @@
+.kov-root {
+  --kov-bg: #ffffff;
+  --kov-border: #cbd5e1;
+  --kov-border-subtle: #e2e8f0;
+  --kov-ink: #0f172a;
+  --kov-ink-muted: #334155;
+  --kov-ink-subtle: #475569;
+  --kov-well: #f8fafc;
+  --kov-well-border: #e2e8f0;
+  --kov-cell-bg: #ffffff;
+  --kov-cell-border: #cbd5e1;
+  --kov-cell-shadow: 0 1px 2px rgba(15, 23, 42, 0.05);
+  --kov-accent: #0d9488;
+  --kov-accent-text: #0f766e;
+  --kov-accent-soft: #f0fdfa;
+  --kov-accent-ring: rgba(13, 148, 136, 0.2);
+  --kov-accent-border: rgba(13, 148, 136, 0.42);
+  --kov-beam-ok: rgba(13, 148, 136, 0.28);
+  --kov-danger: #dc2626;
+  --kov-danger-text: #b91c1c;
+  --kov-danger-soft: #fef2f2;
+  --kov-danger-ring: rgba(220, 38, 38, 0.16);
+  --kov-danger-border: rgba(220, 38, 38, 0.4);
+  --kov-beam-err: rgba(220, 38, 38, 0.25);
+  --kov-hover-bg: #eef2f6;
+  --kov-shadow:
+    0 1px 2px rgba(15, 23, 42, 0.05), 0 10px 26px -8px rgba(15, 23, 42, 0.09),
+    0 22px 44px -18px rgba(15, 23, 42, 0.06);
+  box-sizing: border-box;
+  width: 100%;
+  font-family: var(--font-sans, ui-sans-serif, system-ui, sans-serif);
+  color: var(--kov-ink);
+  -webkit-font-smoothing: antialiased;
+}
+
+.kov-root[data-theme="dark"] {
+  --kov-bg: #0f172a;
+  --kov-border: #334155;
+  --kov-border-subtle: #1e293b;
+  --kov-ink: #f8fafc;
+  --kov-ink-muted: #cbd5e1;
+  --kov-ink-subtle: #94a3b8;
+  --kov-well: #162033;
+  --kov-well-border: #26334a;
+  --kov-cell-bg: #0b1220;
+  --kov-cell-border: #334155;
+  --kov-cell-shadow: 0 1px 2px rgba(2, 6, 23, 0.4);
+  --kov-accent: #2dd4bf;
+  --kov-accent-text: #5eead4;
+  --kov-accent-soft: rgba(13, 148, 136, 0.16);
+  --kov-accent-ring: rgba(45, 212, 191, 0.24);
+  --kov-accent-border: rgba(45, 212, 191, 0.45);
+  --kov-beam-ok: rgba(45, 212, 191, 0.28);
+  --kov-danger: #f87171;
+  --kov-danger-text: #fca5a5;
+  --kov-danger-soft: rgba(220, 38, 38, 0.16);
+  --kov-danger-ring: rgba(248, 113, 113, 0.22);
+  --kov-danger-border: rgba(248, 113, 113, 0.45);
+  --kov-beam-err: rgba(248, 113, 113, 0.26);
+  --kov-hover-bg: #1e293b;
+  --kov-shadow:
+    inset 0 1px 0 rgba(248, 250, 252, 0.05), 0 12px 32px -10px rgba(2, 6, 23, 0.62),
+    0 4px 12px -4px rgba(2, 6, 23, 0.4);
+}
+
+.kov-sheet {
+  margin: 0 auto;
+  width: 100%;
+  max-width: 428px;
+  overflow: hidden;
+  border-radius: 16px;
+  border: 1px solid var(--kov-border);
+  background: var(--kov-bg);
+  box-shadow: var(--kov-shadow);
+  transition:
+    background-color 180ms ease,
+    border-color 180ms ease,
+    color 180ms ease;
+}
+
+.kov-bare {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 12px;
+}
+
+.kov-body {
+  display: flex;
+  flex-direction: column;
+  gap: 20px;
+  padding: 26px 26px 22px;
+}
+
+.kov-header {
+  display: flex;
+  align-items: flex-start;
+  gap: 14px;
+}
+
+.kov-badge {
+  display: grid;
+  flex-shrink: 0;
+  width: 40px;
+  height: 40px;
+  place-items: center;
+  border-radius: 10px;
+  border: 1px solid var(--kov-border-subtle);
+  background: var(--kov-well);
+  color: var(--kov-ink-muted);
+  transition:
+    background-color 220ms ease,
+    border-color 220ms ease,
+    color 220ms ease;
+}
+
+.kov-header-copy {
+  min-width: 0;
+  flex: 1;
+}
+
+.kov-title {
+  margin: 0;
+  font-size: 1.0625rem;
+  font-weight: 600;
+  line-height: 1.3;
+  letter-spacing: -0.015em;
+  color: var(--kov-ink);
+}
+
+.kov-subtitle {
+  margin: 3px 0 0;
+  font-size: 0.8125rem;
+  font-weight: 400;
+  line-height: 1.45;
+  color: var(--kov-ink-muted);
+}
+
+.kov-rail {
+  position: relative;
+  width: 100%;
+  max-width: 376px;
+  overflow: hidden;
+  border-radius: 12px;
+  border: 1px solid var(--kov-well-border);
+  background: var(--kov-well);
+  padding: 12px;
+  box-sizing: border-box;
+  transition:
+    border-color 180ms ease,
+    background-color 180ms ease;
+}
+
+.kov-beam {
+  pointer-events: none;
+  position: absolute;
+  inset: 0 auto 0 0;
+  z-index: 2;
+  width: 55%;
+  opacity: 0;
+  transform: translateX(-120%);
+  background: linear-gradient(90deg, transparent, var(--kov-beam-ok), transparent);
+}
+
+.kov-grid {
+  position: relative;
+  z-index: 1;
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr)) 14px repeat(3, minmax(0, 1fr));
+  align-items: center;
+  gap: 8px;
+}
+
+.kov-sep {
+  display: flex;
+  justify-content: center;
+  font-size: 1rem;
+  font-weight: 500;
+  line-height: 1;
+  color: var(--kov-ink-subtle);
+  user-select: none;
+}

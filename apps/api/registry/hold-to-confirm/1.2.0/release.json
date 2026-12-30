@@ -1,0 +1,54 @@
+{
+  "slug": "hold-to-confirm",
+  "version": "1.2.0",
+  "dependencies": [],
+  "registryDependencies": [
+    "@luva/frame-loop"
+  ],
+  "files": [
+    {
+      "path": "hold-confirm-async.css",
+      "checksumSha256": "4158d60be832ad70c7529b78b4aef7bdacfd537e52600b092710651b66496ad7"
+    },
+    {
+      "path": "hold-confirm-audio.ts",
+      "checksumSha256": "1ac8a2da822cd915f8aa2898860e079e8644d0994a3510724c18f6667461b888"
+    },
+    {
+      "path": "hold-confirm-button.css",
+      "checksumSha256": "631fe636c64247c74dd0a82ad9b1399e5f54ffa4b1170b79729b1994ca502415"
+    },
+    {
+      "path": "hold-confirm-button.tsx",
+      "checksumSha256": "445c82a44d5a216de480757384dd4cee96ba50da4284e992e4e1137a43665c39"
+    },
+    {
+      "path": "hold-confirm-status.css",
+      "checksumSha256": "1747d180527b69d0673d2dbcdaf8b5d8a45922548d59dd7e94d7580ac7c83848"
+    },
+    {
+      "path": "hold-confirm-status.tsx",
+      "checksumSha256": "fe4db74004a048a276a22e202e0cda63df1f0aebe6767d6d6a46796a34ca6783"
+    },
+    {
+      "path": "hold-to-confirm-labels.ts",
+      "checksumSha256": "dafdb11392cdfbad720142d30b19c87c54563e54c620ecb6e228a901438ebdab"
+    },
+    {
+      "path": "hold-to-confirm-tokens.css",
+      "checksumSha256": "c8555799aa49e33b2559d6e97fca84a78362f7cadd88bb8ff26a36706f0da32a"
+    },
+    {
+      "path": "hold-to-confirm.css",
+      "checksumSha256": "b76fa9ab485d4c10cd96be582c0f7db9a05cdb60357a9a92768de0646d12548a"
+    },
+    {
+      "path": "hold-to-confirm.tsx",
+      "checksumSha256": "7ecb2b8acb170f7f80f5dbcadfa22c14b7b3656e36275951c89f8f07534e8c8f"
+    },
+    {
+      "path": "use-hold-interlock.ts",
+      "checksumSha256": "9a175056c325b4b262772cb05b4eb71ffd1179834b9ae585c31c522d993efc36"
+    }
+  ]
+}

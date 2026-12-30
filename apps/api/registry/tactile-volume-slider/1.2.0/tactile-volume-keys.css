@@ -1,0 +1,195 @@
+/* Readout status indicator, preset detent rail, tone toggle, and machined keys */
+
+.tvs-status {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  font-family: var(--tvs-font-mono);
+  font-size: 12px;
+  font-weight: 600;
+  line-height: 1;
+  color: var(--tvs-ink-muted);
+  font-variant-numeric: lining-nums tabular-nums;
+}
+
+.tvs-dot {
+  width: 6px;
+  height: 6px;
+  border-radius: 999px;
+  background-color: var(--tvs-ok);
+  flex-shrink: 0;
+}
+
+.tvs-controls {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  min-width: 0;
+}
+
+.tvs-preset-rail {
+  display: inline-flex;
+  align-items: center;
+  gap: 2px;
+  padding: 2px;
+  border-radius: 8px;
+  border: 1px solid var(--tvs-rail-border);
+  background: var(--tvs-rail-bg);
+}
+
+.tvs-preset {
+  height: 26px;
+  min-width: 32px;
+  padding: 0 7px;
+  border: 0;
+  border-radius: 6px;
+  background: transparent;
+  color: var(--tvs-preset-ink);
+  font-family: var(--tvs-font-mono);
+  font-size: 11px;
+  font-weight: 600;
+  font-variant-numeric: lining-nums tabular-nums;
+  cursor: pointer;
+  transition:
+    background-color 130ms ease,
+    color 130ms ease;
+}
+
+.tvs-tone-btn {
+  position: relative;
+  display: grid;
+  place-items: center;
+  width: 32px;
+  height: 32px;
+  padding: 0;
+  border-radius: 8px;
+  border: 1px solid var(--tvs-key-border);
+  background: linear-gradient(180deg, var(--tvs-key-top), var(--tvs-key-bot));
+  box-shadow: var(--tvs-key-shadow);
+  color: var(--tvs-ink-muted);
+  cursor: pointer;
+  transition:
+    transform 90ms ease,
+    box-shadow 120ms ease,
+    color 120ms ease;
+}
+
+.tvs-tone-icon {
+  width: 16px;
+  height: 16px;
+}
+
+.tvs-tone-pip {
+  position: absolute;
+  top: 4px;
+  right: 4px;
+  width: 4px;
+  height: 4px;
+  border-radius: 999px;
+  background-color: var(--tvs-pip-off);
+  transition:
+    background-color 120ms ease,
+    box-shadow 120ms ease;
+}
+
+.tvs-key {
+  position: relative;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  width: 48px;
+  min-height: 60px;
+  flex-shrink: 0;
+  padding: 8px 0 4px;
+  border-radius: 10px;
+  border: 1px solid var(--tvs-key-border);
+  background: linear-gradient(180deg, var(--tvs-key-top), var(--tvs-key-bot));
+  box-shadow: var(--tvs-key-shadow);
+  color: var(--tvs-key-ink);
+  cursor: pointer;
+  transition:
+    transform 90ms ease,
+    box-shadow 120ms ease,
+    color 120ms ease;
+}
+
+.tvs-key-pip {
+  position: absolute;
+  top: 7px;
+  width: 8px;
+  height: 2.5px;
+  border-radius: 999px;
+  background-color: var(--tvs-pip-off);
+  transition:
+    background-color 120ms ease,
+    box-shadow 120ms ease;
+}
+
+.tvs-icon {
+  width: 19px;
+  height: 19px;
+}
+
+.tvs-status-warn {
+  color: var(--tvs-warn-ink);
+}
+
+.tvs-status-danger {
+  color: var(--tvs-danger-ink);
+}
+
+.tvs-dot-mid {
+  background-color: var(--tvs-lime);
+}
+
+.tvs-dot-high {
+  background-color: var(--tvs-warn);
+}
+
+.tvs-dot-peak,
+.tvs-dot-muted {
+  background-color: var(--tvs-danger);
+}
+
+.tvs-preset:hover {
+  background-color: var(--tvs-preset-hover);
+}
+
+.tvs-preset-active,
+.tvs-preset-active:hover {
+  background-color: var(--tvs-preset-active-bg);
+  color: var(--tvs-preset-active-ink);
+}
+
+.tvs-tone-btn:hover,
+.tvs-key:hover {
+  color: var(--tvs-ink);
+}
+
+.tvs-tone-btn:active,
+.tvs-tone-btn[aria-pressed="true"],
+.tvs-key:active,
+.tvs-key-latched {
+  transform: translateY(1px);
+  box-shadow: var(--tvs-key-press-shadow);
+}
+
+.tvs-tone-btn[aria-pressed="true"] {
+  color: var(--tvs-ok);
+}
+
+.tvs-tone-btn[aria-pressed="true"] .tvs-tone-pip {
+  background-color: #22c55e;
+  box-shadow: 0 0 6px rgba(34, 197, 94, 0.72);
+}
+
+.tvs-key-muted {
+  color: var(--tvs-danger-ink);
+}
+
+.tvs-key-muted .tvs-key-pip,
+.tvs-key-peak .tvs-key-pip {
+  background-color: #ef4444;
+  box-shadow: 0 0 7px rgba(239, 68, 68, 0.72);
+}

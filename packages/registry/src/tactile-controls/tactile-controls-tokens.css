@@ -1,0 +1,52 @@
+.tc-plate {
+  --tc-surface: #f2f0eb;
+  --tc-border: #b8b3aa;
+  --tc-seam: #c8c4bc;
+  --tc-seam-light: rgba(255, 255, 255, 0.72);
+  --tc-ink: #1c1b19;
+  --tc-ink-muted: #4a4741;
+  --tc-jewel-idle: #b6b1a7;
+  --tc-jewel-ring: rgba(28, 27, 25, 0.24);
+  --tc-jewel-emerald: #15803d;
+  --tc-jewel-vermilion: #d95d24;
+  --tc-jewel-slate: #2f436e;
+  --tc-state-emerald: #146c35;
+  --tc-state-vermilion: #a84214;
+  --tc-state-slate: #263a62;
+  --tc-grain-a: rgba(255, 255, 255, 0.24);
+  --tc-grain-b: rgba(28, 27, 25, 0.015);
+  --tc-screw-bg: linear-gradient(135deg, #d8d4cc, #fbfaf7);
+  --tc-screw-slot: rgba(28, 27, 25, 0.34);
+  --tc-shadow:
+    inset 0 1px 0 rgba(255, 255, 255, 0.88),
+    inset 0 -1px 0 rgba(28, 27, 25, 0.1),
+    0 1px 1px rgba(28, 27, 25, 0.08),
+    0 6px 14px -4px rgba(28, 27, 25, 0.12),
+    0 20px 38px -18px rgba(28, 27, 25, 0.18);
+}
+
+.tc-plate[data-theme="dark"] {
+  --tc-surface: #22211e;
+  --tc-border: #3a3732;
+  --tc-seam: #34312c;
+  --tc-seam-light: rgba(255, 250, 240, 0.045);
+  --tc-ink: #f2f0eb;
+  --tc-ink-muted: #c2bdb4;
+  --tc-jewel-idle: #47443e;
+  --tc-jewel-ring: rgba(0, 0, 0, 0.65);
+  --tc-jewel-emerald: #22c55e;
+  --tc-jewel-vermilion: #f06e35;
+  --tc-jewel-slate: #93b4f5;
+  --tc-state-emerald: #7ee2a3;
+  --tc-state-vermilion: #f79d74;
+  --tc-state-slate: #bdd1fa;
+  --tc-grain-a: rgba(255, 250, 240, 0.025);
+  --tc-grain-b: rgba(0, 0, 0, 0.05);
+  --tc-screw-bg: linear-gradient(135deg, #2d2b27, #161513);
+  --tc-screw-slot: rgba(242, 240, 235, 0.28);
+  --tc-shadow:
+    inset 0 1px 0 rgba(255, 250, 240, 0.09),
+    inset 0 -1px 0 rgba(0, 0, 0, 0.45),
+    0 2px 4px rgba(0, 0, 0, 0.32),
+    0 18px 36px -16px rgba(0, 0, 0, 0.56);
+}

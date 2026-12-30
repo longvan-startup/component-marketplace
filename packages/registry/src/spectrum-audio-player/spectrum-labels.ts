@@ -13,13 +13,13 @@ export interface SpectrumPlayerLabels {
 }
 
 export const DEFAULT_SPECTRUM_LABELS: SpectrumPlayerLabels = {
-  stageLabel: 'Music player with real-time vertical audio spectrum bars',
-  heading: 'LIVE SPECTRUM DECK',
+  stageLabel: 'Desktop audio player with 24-band spectrum analyzer',
+  heading: 'Spectrum deck',
   play: 'Play track',
   pause: 'Pause track',
   prevTrack: 'Previous track',
   nextTrack: 'Next track',
-  liveBadge: 'LIVE FFT',
-  idleBadge: 'PAUSED',
-  hint: 'Press Play to drive the 24 real-time FFT spectrum columns with Web Audio',
+  liveBadge: 'Playing',
+  idleBadge: 'Standby',
+  hint: '',
 }

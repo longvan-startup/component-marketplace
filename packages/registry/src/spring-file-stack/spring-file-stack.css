@@ -1,0 +1,180 @@
+.sfs-stage {
+  --sfs-font-sans: var(--font-sans, ui-sans-serif, system-ui, -apple-system, sans-serif);
+  --sfs-font-mono: var(--font-mono, ui-monospace, SFMono-Regular, Menlo, monospace);
+  --sfs-desk-bg: #ebe5d9;
+  --sfs-desk-surface: linear-gradient(168deg, #f3eee4 0%, #eae3d5 58%, #e2d9c8 100%);
+  --sfs-desk-grain: repeating-linear-gradient(
+    91deg,
+    rgba(122, 102, 76, 0.018) 0px,
+    rgba(122, 102, 76, 0.018) 2px,
+    transparent 2px,
+    transparent 11px
+  );
+  --sfs-desk-border: rgba(35, 31, 27, 0.14);
+  --sfs-desk-highlight: rgba(255, 252, 245, 0.72);
+  --sfs-desk-shadow: 0 1px 2px rgba(35, 31, 27, 0.08), 0 10px 28px rgba(35, 31, 27, 0.09);
+  --sfs-ink: #231f1b;
+  --sfs-ink-muted: #595047;
+  --sfs-accent: #c25934;
+  --sfs-accent-ink: #ffffff;
+  --sfs-accent-fill: #9f4424;
+  --sfs-btn-bg: rgba(246, 241, 231, 0.86);
+  --sfs-btn-bg-hover: #fbf8f1;
+  --sfs-btn-border: rgba(35, 31, 27, 0.18);
+  --sfs-btn-shadow: 0 1px 1px rgba(35, 31, 27, 0.07), inset 0 1px 0 rgba(255, 255, 255, 0.65);
+  --sfs-focus: #9f4424;
+  --sfs-rule: rgba(35, 31, 27, 0.1);
+  display: flex;
+  width: 100%;
+  flex-direction: column;
+  align-items: center;
+  gap: 14px;
+  overflow-x: clip;
+  user-select: none;
+  font-family: var(--sfs-font-sans);
+  font-variant-numeric: lining-nums tabular-nums;
+  color: var(--sfs-ink);
+}
+
+.sfs-stage[data-theme="dark"] {
+  --sfs-desk-bg: #1c1916;
+  --sfs-desk-surface: linear-gradient(168deg, #27221d 0%, #1f1b17 58%, #181512 100%);
+  --sfs-desk-grain: repeating-linear-gradient(
+    91deg,
+    rgba(246, 241, 231, 0.018) 0px,
+    rgba(246, 241, 231, 0.018) 2px,
+    transparent 2px,
+    transparent 13px
+  );
+  --sfs-desk-border: rgba(246, 241, 231, 0.13);
+  --sfs-desk-highlight: rgba(246, 241, 231, 0.08);
+  --sfs-desk-shadow: 0 2px 4px rgba(0, 0, 0, 0.34), 0 14px 32px rgba(0, 0, 0, 0.44);
+  --sfs-ink: #f6f1e7;
+  --sfs-ink-muted: #c9bfae;
+  --sfs-accent: #df7e59;
+  --sfs-accent-ink: #1c1411;
+  --sfs-accent-fill: #e48b69;
+  --sfs-btn-bg: rgba(45, 40, 35, 0.88);
+  --sfs-btn-bg-hover: #38312a;
+  --sfs-btn-border: rgba(246, 241, 231, 0.2);
+  --sfs-btn-shadow: 0 1px 2px rgba(0, 0, 0, 0.35), inset 0 1px 0 rgba(246, 241, 231, 0.08);
+  --sfs-focus: #e89a7c;
+  --sfs-rule: rgba(246, 241, 231, 0.12);
+}
+
+.sfs-tray {
+  position: relative;
+  border-radius: 12px;
+  border: 1px solid var(--sfs-desk-border);
+  background-color: var(--sfs-desk-bg);
+  background-image: var(--sfs-desk-grain), var(--sfs-desk-surface);
+  box-shadow:
+    var(--sfs-desk-shadow),
+    inset 0 1px 0 var(--sfs-desk-highlight);
+  padding: 22px 16px 18px;
+}
+
+.sfs-deck-field {
+  width: 100%;
+  max-width: 380px;
+  min-width: 0;
+  margin: 0;
+  border: 0;
+  padding: 12px 0 0;
+}
+
+.sfs-deck {
+  position: relative;
+  width: 100%;
+  height: 294px;
+}
+
+.sfs-controls {
+  display: flex;
+  width: 100%;
+  max-width: 380px;
+  min-width: 0;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+  border-top: 1px solid var(--sfs-rule);
+  padding-top: 12px;
+}
+
+.sfs-btn {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 6px;
+  min-height: 32px;
+  padding: 0 12px;
+  border-radius: 6px;
+  border: 1px solid var(--sfs-btn-border);
+  background-color: var(--sfs-btn-bg);
+  box-shadow: var(--sfs-btn-shadow);
+  color: var(--sfs-ink-muted);
+  font-family: var(--sfs-font-sans);
+  font-size: 12px;
+  font-weight: 500;
+  letter-spacing: -0.005em;
+  white-space: nowrap;
+  cursor: pointer;
+  transition:
+    background-color 160ms ease,
+    color 160ms ease,
+    border-color 160ms ease,
+    transform 120ms ease;
+}
+
+.sfs-btn-icon {
+  width: 14px;
+  height: 14px;
+  flex-shrink: 0;
+}
+
+.sfs-btn:hover {
+  background-color: var(--sfs-btn-bg-hover);
+  color: var(--sfs-ink);
+  border-color: var(--sfs-ink-muted);
+}
+
+.sfs-btn:active {
+  transform: translateY(1px);
+}
+
+.sfs-btn[data-active="true"] {
+  background-color: var(--sfs-accent-fill);
+  border-color: var(--sfs-accent-fill);
+  box-shadow:
+    0 1px 2px rgba(35, 31, 27, 0.22),
+    inset 0 1px 0 rgba(255, 255, 255, 0.22);
+  color: var(--sfs-accent-ink);
+}
+
+.sfs-btn[data-active="true"]:hover {
+  background-color: var(--sfs-accent-fill);
+  border-color: var(--sfs-accent-fill);
+  color: var(--sfs-accent-ink);
+  filter: brightness(1.06);
+}
+
+.sfs-btn:focus-visible {
+  outline: 2px solid var(--sfs-focus);
+  outline-offset: 2px;
+}
+
+@media (min-width: 640px) {
+  .sfs-tray {
+    padding: 26px 34px 20px;
+  }
+
+  .sfs-deck {
+    height: 300px;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .sfs-btn {
+    transition: none;
+  }
+}

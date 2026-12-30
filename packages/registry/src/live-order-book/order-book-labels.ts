@@ -8,18 +8,26 @@ export interface LiveOrderBookLabels {
   resume: string
   bidPicked: string
   askPicked: string
-  hint: string
+  bidDepth: string
+  askDepth: string
+  clear: string
+  tickStep: string
+  /** Deprecated: kept optional for backward compatibility, no longer rendered. */
+  hint?: string
 }
 
 export const DEFAULT_ORDER_BOOK_LABELS: LiveOrderBookLabels = {
-  stageLabel: 'Live market order book depth ladder',
-  colPrice: 'PRICE (USD)',
-  colSize: 'SIZE',
-  colTotal: 'CUMULATIVE',
+  stageLabel: 'Market order book depth ladder',
+  colPrice: 'Price (USD)',
+  colSize: 'Size',
+  colTotal: 'Cumulative',
   spread: 'Spread',
   pause: 'Pause',
   resume: 'Resume',
-  bidPicked: 'Selected Bid',
-  askPicked: 'Selected Ask',
-  hint: 'Click any price row to pick a limit level or switch tick grouping',
+  bidPicked: 'Bid limit',
+  askPicked: 'Ask limit',
+  bidDepth: 'Bid vol',
+  askDepth: 'Ask vol',
+  clear: 'Clear',
+  tickStep: 'Tick step',
 }

@@ -1,12 +1,24 @@
 {
   "summary": {
-    "vi": "Trình phát nhạc có 24 cột sóng âm thanh nhảy lên xuống thời gian thực theo Web Audio AnalyserNode FFT kèm đỉnh rơi mượt.",
-    "en": "Music player with 24 real-time vertical FFT audio spectrum columns, gravity peak-hold caps, and Web Audio playback."
+    "vi": "Bộ giải mã Hi-Fi để bàn bằng titan phay xước với dải quang phổ 24 cột hổ phách ấm, đỉnh giữ trọng lực và cụm phím điều khiển chính xác.",
+    "en": "Brushed titanium desktop Hi-Fi audio player with a 24-band warm amber phosphor spectrum analyzer, gravity peak-hold caps, and machined transport controls."
+  },
+  "design": {
+    "archetype": "horology-metal",
+    "anchor": "Brushed titanium desktop Hi-Fi DAC & spectrum analyzer with warm champagne-amber phosphor peak meters and hairline machined transport controls",
+    "previewTheme": "dark",
+    "previewBg": "#141518",
+    "previewBare": false,
+    "previewFullBleed": false,
+    "palette": ["#1c1e22", "#f4f1ea", "#d99b38", "#10b981", "#2f333b"],
+    "surface": "brushed gunmetal titanium Hi-Fi deck with dark recessed meter glass, subtle grain sheen, and machined transport keys",
+    "typography": "clean host-inherited sans-serif track metadata paired with lining tabular elapsed time",
+    "signatureDetail": "24-band champagne-amber phosphor spectrum analyzer with gravity-falling peak caps and precision playback controls"
   },
   "knobs": [
     {
       "key": "barCount",
-      "label": { "vi": "Số cột sóng âm", "en": "Spectrum bar count" },
+      "label": { "vi": "Số cột quang phổ", "en": "Spectrum bar count" },
       "type": "range",
       "min": 14,
       "max": 32,
@@ -15,40 +27,40 @@
     },
     {
       "key": "palette",
-      "label": { "vi": "Bảng màu cột sóng", "en": "Spectrum color palette" },
+      "label": { "vi": "Tông đèn quang phổ", "en": "Phosphor palette" },
       "type": "enum",
       "options": [
-        { "value": "violet", "label": { "vi": "Tím Luva", "en": "Luva Violet" } },
-        { "value": "emerald", "label": { "vi": "Xanh Studio", "en": "Studio Emerald" } },
-        { "value": "sunset", "label": { "vi": "Hoàng hôn", "en": "Warm Sunset" } }
+        { "value": "amber", "label": { "vi": "Hổ phách", "en": "Champagne Amber" } },
+        { "value": "emerald", "label": { "vi": "Xanh ngọc", "en": "Phosphor Emerald" } },
+        { "value": "sunset", "label": { "vi": "Đồng ấm", "en": "Warm Copper" } }
       ],
-      "default": "violet"
+      "default": "amber"
     }
   ],
   "autoplay": { "everyMs": 450 },
   "frame": { "maxWidth": "2xl" },
   "labels": {
     "vi": {
-      "stageLabel": "Trình phát nhạc với cột sóng âm thanh nhảy theo nhịp",
-      "heading": "CỘT SÓNG ÂM THANH LIVE",
+      "stageLabel": "Trình phát âm thanh để bàn với cột quang phổ 24 dải",
+      "heading": "Bộ quang phổ",
       "play": "Phát nhạc",
       "pause": "Tạm dừng",
       "prevTrack": "Bài trước",
       "nextTrack": "Bài tiếp theo",
-      "liveBadge": "ĐANG PHÁT FFT",
-      "idleBadge": "TẠM DỪNG",
-      "hint": "Bấm Phát nhạc để nghe âm thanh và xem 24 cột sóng âm thanh nhảy theo nhịp thật"
+      "liveBadge": "Đang phát",
+      "idleBadge": "Chờ",
+      "hint": ""
     },
     "en": {
-      "stageLabel": "Music player with real-time vertical audio spectrum bars",
-      "heading": "LIVE SPECTRUM DECK",
+      "stageLabel": "Desktop audio player with 24-band spectrum analyzer",
+      "heading": "Spectrum deck",
       "play": "Play track",
       "pause": "Pause track",
       "prevTrack": "Previous track",
       "nextTrack": "Next track",
-      "liveBadge": "LIVE FFT",
-      "idleBadge": "PAUSED",
-      "hint": "Press Play to drive the 24 real-time FFT spectrum columns with Web Audio"
+      "liveBadge": "Playing",
+      "idleBadge": "Standby",
+      "hint": ""
     }
   }
 }

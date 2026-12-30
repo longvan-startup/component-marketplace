@@ -1,0 +1,142 @@
+/* Header title readout and compact gallery controls for PixelSlideStream */
+.pss-title-group {
+  display: flex;
+  align-items: center;
+  gap: 9px;
+  min-width: 0;
+}
+
+.pss-status-dot {
+  width: 7px;
+  height: 7px;
+  flex: none;
+  border-radius: 999px;
+  background: var(--pss-accent-text);
+  transition:
+    background-color 180ms ease,
+    opacity 180ms ease;
+}
+
+.pss-status-dot[data-paused="true"] {
+  background: var(--pss-muted);
+  opacity: 0.65;
+}
+
+.pss-heading {
+  margin: 0;
+  font-size: 13.5px;
+  font-weight: 600;
+  line-height: 1.25;
+  letter-spacing: -0.01em;
+  color: var(--pss-ink);
+}
+
+.pss-readout {
+  min-width: 52px;
+  padding-inline-start: 9px;
+  border-inline-start: 1px solid var(--pss-border);
+  font-size: 12px;
+  font-weight: 500;
+  line-height: 1.2;
+  letter-spacing: -0.005em;
+  font-variant-numeric: lining-nums tabular-nums;
+  color: var(--pss-muted);
+  white-space: nowrap;
+}
+
+.pss-controls {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 8px;
+  min-width: 0;
+}
+
+.pss-segment {
+  display: inline-flex;
+  align-items: center;
+  gap: 2px;
+  min-inline-size: 0;
+  margin: 0;
+  padding: 2px;
+  border: 1px solid var(--pss-border);
+  border-radius: 3px;
+  background: var(--pss-track-bg);
+}
+
+.pss-seg-btn {
+  cursor: pointer;
+  appearance: none;
+  border: 1px solid transparent;
+  border-radius: 2px;
+  padding: 4px 9px;
+  background: transparent;
+  color: var(--pss-muted);
+  font-family: inherit;
+  font-size: 12px;
+  font-weight: 500;
+  line-height: 1.25;
+  font-variant-numeric: lining-nums tabular-nums;
+  transition:
+    background-color 150ms ease,
+    color 150ms ease,
+    border-color 150ms ease;
+}
+
+.pss-seg-btn:hover {
+  color: var(--pss-ink);
+}
+
+.pss-seg-btn[aria-pressed="true"] {
+  border-color: var(--pss-border-strong);
+  background: var(--pss-active-bg);
+  color: var(--pss-active-ink);
+  font-weight: 600;
+  box-shadow: var(--pss-btn-shadow);
+}
+
+.pss-toggle-btn {
+  cursor: pointer;
+  appearance: none;
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  border: 1px solid var(--pss-border-strong);
+  border-radius: 3px;
+  padding: 5px 11px;
+  background: var(--pss-surface);
+  color: var(--pss-ink);
+  font-family: inherit;
+  font-size: 12px;
+  font-weight: 600;
+  line-height: 1.25;
+  box-shadow: var(--pss-btn-shadow);
+  transition:
+    background-color 150ms ease,
+    border-color 150ms ease,
+    color 150ms ease;
+}
+
+.pss-toggle-btn:hover {
+  border-color: var(--pss-ink);
+}
+
+.pss-toggle-btn[aria-pressed="true"] {
+  border-color: var(--pss-accent);
+  background: var(--pss-accent);
+  color: var(--pss-accent-ink);
+}
+
+.pss-seg-btn:focus-visible,
+.pss-toggle-btn:focus-visible {
+  outline: 2px solid var(--pss-accent-text);
+  outline-offset: 2px;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .pss-status-dot,
+  .pss-seg-btn,
+  .pss-toggle-btn {
+    transition: none;
+  }
+}

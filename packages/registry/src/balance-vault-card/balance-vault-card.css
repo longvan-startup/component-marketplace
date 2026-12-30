@@ -1,0 +1,135 @@
+/* Swiss private-bank ledger sheet: theme tokens, paper shell, hairline account tabs. */
+
+.bvc-sheet {
+  --bvc-paper: #ffffff;
+  --bvc-paper-subtle: #f7f6f2;
+  --bvc-row-hover: #f4f3ef;
+  --bvc-rule: #e5e3dc;
+  --bvc-rule-strong: #c9c5bc;
+  --bvc-ink: #111315;
+  --bvc-ink-muted: #4b525a;
+  --bvc-ink-soft: #5f666f;
+  --bvc-accent: #0f766e;
+  --bvc-accent-tint: rgba(15, 118, 110, 0.08);
+  --bvc-positive: #0f766e;
+  --bvc-shadow:
+    0 1px 0 rgba(17, 19, 21, 0.04), 0 3px 10px -2px rgba(17, 19, 21, 0.07),
+    0 18px 34px -22px rgba(17, 19, 21, 0.16);
+
+  box-sizing: border-box;
+  display: flex;
+  flex-direction: column;
+  width: 100%;
+  max-width: 480px;
+  margin-inline: auto;
+  overflow: hidden;
+  border: 1px solid var(--bvc-rule);
+  border-radius: 3px;
+  background-color: var(--bvc-paper);
+  color: var(--bvc-ink);
+  box-shadow: var(--bvc-shadow);
+  font-family: var(--font-sans, ui-sans-serif, system-ui, sans-serif);
+  font-variant-numeric: lining-nums tabular-nums;
+  -webkit-font-smoothing: antialiased;
+  user-select: none;
+  transition:
+    background-color 180ms ease,
+    border-color 180ms ease,
+    color 180ms ease;
+}
+
+.bvc-sheet[data-theme="dark"] {
+  --bvc-paper: #14171a;
+  --bvc-paper-subtle: #1a1e22;
+  --bvc-row-hover: #20252a;
+  --bvc-rule: #2a3036;
+  --bvc-rule-strong: #434b54;
+  --bvc-ink: #f2f1ed;
+  --bvc-ink-muted: #b8bec6;
+  --bvc-ink-soft: #9aa2ac;
+  --bvc-accent: #2dd4bf;
+  --bvc-accent-tint: rgba(45, 212, 191, 0.12);
+  --bvc-positive: #5eead4;
+  --bvc-shadow:
+    0 1px 0 rgba(255, 255, 255, 0.05) inset, 0 4px 12px -2px rgba(0, 0, 0, 0.42),
+    0 18px 36px -22px rgba(0, 0, 0, 0.65);
+}
+
+.bvc-sheet--bare {
+  max-width: none;
+  margin-inline: 0;
+  border-radius: 2px;
+  box-shadow: none;
+}
+
+.bvc-sheet *,
+.bvc-sheet *::before,
+.bvc-sheet *::after {
+  box-sizing: border-box;
+}
+
+.bvc-tabs {
+  display: flex;
+  flex-wrap: wrap;
+  border-bottom: 1px solid var(--bvc-rule);
+  background-color: var(--bvc-paper-subtle);
+}
+
+.bvc-tab {
+  position: relative;
+  flex: 1 0 0;
+  min-width: 88px;
+  min-height: 44px;
+  margin: 0;
+  padding: 0 14px;
+  border: 0;
+  border-right: 1px solid var(--bvc-rule);
+  background-color: transparent;
+  color: var(--bvc-ink-muted);
+  font-family: inherit;
+  font-size: 0.8125rem;
+  font-weight: 500;
+  letter-spacing: -0.005em;
+  line-height: 1.2;
+  white-space: nowrap;
+  cursor: pointer;
+  transition:
+    background-color 150ms ease,
+    color 150ms ease;
+}
+
+.bvc-tab:last-child {
+  border-right: 0;
+}
+
+.bvc-tab:hover {
+  background-color: var(--bvc-row-hover);
+  color: var(--bvc-ink);
+}
+
+.bvc-tab[aria-pressed="true"] {
+  background-color: var(--bvc-paper);
+  color: var(--bvc-ink);
+  font-weight: 600;
+  box-shadow: inset 0 -2px 0 var(--bvc-accent);
+}
+
+.bvc-tab:focus-visible {
+  z-index: 1;
+  outline: 2px solid var(--bvc-accent);
+  outline-offset: -2px;
+}
+
+@media (max-width: 400px) {
+  .bvc-tab {
+    padding: 0 10px;
+    font-size: 0.78125rem;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .bvc-sheet,
+  .bvc-tab {
+    transition: none;
+  }
+}

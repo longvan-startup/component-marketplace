@@ -1,11 +1,23 @@
-/** Lightweight Web Audio synthesizer + AnalyserNode FFT engine for AudioSpectrumPlayer. */
+/** Lightweight audio engine with AnalyserNode metering for synth and media URL tracks. */
 
 import type { SpectrumTrack } from './spectrum-logic'
+import {
+  createMediaBinding,
+  type MediaAudioHandle,
+  type MediaPlaybackCallbacks,
+} from './spectrum-media-binding'
+
+export type { MediaAudioHandle, MediaPlaybackCallbacks } from './spectrum-media-binding'
 
 export interface SpectrumAudioSession {
   analyser: AnalyserNode
   freqBytes: Uint8Array<ArrayBuffer>
   triggerStep: (track: SpectrumTrack, step: number) => void
+  attachMedia: (
+    audioUrl: string,
+    startSec: number,
+    callbacks: MediaPlaybackCallbacks,
+  ) => MediaAudioHandle | null
   dispose: () => void
 }
 
@@ -27,6 +39,7 @@ export function createSpectrumAudioSession(): SpectrumAudioSession | null {
   analyser.connect(ctx.destination)
 
   const freqBytes = new Uint8Array(new ArrayBuffer(analyser.frequencyBinCount))
+  let activeMedia: MediaAudioHandle | null = null
 
   return {
     analyser,
@@ -36,7 +49,7 @@ export function createSpectrumAudioSession(): SpectrumAudioSession | null {
       const now = ctx.currentTime
       const note = track.notes[step % track.notes.length] ?? 220
 
-      // Warm sub-bass kick pulse on even steps + melodic chord arpeggio voice
+      // Warm sub-bass pulse on even steps paired with harmonic triad arpeggio
       if (step % 2 === 0) {
         const kick = ctx.createOscillator()
         const kickGain = ctx.createGain()
@@ -67,7 +80,14 @@ export function createSpectrumAudioSession(): SpectrumAudioSession | null {
         osc.stop(now + 0.36)
       }
     },
+    attachMedia(audioUrl, startSec, callbacks) {
+      activeMedia?.dispose()
+      activeMedia = createMediaBinding(ctx, analyser, audioUrl, startSec, callbacks)
+      return activeMedia
+    },
     dispose() {
+      activeMedia?.dispose()
+      activeMedia = null
       void ctx.close().catch(() => {})
     },
   }

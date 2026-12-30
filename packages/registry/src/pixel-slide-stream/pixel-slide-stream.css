@@ -1,0 +1,103 @@
+/* Sunlit gallery print strip surface tokens and outer shell (WCAG AA light & dark) */
+.pss-root {
+  --pss-surface: #faf8f4;
+  --pss-stage-bg: #eeeae2;
+  --pss-track-bg: #f1ede5;
+  --pss-ink: #18181b;
+  --pss-muted: #645f57;
+  --pss-border: #e2dcd1;
+  --pss-border-strong: #cfc7b9;
+  --pss-accent: #0f766e;
+  --pss-accent-ink: #faf8f4;
+  --pss-accent-text: #0f766e;
+  --pss-active-bg: #faf8f4;
+  --pss-active-ink: #18181b;
+  --pss-sheen: rgba(255, 255, 255, 0.72);
+  --pss-shadow: 0 1px 2px rgba(24, 24, 27, 0.05), 0 10px 28px -12px rgba(42, 36, 28, 0.14);
+  --pss-btn-shadow: 0 1px 2px rgba(24, 24, 27, 0.08);
+  box-sizing: border-box;
+  display: flex;
+  flex-direction: column;
+  width: 100%;
+  max-width: 860px;
+  min-width: 0;
+  margin-inline: auto;
+  overflow: hidden;
+  border: 1px solid var(--pss-border);
+  border-radius: 3px;
+  background: var(--pss-surface);
+  color: var(--pss-ink);
+  font-family: var(--font-sans, ui-sans-serif, system-ui, sans-serif);
+  font-variant-numeric: lining-nums tabular-nums;
+  box-shadow:
+    inset 0 1px 0 var(--pss-sheen),
+    var(--pss-shadow);
+  user-select: none;
+  transition:
+    background-color 180ms ease,
+    border-color 180ms ease,
+    color 180ms ease;
+}
+
+.pss-root[data-theme="dark"] {
+  --pss-surface: #17181c;
+  --pss-stage-bg: #101215;
+  --pss-track-bg: #202228;
+  --pss-ink: #f5f2ec;
+  --pss-muted: #a8a299;
+  --pss-border: #2c2f36;
+  --pss-border-strong: #40444f;
+  --pss-accent: #0f766e;
+  --pss-accent-ink: #f5f2ec;
+  --pss-accent-text: #5eead4;
+  --pss-active-bg: #2a2d35;
+  --pss-active-ink: #f5f2ec;
+  --pss-sheen: rgba(255, 255, 255, 0.06);
+  --pss-shadow: 0 1px 2px rgba(0, 0, 0, 0.35), 0 14px 32px -14px rgba(0, 0, 0, 0.62);
+  --pss-btn-shadow: 0 1px 2px rgba(0, 0, 0, 0.32);
+}
+
+.pss-root[data-bare="true"] {
+  max-width: none;
+  border: 0;
+  border-radius: 0;
+  background: transparent;
+  box-shadow: none;
+}
+
+.pss-header {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px 16px;
+  min-width: 0;
+  padding: 12px 16px;
+  border-bottom: 1px solid var(--pss-border);
+  background: var(--pss-surface);
+}
+
+.pss-stage {
+  position: relative;
+  width: 100%;
+  min-width: 0;
+  overflow: hidden;
+  background: var(--pss-stage-bg);
+}
+
+.pss-canvas {
+  display: block;
+  width: 100%;
+}
+
+@media (max-width: 520px) {
+  .pss-header {
+    padding: 10px 12px;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .pss-root {
+    transition: none;
+  }
+}

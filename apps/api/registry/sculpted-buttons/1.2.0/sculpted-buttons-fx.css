@@ -1,0 +1,150 @@
+/* Individual tactile motion physics for the six sculpted button primitives. */
+
+/* 1. CNC Press Keycap */
+.sb-cnc {
+  --sb-travel: 4px;
+  box-shadow:
+    0 var(--sb-travel) 0 var(--sb-shadow),
+    inset 0 1px 0 rgba(255, 255, 255, 0.35);
+  transition:
+    transform 80ms cubic-bezier(0.2, 0.8, 0.2, 1),
+    box-shadow 80ms cubic-bezier(0.2, 0.8, 0.2, 1),
+    background-color 140ms ease;
+}
+
+.sb-cnc-count {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  min-width: 20px;
+  height: 20px;
+  padding: 0 5px;
+  border: 1.5px solid currentColor;
+  border-radius: 3px;
+  font-size: 11px;
+  font-weight: 700;
+  line-height: 1;
+}
+
+.sb-cnc:not(:disabled):hover {
+  background: var(--sb-face-hover);
+}
+
+.sb-cnc[data-sb-variant="cobalt"]:not(:disabled):hover {
+  background: var(--sb-cobalt-hover);
+}
+
+.sb-cnc[data-sb-variant="vermilion"]:not(:disabled):hover {
+  filter: brightness(0.96);
+}
+
+.sb-cnc[data-sb-variant="emerald"]:not(:disabled):hover {
+  filter: brightness(0.96);
+}
+
+.sb-cnc:not(:disabled):active,
+.sb-cnc[data-sb-pressed="true"]:not(:disabled) {
+  transform: translateY(calc(var(--sb-travel) - 1px));
+  box-shadow: 0 1px 0 var(--sb-shadow);
+}
+
+/* 2. Magnetic Pull */
+.sb-mag {
+  transition:
+    transform 200ms cubic-bezier(0.22, 1, 0.36, 1),
+    background-color 150ms ease,
+    box-shadow 150ms ease;
+}
+
+.sb-mag-label {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  transition: transform 200ms cubic-bezier(0.22, 1, 0.36, 1);
+  pointer-events: none;
+}
+
+.sb-mag[data-sb-variant="cobalt"]:not(:disabled):hover {
+  background: var(--sb-cobalt-hover);
+}
+
+.sb-mag:not(:disabled):active {
+  box-shadow: 2px 2px 0 var(--sb-shadow);
+}
+
+/* 3. Spotlight Border */
+.sb-spot {
+  --sx: 82%;
+  --sy: 20%;
+  padding: 2px;
+  border: 0;
+  background: radial-gradient(
+    96px circle at var(--sx) var(--sy),
+    var(--sb-spot-beam),
+    var(--sb-spot-rest) 68%
+  );
+  box-shadow: 4px 4px 0 var(--sb-shadow);
+  transition:
+    transform 120ms ease,
+    box-shadow 120ms ease;
+}
+
+.sb-spot-inner {
+  display: inline-flex;
+  width: 100%;
+  height: 100%;
+  align-items: center;
+  justify-content: center;
+  gap: 6px;
+  border-radius: 2px;
+  background: var(--sb-spot-surface);
+  color: var(--sb-spot-fg);
+  padding: inherit;
+}
+
+.sb-spot[data-sb-size="sm"],
+.sb-spot[data-sb-size="md"],
+.sb-spot[data-sb-size="lg"] {
+  padding: 2px;
+}
+
+.sb-spot[data-sb-size="sm"] .sb-spot-inner {
+  padding: 0 11px;
+}
+
+.sb-spot[data-sb-size="md"] .sb-spot-inner {
+  padding: 0 14px;
+}
+
+.sb-spot[data-sb-size="lg"] .sb-spot-inner {
+  padding: 0 20px;
+}
+
+.sb-spot[data-sb-variant="cobalt"] .sb-spot-inner {
+  background: var(--sb-cobalt);
+  color: var(--sb-cobalt-fg);
+}
+
+.sb-spot[data-sb-variant="vermilion"] .sb-spot-inner {
+  background: var(--sb-vermilion);
+  color: var(--sb-vermilion-fg);
+}
+
+.sb-spot[data-sb-variant="emerald"] .sb-spot-inner {
+  background: var(--sb-emerald);
+  color: var(--sb-emerald-fg);
+}
+
+.sb-spot:not(:disabled):active {
+  transform: translate(2px, 2px);
+  box-shadow: 2px 2px 0 var(--sb-shadow);
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .sb-cnc,
+  .sb-mag,
+  .sb-mag-label,
+  .sb-spot {
+    transition: none;
+  }
+}

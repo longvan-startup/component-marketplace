@@ -3,23 +3,29 @@ import type { DemoGuide } from '../../../../features/demo/demo-manifest'
 const vi: DemoGuide = {
   requirements: ['React 19', 'Tailwind CSS v4'],
   install: 'Sao chép thư mục live-order-book và import <LiveOrderBook /> vào màn hình giao dịch.',
-  usage: `import { LiveOrderBook } from './live-order-book'
+  usage: `import { LiveOrderBook } from '@/components/luva/live-order-book'
 
-export function TradingDesk() {
-  return <LiveOrderBook tickMs={550} levels={6} />
+export function TradingDesk({ bids, asks, midPrice }: { bids: BookLevel[]; asks: BookLevel[]; midPrice: number }) {
+  return (
+    <LiveOrderBook
+      symbol="BTC/USDT"
+      bids={bids}
+      asks={asks}
+      midPrice={midPrice}
+      onSelectPrice={(price) => console.log('Selected limit:', price)}
+    />
+  )
 }`,
   props: [
     {
-      name: 'tickMs',
-      type: 'number',
-      defaultValue: '550',
-      description: 'Chu kỳ cập nhật sổ lệnh (ms) cho nguồn dữ liệu realtime.',
+      name: 'bids / asks',
+      type: 'readonly BookLevel[]',
+      description: 'Nguồn dữ liệu sổ lệnh thật (WebSocket); tự tắt simulator khi truyền vào.',
     },
     {
-      name: 'levels',
-      type: 'number',
-      defaultValue: '6',
-      description: 'Số mức giá Bid và Ask hiển thị ở mỗi phía (4 đến 8).',
+      name: 'onSelectPrice',
+      type: '(price: number) => void',
+      description: 'Callback khi trader bấm vào một dòng giá để điền form lệnh limit.',
     },
   ],
   behavior: [
@@ -33,23 +39,29 @@ export function TradingDesk() {
 const en: DemoGuide = {
   requirements: ['React 19', 'Tailwind CSS v4'],
   install: 'Copy the live-order-book folder and import <LiveOrderBook /> into your trading view.',
-  usage: `import { LiveOrderBook } from './live-order-book'
+  usage: `import { LiveOrderBook } from '@/components/luva/live-order-book'
 
-export function TradingDesk() {
-  return <LiveOrderBook tickMs={550} levels={6} />
+export function TradingDesk({ bids, asks, midPrice }: { bids: BookLevel[]; asks: BookLevel[]; midPrice: number }) {
+  return (
+    <LiveOrderBook
+      symbol="BTC/USDT"
+      bids={bids}
+      asks={asks}
+      midPrice={midPrice}
+      onSelectPrice={(price) => console.log('Selected limit:', price)}
+    />
+  )
 }`,
   props: [
     {
-      name: 'tickMs',
-      type: 'number',
-      defaultValue: '550',
-      description: 'Feed update cadence in milliseconds for live order book ticks.',
+      name: 'bids / asks',
+      type: 'readonly BookLevel[]',
+      description: 'Live order-book feed rows; automatically disables the internal simulator.',
     },
     {
-      name: 'levels',
-      type: 'number',
-      defaultValue: '6',
-      description: 'Number of visible Bid and Ask price levels per side (4 to 8).',
+      name: 'onSelectPrice',
+      type: '(price: number) => void',
+      description: 'Callback fired when a trader clicks a row to pick a limit price.',
     },
   ],
   behavior: [
