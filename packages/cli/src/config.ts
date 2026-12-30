@@ -50,7 +50,10 @@ export function mergeLuvaRegistryConfig(
   }
 }
 
-/** Ensures `components.json` in `cwd` contains the `@luva` registry placeholder entry. */
+/**
+ * Ensures `components.json` in `cwd` contains the `@luva` registry placeholder entry.
+ * It never creates the file: shadcn rejects one that has only `registries`.
+ */
 export function ensureLuvaRegistryConfig(
   cwd: string,
   registryUrl: string,
@@ -59,21 +62,22 @@ export function ensureLuvaRegistryConfig(
   changed: boolean
 } {
   const filePath = join(cwd, 'components.json')
-  let existing: ComponentsJsonConfig = {}
-
-  if (existsSync(filePath)) {
-    const raw = readFileSync(filePath, 'utf8')
-    let parsed: unknown
-    try {
-      parsed = JSON.parse(raw)
-    } catch {
-      throw new Error(`Could not parse ${filePath} as JSON. Fix it before running with --pro.`)
-    }
-    if (!parsed || typeof parsed !== 'object' || Array.isArray(parsed)) {
-      throw new Error(`Expected ${filePath} to contain a JSON object.`)
-    }
-    existing = parsed as ComponentsJsonConfig
+  if (!existsSync(filePath)) {
+    throw new Error(
+      `No components.json in ${cwd}. Set up shadcn in your project folder first, then try again:\n` +
+        `  npx shadcn@latest init`,
+    )
   }
+  let parsed: unknown
+  try {
+    parsed = JSON.parse(readFileSync(filePath, 'utf8'))
+  } catch {
+    throw new Error(`Could not parse ${filePath} as JSON. Fix it before running with --pro.`)
+  }
+  if (!parsed || typeof parsed !== 'object' || Array.isArray(parsed)) {
+    throw new Error(`Expected ${filePath} to contain a JSON object.`)
+  }
+  const existing = parsed as ComponentsJsonConfig
 
   const { config, changed } = mergeLuvaRegistryConfig(existing, registryUrl)
   if (changed) {

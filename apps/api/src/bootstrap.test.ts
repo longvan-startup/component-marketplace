@@ -263,6 +263,14 @@ describe('Preserve existing behavior (issue #29 §E)', () => {
     }
   })
 
+  test('vercel.json sends /llms.txt to the API, before the web catch-all', async () => {
+    const config = (await Bun.file(new URL('../../../vercel.json', import.meta.url)).json()) as {
+      rewrites: Array<{ source: string; destination: { service: string } }>
+    }
+    const match = config.rewrites.find((rule) => new RegExp(`^${rule.source}$`).test('/llms.txt'))
+    expect(match?.destination.service).toBe('api')
+  })
+
   test('resolveMountPaths ngoài Vercel ⇒ chỉ `/`', () => {
     expect(resolveMountPaths(undefined)).toEqual(['/'])
     expect(resolveMountPaths('1')).toEqual(['/api', '/'])

@@ -108,9 +108,13 @@ export function runAddCommand(cmd: AddCommand, deps: RunDeps = {}): number {
     return 1
   }
   const code = result.status ?? 1
-  if (code !== 0 && cmd.pro) {
+  if (code !== 0) {
     stderr(
-      `If the registry returned 401/403, verify your ${TOKEN_ENV_VAR} is valid and your Pro membership is active.`,
+      cmd.pro
+        ? `If the registry returned 401/403, verify your ${TOKEN_ENV_VAR} is valid and your Pro membership is active.`
+        : `If "${cmd.slug}" is a Pro component, log in and add it by its full name:\n` +
+            `  npx luva-ui login\n` +
+            `  npx luva-ui add ${REGISTRY_NAMESPACE}/${cmd.slug}`,
     )
   }
   return code
