@@ -1,0 +1,27 @@
+{
+  "slug": "spectrum-audio-player",
+  "version": "1.1.0",
+  "dependencies": [],
+  "registryDependencies": [
+    "@luva/frame-loop",
+    "@luva/tactile-click"
+  ],
+  "files": [
+    {
+      "path": "spectrum-audio-engine.ts",
+      "checksumSha256": "a4760d33144a9cca2608abe1b40407d30a68463d69347a7864cfb19c72ce453a"
+    },
+    {
+      "path": "spectrum-audio-player.tsx",
+      "checksumSha256": "ee8ef783c3090bdccf8fbca0c9aa38b1ebf8345662a9b3bcdaaf3d4b5b4ac2fc"
+    },
+    {
+      "path": "spectrum-labels.ts",
+      "checksumSha256": "4034e9c68074bd45cef6bfc42113f67d59e3224febc79d8313bc5575d65050a3"
+    },
+    {
+      "path": "spectrum-logic.ts",
+      "checksumSha256": "f88adf450772e7d591673a5e4cb1699c351c76f97b45230e4f6e8bb54be70a2d"
+    }
+  ]
+}

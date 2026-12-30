@@ -1,7 +1,11 @@
 import { createHash } from 'node:crypto'
 import { mkdir, readdir, readFile, rm, writeFile } from 'node:fs/promises'
 import { join, resolve } from 'node:path'
-import { registryManifestSchema, releaseSnapshotSchema } from '@marketplace/registry'
+import {
+  type RegistryManifestItem,
+  registryManifestSchema,
+  releaseSnapshotSchema,
+} from '@marketplace/registry'
 
 const ALLOWED_BUILTINS = new Set([
   'react',
@@ -77,6 +81,24 @@ async function copySharedHelpers(registryDeps: readonly string[], root: string):
   }
 }
 
+/** Reads the files of one component exactly as a release packages them. */
+export async function readPackagedFiles(
+  item: RegistryManifestItem,
+  root = process.cwd(),
+): Promise<Map<string, string>> {
+  const srcDir = resolve(root, 'packages/registry/src', item.slug)
+  const files = new Map<string, string>()
+  for (const name of (await readdir(srcDir)).filter(isPackagedReleaseFile).sort()) {
+    let content = toLf(await readFile(join(srcDir, name), 'utf8'))
+    if (name.endsWith('.ts') || name.endsWith('.tsx')) {
+      content = rewriteSharedImports(content, item.registryDependencies)
+      assertDeclaredDependencies(content, item.dependencies, `${item.slug}/${name}`)
+    }
+    files.set(name, content)
+  }
+  return files
+}
+
 /** Packages a standalone release snapshot from packages/registry/src/<slug> into apps/api/registry. */
 export async function releaseComponent(slug: string, version: string, root = process.cwd()) {
   const rawManifest = JSON.parse(
@@ -86,20 +108,11 @@ export async function releaseComponent(slug: string, version: string, root = pro
   const item = items.find((entry) => entry.slug === slug)
   if (!item) throw new Error(`Slug "${slug}" not found in packages/registry/registry.json`)
 
-  const srcDir = resolve(root, 'packages/registry/src', slug)
   const outDir = resolve(root, 'apps/api/registry', slug, version)
   await mkdir(outDir, { recursive: true })
 
-  const names = (await readdir(srcDir)).filter(isPackagedReleaseFile).sort()
   const releaseFiles: { path: string; checksumSha256: string }[] = []
-
-  for (const name of names) {
-    const raw = await readFile(join(srcDir, name), 'utf8')
-    let content = toLf(raw)
-    if (name.endsWith('.ts') || name.endsWith('.tsx')) {
-      content = rewriteSharedImports(content, item.registryDependencies)
-      assertDeclaredDependencies(content, item.dependencies, `${slug}/${name}`)
-    }
+  for (const [name, content] of await readPackagedFiles(item, root)) {
     await writeFile(join(outDir, name), content, 'utf8')
     releaseFiles.push({ path: name, checksumSha256: sha256Hex(content) })
   }

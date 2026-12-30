@@ -1,0 +1,22 @@
+{
+  "slug": "hold-to-confirm",
+  "version": "1.1.0",
+  "dependencies": [],
+  "registryDependencies": [
+    "@luva/frame-loop"
+  ],
+  "files": [
+    {
+      "path": "hold-confirm-audio.ts",
+      "checksumSha256": "fd8a4ec41fcc709302fbda6e5538f325a385fb2bda9a49b1a24b84c538b3d972"
+    },
+    {
+      "path": "hold-confirm-button.tsx",
+      "checksumSha256": "b3ac52396968624b850fd123b63b37d199b0f41a1c659191727d10c304bda48c"
+    },
+    {
+      "path": "hold-to-confirm.tsx",
+      "checksumSha256": "a2b55e6b5b7d0281786061035cdb01ad02f481da87b17ead1cd3f2030209e6ca"
+    }
+  ]
+}

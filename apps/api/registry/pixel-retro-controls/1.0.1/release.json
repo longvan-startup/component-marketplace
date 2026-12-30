@@ -1,0 +1,16 @@
+{
+  "slug": "pixel-retro-controls",
+  "version": "1.0.1",
+  "dependencies": [],
+  "registryDependencies": [],
+  "files": [
+    {
+      "path": "pixel-retro-controls.tsx",
+      "checksumSha256": "305c5522ba07ab4cc3d6595b1ce341056b0386aad2f14e8c2d1421c65a687a54"
+    },
+    {
+      "path": "retro-audio.ts",
+      "checksumSha256": "ddc1319260ead1ef2dfb29ea7bf6ebae14e8cfdabdb202cd7c139a1e1d6d3772"
+    }
+  ]
+}

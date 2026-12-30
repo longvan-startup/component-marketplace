@@ -1,0 +1,30 @@
+{
+  "slug": "vietqr-transfer-pad",
+  "version": "1.1.0",
+  "dependencies": [],
+  "registryDependencies": [
+    "@luva/tactile-click"
+  ],
+  "files": [
+    {
+      "path": "vietqr-keypad.tsx",
+      "checksumSha256": "7f739ec3bab929bcc425ac3034469b437417503a68a697c4da52fa687edac23e"
+    },
+    {
+      "path": "vietqr-labels.ts",
+      "checksumSha256": "7d87a5e60bacb1e097961ebacb07ba0c00c7f51e2c80051f412dbf482306c073"
+    },
+    {
+      "path": "vietqr-math.ts",
+      "checksumSha256": "80a41f62c806721af5817ca35c9552041e31979821861bb14fa62f488ff4454d"
+    },
+    {
+      "path": "vietqr-qr-panel.tsx",
+      "checksumSha256": "bc6fe7048988bcb19c7f6a7bf2e6b4536a329f68176bbdcea2e4fb7cca015120"
+    },
+    {
+      "path": "vietqr-transfer-pad.tsx",
+      "checksumSha256": "c8a127f3b932d9f669a6ff0aa35436397ce3beb558fb3e273876c9394ff4de25"
+    }
+  ]
+}

@@ -1,0 +1,19 @@
+{
+  "slug": "pixel-matrix-board",
+  "version": "1.0.1",
+  "dependencies": [],
+  "registryDependencies": [
+    "@luva/frame-loop",
+    "@luva/tactile-click"
+  ],
+  "files": [
+    {
+      "path": "matrix-font.ts",
+      "checksumSha256": "5beafa5cf2631cdd365f86dfba73b0562ba191fdef93c95c13f8f218e6cae475"
+    },
+    {
+      "path": "pixel-matrix-board.tsx",
+      "checksumSha256": "4f8dfdbfbd21c46a141e6bd4131bcd895bde6389a6f0e8f0854fa5e3d42f7fee"
+    }
+  ]
+}
