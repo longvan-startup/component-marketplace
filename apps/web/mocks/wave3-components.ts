@@ -37,12 +37,12 @@ export const WAVE3_COMPONENTS: CatalogItem[] = [
     slug: 'manga-spread-reader',
     name: 'Comic Page Flip',
     summary:
-      'Trình đọc truyện tranh mở 2 trang đôi có hiệu ứng lật tờ giấy 3D qua gáy sách và đổi ánh sáng Tối/Giấy ngà/Sáng.',
+      'Trình đọc truyện tranh mở 2 trang đôi với ảnh mực đen trắng thật, lật tờ giấy 3D qua gáy sách và 3 chế độ ánh sáng giấy.',
     description:
-      'Trình đọc truyện tranh mở 2 trang đôi có gáy sách và hiệu ứng lật tờ giấy 3D mượt mà, hỗ trợ đổi ánh sáng Tối/Giấy ngà/Sáng, phím mũi tên trái phải và truyền mảng ảnh trang truyện thực tế.',
+      'Trình đọc truyện tranh mở 2 trang đôi với ảnh mực đen trắng thật, lật tờ giấy 3D qua gáy sách, kéo góc trang, phím mũi tên và 3 chế độ ánh sáng giấy.',
     category: 'animation',
     tags: ['manga', 'comic', 'reader', '3d'],
-    latestVersion: '1.0.0',
+    latestVersion: '1.2.0',
     author: 'van',
     isPublished: true,
     accessTier: 'free',
@@ -52,12 +52,12 @@ export const WAVE3_COMPONENTS: CatalogItem[] = [
     slug: 'manga-volume-shelf',
     name: '3D Comic Bookshelf',
     summary:
-      'Kệ trưng bày bìa tập truyện tranh 3D có gáy sách, ánh sáng nghiêng theo chuột, đánh dấu tủ truyện và đọc tiếp.',
+      'Kệ bìa truyện tranh 3D phong cách hiệu sách với ảnh bìa minh họa thật, nếp gáy sách, bộ lọc tủ truyện và thanh đọc tiếp.',
     description:
-      'Kệ bìa tập truyện tranh 3D với nếp gáy sách, hiệu ứng nghiêng và ánh sáng lướt theo con trỏ chuột, hiển thị chương mới nhất, thanh tiến độ đọc dở, nút lưu tủ truyện và thanh đọc tiếp nhanh.',
+      'Kệ bìa truyện tranh 3D phong cách hiệu sách với ảnh bìa minh họa thật, nếp gáy sách, hiệu ứng nghiêng ánh sáng, lọc tủ truyện và thanh đọc tiếp.',
     category: 'animation',
     tags: ['manga', 'comic', 'shelf', '3d'],
-    latestVersion: '1.0.0',
+    latestVersion: '1.2.0',
     author: 'van',
     isPublished: true,
     accessTier: 'free',

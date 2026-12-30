@@ -54,8 +54,6 @@ export const LEGACY_GRANDFATHERED_SLUGS: ReadonlySet<string> = new Set([
   'tactile-controls',
   'sculpted-buttons',
   'balance-vault-card',
-  'manga-spread-reader',
-  'manga-volume-shelf',
   'tactile-volume-slider',
   'studio-eq-mixer',
   'spectrum-audio-player',

@@ -1,4 +1,4 @@
-/** Data model, default manga catalog, and 3D cover tilt math for MangaVolumeShelf. */
+/** Data model, illustrated manga catalog, and 3D cover tilt math for MangaVolumeShelf. */
 
 export interface MangaVolume {
   id: string
@@ -9,8 +9,8 @@ export interface MangaVolume {
   statusNote: string
   coverImageUrl?: string
   coverMotif?: 'eclipse' | 'horizon' | 'cyber' | 'canopy'
-  gradientFrom: string
-  gradientTo: string
+  gradientFrom?: string
+  gradientTo?: string
   bookmarked?: boolean
 }
 
@@ -21,10 +21,10 @@ export const DEFAULT_MANGA_VOLUMES: readonly MangaVolume[] = [
     volumeLabel: 'Vol. 12',
     chapterLabel: 'Ch. 118',
     progressPercent: 64,
-    statusNote: 'Page 14 / 22 · Updated 2h ago',
-    coverMotif: 'eclipse',
-    gradientFrom: '#4c1d95',
-    gradientTo: '#09090b',
+    statusNote: 'Page 14 of 22 · Updated 2h ago',
+    coverImageUrl: '/demo/manga-shelf/star-hunter.webp',
+    gradientFrom: '#2c3556',
+    gradientTo: '#131622',
     bookmarked: true,
   },
   {
@@ -33,10 +33,10 @@ export const DEFAULT_MANGA_VOLUMES: readonly MangaVolume[] = [
     volumeLabel: 'Vol. 05',
     chapterLabel: 'Ch. 49',
     progressPercent: 90,
-    statusNote: 'Page 18 / 20 · New today',
-    coverMotif: 'horizon',
-    gradientFrom: '#b45309',
-    gradientTo: '#09090b',
+    statusNote: 'Page 18 of 20 · New today',
+    coverImageUrl: '/demo/manga-shelf/roast-rhythm.webp',
+    gradientFrom: '#7c4c24',
+    gradientTo: '#1e1510',
     bookmarked: false,
   },
   {
@@ -45,10 +45,10 @@ export const DEFAULT_MANGA_VOLUMES: readonly MangaVolume[] = [
     volumeLabel: 'Vol. 08',
     chapterLabel: 'Ch. 82',
     progressPercent: 32,
-    statusNote: 'Page 7 / 24 · Sci-Fi Action',
-    coverMotif: 'cyber',
-    gradientFrom: '#0369a1',
-    gradientTo: '#09090b',
+    statusNote: 'Page 7 of 24 · Sci-Fi Action',
+    coverImageUrl: '/demo/manga-shelf/iron-storm.webp',
+    gradientFrom: '#274d67',
+    gradientTo: '#101820',
     bookmarked: false,
   },
   {
@@ -58,9 +58,9 @@ export const DEFAULT_MANGA_VOLUMES: readonly MangaVolume[] = [
     chapterLabel: 'Ch. 27',
     progressPercent: 100,
     statusNote: 'Completed · Awaiting Vol. 04',
-    coverMotif: 'canopy',
-    gradientFrom: '#047857',
-    gradientTo: '#09090b',
+    coverImageUrl: '/demo/manga-shelf/silent-canopy.webp',
+    gradientFrom: '#25523b',
+    gradientTo: '#0f1c16',
     bookmarked: true,
   },
 ]
@@ -73,9 +73,9 @@ export const DEFAULT_MANGA_VOLUMES_VI: readonly MangaVolume[] = [
     chapterLabel: 'Chương 118',
     progressPercent: 64,
     statusNote: 'Trang 14 / 22 · Cập nhật 2 giờ trước',
-    coverMotif: 'eclipse',
-    gradientFrom: '#4c1d95',
-    gradientTo: '#09090b',
+    coverImageUrl: '/demo/manga-shelf/star-hunter.webp',
+    gradientFrom: '#2c3556',
+    gradientTo: '#131622',
     bookmarked: true,
   },
   {
@@ -85,9 +85,9 @@ export const DEFAULT_MANGA_VOLUMES_VI: readonly MangaVolume[] = [
     chapterLabel: 'Chương 49',
     progressPercent: 90,
     statusNote: 'Trang 18 / 20 · Mới hôm nay',
-    coverMotif: 'horizon',
-    gradientFrom: '#b45309',
-    gradientTo: '#09090b',
+    coverImageUrl: '/demo/manga-shelf/roast-rhythm.webp',
+    gradientFrom: '#7c4c24',
+    gradientTo: '#1e1510',
     bookmarked: false,
   },
   {
@@ -97,9 +97,9 @@ export const DEFAULT_MANGA_VOLUMES_VI: readonly MangaVolume[] = [
     chapterLabel: 'Chương 82',
     progressPercent: 32,
     statusNote: 'Trang 7 / 24 · Hành động viễn tưởng',
-    coverMotif: 'cyber',
-    gradientFrom: '#0369a1',
-    gradientTo: '#09090b',
+    coverImageUrl: '/demo/manga-shelf/iron-storm.webp',
+    gradientFrom: '#274d67',
+    gradientTo: '#101820',
     bookmarked: false,
   },
   {
@@ -109,9 +109,9 @@ export const DEFAULT_MANGA_VOLUMES_VI: readonly MangaVolume[] = [
     chapterLabel: 'Chương 27',
     progressPercent: 100,
     statusNote: 'Đã đọc xong · Chờ Tập 04',
-    coverMotif: 'canopy',
-    gradientFrom: '#047857',
-    gradientTo: '#09090b',
+    coverImageUrl: '/demo/manga-shelf/silent-canopy.webp',
+    gradientFrom: '#25523b',
+    gradientTo: '#0f1c16',
     bookmarked: true,
   },
 ]

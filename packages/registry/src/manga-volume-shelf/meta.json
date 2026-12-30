@@ -1,7 +1,19 @@
 {
   "summary": {
-    "vi": "Kệ trưng bày bìa tập truyện tranh 3D có gáy sách, ánh sáng nghiêng theo chuột, đánh dấu tủ truyện và thanh tiếp tục đọc.",
-    "en": "3D manga tankobon cover shelf with spine highlights, pointer glare tilt, bookmark toggle, and quick resume bar."
+    "vi": "Kệ bìa truyện tranh 3D phong cách hiệu sách với ảnh bìa minh họa thật, nếp gáy sách, bộ lọc tủ truyện và thanh đọc tiếp.",
+    "en": "Bookstore-grade 3D manga tankobon shelf with illustrated covers, spine grooves, saved-title filters, and resume footer."
+  },
+  "design": {
+    "archetype": "photo-editorial",
+    "anchor": "Japanese Kinokuniya bookstore tankobon display shelf on warm birch paper with laminated 2:3 book covers, spine grooves, and vermilion ribbon tabs",
+    "previewTheme": "light",
+    "previewBg": "#efeae1",
+    "previewBare": false,
+    "previewFullBleed": false,
+    "palette": ["#faf7f1", "#1a1816", "#c8372d", "#dfd8cc", "#645e55"],
+    "surface": "warm birch paper shelf with subtle wooden ledge, laminated 2:3 covers, physical spine creases, and stacked cream page edges",
+    "typography": "clean host-inherited sans-serif with tabular numerals for chapter tags and progress percentages",
+    "signatureDetail": "laminated 2:3 book volumes with physical right-edge paper thickness, pointer glare tilt, and vermilion bookmark ribbons"
   },
   "knobs": [
     {
@@ -19,21 +31,27 @@
   "labels": {
     "vi": {
       "stageLabel": "Kệ bìa truyện tranh 3D và tiến độ đọc",
-      "heading": "KỆ TRUYỆN ĐANG ĐỌC",
+      "heading": "Tủ truyện đang đọc",
       "continueCta": "Đọc tiếp",
       "bookmarkAdd": "Lưu vào tủ truyện",
       "bookmarkRemove": "Bỏ lưu tủ truyện",
       "savedCountSuffix": "đã lưu",
-      "readingPrefix": "Đang đọc"
+      "readingPrefix": "Đang đọc",
+      "filterAll": "Tất cả",
+      "filterSaved": "Đã lưu",
+      "emptySaved": "Chưa có tập nào được lưu."
     },
     "en": {
       "stageLabel": "3D manga volume cover shelf with reading progress",
-      "heading": "MANGA READING SHELF",
-      "continueCta": "Continue reading",
+      "heading": "Reading shelf",
+      "continueCta": "Continue",
       "bookmarkAdd": "Save to shelf",
       "bookmarkRemove": "Remove bookmark",
       "savedCountSuffix": "saved",
-      "readingPrefix": "Reading"
+      "readingPrefix": "Reading",
+      "filterAll": "All titles",
+      "filterSaved": "Saved",
+      "emptySaved": "No saved volumes yet."
     }
   }
 }
