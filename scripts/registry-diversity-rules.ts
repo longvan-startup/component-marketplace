@@ -14,6 +14,9 @@ export const HINT_RE = /text-center[^\n"']*font-mono[\s\S]{0,120}\.hint\b/
 export const UPPER_DOT_RE = /[A-Z0-9][A-Z0-9 -]{3,}\s+·\s+[A-Z0-9][A-Z0-9 -]{1,}/
 export const CLUNKY_SERIF_RE = /\b(Cambria|Times New Roman)\b/i
 const SERIF_ALLOWED_ARCHETYPES = new Set(['swiss-editorial', 'photo-editorial'])
+const KIT_SLUG_RE = /-(?:controls|buttons|kit)$/
+const EXPORTED_COMPONENT_RE = /export\s+function\s+[A-Z][A-Za-z0-9]*/g
+const COMPOSABLE_PROP_RE = /\b(onClick|onCheckedChange|onChange|variant|className)\b/
 
 export const AI_CLICHE_TERMS = [
   'Kuro Atelier',
@@ -142,6 +145,22 @@ export function checkFontHygiene(
     }
   }
   return { rule, ok: true, message: `"${slug}" passes typography hygiene.` }
+}
+
+export function checkComposableKitApi(slug: string, combinedSource: string): DiversityRuleResult {
+  const rule = `composable-kit-api:${slug}`
+  if (!KIT_SLUG_RE.test(slug)) {
+    return { rule, ok: true, message: `"${slug}" is not a multi-control kit slug.` }
+  }
+  const components = new Set(combinedSource.match(EXPORTED_COMPONENT_RE) ?? [])
+  if (components.size < 2 || !COMPOSABLE_PROP_RE.test(combinedSource)) {
+    return {
+      rule,
+      ok: false,
+      message: `"${slug}" must export >=2 reusable UI primitives with consumer props (onClick/onCheckedChange/variant/className), not a closed toy demo.`,
+    }
+  }
+  return { rule, ok: true, message: `"${slug}" exports ${components.size} composable primitives.` }
 }
 
 export function checkBatchDiversity(

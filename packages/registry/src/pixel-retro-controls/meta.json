@@ -1,19 +1,19 @@
 {
   "summary": {
-    "vi": "Bộ điều khiển XP phong cách máy chơi game cầm tay cổ điển với màn hình LCD ô lưới, công tắc trượt và nút bấm lõm cơ học.",
-    "en": "Molded handheld game deck with olive dot-matrix LCD XP meter, ribbed sound slide switch, and angled concave action buttons."
+    "vi": "Bộ UI pixel có thể tách rời gồm PixelButton, PixelSwitch, PixelProgress và PixelBadge đầy đủ props chuẩn để cài vào app game hoặc gamification.",
+    "en": "Composable 8-bit pixel UI primitive kit exporting PixelButton, PixelSwitch, PixelProgress, and PixelBadge with standard React props."
   },
   "design": {
     "archetype": "retro-lcd-eink",
-    "anchor": "1989 Game Boy DMG-01 molded ABS handheld console with olive dot-matrix LCD and angled crimson keys",
+    "anchor": "Crisp 16-bit HUD UI primitive kit with stepped 2px pixel borders, beveled press states, segmented bars, and tactile switches",
     "previewTheme": "dark",
-    "previewBg": "#1b1d19",
+    "previewBg": "#14161a",
     "previewBare": false,
     "previewFullBleed": false,
-    "palette": ["#d6d1c3", "#4b5059", "#9bbc0f", "#0f380f", "#9c2155"],
-    "surface": "molded warm-grey ABS shell with recessed slate bezel, pixel-grid LCD, and diagonal speaker vents",
-    "typography": "crisp tabular monospace LCD readouts paired with bold molded chassis legends",
-    "signatureDetail": "asymmetric chamfered corner with six diagonal speaker slits and angled concave A/B buttons"
+    "palette": ["#1a1d24", "#f4f4f5", "#22c55e", "#f59e0b", "#e11d48"],
+    "surface": "matte carbon pixel surface with crisp 2px ink borders, flat 0-blur offset shadows, and beveled press states",
+    "typography": "tabular monospace labels and counters inherited from host theme",
+    "signatureDetail": "individually importable button, switch, segmented progress, and badge primitives without any decorative toy shell"
   },
   "knobs": [
     {
@@ -30,59 +30,75 @@
   "frame": { "maxWidth": "xl" },
   "labels": {
     "vi": {
-      "stageLabel": "Bộ nút bấm và thanh XP kiểu máy chơi game cầm tay",
-      "heading": "BỘ ĐIỀU KHIỂN PIXEL",
+      "stageLabel": "Bộ thành phần giao diện pixel có thể tách rời",
+      "heading": "Pixel UI Kit",
       "levelPrefix": "LV",
       "claimBtn": "+20 XP",
       "boostBtn": "+35 XP",
+      "clearBtn": "-20",
       "resetBtn": "Đặt lại",
-      "switchLabel": "Âm",
+      "switchLabel": "Âm bấm",
       "switchOn": "BẬT",
       "switchOff": "TẮT",
+      "compactLabel": "Nút gọn",
+      "compactOn": "SM",
+      "compactOff": "MD",
       "sfxOn": "BẬT",
       "sfxOff": "TẮT",
       "levelUpToast": "LÊN CẤP!",
-      "hint": "Bấm nút +20 hoặc +35 để cộng XP"
+      "hint": "Dùng trực tiếp từng component riêng lẻ"
     },
     "en": {
-      "stageLabel": "Handheld pixel game console controls and XP meter",
-      "heading": "DOT MATRIX XP DECK",
+      "stageLabel": "Composable pixel UI primitive kit preview",
+      "heading": "Pixel UI Kit",
       "levelPrefix": "LV",
       "claimBtn": "+20 XP",
       "boostBtn": "+35 XP",
+      "clearBtn": "-20",
       "resetBtn": "Reset",
-      "switchLabel": "Sound",
+      "switchLabel": "Sound cues",
       "switchOn": "ON",
       "switchOff": "OFF",
+      "compactLabel": "Compact size",
+      "compactOn": "SM",
+      "compactOff": "MD",
       "sfxOn": "ON",
       "sfxOff": "OFF",
       "levelUpToast": "LEVEL UP!",
-      "hint": "Use the A and B buttons to award XP"
+      "hint": "Import individual primitives directly"
     }
   },
   "showcase": {
     "layout": "dev-docs-landing",
     "brand": "Questly",
     "mockDomain": "app.questly.dev/daily",
-    "accent": "#9c2155",
+    "accent": "#22c55e",
     "copy": {
       "vi": {
         "kicker": "QUESTLY / NHIỆM VỤ HẰNG NGÀY",
-        "title": "Hoàn thành chuỗi bài học và nhận điểm kinh nghiệm",
-        "subtitle": "Ghi nhận tiến độ học tập bằng màn hình LCD ô lưới và phím bấm cơ học cổ điển.",
+        "title": "Hoàn thành chuỗi bài học với bộ nút bấm pixel",
+        "subtitle": "Cài đặt và kết hợp trực tiếp PixelButton, PixelSwitch, PixelProgress và PixelBadge vào màn hình của bạn.",
         "nav": ["Nhiệm vụ", "Lộ trình", "Bảng xếp hạng"],
         "ctaPrimary": "Tiếp tục bài học",
         "ctaSecondary": "Xem huy hiệu",
-        "highlights": ["Màn hình LCD ô lưới", "Âm thanh blip cổ điển", "Phím lõm hành trình thật"]
+        "highlights": [
+          "Import riêng từng primitive",
+          "Hỗ trợ controlled & uncontrolled",
+          "Tương thích dark và light mode"
+        ]
       },
       "en": {
         "kicker": "QUESTLY / DAILY CODING QUESTS",
-        "title": "Complete daily lessons and track your XP streak",
-        "subtitle": "Reward coding milestones with an olive dot-matrix LCD meter and angled tactile buttons.",
+        "title": "Track lesson streaks with composable pixel controls",
+        "subtitle": "Import PixelButton, PixelSwitch, PixelProgress, and PixelBadge directly into your own screens.",
         "nav": ["Quests", "Paths", "Leaderboard"],
         "ctaPrimary": "Continue lesson",
         "ctaSecondary": "View badges",
-        "highlights": ["Olive dot-matrix LCD", "Synthesized retro blips", "Concave tactile keys"]
+        "highlights": [
+          "Standalone primitive exports",
+          "Controlled and uncontrolled API",
+          "Dark and light theme tokens"
+        ]
       }
     }
   }

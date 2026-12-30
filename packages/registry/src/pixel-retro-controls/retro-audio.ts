@@ -1,4 +1,4 @@
-/** Pure XP progress stepping and 8-bit square-wave audio cue synthesizer for PixelRetroControls. */
+/** Pure XP progress stepping and square-wave sound cues for pixel UI primitives. */
 
 export function applyXpDelta(
   level: number,
@@ -13,6 +13,8 @@ export function applyXpDelta(
   }
   return { level, xp: Math.max(0, raw), leveledUp: false }
 }
+
+const sharedAudioRef: { current: AudioContext | null } = { current: null }
 
 export function play8BitSfx(
   audioRef: { current: AudioContext | null },
@@ -49,4 +51,8 @@ export function play8BitSfx(
   } catch {
     // ignore browser audio restriction
   }
+}
+
+export function triggerPixelSfx(kind: 'blip' | 'coin' | 'levelup' = 'blip'): void {
+  play8BitSfx(sharedAudioRef, kind)
 }

@@ -1,15 +1,38 @@
 ---
 
 name: component-craft
-description: Use when creating or redesigning any standalone marketplace component inside packages/registry/src/. Enforces archetype divergence, physical anchoring, anti-AI-tell bans, batch isolation, and visual self-critique.
+description: Use when creating or redesigning any standalone marketplace component inside packages/registry/src/. Enforces buyer utility and composable API verification, archetype divergence, physical anchoring, anti-AI-tell bans, batch isolation, and visual self-critique.
 ---
 
 # Component Craft
 
 Standalone components in `packages/registry/` are sold as individual crafted
-artifacts. Follow `packages/registry/AGENTS.md` and run all five phases below
+artifacts. Follow `packages/registry/AGENTS.md` and run all six phases below
 before declaring a component finished. Never copy shell markup from neighbor
 folders.
+
+## Phase 0 — Product Utility & Composable API Audit (Before Visual Design)
+
+1. **Necessity / Buyer-Install Gate:** Ask _"Who actually installs this into a
+   shipped product, and what real screen does it drop into?"_ If the artifact is
+   a hardcoded toy diorama, fake hardware costume with fixed `+35`/`+20`
+   buttons, or novelty showcase no real engineer would embed, stop and either
+   flag it to the user for retirement/unpublish or re-architect its public API
+   before touching CSS.
+2. **Composable Primitives vs. Monolithic Toy:** Any component whose name or
+   role promises reusable controls (`*-controls`, `*-buttons`, `*-kit`, or
+   micro-UI primitives) MUST export individually importable primitives with
+   standard controlled/uncontrolled React props (`onClick`, `value`/`max`,
+   `checked`/`defaultChecked`/`onCheckedChange`, `variant`, `size`, `disabled`,
+   `className`). The default registry export (`exportName`) composes those real
+   primitives into a clean interactive preview, and the usage guide shows
+   consumers importing the individual primitives.
+3. **No Costume Hardware Shells:** Never wrap a reusable UI kit inside a fake
+   plastic handheld console, speaker grille, or decorative bezel just to look
+   visually different from AI templates. Earn visual distinction through
+   authentic craft grammar (stepped pixel borders, surface physics, typography,
+   color polarity, tactile mechanical feedback) without sacrificing real-world
+   installability.
 
 ## Phase 1 — Neighbor Audit (Anti-Repeat Scan)
 
@@ -132,3 +155,6 @@ recent previews** and verify every point:
    (e.g. decodable QR payload), no `<form>`/`type="submit"`, `min-w-0` on
    grid/flex wrappers, narrow mobile bounding boxes, and
    `prefers-reduced-motion` support.
+6. **Composable API & buyer utility test:** Verify buyers can import and wire
+   individual primitives or controlled props directly into a real app screen
+   without stripping out toy shells or hardcoded demo chrome.

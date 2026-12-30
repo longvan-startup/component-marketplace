@@ -329,63 +329,100 @@ export const pixelRetroControlsGuide: { vi: DemoGuide; en: DemoGuide } = {
   vi: {
     requirements: ['React 19', 'Tailwind CSS v4'],
     install: 'bunx luva-ui add pixel-retro-controls',
-    usage: `import { PixelRetroControls } from '@/components/luva/pixel-retro-controls'
+    usage: `import { PixelBadge, PixelButton, PixelProgress, PixelSwitch } from '@/components/luva/pixel-retro-controls'
 
-export function DailyQuest() {
-  return <PixelRetroControls initialLevel={7} initialXp={60} accentColor="#10b981" />
+export function QuestPanel({ xp, onClaim }: { xp: number; onClaim: () => void }) {
+  return (
+    <div className="flex flex-col gap-3">
+      <PixelBadge tone="emerald">LV 07</PixelBadge>
+      <PixelProgress value={xp} max={100} segments={10} />
+      <PixelButton variant="primary" onClick={onClaim} sfx>
+        Nhận thưởng
+      </PixelButton>
+      <PixelSwitch defaultChecked label="Âm bấm" />
+    </div>
+  )
 }`,
     props: [
-      { name: 'initialLevel', type: 'number', defaultValue: '3', description: 'Cấp độ khởi đầu.' },
       {
-        name: 'initialXp',
-        type: 'number',
-        defaultValue: '40',
-        description: 'Điểm XP khởi đầu (0–99).',
+        name: 'PixelButton',
+        type: "{ variant?: 'primary' | 'amber' | 'danger' | 'secondary'; size?: 'sm' | 'md'; sfx?: boolean }",
+        defaultValue: "variant='primary'",
+        description:
+          'Nút bấm viền pixel nhận đầy đủ ButtonHTMLAttributes (onClick, disabled, className).',
       },
       {
-        name: 'accentColor',
-        type: 'string',
-        defaultValue: "'#22c55e'",
-        description: 'Màu chủ đạo cho nút chính và thanh XP.',
+        name: 'PixelSwitch',
+        type: '{ checked?: boolean; defaultChecked?: boolean; onCheckedChange?: (v: boolean) => void; label?: string }',
+        defaultValue: 'defaultChecked=false',
+        description: 'Công tắc role="switch" hỗ trợ cả controlled và uncontrolled.',
+      },
+      {
+        name: 'PixelProgress',
+        type: "{ value: number; max?: number; segments?: number; tone?: 'emerald' | 'amber' | 'crimson' }",
+        defaultValue: 'max=100, segments=10',
+        description: 'Thanh tiến trình chia đốt với đầy đủ thuộc tính progressbar accessible.',
+      },
+      {
+        name: 'PixelBadge',
+        type: "{ tone?: 'neutral' | 'emerald' | 'amber' | 'crimson'; children: ReactNode }",
+        defaultValue: "tone='neutral'",
+        description: 'Nhãn trạng thái viền pixel sắc nét cho cả giao diện tối và sáng.',
       },
     ],
     behavior: [
-      'Dùng viền bóng đổ bậc thang CSS thuần, không dùng ảnh PNG hay SVG nền.',
-      'Tổng hợp tiếng blip, ăn xu và lên cấp 8-bit trực tiếp bằng Web Audio API.',
+      'Export tách rời từng primitive để nhúng thẳng vào màn hình thật thay vì đóng cứng trong vỏ máy.',
+      'Hỗ trợ dark/light theme tokens, prefers-reduced-motion và phản hồi âm bấm tùy chọn.',
     ],
     license: 'MIT',
   },
   en: {
     requirements: ['React 19', 'Tailwind CSS v4'],
     install: 'bunx luva-ui add pixel-retro-controls',
-    usage: `import { PixelRetroControls } from '@/components/luva/pixel-retro-controls'
+    usage: `import { PixelBadge, PixelButton, PixelProgress, PixelSwitch } from '@/components/luva/pixel-retro-controls'
 
-export function DailyQuest() {
-  return <PixelRetroControls initialLevel={7} initialXp={60} accentColor="#10b981" />
+export function QuestPanel({ xp, onClaim }: { xp: number; onClaim: () => void }) {
+  return (
+    <div className="flex flex-col gap-3">
+      <PixelBadge tone="emerald">LV 07</PixelBadge>
+      <PixelProgress value={xp} max={100} segments={10} />
+      <PixelButton variant="primary" onClick={onClaim} sfx>
+        Claim reward
+      </PixelButton>
+      <PixelSwitch defaultChecked label="Sound cues" />
+    </div>
+  )
 }`,
     props: [
       {
-        name: 'initialLevel',
-        type: 'number',
-        defaultValue: '3',
-        description: 'Starting level number.',
+        name: 'PixelButton',
+        type: "{ variant?: 'primary' | 'amber' | 'danger' | 'secondary'; size?: 'sm' | 'md'; sfx?: boolean }",
+        defaultValue: "variant='primary'",
+        description:
+          'Pixel-bordered button forwarding standard ButtonHTMLAttributes (onClick, disabled, className).',
       },
       {
-        name: 'initialXp',
-        type: 'number',
-        defaultValue: '40',
-        description: 'Starting XP progress (0–99).',
+        name: 'PixelSwitch',
+        type: '{ checked?: boolean; defaultChecked?: boolean; onCheckedChange?: (v: boolean) => void; label?: string }',
+        defaultValue: 'defaultChecked=false',
+        description: 'Accessible role="switch" supporting both controlled and uncontrolled usage.',
       },
       {
-        name: 'accentColor',
-        type: 'string',
-        defaultValue: "'#22c55e'",
-        description: 'Accent color for the primary button and XP bar.',
+        name: 'PixelProgress',
+        type: "{ value: number; max?: number; segments?: number; tone?: 'emerald' | 'amber' | 'crimson' }",
+        defaultValue: 'max=100, segments=10',
+        description: 'Segmented progress bar with proper ARIA progressbar attributes.',
+      },
+      {
+        name: 'PixelBadge',
+        type: "{ tone?: 'neutral' | 'emerald' | 'amber' | 'crimson'; children: ReactNode }",
+        defaultValue: "tone='neutral'",
+        description: 'Crisp pixel-bordered status badge tuned for dark and light themes.',
       },
     ],
     behavior: [
-      'Uses pure CSS stepped pixel borders with zero raster sprites.',
-      'Synthesizes square-wave 8-bit blip, coin, and level-up chimes via Web Audio.',
+      'Exports individually importable primitives so buyers can wire them into real app screens.',
+      'Ships dark/light theme tokens, prefers-reduced-motion support, and optional press sound cues.',
     ],
     license: 'MIT',
   },

@@ -4,6 +4,7 @@ import { join, resolve } from 'node:path'
 import { registryManifestSchema, type WebDesignMeta, webDesignSchema } from '@marketplace/registry'
 import {
   checkBatchDiversity,
+  checkComposableKitApi,
   checkDesignMetaRequired,
   checkFontHygiene,
   checkNoAiClicheCopy,
@@ -15,6 +16,7 @@ import {
 
 export {
   checkBatchDiversity,
+  checkComposableKitApi,
   checkDesignMetaRequired,
   checkFontHygiene,
   checkNoAiClicheCopy,
@@ -114,6 +116,7 @@ export function runRegistryDiversityChecks(rootDir: string = ROOT_DIR): Diversit
     results.push(checkNoChromeSandwich(item.slug, source))
     results.push(checkNoAiClicheCopy(item.slug, source))
     results.push(checkFontHygiene(item.slug, source, parsedDesign))
+    results.push(checkComposableKitApi(item.slug, source))
   }
   results.push(checkBatchDiversity(validatedForBatch))
   return results

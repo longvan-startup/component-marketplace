@@ -126,9 +126,9 @@ const vi = {
     },
     'pixel-retro-controls': {
       summary:
-        'Bộ nút bấm viền bậc thang 8-bit, thanh kinh nghiệm XP chia 10 đốt và công tắc retro kèm âm thanh blip Web Audio thuần.',
+        'Bộ UI pixel có thể tách rời gồm PixelButton, PixelSwitch, PixelProgress và PixelBadge đầy đủ props chuẩn.',
       description:
-        'Bộ nút viền răng cưa pixel vẽ bằng CSS thuần kết hợp thanh XP chia đốt, công tắc phần cứng 8-bit và hiệu ứng âm thanh tổng hợp trực tiếp.',
+        'Bộ primitive giao diện 8-bit gồm nút bấm vát cạnh, công tắc accessible, thanh tiến trình chia đốt và badge trạng thái với props chuẩn controlled/uncontrolled.',
     },
   } as Record<string, { summary: string; description: string }>,
 }
@@ -257,9 +257,9 @@ const en: typeof vi = {
     },
     'pixel-retro-controls': {
       summary:
-        'Zero-PNG stepped-border 8-bit pixel buttons, 10-segment XP progress bar, and retro switch with synthesized square-wave SFX.',
+        'Composable 8-bit pixel UI primitive kit exporting PixelButton, PixelSwitch, PixelProgress, and PixelBadge.',
       description:
-        'Pure CSS stepped-border 8-bit tactile buttons paired with a 10-block XP bar, retro toggle switch, and synthesized Web Audio blips.',
+        'Standalone pixel-styled button, switch, segmented progress bar, and badge primitives with controlled/uncontrolled React props and optional sound cues.',
     },
     'pixel-slide-stream': {
       summary:

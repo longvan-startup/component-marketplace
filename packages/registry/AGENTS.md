@@ -73,14 +73,27 @@ physical anchor brief, or post-capture visual self-critique.
     standard (for example: EMVCo / NAPAS 247 TLV + CRC16-CCITT + real ISO/IEC
     18004 scannable QR with a 4-module quiet zone) instead of decorative hash
     grids. Label any default demo account clearly as sample data.
+11. **Composable real-world API (no monolithic toy boxes).** Multi-control kits
+    (`*-controls`, `*-buttons`, `*-kit`) and reusable UI widgets must export
+    individually importable primitives with standard React props (`onClick`,
+    `value`/`onChange`, `checked`/`onCheckedChange`, `variant`, `size`,
+    `disabled`, `className`). Never ship a closed decorative hardware toy shell
+    (such as a hardcoded handheld console with fixed `+35`/`+20` buttons) as a
+    control kit; the default `exportName` only showcases the real exported
+    primitives together.
+12. **Utility audit before redesigning legacy items.** Before redesigning any
+    legacy component, run Phase 0 of `.agents/skills/component-craft/SKILL.md`.
+    If a component has no credible real-world install use case, report it and
+    ask the user whether to re-architect its API or retire/unpublish it rather
+    than reskinning a toy.
 
 ## Automated guard & quality gates
 
 `scripts/verify-registry-diversity.ts` enforces the `design` block, legacy
-shell ban, brand-bleed ban, chrome-sandwich ban, AI-cliche copy ban, and
-batch archetype/theme rotation on every slug outside
-`LEGACY_GRANDFATHERED_SLUGS`. Never add new slugs to that legacy set; remove
-a slug when redesigning it.
+shell ban, brand-bleed ban, chrome-sandwich ban, AI-cliche copy ban,
+`font-hygiene`, `composable-kit-api`, and batch archetype/theme rotation on
+every slug outside `LEGACY_GRANDFATHERED_SLUGS`. Never add new slugs to that
+legacy set; remove a slug when redesigning it.
 
 Run before declaring done:
 

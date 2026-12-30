@@ -67,9 +67,9 @@ export const WAVE4_PIXEL_COMPONENTS: CatalogItem[] = [
     slug: 'pixel-retro-controls',
     name: 'Pixel Retro Controls',
     summary:
-      'Bộ điều khiển XP phong cách máy chơi game cầm tay cổ điển với màn hình LCD ô lưới, công tắc trượt và nút bấm lõm cơ học.',
+      'Bộ UI pixel có thể tách rời gồm PixelButton, PixelSwitch, PixelProgress và PixelBadge đầy đủ props chuẩn để cài vào app game hoặc gamification.',
     description:
-      'Bộ điều khiển XP phong cách máy chơi game cầm tay cổ điển với màn hình LCD ô lưới, công tắc trượt và nút bấm lõm cơ học.',
+      'Bộ UI pixel có thể tách rời gồm PixelButton, PixelSwitch, PixelProgress và PixelBadge với props chuẩn controlled/uncontrolled và âm thanh phản hồi tùy chọn.',
     category: 'react-component',
     tags: ['pixel', 'button', 'switch', 'controls'],
     latestVersion: '1.1.0',

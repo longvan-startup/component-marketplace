@@ -5,24 +5,28 @@
   "registryDependencies": [],
   "files": [
     {
-      "path": "dmg-controls.css",
-      "checksumSha256": "e88d11b85defae8fee0885e137d49accfcf89df7392c2f31dd6b222bc7efe087"
+      "path": "pixel-feedback.css",
+      "checksumSha256": "fef115cbfaee6dd7cc395404ecf366c055110c9feb3fd09df60ee6185f6df321"
+    },
+    {
+      "path": "pixel-primitives.tsx",
+      "checksumSha256": "d86f2b6c03d1f4682d887929f71ee8c4a69ede0c88ba5f0fab57da1fe6c52d43"
     },
     {
       "path": "pixel-retro-controls.css",
-      "checksumSha256": "f220c95a2ccd6dc33bb0b278b68a201b26fa343f0bd12cbb80a25f2f9cdffb27"
+      "checksumSha256": "84e3891296e272c3a64db6e4133f8cfc57ffe0d945e58ef2ace5826b3f246e7f"
     },
     {
       "path": "pixel-retro-controls.tsx",
-      "checksumSha256": "72013194bf97170525f477db6e69230b2197217f36ec379b7a951e2744a2505e"
+      "checksumSha256": "d3c0daf081c2869f4dcdfddcda4ba3f61e9fda47134d39894b758be66bee6bd7"
     },
     {
       "path": "retro-audio.ts",
-      "checksumSha256": "68b220efe602c9fedae8a2a3df604efdb8912d3f9a340021e449d87a17aa57bb"
+      "checksumSha256": "1dd9818d6bc47fa2ac7c295cd78527925e0dc3951a8adab29ce6146277c72f02"
     },
     {
       "path": "retro-labels.ts",
-      "checksumSha256": "dd433952629ed0df166dceb829c9c7179c91e93f501083aed853a6981ea5bdcc"
+      "checksumSha256": "0430ca41adf2773d52aef413630980ecbef958c3eb6e51ee6d5d784fc1e8f8ba"
     }
   ]
 }

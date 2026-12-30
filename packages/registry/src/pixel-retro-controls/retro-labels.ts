@@ -1,4 +1,4 @@
-/** Label defaults for PixelRetroControls. */
+/** Label defaults for PixelRetroControls composable primitive showcase. */
 
 export interface PixelRetroControlsLabels {
   stageLabel: string
@@ -6,10 +6,14 @@ export interface PixelRetroControlsLabels {
   levelPrefix: string
   claimBtn: string
   boostBtn: string
+  clearBtn: string
   resetBtn: string
   switchLabel: string
   switchOn: string
   switchOff: string
+  compactLabel: string
+  compactOn: string
+  compactOff: string
   sfxOn: string
   sfxOff: string
   levelUpToast: string
@@ -17,17 +21,21 @@ export interface PixelRetroControlsLabels {
 }
 
 export const DEFAULT_RETRO_LABELS: PixelRetroControlsLabels = {
-  stageLabel: 'Handheld pixel game console controls and XP meter',
-  heading: 'DOT MATRIX XP DECK',
+  stageLabel: 'Composable pixel UI primitive kit preview',
+  heading: 'Pixel UI Kit',
   levelPrefix: 'LV',
   claimBtn: '+20 XP',
   boostBtn: '+35 XP',
+  clearBtn: '-20',
   resetBtn: 'Reset',
-  switchLabel: 'Sound',
+  switchLabel: 'Sound cues',
   switchOn: 'ON',
   switchOff: 'OFF',
+  compactLabel: 'Compact size',
+  compactOn: 'SM',
+  compactOff: 'MD',
   sfxOn: 'ON',
   sfxOff: 'OFF',
   levelUpToast: 'LEVEL UP!',
-  hint: 'Use the A and B buttons to award XP',
+  hint: 'Import individual primitives directly',
 }
