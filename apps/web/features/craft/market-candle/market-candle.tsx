@@ -16,18 +16,29 @@ import { MarketCandleHeader } from './market-candle-header'
 export function MarketCandleChart({
   volatility = 50,
   candles: candleCount = 42,
+  symbol = 'LUVA',
+  exchange = 'NASDAQ · REAL-TIME',
+  defaultTimeframe = '1D',
+  theme,
+  bare = false,
 }: {
   volatility?: number
   candles?: number
+  symbol?: string
+  exchange?: string
+  defaultTimeframe?: Timeframe
+  theme?: 'dark' | 'light'
+  bare?: boolean
 }) {
   const m = useMessages().craft.market
-  const light = useRuntimeTheme() === 'light'
-  const [timeframe, setTimeframe] = useState<Timeframe>('1D')
+  const runtimeTheme = useRuntimeTheme()
+  const light = (theme ?? runtimeTheme) === 'light'
+  const [timeframe, setTimeframe] = useState<Timeframe>(defaultTimeframe)
   const [mode, setMode] = useState<'candles' | 'line'>('candles')
   const [live, setLive] = useState(true)
   const [hoverIdx, setHoverIdx] = useState<number | null>(null)
   const [series, setSeries] = useState<Candle[]>(() =>
-    buildCandleSeries('1D', candleCount, volatility),
+    buildCandleSeries(defaultTimeframe, candleCount, volatility),
   )
 
   const sectionRef = useRef<HTMLElement>(null)
@@ -104,15 +115,25 @@ export function MarketCandleChart({
     <section
       ref={sectionRef}
       aria-label={m.chartLabel}
-      className={`flex w-full select-none flex-col gap-3 rounded-[20px] border p-3 transition-colors duration-200 sm:p-5 ${
-        light
-          ? 'border-black/10 bg-[#ffffff] text-[#18181b] shadow-[0_18px_42px_rgba(24,24,27,0.09)]'
-          : 'border-white/10 bg-[#0e1013] text-[#f4f4f6] shadow-[0_18px_42px_rgba(0,0,0,0.45)]'
-      }`}
+      className={
+        bare
+          ? `flex w-full select-none flex-col gap-3 rounded-2xl border p-3.5 transition-colors duration-200 sm:p-5 ${
+              light
+                ? 'border-zinc-200 bg-[#ffffff] text-[#18181b]'
+                : 'border-zinc-800 bg-[#0e1013] text-[#f4f4f6]'
+            }`
+          : `flex w-full select-none flex-col gap-3 rounded-[20px] border p-3 transition-colors duration-200 sm:p-5 ${
+              light
+                ? 'border-black/10 bg-[#ffffff] text-[#18181b] shadow-[0_18px_42px_rgba(24,24,27,0.09)]'
+                : 'border-white/10 bg-[#0e1013] text-[#f4f4f6] shadow-[0_18px_42px_rgba(0,0,0,0.45)]'
+            }`
+      }
     >
       <MarketCandleHeader
         copy={m}
         light={light}
+        symbol={symbol}
+        exchange={exchange}
         currentPrice={currentPrice}
         change={change}
         pct={pct}
@@ -149,9 +170,11 @@ export function MarketCandleChart({
         />
       </div>
 
-      <p className={`font-mono text-[11px] ${light ? 'text-[#71717a]' : 'text-[#6d7380]'}`}>
-        {m.hint}
-      </p>
+      {!bare ? (
+        <p className={`font-mono text-[11px] ${light ? 'text-[#71717a]' : 'text-[#6d7380]'}`}>
+          {m.hint}
+        </p>
+      ) : null}
     </section>
   )
 }

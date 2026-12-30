@@ -73,12 +73,14 @@ export function HoldToConfirm({
   autoplayPhase,
   autoplayTick,
   theme = 'dark',
+  bare = false,
   labels,
 }: {
   holdDuration?: number
   autoplayPhase?: 'idle' | 'charge' | 'reset'
   autoplayTick?: number
   theme?: 'dark' | 'light'
+  bare?: boolean
   labels?: Partial<HoldToConfirmLabels>
 }) {
   const m: HoldToConfirmLabels = { ...DEFAULT_LABELS, ...labels }
@@ -125,49 +127,57 @@ export function HoldToConfirm({
   return (
     <section
       aria-label={m.stageLabel}
-      className={`flex w-full select-none flex-col gap-4 rounded-[22px] border px-3.5 py-5 transition-colors duration-200 sm:px-6 sm:py-6 ${
-        isLight
-          ? 'border-black/10 bg-[#ffffff] text-[#18181b] shadow-[0_20px_48px_rgba(24,24,27,0.09)]'
-          : 'border-white/10 bg-[#111218] text-[#f4f4f6] shadow-[0_20px_48px_rgba(0,0,0,0.48)]'
-      }`}
+      className={
+        bare
+          ? 'flex w-full select-none flex-col gap-4'
+          : `flex w-full select-none flex-col gap-4 rounded-[22px] border px-3.5 py-5 transition-colors duration-200 sm:px-6 sm:py-6 ${
+              isLight
+                ? 'border-black/10 bg-[#ffffff] text-[#18181b] shadow-[0_20px_48px_rgba(24,24,27,0.09)]'
+                : 'border-white/10 bg-[#111218] text-[#f4f4f6] shadow-[0_20px_48px_rgba(0,0,0,0.48)]'
+            }`
+      }
     >
-      <div className="flex flex-wrap items-center justify-between gap-2">
-        <p
-          className={`font-mono text-[10.5px] tracking-[0.14em] ${
-            isLight ? 'text-[#6c707e]' : 'text-[#848a9c]'
-          }`}
-        >
-          {m.heading}
-        </p>
-        <button
-          type="button"
-          aria-pressed={soundOn}
-          onClick={() => setSoundOn((s) => !s)}
-          className={pill(false)}
-        >
-          {soundOn ? m.soundOn : m.soundOff}
-        </button>
-      </div>
+      {!bare ? (
+        <>
+          <div className="flex flex-wrap items-center justify-between gap-2">
+            <p
+              className={`font-mono text-[10.5px] tracking-[0.14em] ${
+                isLight ? 'text-[#6c707e]' : 'text-[#848a9c]'
+              }`}
+            >
+              {m.heading}
+            </p>
+            <button
+              type="button"
+              aria-pressed={soundOn}
+              onClick={() => setSoundOn((s) => !s)}
+              className={pill(false)}
+            >
+              {soundOn ? m.soundOn : m.soundOff}
+            </button>
+          </div>
 
-      <div className="flex flex-wrap items-center gap-1.5">
-        {(
-          [
-            ['delete', m.tabDelete],
-            ['deploy', m.tabDeploy],
-            ['transfer', m.tabTransfer],
-          ] as const
-        ).map(([id, label]) => (
-          <button
-            key={id}
-            type="button"
-            data-hold-scenario={id}
-            onClick={() => selectScenario(id)}
-            className={pill(scenario === id)}
-          >
-            {label}
-          </button>
-        ))}
-      </div>
+          <div className="flex flex-wrap items-center gap-1.5">
+            {(
+              [
+                ['delete', m.tabDelete],
+                ['deploy', m.tabDeploy],
+                ['transfer', m.tabTransfer],
+              ] as const
+            ).map(([id, label]) => (
+              <button
+                key={id}
+                type="button"
+                data-hold-scenario={id}
+                onClick={() => selectScenario(id)}
+                className={pill(scenario === id)}
+              >
+                {label}
+              </button>
+            ))}
+          </div>
+        </>
+      ) : null}
 
       <div
         className={`flex flex-col gap-3.5 rounded-2xl border p-4 ${
@@ -221,13 +231,15 @@ export function HoldToConfirm({
         </div>
       </div>
 
-      <p
-        className={`text-center font-mono text-[11px] ${
-          isLight ? 'text-[#6c707e]' : 'text-[#7c8192]'
-        }`}
-      >
-        {m.hint}
-      </p>
+      {!bare ? (
+        <p
+          className={`text-center font-mono text-[11px] ${
+            isLight ? 'text-[#6c707e]' : 'text-[#7c8192]'
+          }`}
+        >
+          {m.hint}
+        </p>
+      ) : null}
     </section>
   )
 }

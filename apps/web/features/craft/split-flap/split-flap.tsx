@@ -26,12 +26,19 @@ const COL_KEYS = Array.from({ length: FLAP_COLUMNS }, (_, idx) => `c${idx}`)
 export function SplitFlapBoard({
   flipMs = 75,
   cascade = 32,
+  theme,
+  bare = false,
+  initialLines = ['LUVA STUDIO', 'READY 60FPS'],
 }: {
   flipMs?: number
   cascade?: number
+  theme?: 'dark' | 'light'
+  bare?: boolean
+  initialLines?: readonly [string, string]
 }) {
   const m = useMessages().craft.flap
-  const light = useRuntimeTheme() === 'light'
+  const runtimeTheme = useRuntimeTheme()
+  const light = (theme ?? runtimeTheme) === 'light'
   const [input, setInput] = useState('')
   const [rows, setRows] = useState<[FlapTileState[], FlapTileState[]]>(() => [
     createEmptyFlapRow(),
@@ -107,10 +114,11 @@ export function SplitFlapBoard({
     [cascade, clearTimers, flipMs],
   )
 
+  const [line0, line1] = initialLines
   useEffect(() => {
-    flipBoard('LUVA STUDIO', 'READY 60FPS')
+    flipBoard(line0, line1)
     return clearTimers
-  }, [clearTimers, flipBoard])
+  }, [clearTimers, flipBoard, line0, line1])
 
   const submitCustom = () => {
     const [row0, row1] = splitCustomFlapRows(input)
@@ -120,11 +128,15 @@ export function SplitFlapBoard({
   return (
     <section
       aria-label={m.boardLabel}
-      className={`flex w-full flex-col items-center gap-4 rounded-[22px] border px-2.5 py-5 transition-colors duration-200 sm:gap-5 sm:px-6 sm:py-7 ${
-        light
-          ? 'border-black/10 bg-[#f1efe9] text-[#18181b] shadow-[0_18px_40px_rgba(24,24,27,0.1)]'
-          : 'border-white/10 bg-[#1a1918] text-[#f3f1ec] shadow-[0_18px_40px_rgba(0,0,0,0.45)]'
-      }`}
+      className={
+        bare
+          ? 'flex w-full flex-col items-center gap-4'
+          : `flex w-full flex-col items-center gap-4 rounded-[22px] border px-2.5 py-5 transition-colors duration-200 sm:gap-5 sm:px-6 sm:py-7 ${
+              light
+                ? 'border-black/10 bg-[#f1efe9] text-[#18181b] shadow-[0_18px_40px_rgba(24,24,27,0.1)]'
+                : 'border-white/10 bg-[#1a1918] text-[#f3f1ec] shadow-[0_18px_40px_rgba(0,0,0,0.45)]'
+            }`
+      }
     >
       <div
         className={`flex w-full max-w-[464px] flex-col gap-2 rounded-[14px] border p-2 sm:gap-2.5 sm:p-4 ${
@@ -189,56 +201,58 @@ export function SplitFlapBoard({
         ))}
       </div>
 
-      <fieldset
-        aria-label={m.inputLabel}
-        className="flex w-full max-w-[600px] flex-wrap items-center justify-center gap-2 border-0 p-0"
-      >
-        {m.presets.map((preset) => (
-          <button
-            key={preset.label}
-            type="button"
-            data-flap-preset=""
-            onClick={() => flipBoard(preset.row0, preset.row1)}
-            className={`cursor-pointer rounded-lg border px-2.5 py-1.5 font-mono text-[11px] font-semibold transition-[background-color,transform] duration-150 active:scale-[0.96] sm:px-3 sm:text-[11.5px] ${
-              light
-                ? 'border-black/12 bg-white text-[#27272a] hover:bg-[#fafaf8]'
-                : 'border-white/14 bg-[#252422] text-[#ebe8e1] hover:bg-[#32302d]'
-            }`}
-          >
-            {preset.label}
-          </button>
-        ))}
-        <div className="flex w-full max-w-[320px] items-center justify-center gap-2 sm:w-auto">
-          <input
-            type="text"
-            enterKeyHint="go"
-            maxLength={FLAP_COLUMNS * 2}
-            value={input}
-            onChange={(e) => setInput(e.target.value)}
-            onKeyDown={(e) => {
-              if (e.key === 'Enter') {
-                e.preventDefault()
-                submitCustom()
-              }
-            }}
-            aria-label={m.inputLabel}
-            placeholder={m.placeholder}
-            className={`h-9 min-w-0 flex-1 rounded-lg border px-2.5 font-mono text-xs uppercase focus:border-amber-500 focus:outline-none sm:h-8.5 sm:w-40 sm:flex-none ${
-              light
-                ? 'border-black/15 bg-white text-[#18181b] placeholder:text-[#8c8a84]'
-                : 'border-white/18 bg-[#121211] text-[#f4f1ea] placeholder:text-[#78746d]'
-            }`}
-          />
-          <button
-            type="button"
-            data-flap-submit=""
-            onClick={submitCustom}
-            className="shrink-0 cursor-pointer whitespace-nowrap rounded-lg border border-amber-500 bg-amber-600 px-3 py-1.5 font-mono text-[11.5px] font-bold text-[#111] transition-[background-color,transform] duration-150 hover:bg-amber-500 active:scale-[0.96]"
-          >
-            {m.flipAction}
-          </button>
-        </div>
-      </fieldset>
+      {!bare ? (
+        <fieldset
+          aria-label={m.inputLabel}
+          className="flex w-full max-w-[600px] flex-wrap items-center justify-center gap-2 border-0 p-0"
+        >
+          {m.presets.map((preset) => (
+            <button
+              key={preset.label}
+              type="button"
+              data-flap-preset=""
+              onClick={() => flipBoard(preset.row0, preset.row1)}
+              className={`cursor-pointer rounded-lg border px-2.5 py-1.5 font-mono text-[11px] font-semibold transition-[background-color,transform] duration-150 active:scale-[0.96] sm:px-3 sm:text-[11.5px] ${
+                light
+                  ? 'border-black/12 bg-white text-[#27272a] hover:bg-[#fafaf8]'
+                  : 'border-white/14 bg-[#252422] text-[#ebe8e1] hover:bg-[#32302d]'
+              }`}
+            >
+              {preset.label}
+            </button>
+          ))}
+          <div className="flex w-full max-w-[320px] items-center justify-center gap-2 sm:w-auto">
+            <input
+              type="text"
+              enterKeyHint="go"
+              maxLength={FLAP_COLUMNS * 2}
+              value={input}
+              onChange={(e) => setInput(e.target.value)}
+              onKeyDown={(e) => {
+                if (e.key === 'Enter') {
+                  e.preventDefault()
+                  submitCustom()
+                }
+              }}
+              aria-label={m.inputLabel}
+              placeholder={m.placeholder}
+              className={`h-9 min-w-0 flex-1 rounded-lg border px-2.5 font-mono text-xs uppercase focus:border-amber-500 focus:outline-none sm:h-8.5 sm:w-40 sm:flex-none ${
+                light
+                  ? 'border-black/15 bg-white text-[#18181b] placeholder:text-[#8c8a84]'
+                  : 'border-white/18 bg-[#121211] text-[#f4f1ea] placeholder:text-[#78746d]'
+              }`}
+            />
+            <button
+              type="button"
+              data-flap-submit=""
+              onClick={submitCustom}
+              className="shrink-0 cursor-pointer whitespace-nowrap rounded-lg border border-amber-500 bg-amber-600 px-3 py-1.5 font-mono text-[11.5px] font-bold text-[#111] transition-[background-color,transform] duration-150 hover:bg-amber-500 active:scale-[0.96]"
+            >
+              {m.flipAction}
+            </button>
+          </div>
+        </fieldset>
+      ) : null}
     </section>
   )
 }

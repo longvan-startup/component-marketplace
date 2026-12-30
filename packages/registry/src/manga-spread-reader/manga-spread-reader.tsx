@@ -13,6 +13,7 @@ import {
   buildSpreads,
   clampSpreadIndex,
   DEFAULT_MANGA_PAGES,
+  DEFAULT_MANGA_PAGES_VI,
   easePageTurn,
   type MangaPage,
 } from './spread-logic'
@@ -34,13 +35,14 @@ interface ActiveTurn {
 }
 
 export function MangaSpreadReader({
-  pages = DEFAULT_MANGA_PAGES,
+  pages,
   chapterTitle,
   initialSpread = 0,
   turnDurationMs = 540,
   paperTone = 'dark',
   autoplayTick,
   theme = 'dark',
+  bare = false,
   labels,
   onSpreadChange,
 }: {
@@ -51,14 +53,15 @@ export function MangaSpreadReader({
   paperTone?: ReaderPaperTone
   autoplayTick?: number
   theme?: 'dark' | 'light'
+  bare?: boolean
   labels?: Partial<MangaSpreadLabels>
   onSpreadChange?: (spreadIndex: number) => void
 }) {
   const m: MangaSpreadLabels = { ...DEFAULT_MANGA_SPREAD_LABELS, ...labels }
-  const spreads = useMemo(
-    () => buildSpreads(pages.length > 0 ? pages : DEFAULT_MANGA_PAGES),
-    [pages],
-  )
+  const isVi = m.pagePrefix !== DEFAULT_MANGA_SPREAD_LABELS.pagePrefix
+  const resolvedPages =
+    pages && pages.length > 0 ? pages : isVi ? DEFAULT_MANGA_PAGES_VI : DEFAULT_MANGA_PAGES
+  const spreads = useMemo(() => buildSpreads(resolvedPages), [resolvedPages])
 
   const [spreadIdx, setSpreadIdx] = useState(() => clampSpreadIndex(initialSpread, spreads.length))
   const [tone, setTone] = useState<ReaderPaperTone>(paperTone)
@@ -216,43 +219,49 @@ export function MangaSpreadReader({
         : 'border-white/10 bg-[#111218] text-[#f4f4f6]'
 
   const pageRange = current.right
-    ? `${current.left.pageNumber}-${current.right.pageNumber} / ${pages.length}`
-    : `${current.left.pageNumber} / ${pages.length}`
+    ? `${current.left.pageNumber}-${current.right.pageNumber} / ${resolvedPages.length}`
+    : `${current.left.pageNumber} / ${resolvedPages.length}`
 
   return (
     <section
       aria-label={m.stageLabel}
       onKeyDown={onKeyDown}
-      className={`mx-auto flex w-full max-w-[640px] select-none flex-col gap-4 rounded-[22px] border p-4 transition-colors duration-200 sm:p-5 ${shellClass}`}
+      className={
+        bare
+          ? 'mx-auto flex w-full max-w-[780px] select-none flex-col gap-5'
+          : `mx-auto flex w-full max-w-[640px] select-none flex-col gap-4 rounded-[22px] border p-4 transition-colors duration-200 sm:p-5 ${shellClass}`
+      }
     >
-      <div className="flex flex-wrap items-center justify-between gap-2">
-        <p className="text-xs font-bold tracking-tight">{chapterTitle ?? m.chapterHeading}</p>
-        <div className="flex flex-wrap items-center gap-1.5">
-          {(['dark', 'sepia', 'crisp'] as const).map((tKey) => (
+      {!bare ? (
+        <div className="flex flex-wrap items-center justify-between gap-2">
+          <p className="text-xs font-bold tracking-tight">{chapterTitle ?? m.chapterHeading}</p>
+          <div className="flex flex-wrap items-center gap-1.5">
+            {(['dark', 'sepia', 'crisp'] as const).map((tKey) => (
+              <button
+                key={tKey}
+                type="button"
+                aria-pressed={tone === tKey}
+                onClick={() => setTone(tKey)}
+                className={`cursor-pointer rounded-full border px-2.5 py-1 text-[11px] font-semibold transition-colors ${
+                  tone === tKey
+                    ? 'border-[#7c3aed] bg-[#7c3aed] text-white'
+                    : 'border-current/20 bg-current/5 opacity-75 hover:opacity-100'
+                }`}
+              >
+                {tKey === 'dark' ? m.toneDark : tKey === 'sepia' ? m.toneSepia : m.toneCrisp}
+              </button>
+            ))}
             <button
-              key={tKey}
               type="button"
-              aria-pressed={tone === tKey}
-              onClick={() => setTone(tKey)}
-              className={`cursor-pointer rounded-full border px-2.5 py-1 text-[11px] font-semibold transition-colors ${
-                tone === tKey
-                  ? 'border-[#7c3aed] bg-[#7c3aed] text-white'
-                  : 'border-current/20 bg-current/5 opacity-75 hover:opacity-100'
-              }`}
+              aria-pressed={soundOn}
+              onClick={() => setSoundOn((s) => !s)}
+              className="cursor-pointer rounded-full border border-current/20 bg-current/5 px-2.5 py-1 font-mono text-[10.5px] font-medium opacity-80 hover:opacity-100"
             >
-              {tKey === 'dark' ? m.toneDark : tKey === 'sepia' ? m.toneSepia : m.toneCrisp}
+              {soundOn ? m.soundOn : m.soundOff}
             </button>
-          ))}
-          <button
-            type="button"
-            aria-pressed={soundOn}
-            onClick={() => setSoundOn((s) => !s)}
-            className="cursor-pointer rounded-full border border-current/20 bg-current/5 px-2.5 py-1 font-mono text-[10.5px] font-medium opacity-80 hover:opacity-100"
-          >
-            {soundOn ? m.soundOn : m.soundOff}
-          </button>
+          </div>
         </div>
-      </div>
+      ) : null}
 
       {/* Physical book outer bezel with stacked page-thickness edges */}
       <div style={{ perspective: '1600px' }} className="w-full px-1">
@@ -263,7 +272,9 @@ export function MangaSpreadReader({
           onPointerUp={onBookUp}
           onPointerCancel={onBookUp}
           onPointerLeave={() => setHoverSide(null)}
-          className="relative mx-auto grid aspect-[16/10] w-full max-w-[548px] cursor-grab touch-pan-y grid-cols-2 overflow-visible rounded-xl border-2 border-[#27272a] bg-white shadow-[-4px_0_0_#d4d4d8,4px_0_0_#d4d4d8,-7px_0_0_#a1a1aa,7px_0_0_#a1a1aa,0_22px_48px_rgba(0,0,0,0.42)] active:cursor-grabbing"
+          className={`relative mx-auto grid aspect-[16/10] w-full cursor-grab touch-pan-y grid-cols-2 overflow-visible rounded-xl border-2 border-[#27272a] bg-white shadow-[-4px_0_0_#d4d4d8,4px_0_0_#d4d4d8,-7px_0_0_#a1a1aa,7px_0_0_#a1a1aa,0_22px_48px_rgba(0,0,0,0.42)] active:cursor-grabbing ${
+            bare ? 'max-w-[700px]' : 'max-w-[548px]'
+          }`}
         >
           <div className="h-full overflow-hidden rounded-l-[10px]">
             <SpreadPageFace
@@ -359,7 +370,7 @@ export function MangaSpreadReader({
         </button>
       </div>
 
-      <p className="text-center font-mono text-[10.5px] opacity-65">{m.hint}</p>
+      {!bare ? <p className="text-center font-mono text-[10.5px] opacity-65">{m.hint}</p> : null}
     </section>
   )
 }

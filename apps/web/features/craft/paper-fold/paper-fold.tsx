@@ -26,15 +26,29 @@ function ReceiptRow({ label, value, dark }: { label: string; value: string; dark
   )
 }
 
+export interface PaperFoldReceiptData {
+  readonly kicker: string
+  readonly title: string
+  readonly midRows: readonly [string, string][]
+  readonly botRows: readonly [string, string][]
+}
+
 export function PaperFoldSheet({
   shade = 34,
   stiffness = 16,
+  theme,
+  bare = false,
+  receipt,
 }: {
   shade?: number
   stiffness?: number
+  theme?: 'dark' | 'light'
+  bare?: boolean
+  receipt?: PaperFoldReceiptData
 }) {
   const m = useMessages().craft.paper
-  const dark = useRuntimeTheme() === 'dark'
+  const runtimeTheme = useRuntimeTheme()
+  const dark = (theme ?? runtimeTheme) === 'dark'
   const [targetState, setTargetState] = useState<'open' | 'half' | 'closed'>('open')
   const [pct, setPct] = useState(100)
   const midRef = useRef<HTMLDivElement>(null)
@@ -138,11 +152,15 @@ export function PaperFoldSheet({
   return (
     <section
       aria-label={m.toggleLabel}
-      className={`flex w-full select-none flex-col items-center gap-4 rounded-[22px] border px-3 py-5 transition-colors duration-200 [perspective:1100px] sm:gap-5 sm:px-5 sm:py-8 ${
-        dark
-          ? 'border-white/10 bg-[#111218] text-[#f4f4f6]'
-          : 'border-black/10 bg-[#e4e2dc] text-[#1c1b19]'
-      }`}
+      className={
+        bare
+          ? 'flex w-full select-none flex-col items-center [perspective:1100px]'
+          : `flex w-full select-none flex-col items-center gap-4 rounded-[22px] border px-3 py-5 transition-colors duration-200 [perspective:1100px] sm:gap-5 sm:px-5 sm:py-8 ${
+              dark
+                ? 'border-white/10 bg-[#111218] text-[#f4f4f6]'
+                : 'border-black/10 bg-[#e4e2dc] text-[#1c1b19]'
+            }`
+      }
     >
       <div className="w-full max-w-[376px] [transform-style:preserve-3d]">
         <button
@@ -160,14 +178,14 @@ export function PaperFoldSheet({
                 dark ? 'text-[#848a9c]' : 'text-[#827e75]'
               }`}
             >
-              {m.kicker}
+              {receipt?.kicker ?? m.kicker}
             </span>
             <span
               className={`mt-0.5 block truncate text-sm font-bold sm:text-base ${
                 dark ? 'text-white' : 'text-[#161513]'
               }`}
             >
-              {m.title}
+              {receipt?.title ?? m.title}
             </span>
           </div>
           <span
@@ -187,9 +205,15 @@ export function PaperFoldSheet({
             ref={shadeMidRef}
             className={`pointer-events-none absolute inset-0 opacity-0 ${shadeBg}`}
           />
-          <ReceiptRow label={m.rowAccess} value={m.rowAccessVal} dark={dark} />
-          <ReceiptRow label={m.rowNamespace} value="@luva/*" dark={dark} />
-          <ReceiptRow label={m.rowUpdates} value={m.rowUpdatesVal} dark={dark} />
+          {receipt ? (
+            receipt.midRows.map(([k, v]) => <ReceiptRow key={k} label={k} value={v} dark={dark} />)
+          ) : (
+            <>
+              <ReceiptRow label={m.rowAccess} value={m.rowAccessVal} dark={dark} />
+              <ReceiptRow label={m.rowNamespace} value="@luva/*" dark={dark} />
+              <ReceiptRow label={m.rowUpdates} value={m.rowUpdatesVal} dark={dark} />
+            </>
+          )}
         </div>
 
         <div
@@ -208,8 +232,14 @@ export function PaperFoldSheet({
             ref={shadeBotRef}
             className={`pointer-events-none absolute inset-0 rounded-b-xl opacity-0 ${shadeBg}`}
           />
-          <ReceiptRow label={m.rowAuth} value={m.rowAuthVal} dark={dark} />
-          <ReceiptRow label={m.rowTotal} value={m.rowTotalVal} dark={dark} />
+          {receipt ? (
+            receipt.botRows.map(([k, v]) => <ReceiptRow key={k} label={k} value={v} dark={dark} />)
+          ) : (
+            <>
+              <ReceiptRow label={m.rowAuth} value={m.rowAuthVal} dark={dark} />
+              <ReceiptRow label={m.rowTotal} value={m.rowTotalVal} dark={dark} />
+            </>
+          )}
           <p
             className={`mt-2.5 border-t pt-2 text-center font-mono text-[10.5px] ${
               dark ? 'border-white/10 text-[#848a9c]' : 'border-black/8 text-[#827e75]'
@@ -220,27 +250,29 @@ export function PaperFoldSheet({
         </div>
       </div>
 
-      <div className="flex flex-wrap justify-center gap-2">
-        {actions.map(([key, val, label]) => (
-          <button
-            key={key}
-            type="button"
-            data-fold-mode={key}
-            onClick={() => animateTo(val, key)}
-            className={`cursor-pointer rounded-full border px-3.5 py-1.5 text-xs font-semibold transition-[background-color,transform] duration-150 active:scale-[0.96] ${
-              targetState === key
-                ? dark
-                  ? 'border-white bg-white text-[#111218]'
-                  : 'border-[#181817] bg-[#181817] text-[#f7f6f2]'
-                : dark
-                  ? 'border-white/14 bg-white/[0.05] text-[#c2c6d4] hover:bg-white/[0.11] hover:text-white'
-                  : 'border-black/15 bg-[#f7f6f2] text-[#181817] hover:bg-white'
-            }`}
-          >
-            {label}
-          </button>
-        ))}
-      </div>
+      {!bare ? (
+        <div className="flex flex-wrap justify-center gap-2">
+          {actions.map(([key, val, label]) => (
+            <button
+              key={key}
+              type="button"
+              data-fold-mode={key}
+              onClick={() => animateTo(val, key)}
+              className={`cursor-pointer rounded-full border px-3.5 py-1.5 text-xs font-semibold transition-[background-color,transform] duration-150 active:scale-[0.96] ${
+                targetState === key
+                  ? dark
+                    ? 'border-white bg-white text-[#111218]'
+                    : 'border-[#181817] bg-[#181817] text-[#f7f6f2]'
+                  : dark
+                    ? 'border-white/14 bg-white/[0.05] text-[#c2c6d4] hover:bg-white/[0.11] hover:text-white'
+                    : 'border-black/15 bg-[#f7f6f2] text-[#181817] hover:bg-white'
+              }`}
+            >
+              {label}
+            </button>
+          ))}
+        </div>
+      ) : null}
     </section>
   )
 }

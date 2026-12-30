@@ -17,12 +17,21 @@ import {
 export function KineticCommandVault({
   scramble = 9,
   holdMs = 360,
+  theme,
+  bare = false,
+  pkgTarget = SLUG_TARGET,
+  envKey = 'LUVA_TOKEN=',
 }: {
   scramble?: number
   holdMs?: number
+  theme?: 'dark' | 'light'
+  bare?: boolean
+  pkgTarget?: string
+  envKey?: string
 }) {
   const m = useMessages().craft.vault
-  const t = vaultTheme(useRuntimeTheme() === 'light')
+  const runtimeTheme = useRuntimeTheme()
+  const t = vaultTheme((theme ?? runtimeTheme) === 'light')
   const [pm, setPm] = useState<PackageManager>('bun')
   const [prefix, setPrefix] = useState<string>(PM_PREFIX.bun)
   const [copied, setCopied] = useState(false)
@@ -72,7 +81,7 @@ export function KineticCommandVault({
 
   const onCopy = async () => {
     try {
-      await navigator.clipboard?.writeText(`${PM_PREFIX[pm]} ${SLUG_TARGET}`)
+      await navigator.clipboard?.writeText(`${PM_PREFIX[pm]} ${pkgTarget}`)
     } catch {}
     if (glintRef.current && !prefersReducedMotion()) {
       glintRef.current.style.transform = 'translateX(-120%)'
@@ -96,9 +105,15 @@ export function KineticCommandVault({
   return (
     <section
       aria-label={m.pmLabel}
-      className={`w-full rounded-[20px] border px-3 py-5 transition-colors duration-200 sm:px-7 sm:py-8 ${t.shell}`}
+      className={
+        bare
+          ? 'w-full'
+          : `w-full rounded-[20px] border px-3 py-5 transition-colors duration-200 sm:px-7 sm:py-8 ${t.shell}`
+      }
     >
-      <div className={`mx-auto max-w-[540px] overflow-hidden rounded-[14px] border ${t.card}`}>
+      <div
+        className={`mx-auto ${bare ? 'max-w-2xl' : 'max-w-[540px]'} overflow-hidden rounded-[14px] border ${t.card}`}
+      >
         <div
           className={`flex h-11 items-center justify-between gap-2 border-b px-2.5 sm:px-3.5 ${t.divider}`}
         >
@@ -147,7 +162,7 @@ export function KineticCommandVault({
           <code
             className={`min-w-0 flex-1 overflow-x-auto whitespace-nowrap font-mono text-xs [scrollbar-width:none] [&::-webkit-scrollbar]:hidden sm:text-[13.5px] ${t.code}`}
           >
-            <span className={t.prefix}>{prefix}</span> {SLUG_TARGET}
+            <span className={t.prefix}>{prefix}</span> {pkgTarget}
           </code>
           <button
             type="button"
@@ -165,7 +180,7 @@ export function KineticCommandVault({
           className={`flex items-center justify-between gap-2 border-t px-3 py-2.5 font-mono text-[11px] sm:gap-3 sm:px-4 sm:py-3 sm:text-[11.5px] ${t.footer}`}
         >
           <div className="min-w-0 flex-1 truncate">
-            <span className={t.metaIdle}>LUVA_TOKEN=</span>
+            <span className={t.metaIdle}>{envKey}</span>
             <code
               className={`transition-[filter] duration-200 ${t.token} ${revealed ? 'blur-0' : 'blur-[5px] select-none'}`}
             >

@@ -9,7 +9,7 @@ test('Image Accordion always uses five distinct locally served demo illustration
   expect(new Set(samples.map((sample) => sample.name)).size).toBe(5)
   expect(new Set(samples.map((sample) => sample.src)).size).toBe(5)
   for (const sample of samples) {
-    expect(sample.src).toMatch(/^\/demo\/image-accordion\/[^/]+\.svg$/)
+    expect(sample.src).toMatch(/^\/demo\/image-accordion\/[^/]+\.(?:webp|jpg|png|svg)$/)
     expect(sample.alt.length).toBeGreaterThan(0)
   }
 })

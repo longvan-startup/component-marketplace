@@ -57,7 +57,7 @@ const LEGACY_LOADERS: Record<
   'split-flap': {
     loader: () =>
       import('../craft/split-flap/split-flap').then((m) => m.SplitFlapBoard as LazyComponent),
-    props: { flipMs: 75, cascade: 32 },
+    props: { flipMs: 75, cascade: 32, initialLines: ['SOLARI 042', 'GATE B14 ON'] },
   },
   'vernier-ruler': {
     loader: () =>
@@ -68,16 +68,19 @@ const LEGACY_LOADERS: Record<
   },
 }
 
-function StackedBarsInline() {
+const PULSE_SERIES_PALETTE = ['#2563eb', '#10b981', '#f59e0b'] as const
+
+function StackedBarsInline({ seriesLabels }: { seriesLabels?: readonly [string, string, string] }) {
   const m = useMessages().craft.stackedBars
   const data = useMemo(() => sampleStackedBarsData(m.months), [m.months])
   const series = useMemo(
     () =>
       STACKED_BARS_SAMPLE_SERIES.map((entry, index) => ({
         ...entry,
-        label: m.series[index] ?? entry.label,
+        color: seriesLabels ? (PULSE_SERIES_PALETTE[index] ?? entry.color) : entry.color,
+        label: seriesLabels?.[index] ?? m.series[index] ?? entry.label,
       })),
-    [m.series],
+    [m.series, seriesLabels],
   )
   return (
     <div className="w-full min-w-0 rounded-2xl bg-zinc-950 p-4 text-zinc-100">
@@ -93,7 +96,17 @@ function StackedBarsInline() {
   )
 }
 
-export function LegacyShowcaseWidget({ slug, theme }: { slug: string; theme: DemoTheme }) {
+export function LegacyShowcaseWidget({
+  slug,
+  theme,
+  bare = true,
+  widgetProps,
+}: {
+  slug: string
+  theme: DemoTheme
+  bare?: boolean
+  widgetProps?: Record<string, unknown>
+}) {
   const locale = useLocale()
   const messages = useMessages()
   const [Loaded, setLoaded] = useState<LazyComponent | null>(null)
@@ -112,7 +125,8 @@ export function LegacyShowcaseWidget({ slug, theme }: { slug: string; theme: Dem
   }, [entry])
 
   if (slug === 'stacked-bars') {
-    return <StackedBarsInline />
+    const customSeries = widgetProps?.seriesLabels as readonly [string, string, string] | undefined
+    return <StackedBarsInline seriesLabels={customSeries} />
   }
 
   if (slug === 'glass-bubble' || slug === 'image-accordion' || slug === 'stone-skip') {
@@ -154,7 +168,7 @@ export function LegacyShowcaseWidget({ slug, theme }: { slug: string; theme: Dem
 
   return (
     <div className="w-full min-w-0">
-      <Loaded {...entry.props} theme={theme} />
+      <Loaded {...entry.props} {...widgetProps} theme={theme} bare={bare} />
     </div>
   )
 }

@@ -87,14 +87,14 @@ const vi: Record<string, SceneCopyEntry> = {
     ],
   },
   'mono-color-curtain': {
-    kicker: 'SỐ 14 · KIẾN TRÚC VEN BIỂN',
-    title: 'Giữa bê tông trần xám bạc và ánh hoàng hôn Đại Tây Dương',
+    kicker: 'SỐ 14 · ĐỊA CHẤT SA THẠCH',
+    title: 'Giữa bản phim trắng đen và hẻm núi sa thạch đỏ',
     subtitle:
-      'Phóng sự ảnh so sánh bản tráng bạc trắng đen tương phản cao với sắc màu gốc tại mỏm đá bazan.',
+      'Phóng sự ảnh so sánh bản tráng bạc tương phản cao với ánh nắng cuối chiều lọt qua vách đá.',
     nav: ['Ấn phẩm', 'Phóng sự ảnh', 'Đăng ký đọc'],
     ctaPrimary: 'Đọc toàn bài',
     ctaSecondary: 'Lưu vào danh sách',
-    highlights: ['Máy ảnh 35mm toàn khung', 'Bờ biển đá núi lửa', 'Bản in giới hạn'],
+    highlights: ['Máy ảnh 35mm toàn khung', 'Hẻm núi đá sa thạch', 'Bản in giới hạn'],
   },
   'image-accordion': {
     kicker: 'TRIỂN LÃM THƯỜNG NIÊN',
@@ -160,7 +160,7 @@ const vi: Record<string, SceneCopyEntry> = {
   },
   'market-candle-chart': {
     kicker: 'APEX EXCHANGE · GIAO DỊCH GIAO NGAY',
-    title: 'Biểu đồ phiên LUVA / USD',
+    title: 'Biểu đồ phiên NVDA / USD',
     subtitle:
       'Theo dõi diễn biến giá theo nến Nhật cùng độ sâu sổ lệnh Bid/Ask trên cùng mặt bàn giao dịch.',
     nav: ['Thị trường', 'Giao ngay', 'Danh mục'],
@@ -269,14 +269,14 @@ const en: Record<string, SceneCopyEntry> = {
     highlights: ['60fps gesture physics', 'Zero idle CPU drain', 'Responsive touch controls'],
   },
   'mono-color-curtain': {
-    kicker: 'ISSUE 14 · COASTAL MONOLITH',
-    title: 'Between raw silver concrete and Atlantic golden hour',
+    kicker: 'ISSUE 14 · RED CANYON LIGHT',
+    title: 'Between silver-gelatin monochrome and glowing sandstone',
     subtitle:
-      'A visual essay comparing high-contrast silver-gelatin film against natural dusk light.',
+      'A visual essay comparing high-contrast black-and-white film against late-afternoon canyon light.',
     nav: ['Issues', 'Essays', 'Subscribe'],
     ctaPrimary: 'Read full essay',
     ctaSecondary: 'Save issue',
-    highlights: ['35mm full-frame archive', 'Volcanic coastal cliffs', 'Numbered print edition'],
+    highlights: ['35mm full-frame archive', 'Sculpted sandstone walls', 'Numbered print edition'],
   },
   'image-accordion': {
     kicker: 'ANNUAL EXHIBITION',
@@ -334,7 +334,7 @@ const en: Record<string, SceneCopyEntry> = {
   },
   'market-candle-chart': {
     kicker: 'APEX EXCHANGE · SPOT DESK',
-    title: 'LUVA / USD live trading chart',
+    title: 'NVDA / USD live trading chart',
     subtitle:
       'Track Japanese candlesticks with moving averages directly alongside realtime market depth.',
     nav: ['Markets', 'Spot', 'Portfolio'],

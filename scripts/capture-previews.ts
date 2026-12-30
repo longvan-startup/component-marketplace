@@ -11,7 +11,7 @@ import { tmpdir } from 'node:os'
 import { join } from 'node:path'
 import { GENERATED_REGISTRY_SLUGS } from '../apps/web/features/craft/generated/registry-index'
 
-const BASE = process.argv[2] ?? 'http://localhost:3005'
+const BASE = process.argv.slice(2).find((arg) => !arg.startsWith('--')) ?? 'http://localhost:3000'
 const ONLY_ARG = process.argv.find((arg) => arg.startsWith('--only='))
 const TARGET_SLUGS = ONLY_ARG
   ? ONLY_ARG.slice('--only='.length)

@@ -27,6 +27,7 @@ export function StudioEqMixer({
   qFactor = 1.1,
   autoplayTick,
   theme = 'dark',
+  bare = false,
   labels,
   onChangeBands,
 }: {
@@ -34,6 +35,7 @@ export function StudioEqMixer({
   qFactor?: number
   autoplayTick?: number
   theme?: 'dark' | 'light'
+  bare?: boolean
   labels?: Partial<StudioEqLabels>
   onChangeBands?: (gains: readonly number[]) => void
 }) {
@@ -135,11 +137,15 @@ export function StudioEqMixer({
   return (
     <section
       aria-label={m.stageLabel}
-      className={`mx-auto flex w-full max-w-[600px] select-none flex-col gap-4 rounded-[22px] border p-4 transition-colors duration-200 sm:p-5 ${
-        isLight
-          ? 'border-black/10 bg-white text-[#18181b] shadow-[0_20px_48px_rgba(24,24,27,0.1)]'
-          : 'border-white/10 bg-[#111218] text-[#f4f4f6] shadow-[0_20px_48px_rgba(0,0,0,0.48)]'
-      }`}
+      className={
+        bare
+          ? 'flex w-full select-none flex-col gap-5'
+          : `mx-auto flex w-full max-w-[600px] select-none flex-col gap-4 rounded-[22px] border p-4 transition-colors duration-200 sm:p-5 ${
+              isLight
+                ? 'border-black/10 bg-white text-[#18181b] shadow-[0_20px_48px_rgba(24,24,27,0.1)]'
+                : 'border-white/10 bg-[#111218] text-[#f4f4f6] shadow-[0_20px_48px_rgba(0,0,0,0.48)]'
+            }`
+      }
     >
       <div className="flex flex-wrap items-center justify-between gap-2">
         <div className="flex items-center gap-2.5">
@@ -153,13 +159,15 @@ export function StudioEqMixer({
           >
             <span>{playing ? m.stopTest : m.playTest}</span>
           </button>
-          <span
-            className={`hidden font-mono text-[10.5px] tracking-[0.12em] sm:inline ${
-              isLight ? 'text-[#71717a]' : 'text-[#8b90a0]'
-            }`}
-          >
-            {m.heading}
-          </span>
+          {!bare ? (
+            <span
+              className={`hidden font-mono text-[10.5px] tracking-[0.12em] sm:inline ${
+                isLight ? 'text-[#71717a]' : 'text-[#8b90a0]'
+              }`}
+            >
+              {m.heading}
+            </span>
+          ) : null}
         </div>
 
         <div className="flex flex-wrap gap-1">
@@ -260,13 +268,15 @@ export function StudioEqMixer({
         ))}
       </div>
 
-      <p
-        className={`text-center font-mono text-[10.5px] ${
-          isLight ? 'text-[#71717a]' : 'text-[#7f8494]'
-        }`}
-      >
-        {m.hint}
-      </p>
+      {!bare ? (
+        <p
+          className={`text-center font-mono text-[10.5px] ${
+            isLight ? 'text-[#71717a]' : 'text-[#7f8494]'
+          }`}
+        >
+          {m.hint}
+        </p>
+      ) : null}
     </section>
   )
 }

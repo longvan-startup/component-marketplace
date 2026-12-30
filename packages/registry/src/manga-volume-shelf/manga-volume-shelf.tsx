@@ -7,16 +7,22 @@
 import { useEffect, useRef, useState } from 'react'
 import { playTactileClick } from '../_shared/tactile-click'
 import { DEFAULT_MANGA_SHELF_LABELS, type MangaShelfLabels } from './shelf-labels'
-import { DEFAULT_MANGA_VOLUMES, type MangaVolume, toggleBookmarkId } from './shelf-logic'
+import {
+  DEFAULT_MANGA_VOLUMES,
+  DEFAULT_MANGA_VOLUMES_VI,
+  type MangaVolume,
+  toggleBookmarkId,
+} from './shelf-logic'
 import { ShelfVolumeCard } from './shelf-volume-card'
 
 export type { MangaVolume } from './shelf-logic'
 
 export function MangaVolumeShelf({
-  volumes = DEFAULT_MANGA_VOLUMES,
+  volumes,
   tiltStrength = 12,
   autoplayTick,
   theme = 'dark',
+  bare = false,
   labels,
   onOpenVolume,
   onToggleBookmark,
@@ -25,13 +31,20 @@ export function MangaVolumeShelf({
   tiltStrength?: number
   autoplayTick?: number
   theme?: 'dark' | 'light'
+  bare?: boolean
   labels?: Partial<MangaShelfLabels>
   onOpenVolume?: (volume: MangaVolume) => void
   onToggleBookmark?: (volumeId: string, saved: boolean) => void
 }) {
   const m: MangaShelfLabels = { ...DEFAULT_MANGA_SHELF_LABELS, ...labels }
   const isLight = theme === 'light'
-  const list = volumes.length > 0 ? volumes : DEFAULT_MANGA_VOLUMES
+  const isVi = m.readingPrefix !== DEFAULT_MANGA_SHELF_LABELS.readingPrefix
+  const list =
+    volumes && volumes.length > 0
+      ? volumes
+      : isVi
+        ? DEFAULT_MANGA_VOLUMES_VI
+        : DEFAULT_MANGA_VOLUMES
 
   const [selectedId, setSelectedId] = useState(list[0]?.id ?? '')
   const [savedIds, setSavedIds] = useState<string[]>(() =>
@@ -61,28 +74,34 @@ export function MangaVolumeShelf({
   return (
     <section
       aria-label={m.stageLabel}
-      className={`mx-auto flex w-full max-w-[660px] select-none flex-col gap-4 rounded-[22px] border p-4 transition-colors duration-200 sm:p-5 ${
-        isLight
-          ? 'border-black/10 bg-[#faf9f5] text-[#18181b] shadow-[0_20px_48px_rgba(24,24,27,0.1)]'
-          : 'border-white/10 bg-[#111218] text-[#f4f4f6] shadow-[0_20px_48px_rgba(0,0,0,0.48)]'
-      }`}
+      className={
+        bare
+          ? 'flex w-full select-none flex-col gap-5'
+          : `mx-auto flex w-full max-w-[660px] select-none flex-col gap-4 rounded-[22px] border p-4 transition-colors duration-200 sm:p-5 ${
+              isLight
+                ? 'border-black/10 bg-[#faf9f5] text-[#18181b] shadow-[0_20px_48px_rgba(24,24,27,0.1)]'
+                : 'border-white/10 bg-[#111218] text-[#f4f4f6] shadow-[0_20px_48px_rgba(0,0,0,0.48)]'
+            }`
+      }
     >
-      <div className="flex items-center justify-between gap-2">
-        <p
-          className={`font-mono text-[10.5px] tracking-[0.14em] ${isLight ? 'text-[#71717a]' : 'text-[#8b90a0]'}`}
-        >
-          {m.heading}
-        </p>
-        <span
-          className={`rounded-full border px-2.5 py-0.5 font-mono text-[10.5px] font-semibold ${
-            isLight
-              ? 'border-black/10 bg-white text-[#52525b]'
-              : 'border-white/10 bg-[#181922] text-[#a1a1aa]'
-          }`}
-        >
-          {savedIds.length} {m.savedCountSuffix}
-        </span>
-      </div>
+      {!bare ? (
+        <div className="flex items-center justify-between gap-2">
+          <p
+            className={`font-mono text-[10.5px] tracking-[0.14em] ${isLight ? 'text-[#71717a]' : 'text-[#8b90a0]'}`}
+          >
+            {m.heading}
+          </p>
+          <span
+            className={`rounded-full border px-2.5 py-0.5 font-mono text-[10.5px] font-semibold ${
+              isLight
+                ? 'border-black/10 bg-white text-[#52525b]'
+                : 'border-white/10 bg-[#181922] text-[#a1a1aa]'
+            }`}
+          >
+            {savedIds.length} {m.savedCountSuffix}
+          </span>
+        </div>
+      ) : null}
 
       <div className="grid grid-cols-2 gap-3 sm:grid-cols-4">
         {list.map((vol) => {

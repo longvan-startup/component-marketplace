@@ -1,0 +1,19 @@
+{
+  "slug": "pixel-slide-stream",
+  "version": "1.0.0",
+  "dependencies": [],
+  "registryDependencies": [
+    "@luva/frame-loop",
+    "@luva/tactile-click"
+  ],
+  "files": [
+    {
+      "path": "pixel-slide-stream.tsx",
+      "checksumSha256": "7328a2933747bbcfd62d6e2a207df9aebde701601d0e05a1bc6d06976eaaa528"
+    },
+    {
+      "path": "slide-stream-math.ts",
+      "checksumSha256": "a74dd101d0143c016641f56f49371dd017a44a6dcf23bb6f0d06ab7676c13c87"
+    }
+  ]
+}

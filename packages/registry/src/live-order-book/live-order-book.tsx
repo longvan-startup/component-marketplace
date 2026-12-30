@@ -24,6 +24,7 @@ export function LiveOrderBook({
   externalPair,
   autoplayTick,
   theme = 'dark',
+  bare = false,
   labels,
 }: {
   tickMs?: number
@@ -31,6 +32,7 @@ export function LiveOrderBook({
   externalPair?: MarketPair | null
   autoplayTick?: number
   theme?: 'dark' | 'light'
+  bare?: boolean
   labels?: Partial<LiveOrderBookLabels>
 }) {
   const m: LiveOrderBookLabels = { ...DEFAULT_ORDER_BOOK_LABELS, ...labels }
@@ -108,11 +110,19 @@ export function LiveOrderBook({
     <section
       ref={sectionRef}
       aria-label={m.stageLabel}
-      className={`flex w-full select-none flex-col gap-3.5 rounded-[22px] border px-3.5 py-4 transition-colors duration-200 sm:px-5 sm:py-5 ${
-        isLight
-          ? 'border-black/10 bg-[#ffffff] text-[#18181b] shadow-[0_20px_48px_rgba(24,24,27,0.09)]'
-          : 'border-white/10 bg-[#0e1016] text-[#f4f4f6] shadow-[0_20px_48px_rgba(0,0,0,0.48)]'
-      }`}
+      className={
+        bare
+          ? `flex w-full select-none flex-col gap-3 rounded-2xl border px-3.5 py-4 transition-colors duration-200 sm:px-4 ${
+              isLight
+                ? 'border-zinc-200 bg-[#ffffff] text-[#18181b]'
+                : 'border-zinc-800 bg-[#0e1016] text-[#f4f4f6]'
+            }`
+          : `flex w-full select-none flex-col gap-3.5 rounded-[22px] border px-3.5 py-4 transition-colors duration-200 sm:px-5 sm:py-5 ${
+              isLight
+                ? 'border-black/10 bg-[#ffffff] text-[#18181b] shadow-[0_20px_48px_rgba(24,24,27,0.09)]'
+                : 'border-white/10 bg-[#0e1016] text-[#f4f4f6] shadow-[0_20px_48px_rgba(0,0,0,0.48)]'
+            }`
+      }
     >
       <div className="flex flex-wrap items-center justify-between gap-2">
         <div className="flex flex-wrap items-center gap-1.5">
@@ -229,15 +239,17 @@ export function LiveOrderBook({
         onSelect={setSelected}
       />
 
-      <p
-        className={`text-center font-mono text-[11px] ${
-          isLight ? 'text-[#6c707e]' : 'text-[#7c8294]'
-        }`}
-      >
-        {selected
-          ? `${selected.side === 'bid' ? m.bidPicked : m.askPicked} ${formatBookPrice(pair, selected.price)} (${selected.size.toFixed(2)})`
-          : m.hint}
-      </p>
+      {!bare ? (
+        <p
+          className={`text-center font-mono text-[11px] ${
+            isLight ? 'text-[#6c707e]' : 'text-[#7c8294]'
+          }`}
+        >
+          {selected
+            ? `${selected.side === 'bid' ? m.bidPicked : m.askPicked} ${formatBookPrice(pair, selected.price)} (${selected.size.toFixed(2)})`
+            : m.hint}
+        </p>
+      ) : null}
     </section>
   )
 }

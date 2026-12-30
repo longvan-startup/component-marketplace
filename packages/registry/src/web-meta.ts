@@ -49,6 +49,37 @@ export const webGuideLocaleSchema = z.object({
   license: z.string().min(1),
 })
 
+export const webShowcaseCopySchema = z.object({
+  kicker: z.string().min(1),
+  title: z.string().min(1),
+  subtitle: z.string().min(1),
+  nav: z.tuple([z.string().min(1), z.string().min(1), z.string().min(1)]),
+  ctaPrimary: z.string().min(1),
+  ctaSecondary: z.string().min(1),
+  highlights: z.tuple([z.string().min(1), z.string().min(1), z.string().min(1)]),
+})
+
+export const webShowcaseSchema = z.object({
+  layout: z.enum([
+    'full-bleed-hero',
+    'editorial-magazine',
+    'fintech-app',
+    'trading-terminal',
+    'auth-checkout-split',
+    'dev-docs-landing',
+    'audio-room',
+    'reader-transit',
+  ]),
+  mockDomain: z.string().min(1),
+  brand: z.string().min(1),
+  accent: z.string().min(1),
+  hasAudio: z.boolean().optional(),
+  copy: z.object({
+    vi: webShowcaseCopySchema,
+    en: webShowcaseCopySchema,
+  }),
+})
+
 /** Per-component web metadata stored in `packages/registry/src/<slug>/meta.json`. */
 export const registryWebMetaSchema = z.object({
   summary: localizedTextSchema,
@@ -70,6 +101,7 @@ export const registryWebMetaSchema = z.object({
       en: z.record(z.string(), z.string()),
     })
     .optional(),
+  showcase: webShowcaseSchema.optional(),
   guide: z
     .object({
       vi: webGuideLocaleSchema,
@@ -81,4 +113,6 @@ export const registryWebMetaSchema = z.object({
 export type LocalizedText = z.infer<typeof localizedTextSchema>
 export type WebKnob = z.infer<typeof webKnobSchema>
 export type WebGuideLocale = z.infer<typeof webGuideLocaleSchema>
+export type WebShowcaseCopy = z.infer<typeof webShowcaseCopySchema>
+export type WebShowcase = z.infer<typeof webShowcaseSchema>
 export type RegistryWebMeta = z.infer<typeof registryWebMetaSchema>

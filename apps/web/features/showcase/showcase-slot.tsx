@@ -15,11 +15,15 @@ import { LegacyShowcaseWidget } from './legacy-slot'
 export function ShowcaseSlot({
   slug,
   theme,
+  bare = true,
   className = '',
+  widgetProps,
 }: {
   slug: string
   theme: DemoTheme
+  bare?: boolean
   className?: string
+  widgetProps?: Record<string, unknown>
 }) {
   const locale = useLocale()
   const m = useMessages().showcase
@@ -38,13 +42,25 @@ export function ShowcaseSlot({
     }
   }, [entry])
 
-  const labels = entry?.labels?.[locale]
+  const baseLabels = entry?.labels?.[locale]
+  const overrideLabels =
+    widgetProps && typeof widgetProps.labels === 'object' && widgetProps.labels !== null
+      ? (widgetProps.labels as Record<string, string>)
+      : undefined
+  const mergedLabels =
+    baseLabels || overrideLabels ? { ...baseLabels, ...overrideLabels } : undefined
 
   return (
     <div data-showcase-slug={slug} className={`w-full min-w-0 ${className}`}>
       {entry ? (
         Loaded ? (
-          <Loaded {...entry.defaultProps} theme={theme} {...(labels ? { labels } : {})} />
+          <Loaded
+            {...entry.defaultProps}
+            {...widgetProps}
+            theme={theme}
+            bare={bare}
+            {...(mergedLabels ? { labels: mergedLabels } : {})}
+          />
         ) : (
           <p
             role="status"
@@ -54,7 +70,7 @@ export function ShowcaseSlot({
           </p>
         )
       ) : (
-        <LegacyShowcaseWidget slug={slug} theme={theme} />
+        <LegacyShowcaseWidget slug={slug} theme={theme} bare={bare} widgetProps={widgetProps} />
       )}
     </div>
   )

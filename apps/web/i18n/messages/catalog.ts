@@ -100,6 +100,36 @@ const vi = {
         'Thẻ kim loại 3D với lò xo quán tính và ánh phản chiếu theo góc nhìn. Chuyển đổi Titanium, thẻ ID Studio hoặc Private Gold, bấm lật 180 độ và giữ nút để soi CVV.',
     },
     ...wave1CatalogCopy.vi,
+    'pixel-dissolve-reveal': {
+      summary:
+        'Hiệu ứng chuyển ảnh vỡ thành lưới ô pixel vuông sắc nét 60fps kèm cọ pixel hóa vùng ảnh theo trỏ chuột.',
+      description:
+        'Chuyển mượt giữa các bức ảnh thật qua sóng vỡ ô vuông pixel 60fps trên Canvas 2D kèm cọ pixel hóa cục bộ khi rê chuột.',
+    },
+    'pixel-ripple-grid': {
+      summary:
+        'Lưới nền pixel phát sáng theo sóng ô vuông Manhattan 8-bit khi rê và bấm chuột, tự ngủ 0% CPU lúc đứng yên.',
+      description:
+        'Lưới điểm ảnh phủ toàn khung phản hồi theo con trỏ với sóng vuông 8-bit phân 5 nấc sáng rời rạc và 4 bảng màu retro.',
+    },
+    'pixel-matrix-board': {
+      summary:
+        'Bảng hiển thị ma trận điểm ảnh LED 5x7 cổ điển hỗ trợ chạy chữ mượt, đổi 4 bảng màu phần cứng và gõ nội dung trực tiếp.',
+      description:
+        'Bảng LED 5x7 dựng bằng bộ font bitmap nhúng sẵn, hỗ trợ chạy chữ mượt theo cột pixel, 4 màu đèn phần cứng và chuẩn hóa tiếng Việt không dấu.',
+    },
+    'pixel-weather-diorama': {
+      summary:
+        'Thẻ thời tiết hoạt cảnh pixel 64x36 sắc nét với mây trôi, mưa rơi, tuyết và bầu trời sao chuyển đổi trực tiếp.',
+      description:
+        'Khung cảnh thời tiết pixel vẽ sắc nét theo chế độ nearest-neighbor với 4 bầu trời Nắng đẹp, Mưa rào, Đêm sao và Tuyết rơi.',
+    },
+    'pixel-retro-controls': {
+      summary:
+        'Bộ nút bấm viền bậc thang 8-bit, thanh kinh nghiệm XP chia 10 đốt và công tắc retro kèm âm thanh blip Web Audio thuần.',
+      description:
+        'Bộ nút viền răng cưa pixel vẽ bằng CSS thuần kết hợp thanh XP chia đốt, công tắc phần cứng 8-bit và hiệu ứng âm thanh tổng hợp trực tiếp.',
+    },
   } as Record<string, { summary: string; description: string }>,
 }
 
@@ -201,6 +231,42 @@ const en: typeof vi = {
         'Physical 3D card switching between anodized Titanium, frosted Studio ID, and Private Gold. Move pointer for damped metallic sheen, click to flip 180°, and hold to inspect CVV.',
     },
     ...wave1CatalogCopy.en,
+    'pixel-dissolve-reveal': {
+      summary:
+        '60fps quantized square-pixel mosaic dissolve between real photographs with a live pointer pixel-lens brush.',
+      description:
+        'Dissolves cleanly between real photographs through quantized square pixel blocks on Canvas 2D with an interactive pointer pixel brush.',
+    },
+    'pixel-ripple-grid': {
+      summary:
+        'Interactive full-bleed 8-bit Manhattan square-wave pixel grid with quantized brightness steps and 0% idle CPU.',
+      description:
+        'Full-bleed interactive square-wave pixel surface radiating Manhattan-distance pulses in 5 retro brightness tiers across 4 palettes.',
+    },
+    'pixel-matrix-board': {
+      summary:
+        'Authentic 5x7 LED dot-pixel matrix ticker with smooth pixel-column scrolling, 4 retro hardware palettes, and live custom text.',
+      description:
+        'Embedded 5x7 bitmap LED matrix display featuring pixel-column scrolling, 4 retro hardware LED schemes, and instant custom message input.',
+    },
+    'pixel-weather-diorama': {
+      summary:
+        '16-bit Bayer-dithered 160x90 pixel-art weather diorama card with rim-lit clouds, aurora skies, ringed planet, and lantern cabin.',
+      description:
+        '16-bit Bayer-dithered 160x90 pixel-art weather scene switching live across sunset meadow, lantern rain, aurora night, and snow skies.',
+    },
+    'pixel-retro-controls': {
+      summary:
+        'Zero-PNG stepped-border 8-bit pixel buttons, 10-segment XP progress bar, and retro switch with synthesized square-wave SFX.',
+      description:
+        'Pure CSS stepped-border 8-bit tactile buttons paired with a 10-block XP bar, retro toggle switch, and synthesized Web Audio blips.',
+    },
+    'pixel-slide-stream': {
+      summary:
+        'Continuous right-to-left photo card marquee that materializes from crisp square pixels on entry and disintegrates into pixel particles on exit.',
+      description:
+        'Retina Canvas 2D photo marquee sliding right to left: cards assemble from sampled square pixels on the right edge, glide sharp through center, and dissolve on the left.',
+    },
   },
 }
 

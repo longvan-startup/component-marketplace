@@ -101,6 +101,7 @@ export const CATALOG_COLLECTIONS: readonly CatalogCollectionDef[] = [
       'cube',
       'matrix',
       'glyph',
+      'background',
     ],
     matchSlugs: ['stone-skip'],
   },

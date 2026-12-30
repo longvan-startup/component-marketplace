@@ -3,7 +3,10 @@
  * Each component is placed inside an independent, realistic product brand and
  * bespoke layout archetype (never a generic wireframe or "Luva" brand wrapper).
  */
+import type { Locale } from '@marketplace/web-kit/i18n/config'
+import type { SceneCopyEntry } from '../../i18n/messages/showcase-scenes-a'
 import { isAudioDemoSlug } from '../audio/ambient-engine'
+import { GENERATED_WEB_META } from '../craft/generated/registry-index'
 
 export type SceneLayout =
   | 'full-bleed-hero'
@@ -22,7 +25,6 @@ export interface ComponentSceneConfig {
   readonly brand: string
   readonly accent: string
   readonly hasAudio?: boolean
-  readonly companionSlug?: string
 }
 
 export const COMPONENT_SCENES: readonly ComponentSceneConfig[] = [
@@ -99,8 +101,7 @@ export const COMPONENT_SCENES: readonly ComponentSceneConfig[] = [
     layout: 'fintech-app',
     mockDomain: 'app.kovapay.vn/transfer',
     brand: 'Kova Pay',
-    accent: '#7c3aed',
-    companionSlug: 'balance-vault-card',
+    accent: '#059669',
   },
   {
     slug: 'balance-vault-card',
@@ -108,7 +109,6 @@ export const COMPONENT_SCENES: readonly ComponentSceneConfig[] = [
     mockDomain: 'app.kovapay.vn/accounts',
     brand: 'Kova Pay',
     accent: '#7c3aed',
-    companionSlug: 'vietqr-transfer-pad',
   },
   {
     slug: 'metallic-card',
@@ -122,10 +122,9 @@ export const COMPONENT_SCENES: readonly ComponentSceneConfig[] = [
   {
     slug: 'market-candle-chart',
     layout: 'trading-terminal',
-    mockDomain: 'trade.apexmarkets.io/BTC-USD',
+    mockDomain: 'trade.apexmarkets.io/chart',
     brand: 'Apex Exchange',
     accent: '#10b981',
-    companionSlug: 'live-order-book',
   },
   {
     slug: 'live-order-book',
@@ -133,7 +132,6 @@ export const COMPONENT_SCENES: readonly ComponentSceneConfig[] = [
     mockDomain: 'trade.apexmarkets.io/depth',
     brand: 'Apex Exchange',
     accent: '#10b981',
-    companionSlug: 'market-candle-chart',
   },
   {
     slug: 'stacked-bars',
@@ -266,9 +264,27 @@ const SCENE_BY_SLUG = new Map<string, ComponentSceneConfig>(
   COMPONENT_SCENES.map((scene) => [scene.slug, scene]),
 )
 
-export const SHOWCASE_SLUGS: readonly string[] = COMPONENT_SCENES.map((s) => s.slug)
+const GENERATED_SHOWCASE_SLUGS = Object.keys(GENERATED_WEB_META).filter(
+  (slug) => Boolean(GENERATED_WEB_META[slug]?.showcase) && !SCENE_BY_SLUG.has(slug),
+)
+
+export const SHOWCASE_SLUGS: readonly string[] = [
+  ...COMPONENT_SCENES.map((s) => s.slug),
+  ...GENERATED_SHOWCASE_SLUGS,
+]
 
 export function getComponentScene(slug: string): ComponentSceneConfig {
+  const metaShowcase = GENERATED_WEB_META[slug]?.showcase
+  if (metaShowcase) {
+    return {
+      slug,
+      layout: metaShowcase.layout,
+      mockDomain: metaShowcase.mockDomain,
+      brand: metaShowcase.brand,
+      accent: metaShowcase.accent,
+      hasAudio: metaShowcase.hasAudio ?? isAudioDemoSlug(slug),
+    }
+  }
   const existing = SCENE_BY_SLUG.get(slug)
   if (existing) return existing
   return {
@@ -279,6 +295,10 @@ export function getComponentScene(slug: string): ComponentSceneConfig {
     accent: '#7c3aed',
     hasAudio: isAudioDemoSlug(slug),
   }
+}
+
+export function getGeneratedSceneCopy(slug: string, locale: Locale): SceneCopyEntry | undefined {
+  return GENERATED_WEB_META[slug]?.showcase?.copy[locale]
 }
 
 export function getAdjacentShowcaseSlugs(slug: string): { prev: string; next: string } {

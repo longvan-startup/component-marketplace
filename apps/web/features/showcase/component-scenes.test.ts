@@ -1,27 +1,45 @@
 import { describe, expect, test } from 'bun:test'
+import { existsSync } from 'node:fs'
 import { showcase } from '../../i18n/messages/showcase'
 import { MOCK_COMPONENTS } from '../../mocks/components'
+import { GENERATED_REGISTRY_SLUGS } from '../craft/generated/registry-index'
 import {
-  COMPONENT_SCENES,
   getAdjacentShowcaseSlugs,
   getComponentScene,
+  getGeneratedSceneCopy,
   SHOWCASE_SLUGS,
 } from './component-scenes'
 
-describe('per-component showcase scenes', () => {
-  test('every catalog component has its own dedicated scene config and VI/EN copy', () => {
-    const validSlugs = new Set(MOCK_COMPONENTS.map((item) => item.slug))
-    expect(COMPONENT_SCENES.length).toBe(MOCK_COMPONENTS.length)
+describe('per-component showcase scenes & real preview sync', () => {
+  test('every catalog component has its own independent-brand scene and VI/EN copy', () => {
+    expect(SHOWCASE_SLUGS.length).toBe(MOCK_COMPONENTS.length)
 
     for (const item of MOCK_COMPONENTS) {
       const scene = getComponentScene(item.slug)
       expect(scene.slug).toBe(item.slug)
       expect(scene.mockDomain.length).toBeGreaterThan(5)
-      expect(showcase.vi.scenes[item.slug], `Missing VI scene copy for ${item.slug}`).toBeDefined()
-      expect(showcase.en.scenes[item.slug], `Missing EN scene copy for ${item.slug}`).toBeDefined()
-      if (scene.companionSlug) {
-        expect(validSlugs.has(scene.companionSlug)).toBe(true)
-      }
+      expect(
+        scene.brand.toLowerCase().startsWith('luva'),
+        `Showcase brand for "${item.slug}" should be an independent product brand, not "${scene.brand}"`,
+      ).toBe(false)
+      expect(
+        getGeneratedSceneCopy(item.slug, 'vi') ?? showcase.vi.scenes[item.slug],
+        `Missing VI scene copy for ${item.slug}`,
+      ).toBeDefined()
+      expect(
+        getGeneratedSceneCopy(item.slug, 'en') ?? showcase.en.scenes[item.slug],
+        `Missing EN scene copy for ${item.slug}`,
+      ).toBeDefined()
+    }
+  })
+
+  test('every registered component has a real captured WebP preview matching its runtime', () => {
+    for (const slug of GENERATED_REGISTRY_SLUGS) {
+      const previewUrl = new URL(`../../public/previews/${slug}.webp`, import.meta.url)
+      expect(
+        existsSync(previewUrl),
+        `Missing real captured preview apps/web/public/previews/${slug}.webp — run "bun run previews:capture -- http://localhost:3000 --only=${slug}"`,
+      ).toBe(true)
     }
   })
 

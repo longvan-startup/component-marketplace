@@ -1,0 +1,69 @@
+{
+  "summary": {
+    "vi": "Bảng hiển thị ma trận điểm ảnh LED 5x7 cổ điển hỗ trợ chạy chữ mượt, đổi 4 bảng màu phần cứng và gõ nội dung trực tiếp.",
+    "en": "Authentic 5x7 LED dot-pixel matrix ticker with smooth pixel-column scrolling, 4 retro hardware palettes, and live custom text."
+  },
+  "knobs": [
+    {
+      "key": "scrollSpeed",
+      "label": { "vi": "Tốc độ chạy chữ (cột/giây)", "en": "Scroll speed (cols/sec)" },
+      "type": "range",
+      "min": 4,
+      "max": 24,
+      "step": 2,
+      "default": 12
+    }
+  ],
+  "autoplay": { "everyMs": 3600 },
+  "frame": { "maxWidth": "2xl" },
+  "labels": {
+    "vi": {
+      "stageLabel": "Bảng ma trận điểm ảnh LED 5x7",
+      "heading": "BẢNG MA TRẬN PIXEL · LED 5x7",
+      "inputPlaceholder": "Gõ dòng chữ hiển thị lên bảng…",
+      "applyBtn": "Hiển thị",
+      "scrollOn": "Chạy chữ: Bật",
+      "scrollOff": "Chạy chữ: Tắt",
+      "hint": "Đổi màu LED hoặc nhập chữ bất kỳ để thắp sáng ma trận điểm ảnh 5x7"
+    },
+    "en": {
+      "stageLabel": "Retro 5x7 LED pixel matrix ticker board",
+      "heading": "PIXEL MATRIX · 5x7 LED",
+      "inputPlaceholder": "Type board message…",
+      "applyBtn": "Display",
+      "scrollOn": "Scroll: On",
+      "scrollOff": "Scroll: Off",
+      "hint": "Switch LED palettes or type your own message to light up the 5x7 matrix"
+    }
+  },
+  "showcase": {
+    "layout": "dev-docs-landing",
+    "brand": "Kuro Ops",
+    "mockDomain": "status.kuroops.io",
+    "accent": "#f59e0b",
+    "copy": {
+      "vi": {
+        "kicker": "KURO OPS · TRẠNG THÁI HỆ THỐNG",
+        "title": "Bảng giám sát cụm máy chủ theo thời gian thực",
+        "subtitle": "Hiển thị tình trạng vận hành các vùng biên bằng bảng LED ma trận độ tương phản cao.",
+        "nav": ["Trạng thái", "Sự cố", "Lịch sử"],
+        "ctaPrimary": "Đăng ký nhận tin",
+        "ctaSecondary": "Xem API trạng thái",
+        "highlights": [
+          "Độ trễ trung bình 14ms",
+          "Bảng LED không dùng ảnh ngoài",
+          "Hỗ trợ tiếng Việt không dấu"
+        ]
+      },
+      "en": {
+        "kicker": "KURO OPS · SYSTEM STATUS",
+        "title": "Real-time edge cluster health ticker",
+        "subtitle": "Broadcast live uptime telemetry on a crisp high-contrast pixel matrix sign.",
+        "nav": ["Status", "Incidents", "History"],
+        "ctaPrimary": "Subscribe updates",
+        "ctaSecondary": "Status API",
+        "highlights": ["14ms median latency", "Zero raster assets", "Instant live text updates"]
+      }
+    }
+  }
+}

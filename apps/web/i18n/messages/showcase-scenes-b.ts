@@ -74,9 +74,8 @@ const vi: Record<string, SceneCopyEntry> = {
   },
   'tactile-controls': {
     kicker: 'FORMA OS · CÀI ĐẶT THIẾT BỊ',
-    title: 'Tùy chỉnh phần cứng với phản hồi cơ học rõ ràng',
-    subtitle:
-      'Quản lý chế độ hiển thị, nguồn điện và khóa bảo mật bằng các công tắc mang cảm giác bấm thật.',
+    title: 'Tùy chỉnh phần cứng & hệ thống',
+    subtitle: 'Quản lý chế độ hiển thị, nguồn điện và khóa bảo mật trên thiết bị đang kết nối.',
     nav: ['Chung', 'Thiết bị', 'Quyền riêng tư'],
     ctaPrimary: 'Lưu cấu hình',
     ctaSecondary: 'Khôi phục mặc định',
@@ -88,9 +87,9 @@ const vi: Record<string, SceneCopyEntry> = {
   },
   'sculpted-buttons': {
     kicker: 'CINDER UI · HỆ THỐNG HÀNH ĐỘNG',
-    title: 'Sáu kiểu nút bấm chế tác cho những điểm chạm quan trọng',
+    title: 'Bộ nút tương tác cốt lõi',
     subtitle:
-      'Từ phím cơ CNC có độ lún thật đến nút hút từ tính và nút đổi trạng thái tải không nhảy layout.',
+      'Các kiểu phím cơ, nút từ tính và trạng thái tải bất đồng bộ trong hệ thống thiết kế.',
     nav: ['Tổng quan', 'Nút bấm', 'Tích hợp'],
     ctaPrimary: 'Mở hướng dẫn tích hợp',
     ctaSecondary: 'Xem bảng token',
@@ -101,10 +100,9 @@ const vi: Record<string, SceneCopyEntry> = {
     ],
   },
   'spectrum-audio-player': {
-    kicker: 'ONDA FM · PHIÊN THU TRỰC TIẾP 09',
-    title: 'Âm thanh analog phát sóng từ phòng nghe đêm',
-    subtitle:
-      'Bấm phát để nghe bản thu và theo dõi 24 cột sóng âm lượng nhảy theo tần số thời gian thực.',
+    kicker: 'ONDA FM · PHIÊN 09',
+    title: 'Đang phát · Late Night Analog',
+    subtitle: 'Phát trực tiếp từ phòng nghe đêm Onda FM.',
     nav: ['Đang phát', 'Danh sách', 'Lưu trữ'],
     ctaPrimary: 'Lưu phiên nghe',
     ctaSecondary: 'Chia sẻ liên kết',
@@ -116,9 +114,8 @@ const vi: Record<string, SceneCopyEntry> = {
   },
   'studio-eq-mixer': {
     kicker: 'KLANG MASTERING · RACK A',
-    title: 'Cân chỉnh 5 dải tần từ 60Hz đến 16kHz trực tiếp',
-    subtitle:
-      'Chạy đoạn nhạc kiểm âm và kéo từng cần gạt để nghe bộ lọc BiquadFilterNode tác động theo thời gian thực.',
+    title: 'Kênh tổng · EQ 5 dải tần',
+    subtitle: 'Kênh kiểm âm chính 48 kHz / 24-bit.',
     nav: ['Bàn EQ', 'Preset', 'Đầu ra'],
     ctaPrimary: 'Lưu preset mới',
     ctaSecondary: 'Đặt lại phẳng',
@@ -129,9 +126,9 @@ const vi: Record<string, SceneCopyEntry> = {
     ],
   },
   'tactile-volume-slider': {
-    kicker: 'FORMA AUDIO · BỘ ĐIỀU KHIỂN ĐẦU RA',
-    title: 'Chỉnh âm lượng chính xác theo từng vạch dB',
-    subtitle: 'Kéo trực tiếp trên 24 vạch đo cường độ và bật âm thử để kiểm tra độ lớn đầu ra.',
+    kicker: 'FORMA AUDIO · ĐẦU RA CHÍNH',
+    title: 'Loa kiểm âm · USB-C DAC',
+    subtitle: 'Điều chỉnh cường độ đầu ra chính của hệ thống.',
     nav: ['Đầu ra', 'Thiết bị', 'Cân bằng'],
     ctaPrimary: 'Kiểm tra loa trái phải',
     ctaSecondary: 'Cài đặt nâng cao',
@@ -142,9 +139,9 @@ const vi: Record<string, SceneCopyEntry> = {
     ],
   },
   'vinyl-sleeve': {
-    kicker: 'HANA RECORDS · PHÒNG NGHE ĐĨA THAN',
-    title: 'Chọn bìa giấy, đặt đĩa lên mâm quay nhôm phay',
-    subtitle: 'Không gian nghe thử đĩa than lấy cảm hứng từ thiết kế công nghiệp Đức thập niên 60.',
+    kicker: 'HANA RECORDS · TOKYO',
+    title: 'Mâm đĩa than · Phòng nghe số 02',
+    subtitle: 'Chọn bản in đĩa than và hạ cần kim trực tiếp.',
     nav: ['Kệ đĩa', 'Mâm quay', 'Ấn bản mới'],
     ctaPrimary: 'Đặt mua đĩa than',
     ctaSecondary: 'Xem danh mục đĩa',
@@ -155,10 +152,9 @@ const vi: Record<string, SceneCopyEntry> = {
     ],
   },
   'rotary-knob': {
-    kicker: 'MÓDULO SYNTH · BẢNG ĐIỀU KHIỂN ANALOG',
-    title: 'Núm xoay nhôm phay 24 nấc chia cho nhạc cụ số',
-    subtitle:
-      'Chuyển qua lại giữa Gain, Filter và Tempo trong khi giữ nguyên vị trí độc lập của từng kênh.',
+    kicker: 'MODULO SYNTH · ANALOG-1',
+    title: 'Bảng điều khiển Khuếch đại / Bộ lọc / Nhịp độ',
+    subtitle: 'Kênh điều chỉnh thông số trực tiếp trên bàn tổng hợp.',
     nav: ['Bộ lọc', 'Dao động', 'Nhịp độ'],
     ctaPrimary: 'Lưu bản phối',
     ctaSecondary: 'Đặt lại 3 kênh',
@@ -169,10 +165,9 @@ const vi: Record<string, SceneCopyEntry> = {
     ],
   },
   'manga-spread-reader': {
-    kicker: 'SORA PRESS · STAR HUNTER · CHƯƠNG 42',
-    title: 'Trải nghiệm mở hai trang đôi như cầm cuốn truyện thật',
-    subtitle:
-      'Kéo trực tiếp góc giấy để lật tờ 3D hai mặt và chọn ánh sáng đọc dịu mắt cho ban đêm.',
+    kicker: 'KẺ SĂN SAO · CHƯƠNG 42',
+    title: 'Kẻ Săn Sao · Chương 42',
+    subtitle: 'Chế độ đọc hai trang đôi.',
     nav: ['Chương 42', 'Mục lục', 'Đánh dấu'],
     ctaPrimary: 'Chương tiếp theo',
     ctaSecondary: 'Mở tủ truyện',
@@ -183,10 +178,9 @@ const vi: Record<string, SceneCopyEntry> = {
     ],
   },
   'manga-volume-shelf': {
-    kicker: 'SORA PRESS · THƯ VIỆN ẤN BẢN',
-    title: 'Tủ truyện kỹ thuật số với bìa nổi 3D có gáy sách',
-    subtitle:
-      'Rê chuột xem ánh sáng nghiêng trên từng bìa tập, đánh dấu tủ truyện và đọc tiếp ngay vị trí cũ.',
+    kicker: 'THƯ VIỆN CÁ NHÂN',
+    title: 'Tủ sách của tôi',
+    subtitle: 'Các bộ truyện đang theo dõi và đã đánh dấu.',
     nav: ['Tủ sách', 'Đang đọc', 'Mới phát hành'],
     ctaPrimary: 'Đọc tiếp chương mới',
     ctaSecondary: 'Quản lý danh sách',
@@ -197,10 +191,9 @@ const vi: Record<string, SceneCopyEntry> = {
     ],
   },
   'split-flap': {
-    kicker: 'SOLARI AIR · NHÀ GA QUỐC TẾ T2',
-    title: 'Bảng thông tin chuyến bay cơ học thời gian thực',
-    subtitle:
-      'Chọn trạng thái hiển thị hoặc gõ thông báo mới để các lá thép xẻ đôi lật 3D theo dây chuyền.',
+    kicker: 'NHÀ GA QUỐC TẾ T2',
+    title: 'KHỞI HÀNH · CỔNG B14',
+    subtitle: 'Bảng trạng thái chuyến bay trực tiếp.',
     nav: ['Khởi hành', 'Cổng bay', 'Thông báo'],
     ctaPrimary: 'Cập nhật bảng',
     ctaSecondary: 'Xem lịch bay',
@@ -282,8 +275,8 @@ const en: Record<string, SceneCopyEntry> = {
   },
   'tactile-controls': {
     kicker: 'FORMA OS · DEVICE PREFERENCES',
-    title: 'Hardware preferences with honest mechanical feedback',
-    subtitle: 'Manage display, power, and security switches designed with clear physical state.',
+    title: 'Hardware & system preferences',
+    subtitle: 'Manage display, power, and security toggles for your active workstation.',
     nav: ['General', 'Hardware', 'Privacy'],
     ctaPrimary: 'Save profile',
     ctaSecondary: 'Reset defaults',
@@ -295,8 +288,8 @@ const en: Record<string, SceneCopyEntry> = {
   },
   'sculpted-buttons': {
     kicker: 'CINDER UI · ACTION SYSTEM',
-    title: 'Six crafted button primitives for decisive moments',
-    subtitle: 'From CNC keycap travel to magnetic pull and layout-stable async loading states.',
+    title: 'Core interactive buttons',
+    subtitle: 'Mechanical keycap, magnetic pull, and async loading buttons in the system spec.',
     nav: ['Overview', 'Buttons', 'Tokens'],
     ctaPrimary: 'Integration guide',
     ctaSecondary: 'Inspect tokens',
@@ -307,9 +300,9 @@ const en: Record<string, SceneCopyEntry> = {
     ],
   },
   'spectrum-audio-player': {
-    kicker: 'ONDA FM · LIVE SESSION 09',
-    title: 'Late-night analog sets streaming from the listening room',
-    subtitle: 'Press Play to listen and watch 24 real-time FFT spectrum columns react to the mix.',
+    kicker: 'ONDA FM · SESSION 09',
+    title: 'Now Playing · Late Night Analog',
+    subtitle: 'Streaming live from the Onda FM listening room.',
     nav: ['Now playing', 'Queue', 'Archive'],
     ctaPrimary: 'Save session',
     ctaSecondary: 'Share link',
@@ -321,8 +314,8 @@ const en: Record<string, SceneCopyEntry> = {
   },
   'studio-eq-mixer': {
     kicker: 'KLANG MASTERING · RACK A',
-    title: 'Sculpt 5 live frequency bands from 60Hz to 16kHz',
-    subtitle: 'Run the test groove and drag each fader to hear real BiquadFilterNode shaping live.',
+    title: 'Master Bus · 5-Band EQ',
+    subtitle: 'Main mastering output · 48 kHz / 24-bit.',
     nav: ['EQ Rack', 'Presets', 'Output'],
     ctaPrimary: 'Save preset',
     ctaSecondary: 'Flatten curve',
@@ -334,9 +327,8 @@ const en: Record<string, SceneCopyEntry> = {
   },
   'tactile-volume-slider': {
     kicker: 'FORMA AUDIO · MASTER OUTPUT',
-    title: 'Dial output loudness across 24 calibrated dB steps',
-    subtitle:
-      'Scrub directly across the LED meter and enable monitor tone to hear level changes live.',
+    title: 'Studio Monitors · USB-C DAC',
+    subtitle: 'System master output level control.',
     nav: ['Output', 'Devices', 'Balance'],
     ctaPrimary: 'Test stereo channels',
     ctaSecondary: 'Audio settings',
@@ -347,9 +339,9 @@ const en: Record<string, SceneCopyEntry> = {
     ],
   },
   'vinyl-sleeve': {
-    kicker: 'HANA RECORDS · LISTENING ROOM',
-    title: 'Pull a paper sleeve and drop it onto brushed aluminum',
-    subtitle: 'An online record listening bar inspired by 1960s German industrial audio design.',
+    kicker: 'HANA RECORDS · TOKYO',
+    title: 'Turntable Deck · Listening Booth 02',
+    subtitle: 'Select a pressing and drop the tonearm.',
     nav: ['Shelves', 'Turntable', 'Pressings'],
     ctaPrimary: 'Order 180g vinyl',
     ctaSecondary: 'Browse catalog',
@@ -360,9 +352,9 @@ const en: Record<string, SceneCopyEntry> = {
     ],
   },
   'rotary-knob': {
-    kicker: 'MÓDULO SYNTH · ANALOG CONTROL',
-    title: '24-detent brushed aluminum dial for web instruments',
-    subtitle: 'Switch between Gain, Filter, and Tempo while preserving independent channel values.',
+    kicker: 'MODULO SYNTH · ANALOG-1',
+    title: 'Gain / Filter / Tempo Control',
+    subtitle: 'Live parameter dial on the synthesizer deck.',
     nav: ['Filter', 'Oscillator', 'Tempo'],
     ctaPrimary: 'Save patch',
     ctaSecondary: 'Reset channels',
@@ -373,10 +365,9 @@ const en: Record<string, SceneCopyEntry> = {
     ],
   },
   'manga-spread-reader': {
-    kicker: 'SORA PRESS · STAR HUNTER · CHAPTER 42',
-    title: 'Two-page spread reading with real paper-turn depth',
-    subtitle:
-      'Drag a page corner to turn a two-sided 3D leaf and adjust lighting for night reading.',
+    kicker: 'STAR HUNTER · CHAPTER 42',
+    title: 'Star Hunter · Chapter 42',
+    subtitle: 'Two-page spread reading view.',
     nav: ['Chapter 42', 'Contents', 'Bookmarks'],
     ctaPrimary: 'Next chapter',
     ctaSecondary: 'Back to shelf',
@@ -387,10 +378,9 @@ const en: Record<string, SceneCopyEntry> = {
     ],
   },
   'manga-volume-shelf': {
-    kicker: 'SORA PRESS · DIGITAL LIBRARY',
-    title: '3D tankobon shelves with spine crease and quick resume',
-    subtitle:
-      'Hover covers for tilted surface sheen, bookmark favorites, and resume where you left off.',
+    kicker: 'PERSONAL LIBRARY',
+    title: 'My Library',
+    subtitle: 'Active series and bookmarked volumes.',
     nav: ['Library', 'Reading', 'New releases'],
     ctaPrimary: 'Resume chapter',
     ctaSecondary: 'Manage shelf',
@@ -401,10 +391,9 @@ const en: Record<string, SceneCopyEntry> = {
     ],
   },
   'split-flap': {
-    kicker: 'SOLARI AIR · TERMINAL 2 DEPARTURES',
-    title: 'Live mechanical departures and gate status board',
-    subtitle:
-      'Trigger presets or type a custom announcement to cascade the split-hinged steel flaps.',
+    kicker: 'TERMINAL 2',
+    title: 'DEPARTURES · GATE B14',
+    subtitle: 'Live departure board.',
     nav: ['Departures', 'Gates', 'Status'],
     ctaPrimary: 'Update board',
     ctaSecondary: 'Flight schedule',

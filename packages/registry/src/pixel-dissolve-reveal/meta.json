@@ -1,0 +1,70 @@
+{
+  "summary": {
+    "vi": "Hiệu ứng chuyển ảnh vỡ thành lưới ô pixel vuông sắc nét 60fps kèm cọ pixel hóa vùng ảnh theo trỏ chuột.",
+    "en": "60fps quantized square-pixel mosaic dissolve between real photographs with a live pointer pixel-lens brush."
+  },
+  "knobs": [
+    {
+      "key": "pixelSize",
+      "label": { "vi": "Cỡ ô pixel tối đa (px)", "en": "Max pixel block size (px)" },
+      "type": "range",
+      "min": 8,
+      "max": 32,
+      "step": 2,
+      "default": 18
+    },
+    {
+      "key": "durationMs",
+      "label": { "vi": "Thời lượng tan rã (ms)", "en": "Dissolve duration (ms)" },
+      "type": "range",
+      "min": 320,
+      "max": 1200,
+      "step": 40,
+      "default": 680
+    }
+  ],
+  "autoplay": { "everyMs": 3200 },
+  "frame": { "maxWidth": "2xl" },
+  "labels": {
+    "vi": {
+      "stageLabel": "Khung chuyển ảnh vỡ hạt pixel tương tác",
+      "heading": "CHUYỂN ẢNH HẠT PIXEL · MOSAIC",
+      "nextPlate": "Ảnh tiếp theo",
+      "dissolveBtn": "Chạy lại hiệu ứng",
+      "hint": "Bấm đổi ảnh hoặc rê chuột trực tiếp lên ảnh để tạo vùng vỡ pixel sắc nét"
+    },
+    "en": {
+      "stageLabel": "Interactive pixel dissolve photography reveal stage",
+      "heading": "PIXEL DISSOLVE · MOSAIC ENGINE",
+      "nextPlate": "Next plate",
+      "dissolveBtn": "Replay dissolve",
+      "hint": "Click a plate or scrub across the photograph to pixelate regions live"
+    }
+  },
+  "showcase": {
+    "layout": "editorial-magazine",
+    "brand": "Atelier Sora",
+    "mockDomain": "ateliersora.co/lookbook-04",
+    "accent": "#0d9488",
+    "copy": {
+      "vi": {
+        "kicker": "LOOKBOOK 04 · ĐỊA HÌNH & ÁNH SÁNG",
+        "title": "Bộ sưu tập ảnh phim giải mã qua lưới điểm ảnh",
+        "subtitle": "Chuyển mượt giữa ba bối cảnh tự nhiên với hiệu ứng tan rã ô vuông pixel sắc nét.",
+        "nav": ["Bộ ảnh", "Ấn phẩm", "Triển lãm"],
+        "ctaPrimary": "Đặt sách ảnh",
+        "ctaSecondary": "Xem danh mục",
+        "highlights": ["Hẻm núi sa thạch đỏ", "Đồi cát tím hoàng hôn", "Kiến trúc bê tông biển"]
+      },
+      "en": {
+        "kicker": "LOOKBOOK 04 · TERRAIN & LIGHT",
+        "title": "Film photography decoded through a crisp pixel mosaic",
+        "subtitle": "Move across three photographic plates with quantized square-block dissolves.",
+        "nav": ["Series", "Editions", "Exhibition"],
+        "ctaPrimary": "Order print",
+        "ctaSecondary": "View index",
+        "highlights": ["Red sandstone walls", "Violet dusk dunes", "Coastal monolith pavilion"]
+      }
+    }
+  }
+}

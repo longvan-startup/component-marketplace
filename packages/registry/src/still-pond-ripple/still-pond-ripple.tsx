@@ -29,21 +29,25 @@ import {
 export interface StillPondRippleProps {
   damping?: number
   refraction?: number
+  defaultRain?: boolean
   autoplayTick?: number
   theme?: 'dark' | 'light'
+  bare?: boolean
   labels?: Partial<PondRippleLabels>
 }
 
 export function StillPondRipple({
   damping = 97,
   refraction = 18,
+  defaultRain = false,
   autoplayTick = 0,
   theme = 'dark',
+  bare = false,
   labels,
 }: StillPondRippleProps): ReactElement {
   const m: PondRippleLabels = { ...DEFAULT_POND_RIPPLE_LABELS, ...labels }
   const isLight = theme === 'light'
-  const [rainOn, setRainOn] = useState(false)
+  const [rainOn, setRainOn] = useState(defaultRain)
   const sectionRef = useRef<HTMLElement>(null)
   const canvasRef = useRef<HTMLCanvasElement>(null)
   const simRef = useRef<PondSim | null>(null)
@@ -165,6 +169,30 @@ export function StillPondRipple({
 
   const stopDrag = () => {
     draggingRef.current = false
+  }
+
+  if (bare) {
+    return (
+      <section
+        ref={sectionRef}
+        aria-label={m.stageLabel}
+        className="relative h-full w-full select-none overflow-hidden bg-[#08151e]"
+      >
+        <canvas
+          ref={canvasRef}
+          aria-label={m.stageLabel}
+          onPointerDown={(e) => {
+            draggingRef.current = true
+            e.currentTarget.setPointerCapture(e.pointerId)
+            dropAtPointer(e, 185, 5)
+          }}
+          onPointerMove={(e) => draggingRef.current && dropAtPointer(e, 95, 3)}
+          onPointerUp={stopDrag}
+          onPointerCancel={stopDrag}
+          className="block h-full w-full cursor-pointer touch-none"
+        />
+      </section>
+    )
   }
 
   return (

@@ -24,6 +24,7 @@ export function SpringFileStack({
   stackLift = 20,
   autoplayTick,
   theme = 'dark',
+  bare = false,
   labels,
 }: {
   spread?: number
@@ -32,6 +33,7 @@ export function SpringFileStack({
   stackLift?: number
   autoplayTick?: number
   theme?: 'dark' | 'light'
+  bare?: boolean
   labels?: Partial<SpringFileStackLabels>
 }) {
   const m: SpringFileStackLabels = { ...DEFAULT_SPRING_STACK_LABELS, ...labels }
@@ -121,6 +123,56 @@ export function SpringFileStack({
           : 'border-white/14 bg-white/[0.04] text-[#b4b9c8] hover:bg-white/[0.1] hover:text-white'
     }`
 
+  const deck = (
+    <fieldset
+      aria-label={m.heading}
+      onPointerEnter={() => setHovered(true)}
+      onPointerLeave={() => setHovered(false)}
+      className="w-full max-w-[238px] border-0 p-0 pt-5 sm:max-w-[332px]"
+    >
+      <div className="relative h-[288px] w-full">
+        {order.map((id, depth) => {
+          const isTop = depth === 0
+          const copy = cardCopyFor(m, id)
+          const slot = computeStackSlot(
+            depth,
+            order.length,
+            fanned,
+            effectiveSpread,
+            effectiveLift,
+            isTop ? dragX : 0,
+          )
+          return (
+            <FileStackCard
+              key={id}
+              id={id}
+              theme={theme}
+              tabLabel={copy.tab}
+              title={copy.title}
+              summary={copy.body}
+              footer={copy.foot}
+              isTop={isTop}
+              dragging={isTop && dragging}
+              slot={slot}
+              onSelect={() => onCardSelect(id)}
+              onPointerDown={isTop ? onTopDown : undefined}
+              onPointerMove={isTop ? onTopMove : undefined}
+              onPointerUp={isTop ? onTopUp : undefined}
+            />
+          )
+        })}
+      </div>
+    </fieldset>
+  )
+
+  if (bare) {
+    return (
+      <section aria-label={m.stageLabel} className="flex w-full select-none justify-center">
+        {deck}
+      </section>
+    )
+  }
+
   return (
     <section
       aria-label={m.stageLabel}
@@ -148,46 +200,7 @@ export function SpringFileStack({
         </button>
       </div>
 
-      {/* Interactive card deck stage — tall enough to hold full fanned arc without clipping */}
-      <fieldset
-        aria-label={m.heading}
-        onPointerEnter={() => setHovered(true)}
-        onPointerLeave={() => setHovered(false)}
-        className="w-full max-w-[238px] border-0 p-0 pt-5 sm:max-w-[332px]"
-      >
-        <div className="relative h-[288px] w-full">
-          {order.map((id, depth) => {
-            const isTop = depth === 0
-            const copy = cardCopyFor(m, id)
-            const slot = computeStackSlot(
-              depth,
-              order.length,
-              fanned,
-              effectiveSpread,
-              effectiveLift,
-              isTop ? dragX : 0,
-            )
-            return (
-              <FileStackCard
-                key={id}
-                id={id}
-                theme={theme}
-                tabLabel={copy.tab}
-                title={copy.title}
-                summary={copy.body}
-                footer={copy.foot}
-                isTop={isTop}
-                dragging={isTop && dragging}
-                slot={slot}
-                onSelect={() => onCardSelect(id)}
-                onPointerDown={isTop ? onTopDown : undefined}
-                onPointerMove={isTop ? onTopMove : undefined}
-                onPointerUp={isTop ? onTopUp : undefined}
-              />
-            )
-          })}
-        </div>
-      </fieldset>
+      {deck}
 
       <div className="flex flex-wrap items-center justify-center gap-1.5">
         <button

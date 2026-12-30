@@ -20,10 +20,25 @@ import { MetallicCardFront } from './metallic-card-front'
 
 const PRESET_IDS: CardPresetId[] = ['titanium', 'id', 'gold']
 
-export function MetallicIdentityCard({ tilt = 15, sheen = 78 }: { tilt?: number; sheen?: number }) {
+export function MetallicIdentityCard({
+  tilt = 15,
+  sheen = 78,
+  theme,
+  defaultPreset = 'titanium',
+  holderOverride,
+  bare = false,
+}: {
+  tilt?: number
+  sheen?: number
+  theme?: 'dark' | 'light'
+  defaultPreset?: CardPresetId
+  holderOverride?: string
+  bare?: boolean
+}) {
   const m = useMessages().craft.card
-  const light = useRuntimeTheme() === 'light'
-  const [presetId, setPresetId] = useState<CardPresetId>('titanium')
+  const runtimeTheme = useRuntimeTheme()
+  const light = (theme ?? runtimeTheme) === 'light'
+  const [presetId, setPresetId] = useState<CardPresetId>(defaultPreset)
   const [flipped, setFlipped] = useState(false)
   const [cvvVisible, setCvvVisible] = useState(false)
 
@@ -78,7 +93,9 @@ export function MetallicIdentityCard({ tilt = 15, sheen = 78 }: { tilt?: number;
     setCvvVisible(false)
   }
 
-  const preset = CARD_PRESETS[presetId]
+  const preset = holderOverride
+    ? { ...CARD_PRESETS[presetId], holder: holderOverride }
+    : CARD_PRESETS[presetId]
   const chip = (active: boolean) =>
     `cursor-pointer rounded-full border px-3 py-1.5 text-xs font-medium transition-[background-color,transform] duration-150 active:scale-[0.96] ${
       active
@@ -93,11 +110,15 @@ export function MetallicIdentityCard({ tilt = 15, sheen = 78 }: { tilt?: number;
   return (
     <section
       aria-label={m.stageLabel}
-      className={`flex w-full select-none flex-col items-center gap-4 rounded-[22px] border px-3 py-5 transition-colors duration-200 sm:gap-6 sm:px-5 sm:py-7 ${
-        light
-          ? 'border-black/10 bg-[#f6f5f1] text-[#18181b] shadow-[0_20px_48px_rgba(24,24,27,0.09)]'
-          : 'border-white/10 bg-[#141519] text-[#f4f4f6] shadow-[0_20px_48px_rgba(0,0,0,0.45)]'
-      }`}
+      className={
+        bare
+          ? 'flex w-full select-none flex-col items-center gap-4'
+          : `flex w-full select-none flex-col items-center gap-4 rounded-[22px] border px-3 py-5 transition-colors duration-200 sm:gap-6 sm:px-5 sm:py-7 ${
+              light
+                ? 'border-black/10 bg-[#f6f5f1] text-[#18181b] shadow-[0_20px_48px_rgba(24,24,27,0.09)]'
+                : 'border-white/10 bg-[#141519] text-[#f4f4f6] shadow-[0_20px_48px_rgba(0,0,0,0.45)]'
+            }`
+      }
     >
       <div
         data-card-stage=""
@@ -130,40 +151,44 @@ export function MetallicIdentityCard({ tilt = 15, sheen = 78 }: { tilt?: number;
         </div>
       </div>
 
-      <div className="flex flex-wrap items-center justify-center gap-2">
-        {PRESET_IDS.map((id) => (
-          <button
-            key={id}
-            type="button"
-            data-card-preset={id}
-            onClick={() => {
-              setPresetId(id)
-              setCvvVisible(false)
-            }}
-            className={chip(presetId === id)}
-          >
-            {m.presets[id]}
-          </button>
-        ))}
-        <button
-          type="button"
-          data-card-flip=""
-          onClick={toggleFlip}
-          className={`cursor-pointer rounded-full border bg-transparent px-3 py-1.5 font-mono text-[11px] transition-colors ${
-            light
-              ? 'border-black/16 text-[#3f424e] hover:border-black/35 hover:text-[#18181b]'
-              : 'border-white/16 text-[#d0d3dc] hover:border-white/30 hover:text-white'
-          }`}
-        >
-          {flipped ? m.flipFront : m.flipBack}
-        </button>
-      </div>
+      {!bare ? (
+        <>
+          <div className="flex flex-wrap items-center justify-center gap-2">
+            {PRESET_IDS.map((id) => (
+              <button
+                key={id}
+                type="button"
+                data-card-preset={id}
+                onClick={() => {
+                  setPresetId(id)
+                  setCvvVisible(false)
+                }}
+                className={chip(presetId === id)}
+              >
+                {m.presets[id]}
+              </button>
+            ))}
+            <button
+              type="button"
+              data-card-flip=""
+              onClick={toggleFlip}
+              className={`cursor-pointer rounded-full border bg-transparent px-3 py-1.5 font-mono text-[11px] transition-colors ${
+                light
+                  ? 'border-black/16 text-[#3f424e] hover:border-black/35 hover:text-[#18181b]'
+                  : 'border-white/16 text-[#d0d3dc] hover:border-white/30 hover:text-white'
+              }`}
+            >
+              {flipped ? m.flipFront : m.flipBack}
+            </button>
+          </div>
 
-      <p
-        className={`text-center font-mono text-[11px] ${light ? 'text-[#6c707e]' : 'text-[#7c818d]'}`}
-      >
-        {m.hint}
-      </p>
+          <p
+            className={`text-center font-mono text-[11px] ${light ? 'text-[#6c707e]' : 'text-[#7c818d]'}`}
+          >
+            {m.hint}
+          </p>
+        </>
+      ) : null}
     </section>
   )
 }

@@ -1,0 +1,84 @@
+{
+  "summary": {
+    "vi": "Dải thẻ ảnh trượt liên tục từ phải sang trái: thẻ hình thành từ hạt pixel ở mép phải, sắc nét ở giữa rồi phân rã thành pixel khi biến mất bên trái.",
+    "en": "Continuous right-to-left photo card marquee that materializes from crisp square pixels on entry and disintegrates into pixel particles on exit."
+  },
+  "knobs": [
+    {
+      "key": "pixelSize",
+      "label": { "vi": "Cỡ hạt pixel (px)", "en": "Pixel particle size (px)" },
+      "type": "range",
+      "min": 5,
+      "max": 16,
+      "step": 1,
+      "default": 8
+    },
+    {
+      "key": "speed",
+      "label": { "vi": "Tốc độ trượt (px/giây)", "en": "Slide speed (px/sec)" },
+      "type": "range",
+      "min": 24,
+      "max": 140,
+      "step": 8,
+      "default": 66
+    }
+  ],
+  "autoplay": { "everyMs": 3200 },
+  "frame": { "maxWidth": "xl" },
+  "labels": {
+    "vi": {
+      "stageLabel": "Dải thẻ ảnh trượt từ phải sang trái kèm hiệu ứng hình thành và phân rã pixel ở hai mép",
+      "heading": "PIXEL SLIDE STREAM · PHÂN RÃ HAI MÉP",
+      "pause": "Tạm dừng",
+      "play": "Chạy tiếp",
+      "speedSlow": "0.6x",
+      "speedNormal": "1.0x",
+      "speedFast": "1.5x",
+      "hint": "Thẻ ảnh tụ từ hạt pixel bên phải, hiện sắc nét ở giữa và vỡ thành pixel khi trôi sang trái"
+    },
+    "en": {
+      "stageLabel": "Right-to-left card marquee with edge pixel materialization and disintegration",
+      "heading": "PIXEL SLIDE STREAM · EDGE DISSOLVE",
+      "pause": "Pause",
+      "play": "Play",
+      "speedSlow": "0.6x",
+      "speedNormal": "1.0x",
+      "speedFast": "1.5x",
+      "hint": "Cards assemble from crisp pixels on the right and dissolve into pixel particles on the left"
+    }
+  },
+  "showcase": {
+    "layout": "editorial-magazine",
+    "brand": "Kino Archive",
+    "mockDomain": "kinoarchive.co/frames",
+    "accent": "#4f46e5",
+    "copy": {
+      "vi": {
+        "kicker": "KINO ARCHIVE · BỘ SƯU TẬP KHUNG HÌNH 2026",
+        "title": "Dòng chảy khung hình điện ảnh không điểm dừng",
+        "subtitle": "Mỗi thước phim trôi ngang màn ảnh, tụ từ hạt điểm ảnh ở biên phải và tan vào bóng tối phía bên trái.",
+        "nav": ["Lưu trữ", "Đạo diễn", "Triển lãm"],
+        "ctaPrimary": "Xem toàn bộ cuộn phim",
+        "ctaSecondary": "Tải bản in",
+        "highlights": [
+          "Tự động gom sắc tố ảnh thật làm hạt pixel",
+          "Giảm tốc nhẹ khi rê chuột để soi chi tiết",
+          "Giữ mượt 60fps trên Canvas 2D độ phân giải cao"
+        ]
+      },
+      "en": {
+        "kicker": "KINO ARCHIVE · 2026 FRAME INDEX",
+        "title": "An endless cinema reel in motion",
+        "subtitle": "Still frames glide across the viewport, coalescing from sharp pixels on entry and dissolving on exit.",
+        "nav": ["Archive", "Directors", "Exhibitions"],
+        "ctaPrimary": "Browse full reel",
+        "ctaSecondary": "Order prints",
+        "highlights": [
+          "Samples live colors directly from real photographs",
+          "Gently slows on hover for close inspection",
+          "Sustains 60fps on Retina Canvas 2D"
+        ]
+      }
+    }
+  }
+}

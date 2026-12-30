@@ -68,6 +68,57 @@ export const DEFAULT_MANGA_PAGES: readonly MangaPage[] = [
   },
 ]
 
+export const DEFAULT_MANGA_PAGES_VI: readonly MangaPage[] = [
+  {
+    id: 'p1',
+    pageNumber: 1,
+    dialogue: 'Mặt trăng đã đứng ngay trên đỉnh tháp thứ bảy...',
+    sfx: 'VÙÙÙ',
+    caption: 'Cảnh 1 · Mái nhà lúc nửa đêm',
+    tint: '#ede9fe',
+  },
+  {
+    id: 'p2',
+    pageNumber: 2,
+    dialogue: 'Hắn kia rồi. Đừng chớp mắt lúc này.',
+    sfx: 'LOÉ!',
+    caption: 'Cảnh 1 · Mái nhà lúc nửa đêm',
+    tint: '#f4f4f5',
+  },
+  {
+    id: 'p3',
+    pageNumber: 3,
+    dialogue: 'Chiêu thức đầu tiên: Ảnh Nguyệt Trảm!',
+    sfx: 'KENG!!',
+    caption: 'Cảnh 2 · Lưỡi thép trong mưa',
+    tint: '#e0f2fe',
+  },
+  {
+    id: 'p4',
+    pageNumber: 4,
+    dialogue: 'Nhanh quá. Mình vừa kịp đỡ đường kiếm đó.',
+    sfx: 'XOẸT!',
+    caption: 'Cảnh 2 · Lưỡi thép trong mưa',
+    tint: '#fce7f3',
+  },
+  {
+    id: 'p5',
+    pageNumber: 5,
+    dialogue: 'Trận đấu này mới chỉ thực sự bắt đầu.',
+    sfx: 'ẦM!!',
+    caption: 'Cảnh 3 · Cao trào cuối chương',
+    tint: '#fef3c7',
+  },
+  {
+    id: 'p6',
+    pageNumber: 6,
+    dialogue: 'Hết Chương 42. Kỳ sau: Bầu trời sụp đổ.',
+    sfx: 'HẾT',
+    caption: 'Cảnh 3 · Cao trào cuối chương',
+    tint: '#dcfce7',
+  },
+]
+
 export function buildSpreads(pages: readonly MangaPage[]): MangaSpread[] {
   const spreads: MangaSpread[] = []
   for (let i = 0; i < pages.length; i += 2) {

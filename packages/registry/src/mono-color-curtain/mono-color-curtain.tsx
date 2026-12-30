@@ -42,6 +42,7 @@ export function MonoColorCurtain({
   imageAlt = 'Coastal concrete pavilion at golden hour',
   autoplayTick,
   theme = 'dark',
+  bare = false,
   labels,
 }: {
   initialPos?: number
@@ -51,6 +52,7 @@ export function MonoColorCurtain({
   imageAlt?: string
   autoplayTick?: number
   theme?: 'dark' | 'light'
+  bare?: boolean
   labels?: Partial<MonoColorCurtainLabels>
 }) {
   const m: MonoColorCurtainLabels = { ...DEFAULT_LABELS, ...labels }
@@ -131,6 +133,103 @@ export function MonoColorCurtain({
           : 'border-white/15 bg-white/[0.04] text-[#c4c8d4] hover:bg-white/[0.1] hover:text-white'
     }`
 
+  const stage = (
+    <div
+      ref={stageRef}
+      role="slider"
+      tabIndex={0}
+      aria-label={m.handleLabel}
+      aria-valuemin={4}
+      aria-valuemax={96}
+      aria-valuenow={readout}
+      onPointerDown={(e) => {
+        physRef.current.dragging = true
+        e.currentTarget.setPointerCapture(e.pointerId)
+        updatePointer(e)
+      }}
+      onPointerMove={(e) => {
+        if (!physRef.current.dragging) return
+        updatePointer(e)
+      }}
+      onPointerUp={() => {
+        physRef.current.dragging = false
+      }}
+      onPointerCancel={() => {
+        physRef.current.dragging = false
+      }}
+      onKeyDown={(e) => {
+        if (e.key === 'ArrowLeft') jumpTo(physRef.current.target - 6)
+        if (e.key === 'ArrowRight') jumpTo(physRef.current.target + 6)
+      }}
+      className={`relative aspect-[16/10] w-full cursor-ew-resize touch-none overflow-hidden rounded-2xl border border-white/12 bg-[#0c0d12] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-white/70 ${
+        bare ? '' : 'max-w-[540px]'
+      }`}
+    >
+      <div className="absolute inset-0">
+        {!imgFailed && imageUrl ? (
+          <img
+            src={imageUrl}
+            alt={imageAlt}
+            draggable={false}
+            onError={() => setImgFailed(true)}
+            className="h-full w-full object-cover"
+          />
+        ) : (
+          <EditorialCoastalArt />
+        )}
+      </div>
+      <div
+        ref={bwRef}
+        className="absolute inset-0"
+        style={{
+          clipPath: `inset(0 ${100 - effectivePos}% 0 0)`,
+          filter: `grayscale(1) contrast(${contrast}%) brightness(1.02)`,
+        }}
+      >
+        {!imgFailed && imageUrl ? (
+          <img
+            src={imageUrl}
+            alt=""
+            aria-hidden="true"
+            draggable={false}
+            className="h-full w-full object-cover"
+          />
+        ) : (
+          <EditorialCoastalArt />
+        )}
+      </div>
+      <span className="pointer-events-none absolute left-2.5 top-2.5 rounded-md border border-white/15 bg-black/65 px-2 py-0.5 font-mono text-[9.5px] font-semibold tracking-wider text-white">
+        {m.badgeBw}
+      </span>
+      <span className="pointer-events-none absolute right-2.5 top-2.5 rounded-md border border-white/15 bg-black/65 px-2 py-0.5 font-mono text-[9.5px] font-semibold tracking-wider text-amber-200">
+        {m.badgeColor}
+      </span>
+      <div
+        ref={lineRef}
+        aria-hidden="true"
+        style={{ left: `${effectivePos}%` }}
+        className="pointer-events-none absolute inset-y-0 z-10 w-0.5 -translate-x-1/2 bg-white shadow-[0_0_12px_rgba(0,0,0,0.8)]"
+      >
+        <span className="absolute left-1/2 top-1/2 grid size-9 -translate-x-1/2 -translate-y-1/2 place-items-center rounded-full border border-white/50 bg-[#14151b]/90 text-white shadow-[0_6px_18px_rgba(0,0,0,0.55)]">
+          <svg
+            aria-hidden="true"
+            viewBox="0 0 16 16"
+            className="size-4"
+            fill="none"
+            stroke="currentColor"
+            strokeWidth="1.8"
+            strokeLinecap="round"
+            strokeLinejoin="round"
+          >
+            <path d="M6 4.5 2.5 8 6 11.5M10 4.5 13.5 8 10 11.5" />
+          </svg>
+        </span>
+      </div>
+    </div>
+  )
+
+  if (bare) return stage
+
   return (
     <section
       aria-label={m.stageLabel}
@@ -140,96 +239,7 @@ export function MonoColorCurtain({
           : 'border-white/10 bg-[#121318] text-[#f4f4f6] shadow-[0_20px_48px_rgba(0,0,0,0.45)]'
       }`}
     >
-      <div
-        ref={stageRef}
-        role="slider"
-        tabIndex={0}
-        aria-label={m.handleLabel}
-        aria-valuemin={4}
-        aria-valuemax={96}
-        aria-valuenow={readout}
-        onPointerDown={(e) => {
-          physRef.current.dragging = true
-          e.currentTarget.setPointerCapture(e.pointerId)
-          updatePointer(e)
-        }}
-        onPointerMove={(e) => {
-          if (!physRef.current.dragging) return
-          updatePointer(e)
-        }}
-        onPointerUp={() => {
-          physRef.current.dragging = false
-        }}
-        onPointerCancel={() => {
-          physRef.current.dragging = false
-        }}
-        onKeyDown={(e) => {
-          if (e.key === 'ArrowLeft') jumpTo(physRef.current.target - 6)
-          if (e.key === 'ArrowRight') jumpTo(physRef.current.target + 6)
-        }}
-        className="relative aspect-[16/10] w-full max-w-[540px] cursor-ew-resize touch-none overflow-hidden rounded-2xl border border-white/12 bg-[#0c0d12] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-white/70"
-      >
-        <div className="absolute inset-0">
-          {!imgFailed && imageUrl ? (
-            <img
-              src={imageUrl}
-              alt={imageAlt}
-              draggable={false}
-              onError={() => setImgFailed(true)}
-              className="h-full w-full object-cover"
-            />
-          ) : (
-            <EditorialCoastalArt />
-          )}
-        </div>
-        <div
-          ref={bwRef}
-          className="absolute inset-0"
-          style={{
-            clipPath: `inset(0 ${100 - effectivePos}% 0 0)`,
-            filter: `grayscale(1) contrast(${contrast}%) brightness(1.02)`,
-          }}
-        >
-          {!imgFailed && imageUrl ? (
-            <img
-              src={imageUrl}
-              alt=""
-              aria-hidden="true"
-              draggable={false}
-              className="h-full w-full object-cover"
-            />
-          ) : (
-            <EditorialCoastalArt />
-          )}
-        </div>
-        <span className="pointer-events-none absolute left-2.5 top-2.5 rounded-md border border-white/15 bg-black/65 px-2 py-0.5 font-mono text-[9.5px] font-semibold tracking-wider text-white">
-          {m.badgeBw}
-        </span>
-        <span className="pointer-events-none absolute right-2.5 top-2.5 rounded-md border border-white/15 bg-black/65 px-2 py-0.5 font-mono text-[9.5px] font-semibold tracking-wider text-amber-200">
-          {m.badgeColor}
-        </span>
-        <div
-          ref={lineRef}
-          aria-hidden="true"
-          style={{ left: `${effectivePos}%` }}
-          className="pointer-events-none absolute inset-y-0 z-10 w-0.5 -translate-x-1/2 bg-white shadow-[0_0_12px_rgba(0,0,0,0.8)]"
-        >
-          <span className="absolute left-1/2 top-1/2 grid size-9 -translate-x-1/2 -translate-y-1/2 place-items-center rounded-full border border-white/50 bg-[#14151b]/90 text-white shadow-[0_6px_18px_rgba(0,0,0,0.55)]">
-            <svg
-              aria-hidden="true"
-              viewBox="0 0 16 16"
-              className="size-4"
-              fill="none"
-              stroke="currentColor"
-              strokeWidth="1.8"
-              strokeLinecap="round"
-              strokeLinejoin="round"
-            >
-              <path d="M6 4.5 2.5 8 6 11.5M10 4.5 13.5 8 10 11.5" />
-            </svg>
-          </span>
-        </div>
-      </div>
+      {stage}
       <div className="flex flex-wrap items-center justify-center gap-1.5 sm:gap-2">
         <button
           type="button"

@@ -1,4 +1,6 @@
 /** Bilingual copy for the In-Page preview tab and per-component fullscreen showcase pages. */
+import { showcaseChrome } from './showcase-chrome'
+import { showcaseCustomProps } from './showcase-custom-props'
 import { type SceneCopyEntry, showcaseScenesA } from './showcase-scenes-a'
 import { showcaseScenesB } from './showcase-scenes-b'
 
@@ -28,6 +30,8 @@ const vi = {
     ],
   }),
   scenes: { ...showcaseScenesA.vi, ...showcaseScenesB.vi },
+  chrome: showcaseChrome.vi,
+  custom: showcaseCustomProps.vi,
 }
 
 const en: typeof vi = {
@@ -53,6 +57,8 @@ const en: typeof vi = {
     highlights: ['Light and Dark ready', 'Responsive across breakpoints', 'Single-command install'],
   }),
   scenes: { ...showcaseScenesA.en, ...showcaseScenesB.en },
+  chrome: showcaseChrome.en,
+  custom: showcaseCustomProps.en,
 }
 
 export const showcase = { vi, en }
