@@ -1,4 +1,16 @@
-/** Pure keypad state, formatting, and deterministic QR matrix helpers for VietQrTransferPad. */
+/** Pure keypad state, currency formatting, and real QR helpers for VietQrTransferPad. */
+import { encodeQrMatrix } from './qr-matrix'
+
+export { encodeQrMatrix, type QrMatrix } from './qr-matrix'
+export {
+  BANK_BINS,
+  buildVietQrPayload,
+  CURRENCY_CODES,
+  crc16Ccitt,
+  resolveBankBin,
+  sanitizeMemo,
+  type VietQrPayloadInput,
+} from './vietqr-payload'
 
 export type KeypadKey =
   '0' | '1' | '2' | '3' | '4' | '5' | '6' | '7' | '8' | '9' | '000' | 'del' | 'clear'
@@ -44,39 +56,17 @@ export interface QrCell {
   finder: boolean
 }
 
-/** Builds a deterministic 13x13 QR-style matrix seeded by account + amount for live previews. */
+/** Encodes a payload string into dark modules of a real ISO/IEC 18004 QR matrix. */
 export function buildQrMatrix(payload: string): QrCell[] {
-  let seed = 2166136261
-  for (let i = 0; i < payload.length; i++) {
-    seed ^= payload.charCodeAt(i)
-    seed = Math.imul(seed, 16777619)
-  }
-
-  const size = 13
+  const qr = encodeQrMatrix(payload)
   const cells: QrCell[] = []
-  for (let y = 0; y < size; y++) {
-    for (let x = 0; x < size; x++) {
-      const inTL = x < 4 && y < 4
-      const inTR = x >= size - 4 && y < 4
-      const inBL = x < 4 && y >= size - 4
-      if (inTL || inTR || inBL) {
-        const lx = inTR ? x - (size - 4) : x
-        const ly = inBL ? y - (size - 4) : y
-        const border = lx === 0 || lx === 3 || ly === 0 || ly === 3
-        const core = (lx === 1 || lx === 2) && (ly === 1 || ly === 2)
-        if (border || (core && lx === ly)) {
-          cells.push({ x, y, finder: true })
-        }
-        continue
-      }
-      if (x === 4 || y === 4) {
-        if ((x + y) % 2 === 0) cells.push({ x, y, finder: false })
-        continue
-      }
-      const mix = Math.imul(seed ^ (x * 374761393 + y * 668265263), 1274126177) >>> 0
-      if (mix % 100 < 54) {
-        cells.push({ x, y, finder: false })
-      }
+  for (let y = 0; y < qr.size; y++) {
+    const row = qr.modules[y]
+    if (!row) continue
+    for (let x = 0; x < qr.size; x++) {
+      if (!row[x]) continue
+      const finder = (x < 7 && y < 7) || (x >= qr.size - 7 && y < 7) || (x < 7 && y >= qr.size - 7)
+      cells.push({ x, y, finder })
     }
   }
   return cells

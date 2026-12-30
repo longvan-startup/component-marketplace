@@ -1,7 +1,8 @@
 'use client'
 
-import { useMemo } from 'react'
-import { buildQrMatrix, formatCurrencyValue } from './vietqr-math'
+import { useMemo, useState } from 'react'
+import type { VietQrTransferLabels } from './vietqr-labels'
+import { encodeQrMatrix, formatCurrencyValue } from './vietqr-math'
 
 interface VietQrPanelProps {
   bankName: string
@@ -9,93 +10,111 @@ interface VietQrPanelProps {
   accountNumber: string
   amount: number
   currency: string
-  accentHex: string
-  isLight: boolean
-  qrBadge: string
-  qrCaption: string
-  copyLabel: string
-  copiedLabel: string
+  payload: string
+  isSampleRecipient: boolean
   copied: boolean
+  labels: VietQrTransferLabels
   onCopyAccount: () => void
+  onCopyPayload: () => void
 }
 
-/** Scannable-style VietQR preview card synchronized live with the entered transfer amount. */
-export function VietQrPanel({
-  bankName,
-  accountName,
-  accountNumber,
-  amount,
-  currency,
-  accentHex,
-  isLight,
-  qrBadge,
-  qrCaption,
-  copyLabel,
-  copiedLabel,
-  copied,
-  onCopyAccount,
-}: VietQrPanelProps) {
-  const cells = useMemo(
-    () => buildQrMatrix(`${bankName}|${accountNumber}|${amount}`),
-    [accountNumber, amount, bankName],
-  )
+/** Real ISO/IEC 18004 VietQR panel with 4-module quiet zone and SVG export. */
+export function VietQrPanel(props: VietQrPanelProps) {
+  const { payload, amount, currency, labels: m } = props
+  const [payloadCopied, setPayloadCopied] = useState(false)
+  const qr = useMemo(() => encodeQrMatrix(payload), [payload])
+  const quiet = 4
+  const total = qr.size + quiet * 2
+  const pathData = useMemo(() => {
+    const cmds: string[] = []
+    for (let y = 0; y < qr.size; y++) {
+      const row = qr.modules[y]
+      if (!row) continue
+      for (let x = 0; x < qr.size; x++) {
+        if (row[x]) cmds.push(`M${x + quiet} ${y + quiet}h1v1h-1z`)
+      }
+    }
+    return cmds.join('')
+  }, [qr])
+
+  const handleDownload = () => {
+    const svg = `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 ${total} ${total}" shape-rendering="crispEdges"><rect width="${total}" height="${total}" fill="#ffffff"/><path d="${pathData}" fill="#0f172a"/></svg>`
+    const blob = new Blob([svg], { type: 'image/svg+xml;charset=utf-8' })
+    const url = URL.createObjectURL(blob)
+    const link = document.createElement('a')
+    link.href = url
+    link.download = `vietqr-${props.accountNumber.replace(/\D/g, '')}.svg`
+    link.click()
+    URL.revokeObjectURL(url)
+  }
 
   return (
-    <div
-      className={`flex flex-col items-center gap-3 rounded-2xl border p-4 text-center ${
-        isLight
-          ? 'border-black/10 bg-[#f6f5f1] text-[#18181b]'
-          : 'border-white/10 bg-[#181922] text-[#f4f4f6]'
-      }`}
-    >
-      <span className="rounded-full bg-emerald-500/15 px-3 py-1 font-mono text-[10px] font-bold tracking-[0.08em] text-emerald-500">
-        {qrBadge}
-      </span>
+    <div className="flex min-w-0 flex-col items-center gap-3 pt-1 text-center">
+      <div className="flex flex-col items-center gap-0.5">
+        <span className="text-[11px] font-semibold tracking-[0.04em] text-[var(--vqr-accent)] uppercase">
+          {m.qrBadge}
+        </span>
+        <p className="vqr-amount text-[var(--vqr-ink)]">
+          {amount > 0 ? formatCurrencyValue(amount, currency) : props.bankName}
+        </p>
+      </div>
 
-      <p className="font-mono text-xl font-bold tracking-tight tabular-nums">
-        {formatCurrencyValue(amount, currency)}
-      </p>
-
-      <div className="rounded-2xl bg-white p-3 shadow-[0_12px_28px_rgba(0,0,0,0.22)]">
-        <svg viewBox="0 0 156 156" className="size-40" aria-hidden="true">
-          {cells.map((cell) => (
-            <rect
-              key={`${cell.x}-${cell.y}`}
-              x={cell.x * 12}
-              y={cell.y * 12}
-              width={10}
-              height={10}
-              rx={cell.finder ? 2.5 : 2}
-              fill={cell.finder ? accentHex : '#18181b'}
-            />
-          ))}
+      <div className="vqr-qr-sheet">
+        <svg
+          viewBox={`0 0 ${total} ${total}`}
+          className="block size-48 sm:size-52"
+          shapeRendering="crispEdges"
+          role="img"
+          aria-label={`${m.qrBadge} ${props.accountName} ${formatCurrencyValue(amount, currency)}`}
+        >
+          <rect width={total} height={total} fill="#ffffff" />
+          <path d={pathData} fill="#0f172a" />
         </svg>
       </div>
 
       <div className="space-y-0.5">
-        <p className="text-xs font-bold tracking-wide">{accountName}</p>
-        <p className={`font-mono text-xs ${isLight ? 'text-[#52525b]' : 'text-[#a1a1aa]'}`}>
-          {accountNumber} · {bankName}
+        <p className="text-[13px] font-semibold text-[var(--vqr-ink)]">{props.accountName}</p>
+        <p className="text-xs tabular-nums text-[var(--vqr-muted)]">
+          {props.bankName} / {props.accountNumber}
         </p>
+        {props.isSampleRecipient ? (
+          <p className="text-[11px] font-medium text-[var(--vqr-muted)]">
+            {m.demoNotice ?? 'Sample account for preview'}
+          </p>
+        ) : null}
       </div>
 
-      <button
-        type="button"
-        onClick={onCopyAccount}
-        className={`inline-flex cursor-pointer items-center gap-1.5 rounded-full border px-3.5 py-1.5 text-xs font-semibold transition-colors ${
-          copied
-            ? 'border-emerald-500/50 bg-emerald-500/15 text-emerald-500'
-            : isLight
-              ? 'border-black/12 bg-white text-[#18181b] hover:bg-black/[0.04]'
-              : 'border-white/14 bg-white/[0.06] text-white hover:bg-white/[0.12]'
-        }`}
-      >
-        {copied ? copiedLabel : copyLabel}
-      </button>
+      <div className="grid w-full grid-cols-3 gap-1.5">
+        <button
+          type="button"
+          data-active={props.copied ? 'true' : 'false'}
+          onClick={props.onCopyAccount}
+          className="vqr-action-btn focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[var(--vqr-accent)]"
+        >
+          {props.copied ? m.copiedAccount : m.copyAccount}
+        </button>
+        <button
+          type="button"
+          data-active={payloadCopied ? 'true' : 'false'}
+          onClick={() => {
+            props.onCopyPayload()
+            setPayloadCopied(true)
+            setTimeout(() => setPayloadCopied(false), 1600)
+          }}
+          className="vqr-action-btn focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[var(--vqr-accent)]"
+        >
+          {payloadCopied ? (m.copiedPayload ?? 'QR copied') : (m.copyPayload ?? 'Copy QR')}
+        </button>
+        <button
+          type="button"
+          onClick={handleDownload}
+          className="vqr-action-btn focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[var(--vqr-accent)]"
+        >
+          {m.downloadQr ?? 'Save SVG'}
+        </button>
+      </div>
 
-      <p className={`max-w-[260px] text-[11px] ${isLight ? 'text-[#71717a]' : 'text-[#8b90a0]'}`}>
-        {qrCaption}
-      </p>
+      <p className="max-w-[290px] text-[11px] leading-4 text-[var(--vqr-muted)]">{m.qrCaption}</p>
     </div>
   )
 }

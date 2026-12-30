@@ -4,7 +4,9 @@ import { join, resolve } from 'node:path'
 import { registryManifestSchema, type WebDesignMeta, webDesignSchema } from '@marketplace/registry'
 import {
   checkBatchDiversity,
+  checkComposableKitApi,
   checkDesignMetaRequired,
+  checkFontHygiene,
   checkNoAiClicheCopy,
   checkNoBrandBleed,
   checkNoChromeSandwich,
@@ -14,7 +16,9 @@ import {
 
 export {
   checkBatchDiversity,
+  checkComposableKitApi,
   checkDesignMetaRequired,
+  checkFontHygiene,
   checkNoAiClicheCopy,
   checkNoBrandBleed,
   checkNoChromeSandwich,
@@ -49,7 +53,6 @@ export const LEGACY_GRANDFATHERED_SLUGS: ReadonlySet<string> = new Set([
   'kinetic-otp-vault',
   'tactile-controls',
   'sculpted-buttons',
-  'vietqr-transfer-pad',
   'balance-vault-card',
   'manga-spread-reader',
   'manga-volume-shelf',
@@ -60,7 +63,6 @@ export const LEGACY_GRANDFATHERED_SLUGS: ReadonlySet<string> = new Set([
   'pixel-ripple-grid',
   'pixel-matrix-board',
   'pixel-weather-diorama',
-  'pixel-retro-controls',
   'pixel-slide-stream',
 ])
 
@@ -113,6 +115,8 @@ export function runRegistryDiversityChecks(rootDir: string = ROOT_DIR): Diversit
     results.push(checkNoBrandBleed(item.slug, source, parsedDesign))
     results.push(checkNoChromeSandwich(item.slug, source))
     results.push(checkNoAiClicheCopy(item.slug, source))
+    results.push(checkFontHygiene(item.slug, source, parsedDesign))
+    results.push(checkComposableKitApi(item.slug, source))
   }
   results.push(checkBatchDiversity(validatedForBatch))
   return results

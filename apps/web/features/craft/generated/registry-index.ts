@@ -181,7 +181,7 @@ export const GENERATED_CRAFT_RUNTIME: Record<string, GeneratedRuntimeEntry> = {
       import('@marketplace/registry/components/vietqr-transfer-pad/vietqr-transfer-pad').then(
         (mod) => mod.VietQrTransferPad as ComponentType<Record<string, unknown>>,
       ),
-    defaultProps: { initialAmount: 500000, accentTone: 'violet' },
+    defaultProps: { initialAmount: 500000, accentTone: 'emerald' },
     autoplay: { everyMs: 2600 },
     frame: { maxWidth: 'lg' },
     labels: GENERATED_CRAFT_LABELS['vietqr-transfer-pad'],

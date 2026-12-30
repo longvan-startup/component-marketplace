@@ -57,14 +57,43 @@ physical anchor brief, or post-capture visual self-critique.
    `bun run previews:capture`, open `apps/web/public/previews/<slug>.webp`
    beside 3 recent previews to verify distinct silhouette and palette, exact
    caption-to-image accuracy, and zero AI-tells before reporting done.
+8. **Buyer POV (shippable, not novelty art).** Design from the buyer's chair:
+   would a real engineer run `npx luva-ui add <slug>` and leave it in their
+   production app? Avoid costume gimmicks on everyday functional widgets
+   (forms, banking, checkout, controls).
+9. **Coherent typography & font hygiene.** Match fonts to the real product
+   domain. Never use clunky OS serif fallbacks (`Cambria`, `Times New Roman`)
+   on numeric keypads, fintech amounts, tables, or controls, and never mix
+   serif numerals inside sans-serif buttons/tabs. Inherit
+   `var(--font-sans, ui-sans-serif, system-ui, sans-serif)` with
+   `lining-nums tabular-nums` for functional UI and money; add a second
+   typeface only when the physical anchor genuinely warrants it.
+10. **Real functional protocols (zero fake money/QR/crypto).** Banking,
+    payment, QR, OTP, and calculation components must implement the real
+    standard (for example: EMVCo / NAPAS 247 TLV + CRC16-CCITT + real ISO/IEC
+    18004 scannable QR with a 4-module quiet zone) instead of decorative hash
+    grids. Label any default demo account clearly as sample data.
+11. **Composable real-world API (no monolithic toy boxes).** Multi-control kits
+    (`*-controls`, `*-buttons`, `*-kit`) and reusable UI widgets must export
+    individually importable primitives with standard React props (`onClick`,
+    `value`/`onChange`, `checked`/`onCheckedChange`, `variant`, `size`,
+    `disabled`, `className`). Never ship a closed decorative hardware toy shell
+    (such as a hardcoded handheld console with fixed `+35`/`+20` buttons) as a
+    control kit; the default `exportName` only showcases the real exported
+    primitives together.
+12. **Utility audit before redesigning legacy items.** Before redesigning any
+    legacy component, run Phase 0 of `.agents/skills/component-craft/SKILL.md`.
+    If a component has no credible real-world install use case, report it and
+    ask the user whether to re-architect its API or retire/unpublish it rather
+    than reskinning a toy.
 
 ## Automated guard & quality gates
 
 `scripts/verify-registry-diversity.ts` enforces the `design` block, legacy
-shell ban, brand-bleed ban, chrome-sandwich ban, AI-cliche copy ban, and
-batch archetype/theme rotation on every slug outside
-`LEGACY_GRANDFATHERED_SLUGS`. Never add new slugs to that legacy set; remove
-a slug when redesigning it.
+shell ban, brand-bleed ban, chrome-sandwich ban, AI-cliche copy ban,
+`font-hygiene`, `composable-kit-api`, and batch archetype/theme rotation on
+every slug outside `LEGACY_GRANDFATHERED_SLUGS`. Never add new slugs to that
+legacy set; remove a slug when redesigning it.
 
 `scripts/verify-registry-releases.ts` fails when a component source differs from
 the release that users install. After changing a component, run

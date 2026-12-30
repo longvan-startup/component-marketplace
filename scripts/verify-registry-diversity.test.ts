@@ -3,7 +3,9 @@ import { resolve } from 'node:path'
 import type { WebDesignMeta } from '@marketplace/registry'
 import {
   checkBatchDiversity,
+  checkComposableKitApi,
   checkDesignMetaRequired,
+  checkFontHygiene,
   checkNoAiClicheCopy,
   checkNoBrandBleed,
   checkNoChromeSandwich,
@@ -106,7 +108,65 @@ describe('verify-registry-diversity', () => {
     ).toBe(true)
   })
 
-  test('passes on the current repository state (36 legacy slugs grandfathered)', () => {
+  test('checkFontHygiene rejects OS serif fallbacks outside editorial archetypes', () => {
+    expect(
+      checkFontHygiene(
+        'demo',
+        'font-family: Cambria, serif;',
+        sampleDesign({ archetype: 'daylight-minimal' }),
+      ).ok,
+    ).toBe(false)
+    expect(
+      checkFontHygiene(
+        'demo',
+        'font-family: "Times New Roman", serif;',
+        sampleDesign({ archetype: 'warm-paper' }),
+      ).ok,
+    ).toBe(false)
+    expect(
+      checkFontHygiene(
+        'demo',
+        'font-family: Cambria, serif;',
+        sampleDesign({ archetype: 'swiss-editorial' }),
+      ).ok,
+    ).toBe(true)
+    expect(
+      checkFontHygiene(
+        'demo',
+        'font-family: var(--font-sans, ui-sans-serif, system-ui, sans-serif);',
+        sampleDesign({ archetype: 'daylight-minimal' }),
+      ).ok,
+    ).toBe(true)
+  })
+
+  test('checkComposableKitApi requires >=2 exported primitives with consumer props for kit slugs', () => {
+    expect(
+      checkComposableKitApi(
+        'pixel-retro-controls',
+        'export function PixelRetroControls({ initialXp = 0 }) { return <div /> }',
+      ).ok,
+    ).toBe(false)
+    expect(
+      checkComposableKitApi(
+        'sample-buttons',
+        'export function PrimaryButton() { return <button /> }\nexport function SecondaryButton() { return <button /> }',
+      ).ok,
+    ).toBe(false)
+    expect(
+      checkComposableKitApi(
+        'pixel-retro-controls',
+        'export function PixelButton({ variant, onClick, className }: Props) {}\nexport function PixelSwitch({ onCheckedChange }: SwitchProps) {}\nexport function PixelRetroControls() {}',
+      ).ok,
+    ).toBe(true)
+    expect(
+      checkComposableKitApi(
+        'vietqr-transfer-pad',
+        'export function VietQrTransferPad() { return <div /> }',
+      ).ok,
+    ).toBe(true)
+  })
+
+  test('passes on the current repository state (active diversity checks on redesigned slugs)', () => {
     const root = resolve(import.meta.dir, '..')
     const results = runRegistryDiversityChecks(root)
     expect(results.length).toBeGreaterThan(0)

@@ -1,0 +1,58 @@
+{
+  "slug": "vietqr-transfer-pad",
+  "version": "1.2.0",
+  "dependencies": [],
+  "registryDependencies": [
+    "@luva/tactile-click"
+  ],
+  "files": [
+    {
+      "path": "qr-matrix.ts",
+      "checksumSha256": "7470166f7c0eae8e2f358ae3e3899deeea6decc49f4f00fd3fb18d54e091d256"
+    },
+    {
+      "path": "qr-reed-solomon.ts",
+      "checksumSha256": "44918bb37e15f7e76f46325db580d3e51c0f04457feb47641b1700d48a7ac911"
+    },
+    {
+      "path": "qr-tables.ts",
+      "checksumSha256": "70ef24e150e70c4d5cb019a98ea31e4f6ef17087469bb7170c004efe3cb6c073"
+    },
+    {
+      "path": "vietqr-controls.css",
+      "checksumSha256": "e8782279c493328a24c305a7cf6cc6cd8646d84b8e86ea74c12c8c33d54db246"
+    },
+    {
+      "path": "vietqr-keypad.tsx",
+      "checksumSha256": "232ca16c02261059493f2eaf07fb2d19463956dbda7b5cfdc0c7b457bae46298"
+    },
+    {
+      "path": "vietqr-labels.ts",
+      "checksumSha256": "fe72aa4619d877db8fb29d4a33deab7a7ec0d38090889b747219b2eb5d0625aa"
+    },
+    {
+      "path": "vietqr-math.ts",
+      "checksumSha256": "3b0bde3a2338344229c6f5d924868debde9d6cbfa413f87d04b0128f08bd64b4"
+    },
+    {
+      "path": "vietqr-payload.ts",
+      "checksumSha256": "5f37c9e19aa2dd047c9a073901a021425e19d20e0d52ccec07f0bd73dc23387c"
+    },
+    {
+      "path": "vietqr-qr-panel.tsx",
+      "checksumSha256": "f4f630341a2444293a617123efa397c20be3fe585fcb439f0247894bada65661"
+    },
+    {
+      "path": "vietqr-receipt.tsx",
+      "checksumSha256": "dd35740f47954486580444298647d9b5a72d761085c40f4e61a532e1f4227d08"
+    },
+    {
+      "path": "vietqr-transfer-pad.css",
+      "checksumSha256": "0edd7e29fbb35d0f1c99f9a99e17df43382b8ac9706ca7333e186428585330f5"
+    },
+    {
+      "path": "vietqr-transfer-pad.tsx",
+      "checksumSha256": "6ad6038aac9882f7004b2961067788f95ceadf65073c8d9cf3892c57f7606d8a"
+    }
+  ]
+}
