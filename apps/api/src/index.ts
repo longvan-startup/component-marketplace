@@ -62,9 +62,10 @@ import {
   parseBearerToken,
   revokePersonalAccessToken,
 } from './auth/pat'
+import { registerAiRoutes } from './catalog/ai-routes'
 import { registerFavoriteRoutes } from './catalog/favorites-routes'
 import { toInstallDocs } from './catalog/install-docs'
-import { parseShadcnSlugMdParam, toComponentMarkdown, toLlmsTxt } from './catalog/llms-adapter'
+import { parseShadcnSlugMdParam, toComponentMarkdown } from './catalog/llms-adapter'
 import { toCatalogComponent } from './catalog/mapper'
 import {
   getComponentBySlug,
@@ -77,11 +78,7 @@ import { readInstallDependencies } from './catalog/registry-releases/install-dep
 import { resolveRegistryRoot } from './catalog/registry-root'
 import { registerReleaseRoutes } from './catalog/release-routes'
 import { parseListRequest, parseRegistryVersionQuery, parseSlugParam } from './catalog/requests'
-import {
-  parseShadcnSlugJsonParam,
-  toShadcnRegistryIndex,
-  toShadcnRegistryItem,
-} from './catalog/shadcn-adapter'
+import { parseShadcnSlugJsonParam, toShadcnRegistryItem } from './catalog/shadcn-adapter'
 import { createChatHub } from './chat/hub'
 import { createChatRouter } from './chat/routes'
 import { attachChatWebSocket } from './chat/ws'
@@ -464,18 +461,8 @@ export function createServer(options: ServerOptions = {}) {
     return `${origin}${prefix}`
   }
 
-  // GET /llms.txt — AI-native registry index of published components.
-  apiRouter.get('/llms.txt', async (req, res) => {
-    const result = await listComponents(requireDb(), { page: 1, pageSize: 100, sort: 'name' })
-    const baseUrl = publicApiUrl(req)
-    res.status(200).type('text/plain; charset=utf-8').send(toLlmsTxt(result.rows, baseUrl))
-  })
-
-  // GET /r/registry.json — shadcn-compatible registry index (published items only).
-  apiRouter.get('/r/registry.json', async (_req, res) => {
-    const result = await listComponents(requireDb(), { page: 1, pageSize: 100, sort: 'name' })
-    res.status(200).json(toShadcnRegistryIndex(result.rows))
-  })
+  // Before `/r/:slugFile`, which would otherwise answer `/r/:slug.prompt.md`.
+  registerAiRoutes(apiRouter, { requireDb, registryRoot, publicApiUrl, webBaseUrl })
 
   // GET /r/:slug.json & /r/:slug.md — shadcn registry item + AI-native markdown docs.
   apiRouter.get('/r/:slugFile', async (req, res) => {

@@ -12,9 +12,20 @@ function usageExample(slug: string, files: readonly RegistryFile[]): string | un
 }
 
 /**
+ * The release example with its `./` imports rewritten to the folder that
+ * `toShadcnRegistryItem` installs into.
+ */
+export function installedExample(slug: string, files: readonly RegistryFile[]): string | undefined {
+  const example = usageExample(slug, files)
+  if (!example) return undefined
+  // Next.js only accepts a function prop from a client component.
+  const directive = example.includes('=>') ? "'use client'\n\n" : ''
+  return `${directive}${example.replace(/(['"])\.\//g, `$1@/components/luva/${slug}/`)}`
+}
+
+/**
  * The message shadcn prints after an install: where the files are and how to
- * import them. Release examples import from `./`, so those paths are rewritten
- * to the folder that `toShadcnRegistryItem` installs into.
+ * import them.
  */
 export function toInstallDocs(input: {
   slug: string
@@ -23,17 +34,14 @@ export function toInstallDocs(input: {
   webBaseUrl: string
 }): string | undefined {
   const { slug } = input
-  const example = usageExample(slug, input.files)
-  if (!example) return undefined
+  const code = installedExample(slug, input.files)
+  if (!code) return undefined
 
-  // Next.js only accepts a function prop from a client component.
-  const directive = example.includes('=>') ? "'use client'\n\n" : ''
-  const code = example.replace(/(['"])\.\//g, `$1@/components/luva/${slug}/`)
   const web = input.webBaseUrl.replace(/\/+$/, '')
   return [
     'How to use it (replace @/ if your project has another import alias):',
     '',
-    `${directive}${code}`,
+    code,
     '',
     `Props and live demo: ${web}/components?open=${slug}`,
   ].join('\n')

@@ -107,6 +107,8 @@ export function toComponentMarkdown(input: {
     '```',
   )
 
+  lines.push('', `Ready-made prompt for AI agents: ${root}/r/${row.slug}.prompt.md`)
+
   if (row.accessTier === 'pro') {
     lines.push(
       '',

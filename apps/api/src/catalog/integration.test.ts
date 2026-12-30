@@ -609,6 +609,21 @@ describeIntegration('catalog endpoints (integration, requires TEST_DATABASE_URL)
     expect(md).not.toContain('PRO_SOURCE_MUST_NOT_BE_EXPOSED')
   })
 
+  test('GET /r/:slug.prompt.md → 200 for guests, without source for Pro', async () => {
+    const free = await fetch(`${baseUrl}/r/hero-section.prompt.md`)
+    expect(free.status).toBe(200)
+    expect(free.headers.get('content-type')).toContain('text/markdown')
+    expect(await free.text()).toContain('npx luva-ui add hero-section')
+    const pro = await fetch(`${baseUrl}/r/giant-tooltip.prompt.md`)
+    expect(pro.status).toBe(200)
+    const prompt = await pro.text()
+    expect(prompt).toContain('npx luva-ui add @luva/giant-tooltip')
+    expect(prompt).not.toContain('PRO_SOURCE_MUST_NOT_BE_EXPOSED')
+    for (const slug of ['hidden-draft', 'no-such-component']) {
+      expect((await fetch(`${baseUrl}/r/${slug}.prompt.md`)).status).toBe(404)
+    }
+  })
+
   test('llms.txt and .md links are absolute and answer 200', async () => {
     const index = await (await fetch(`${baseUrl}/llms.txt`)).text()
     expect(index).toContain(`${baseUrl}/r/registry.json`)
