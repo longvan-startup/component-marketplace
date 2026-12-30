@@ -21,21 +21,25 @@ const AUTOPLAY_PALETTES: readonly InkPaletteId[] = ['cobalt', 'indigo', 'teal']
 export interface FluidInkRibbonProps {
   flowSpeed?: number
   swirl?: number
+  defaultPalette?: InkPaletteId
   autoplayTick?: number
   theme?: 'dark' | 'light'
+  bare?: boolean
   labels?: Partial<FluidInkLabels>
 }
 
 export function FluidInkRibbon({
   flowSpeed = 42,
   swirl = 62,
+  defaultPalette = 'cobalt',
   autoplayTick = 0,
   theme = 'dark',
+  bare = false,
   labels,
 }: FluidInkRibbonProps): ReactElement {
   const m: FluidInkLabels = { ...DEFAULT_FLUID_INK_LABELS, ...labels }
   const isLight = theme === 'light'
-  const [palette, setPalette] = useState<InkPaletteId>('cobalt')
+  const [palette, setPalette] = useState<InkPaletteId>(defaultPalette)
   const sectionRef = useRef<HTMLElement>(null)
   const canvasRef = useRef<HTMLCanvasElement>(null)
   const stateRef = useRef({
@@ -149,6 +153,27 @@ export function FluidInkRibbon({
           ? 'border-black/12 bg-black/[0.04] text-[#434a66] hover:bg-black/[0.08] hover:text-[#111827]'
           : 'border-white/15 bg-white/[0.05] text-[#c7ceea] hover:bg-white/[0.11] hover:text-white'
     }`
+
+  if (bare) {
+    return (
+      <section
+        ref={sectionRef}
+        aria-label={m.stageLabel}
+        className="relative h-full w-full select-none overflow-hidden"
+      >
+        <canvas
+          ref={canvasRef}
+          aria-label={m.stageLabel}
+          onPointerMove={onMove}
+          onPointerDown={(e) => {
+            onMove(e)
+            stateRef.current.impulse = 1.45
+          }}
+          className="block h-full w-full cursor-crosshair touch-none"
+        />
+      </section>
+    )
+  }
 
   return (
     <section

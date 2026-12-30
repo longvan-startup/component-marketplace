@@ -22,10 +22,34 @@ export type SpectrumPalette = 'violet' | 'emerald' | 'sunset'
 
 const BAR_SLOTS = Array.from({ length: 36 }, (_, n) => `eq-col-${n}`)
 
-const BAR_GRADIENTS: Record<SpectrumPalette, { bar: string; cap: string }> = {
-  violet: { bar: 'from-[#c4b5fd] via-[#8b5cf6] to-[#5b21b6]', cap: 'bg-white' },
-  emerald: { bar: 'from-[#6ee7b7] via-[#10b981] to-[#047857]', cap: 'bg-[#d1fae5]' },
-  sunset: { bar: 'from-[#fde047] via-[#f97316] to-[#e11d48]', cap: 'bg-[#fef9c3]' },
+const BAR_GRADIENTS: Record<
+  SpectrumPalette,
+  { bar: string; cap: string; btn: string; progress: string }
+> = {
+  violet: {
+    bar: 'from-[#c4b5fd] via-[#8b5cf6] to-[#5b21b6]',
+    cap: 'bg-white',
+    btn: 'bg-[#7c3aed] hover:bg-[#6d28d9] shadow-[0_8px_22px_rgba(124,58,237,0.4)]',
+    progress: 'bg-[#7c3aed]',
+  },
+  emerald: {
+    bar: 'from-[#6ee7b7] via-[#10b981] to-[#047857]',
+    cap: 'bg-[#d1fae5]',
+    btn: 'bg-emerald-600 hover:bg-emerald-500 shadow-[0_8px_22px_rgba(16,185,129,0.4)]',
+    progress: 'bg-emerald-500',
+  },
+  sunset: {
+    bar: 'from-[#fde047] via-[#f97316] to-[#e11d48]',
+    cap: 'bg-[#fef9c3]',
+    btn: 'bg-orange-600 hover:bg-orange-500 shadow-[0_8px_22px_rgba(234,88,12,0.4)]',
+    progress: 'bg-orange-500',
+  },
+}
+
+function restSpectrumBars(count: number, expressive: boolean): number[] {
+  return Array.from({ length: count }, (_, i) =>
+    expressive ? 0.16 + Math.abs(Math.sin(i * 0.52 + 0.6)) * 0.38 : 0.1,
+  )
 }
 
 export function AudioSpectrumPlayer({
@@ -34,6 +58,7 @@ export function AudioSpectrumPlayer({
   palette = 'violet',
   autoplayTick,
   theme = 'dark',
+  bare = false,
   labels,
   onPlayChange,
   onTrackChange,
@@ -43,6 +68,7 @@ export function AudioSpectrumPlayer({
   palette?: SpectrumPalette
   autoplayTick?: number
   theme?: 'dark' | 'light'
+  bare?: boolean
   labels?: Partial<SpectrumPlayerLabels>
   onPlayChange?: (playing: boolean) => void
   onTrackChange?: (track: SpectrumTrack) => void
@@ -56,8 +82,10 @@ export function AudioSpectrumPlayer({
   const [trackIdx, setTrackIdx] = useState(0)
   const [playing, setPlaying] = useState(false)
   const [elapsedSec, setElapsedSec] = useState(18)
-  const [bars, setBars] = useState<number[]>(() => Array.from({ length: safeCount }, () => 0.1))
-  const [peaks, setPeaks] = useState<number[]>(() => Array.from({ length: safeCount }, () => 0.1))
+  const [bars, setBars] = useState<number[]>(() => restSpectrumBars(safeCount, bare))
+  const [peaks, setPeaks] = useState<number[]>(() =>
+    restSpectrumBars(safeCount, bare).map((v) => Math.min(1, v + (bare ? 0.05 : 0))),
+  )
 
   const track = list[trackIdx] ?? list[0]
   const barsRef = useRef(bars)
@@ -70,10 +98,10 @@ export function AudioSpectrumPlayer({
   peaksRef.current = peaks
 
   useEffect(() => {
-    const rest = Array.from({ length: safeCount }, () => 0.1)
+    const rest = restSpectrumBars(safeCount, bare)
     setBars(rest)
-    setPeaks(rest)
-  }, [safeCount])
+    setPeaks(rest.map((v) => Math.min(1, v + (bare ? 0.05 : 0))))
+  }, [bare, safeCount])
 
   useEffect(() => {
     if (!autoplayTick || playing) return
@@ -162,37 +190,45 @@ export function AudioSpectrumPlayer({
   return (
     <section
       aria-label={m.stageLabel}
-      className={`mx-auto flex w-full max-w-[580px] select-none flex-col gap-4 rounded-[22px] border p-4 transition-colors duration-200 sm:p-5 ${
-        isLight
-          ? 'border-black/10 bg-white text-[#18181b] shadow-[0_20px_48px_rgba(24,24,27,0.1)]'
-          : 'border-white/10 bg-[#111218] text-[#f4f4f6] shadow-[0_20px_48px_rgba(0,0,0,0.48)]'
-      }`}
+      className={
+        bare
+          ? 'flex w-full select-none flex-col gap-5'
+          : `mx-auto flex w-full max-w-[580px] select-none flex-col gap-4 rounded-[22px] border p-4 transition-colors duration-200 sm:p-5 ${
+              isLight
+                ? 'border-black/10 bg-white text-[#18181b] shadow-[0_20px_48px_rgba(24,24,27,0.1)]'
+                : 'border-white/10 bg-[#111218] text-[#f4f4f6] shadow-[0_20px_48px_rgba(0,0,0,0.48)]'
+            }`
+      }
     >
-      <div className="flex items-center justify-between gap-2">
-        <p
-          className={`font-mono text-[10.5px] tracking-[0.14em] ${isLight ? 'text-[#71717a]' : 'text-[#8b90a0]'}`}
-        >
-          {m.heading} · {track.bpm} BPM
-        </p>
-        <span
-          className={`inline-flex items-center gap-1.5 rounded-full border px-2.5 py-0.5 font-mono text-[10px] font-bold ${
-            playing
-              ? 'border-emerald-500/45 bg-emerald-500/15 text-emerald-500'
-              : isLight
-                ? 'border-black/10 bg-black/[0.04] text-[#71717a]'
-                : 'border-white/12 bg-white/[0.04] text-[#8b90a0]'
-          }`}
-        >
-          <span className={`size-1.5 rounded-full ${playing ? 'bg-emerald-500' : 'bg-zinc-500'}`} />
-          {playing ? m.liveBadge : m.idleBadge}
-        </span>
-      </div>
+      {!bare ? (
+        <div className="flex items-center justify-between gap-2">
+          <p
+            className={`font-mono text-[10.5px] tracking-[0.14em] ${isLight ? 'text-[#71717a]' : 'text-[#8b90a0]'}`}
+          >
+            {m.heading} · {track.bpm} BPM
+          </p>
+          <span
+            className={`inline-flex items-center gap-1.5 rounded-full border px-2.5 py-0.5 font-mono text-[10px] font-bold ${
+              playing
+                ? 'border-emerald-500/45 bg-emerald-500/15 text-emerald-500'
+                : isLight
+                  ? 'border-black/10 bg-black/[0.04] text-[#71717a]'
+                  : 'border-white/12 bg-white/[0.04] text-[#8b90a0]'
+            }`}
+          >
+            <span
+              className={`size-1.5 rounded-full ${playing ? 'bg-emerald-500' : 'bg-zinc-500'}`}
+            />
+            {playing ? m.liveBadge : m.idleBadge}
+          </span>
+        </div>
+      ) : null}
 
       {/* Real-time vertical FFT equalizer columns with floating peak-hold caps */}
       <div
-        className={`relative flex h-[132px] items-end gap-1 overflow-hidden rounded-2xl border px-3 pb-3 pt-4 ${
-          isLight ? 'border-black/10 bg-[#f4f4f7]' : 'border-white/10 bg-[#0b0c11]'
-        }`}
+        className={`relative flex items-end gap-1 overflow-hidden rounded-2xl border px-3 pb-3 pt-4 ${
+          bare ? 'h-[176px]' : 'h-[132px]'
+        } ${isLight ? 'border-black/10 bg-[#f4f4f7]' : 'border-white/10 bg-[#0b0c11]'}`}
       >
         {bars.map((height, idx) => {
           const peak = peaks[idx] ?? height
@@ -240,7 +276,7 @@ export function AudioSpectrumPlayer({
             aria-pressed={playing}
             aria-label={playing ? m.pause : m.play}
             onClick={togglePlay}
-            className="grid size-11 cursor-pointer place-items-center rounded-full bg-[#7c3aed] text-white shadow-[0_8px_22px_rgba(124,58,237,0.45)] transition-transform hover:bg-[#6d28d9] active:scale-95"
+            className={`grid size-11 cursor-pointer place-items-center rounded-full text-white transition-transform active:scale-95 ${tone.btn}`}
           >
             {playing ? (
               <svg viewBox="0 0 16 16" className="size-4" fill="currentColor" aria-hidden="true">
@@ -284,7 +320,7 @@ export function AudioSpectrumPlayer({
         >
           <div
             style={{ width: `${progressPct}%` }}
-            className="h-full rounded-full bg-[#7c3aed] transition-[width] duration-300"
+            className={`h-full rounded-full transition-[width] duration-300 ${tone.progress}`}
           />
         </div>
         <div className="flex justify-between font-mono text-[10.5px] opacity-70 tabular-nums">
@@ -293,11 +329,13 @@ export function AudioSpectrumPlayer({
         </div>
       </div>
 
-      <p
-        className={`text-center font-mono text-[10.5px] ${isLight ? 'text-[#71717a]' : 'text-[#7f8494]'}`}
-      >
-        {m.hint}
-      </p>
+      {!bare ? (
+        <p
+          className={`text-center font-mono text-[10.5px] ${isLight ? 'text-[#71717a]' : 'text-[#7f8494]'}`}
+        >
+          {m.hint}
+        </p>
+      ) : null}
     </section>
   )
 }

@@ -47,6 +47,12 @@ export const GENERATED_REGISTRY_SLUGS = [
   'tactile-volume-slider',
   'studio-eq-mixer',
   'spectrum-audio-player',
+  'pixel-dissolve-reveal',
+  'pixel-ripple-grid',
+  'pixel-matrix-board',
+  'pixel-weather-diorama',
+  'pixel-retro-controls',
+  'pixel-slide-stream',
 ] as const
 
 export const GENERATED_CRAFT_RUNTIME: Record<string, GeneratedRuntimeEntry> = {
@@ -239,5 +245,65 @@ export const GENERATED_CRAFT_RUNTIME: Record<string, GeneratedRuntimeEntry> = {
     autoplay: { everyMs: 450 },
     frame: { maxWidth: '2xl' },
     labels: GENERATED_CRAFT_LABELS['spectrum-audio-player'],
+  },
+  'pixel-dissolve-reveal': {
+    loader: () =>
+      import('@marketplace/registry/components/pixel-dissolve-reveal/pixel-dissolve-reveal').then(
+        (mod) => mod.PixelDissolveReveal as ComponentType<Record<string, unknown>>,
+      ),
+    defaultProps: { pixelSize: 18, durationMs: 680 },
+    autoplay: { everyMs: 3200 },
+    frame: { maxWidth: '2xl' },
+    labels: GENERATED_CRAFT_LABELS['pixel-dissolve-reveal'],
+  },
+  'pixel-ripple-grid': {
+    loader: () =>
+      import('@marketplace/registry/components/pixel-ripple-grid/pixel-ripple-grid').then(
+        (mod) => mod.PixelRippleGrid as ComponentType<Record<string, unknown>>,
+      ),
+    defaultProps: { cellSize: 20, waveSpeed: 16 },
+    autoplay: { everyMs: 2200 },
+    frame: { maxWidth: '2xl' },
+    labels: GENERATED_CRAFT_LABELS['pixel-ripple-grid'],
+  },
+  'pixel-matrix-board': {
+    loader: () =>
+      import('@marketplace/registry/components/pixel-matrix-board/pixel-matrix-board').then(
+        (mod) => mod.PixelMatrixBoard as ComponentType<Record<string, unknown>>,
+      ),
+    defaultProps: { scrollSpeed: 12 },
+    autoplay: { everyMs: 3600 },
+    frame: { maxWidth: '2xl' },
+    labels: GENERATED_CRAFT_LABELS['pixel-matrix-board'],
+  },
+  'pixel-weather-diorama': {
+    loader: () =>
+      import('@marketplace/registry/components/pixel-weather-diorama/pixel-weather-diorama').then(
+        (mod) => mod.PixelWeatherDiorama as ComponentType<Record<string, unknown>>,
+      ),
+    defaultProps: { defaultWeather: 'sunny' },
+    autoplay: { everyMs: 3000 },
+    frame: { maxWidth: 'xl' },
+    labels: GENERATED_CRAFT_LABELS['pixel-weather-diorama'],
+  },
+  'pixel-retro-controls': {
+    loader: () =>
+      import('@marketplace/registry/components/pixel-retro-controls/pixel-retro-controls').then(
+        (mod) => mod.PixelRetroControls as ComponentType<Record<string, unknown>>,
+      ),
+    defaultProps: { initialXp: 40 },
+    autoplay: { everyMs: 2600 },
+    frame: { maxWidth: 'xl' },
+    labels: GENERATED_CRAFT_LABELS['pixel-retro-controls'],
+  },
+  'pixel-slide-stream': {
+    loader: () =>
+      import('@marketplace/registry/components/pixel-slide-stream/pixel-slide-stream').then(
+        (mod) => mod.PixelSlideStream as ComponentType<Record<string, unknown>>,
+      ),
+    defaultProps: { pixelSize: 8, speed: 66 },
+    autoplay: { everyMs: 3200 },
+    frame: { maxWidth: 'xl' },
+    labels: GENERATED_CRAFT_LABELS['pixel-slide-stream'],
   },
 }

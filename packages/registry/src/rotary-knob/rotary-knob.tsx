@@ -28,17 +28,21 @@ export function RotaryDetentKnob({
   detents = 24,
   stiffness,
   knobSpring = 16,
+  defaultChannel = 'gain',
   autoplayPreset,
   autoplayTick,
   theme = 'dark',
+  bare = false,
   labels,
 }: {
   detents?: number
   stiffness?: number
   knobSpring?: number
+  defaultChannel?: KnobChannel
   autoplayPreset?: number | null
   autoplayTick?: number
   theme?: 'dark' | 'light'
+  bare?: boolean
   labels?: Partial<RotaryKnobLabels>
 }) {
   const m: RotaryKnobLabels = { ...DEFAULT_ROTARY_LABELS, ...labels }
@@ -49,10 +53,10 @@ export function RotaryDetentKnob({
       ? (AUTOPLAY_STOPS[(autoplayTick - 1) % AUTOPLAY_STOPS.length] ?? 0.5)
       : autoplayPreset
 
-  const [channel, setChannel] = useState<KnobChannel>('gain')
+  const [channel, setChannel] = useState<KnobChannel>(defaultChannel)
   const [values, setValues] = useState<Record<KnobChannel, number>>(INITIAL_VALUES)
   const [soundOn, setSoundOn] = useState(true)
-  const initialSnap = snapToDetent(INITIAL_VALUES.gain, detents)
+  const initialSnap = snapToDetent(INITIAL_VALUES[defaultChannel], detents)
   const [displayAngle, setDisplayAngle] = useState(initialSnap.angleDeg)
 
   const audioRef = useRef<AudioContext | null>(null)
@@ -144,29 +148,35 @@ export function RotaryDetentKnob({
   return (
     <section
       aria-label={m.stageLabel}
-      className={`flex w-full select-none flex-col gap-5 rounded-[22px] border px-3.5 py-5 transition-colors duration-200 sm:px-6 sm:py-6 ${
-        isLight
-          ? 'border-black/10 bg-[#f6f5f0] text-[#18181b] shadow-[0_20px_48px_rgba(24,24,27,0.1)]'
-          : 'border-white/10 bg-[#121319] text-[#f4f4f6] shadow-[0_20px_48px_rgba(0,0,0,0.48)]'
-      }`}
+      className={
+        bare
+          ? 'flex w-full select-none flex-col gap-5'
+          : `flex w-full select-none flex-col gap-5 rounded-[22px] border px-3.5 py-5 transition-colors duration-200 sm:px-6 sm:py-6 ${
+              isLight
+                ? 'border-black/10 bg-[#f6f5f0] text-[#18181b] shadow-[0_20px_48px_rgba(24,24,27,0.1)]'
+                : 'border-white/10 bg-[#121319] text-[#f4f4f6] shadow-[0_20px_48px_rgba(0,0,0,0.48)]'
+            }`
+      }
     >
-      <div className="flex flex-wrap items-center justify-between gap-2">
-        <p
-          className={`font-mono text-[10.5px] tracking-[0.14em] ${
-            isLight ? 'text-[#6c707e]' : 'text-[#848a9c]'
-          }`}
-        >
-          {m.heading}
-        </p>
-        <button
-          type="button"
-          aria-pressed={soundOn}
-          onClick={() => setSoundOn((s) => !s)}
-          className={pill(false)}
-        >
-          {soundOn ? m.soundOn : m.soundOff}
-        </button>
-      </div>
+      {!bare ? (
+        <div className="flex flex-wrap items-center justify-between gap-2">
+          <p
+            className={`font-mono text-[10.5px] tracking-[0.14em] ${
+              isLight ? 'text-[#6c707e]' : 'text-[#848a9c]'
+            }`}
+          >
+            {m.heading}
+          </p>
+          <button
+            type="button"
+            aria-pressed={soundOn}
+            onClick={() => setSoundOn((s) => !s)}
+            className={pill(false)}
+          >
+            {soundOn ? m.soundOn : m.soundOff}
+          </button>
+        </div>
+      ) : null}
 
       <div className="flex flex-wrap items-center justify-center gap-1.5">
         {(
@@ -210,13 +220,15 @@ export function RotaryDetentKnob({
         />
       </div>
 
-      <p
-        className={`text-center font-mono text-[11px] ${
-          isLight ? 'text-[#6c707e]' : 'text-[#7c8192]'
-        }`}
-      >
-        {m.hint}
-      </p>
+      {!bare ? (
+        <p
+          className={`text-center font-mono text-[11px] ${
+            isLight ? 'text-[#6c707e]' : 'text-[#7c8192]'
+          }`}
+        >
+          {m.hint}
+        </p>
+      ) : null}
     </section>
   )
 }

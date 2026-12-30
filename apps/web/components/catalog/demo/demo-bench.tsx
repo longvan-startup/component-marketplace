@@ -21,6 +21,7 @@ import {
   type DemoValues,
   defaultValues,
 } from '../../../features/demo/demo-manifest'
+import { getComponentScene } from '../../../features/showcase/component-scenes'
 import type { BenchView } from '../popup/bench-tabs'
 import { useBenchFrame } from '../popup/use-bench-frame'
 import { DemoBenchContent } from './demo-bench-content'
@@ -72,8 +73,14 @@ export function DemoBench({
       ? 'light'
       : 'dark',
   )
+  const scene = getComponentScene(item.slug)
   useBenchFrame(frameRef, values, view === 'animate', stageTheme)
-  useSuspendAmbient(Boolean(demo) && isAudioDemoSlug(item.slug) && view !== 'code', item.slug)
+  useSuspendAmbient(
+    Boolean(demo) &&
+      ((isAudioDemoSlug(item.slug) && view !== 'code') ||
+        (view === 'in-page' && Boolean(scene.hasAudio))),
+    item.slug,
+  )
 
   /* Declared before the GSAP hook, so the dialog is open when the hook runs. */
   useEffect(() => {

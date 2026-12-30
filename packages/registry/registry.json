@@ -399,5 +399,83 @@
     "exportName": "AudioSpectrumPlayer",
     "dependencies": [],
     "registryDependencies": ["@luva/frame-loop", "@luva/tactile-click"]
+  },
+  {
+    "slug": "pixel-dissolve-reveal",
+    "name": "Pixel Dissolve Reveal",
+    "description": "Hiệu ứng chuyển ảnh vỡ thành lưới ô pixel vuông sắc nét 60fps trên Canvas 2D kèm cọ pixel hóa vùng ảnh theo con trỏ chuột và hỗ trợ truyền bộ ảnh thật.",
+    "category": "animation",
+    "tags": ["pixel", "photo", "gallery", "transition"],
+    "accessTier": "pro",
+    "latestVersion": "1.0.0",
+    "entry": "pixel-dissolve-reveal.tsx",
+    "exportName": "PixelDissolveReveal",
+    "dependencies": [],
+    "registryDependencies": ["@luva/frame-loop", "@luva/tactile-click"]
+  },
+  {
+    "slug": "pixel-ripple-grid",
+    "name": "Pixel Ripple Grid",
+    "description": "Lưới nền pixel tương tác 8-bit lan truyền sóng ô vuông theo khoảng cách Manhattan khi rê và bấm chuột, phân 5 bậc sáng rời rạc và tự ngủ 0% CPU lúc đứng yên.",
+    "category": "animation",
+    "tags": ["pixel", "background", "grid", "interactive"],
+    "accessTier": "free",
+    "latestVersion": "1.0.0",
+    "entry": "pixel-ripple-grid.tsx",
+    "exportName": "PixelRippleGrid",
+    "dependencies": [],
+    "registryDependencies": ["@luva/frame-loop"]
+  },
+  {
+    "slug": "pixel-matrix-board",
+    "name": "Pixel Matrix Board",
+    "description": "Bảng hiển thị ma trận điểm ảnh LED 5x7 cổ điển hỗ trợ chạy chữ mượt theo cột pixel, đổi 4 bảng màu phần cứng retro và nhập dòng chữ tiếng Việt trực tiếp.",
+    "category": "tool",
+    "tags": ["pixel", "typography", "board", "retro"],
+    "accessTier": "free",
+    "latestVersion": "1.0.0",
+    "entry": "pixel-matrix-board.tsx",
+    "exportName": "PixelMatrixBoard",
+    "dependencies": [],
+    "registryDependencies": ["@luva/frame-loop", "@luva/tactile-click"]
+  },
+  {
+    "slug": "pixel-weather-diorama",
+    "name": "Pixel Weather Diorama",
+    "description": "Thẻ thời tiết hoạt cảnh pixel 16-bit độ phân giải 160x90 phủ hạt Bayer với 4 khung cảnh Nắng hoàng hôn, Mưa đêm đèn lồng, Cực quang hành tinh và Tuyết rơi.",
+    "category": "react-component",
+    "tags": ["pixel", "card", "weather", "ambient"],
+    "accessTier": "pro",
+    "latestVersion": "1.0.0",
+    "entry": "pixel-weather-diorama.tsx",
+    "exportName": "PixelWeatherDiorama",
+    "dependencies": [],
+    "registryDependencies": ["@luva/frame-loop", "@luva/tactile-click"]
+  },
+  {
+    "slug": "pixel-retro-controls",
+    "name": "Pixel Retro Controls",
+    "description": "Bộ nút bấm viền bậc thang 8-bit vẽ bằng CSS thuần, thanh tiến độ kinh nghiệm XP chia 10 đốt và công tắc retro kèm âm thanh blip Web Audio tổng hợp.",
+    "category": "react-component",
+    "tags": ["pixel", "button", "switch", "controls"],
+    "accessTier": "free",
+    "latestVersion": "1.0.0",
+    "entry": "pixel-retro-controls.tsx",
+    "exportName": "PixelRetroControls",
+    "dependencies": [],
+    "registryDependencies": []
+  },
+  {
+    "slug": "pixel-slide-stream",
+    "name": "Pixel Slide Stream",
+    "description": "Dải thẻ ảnh trượt liên tục từ phải sang trái trên Canvas 2D: thẻ hình thành từ hạt pixel ở biên phải, sắc nét ở giữa và phân rã thành hạt pixel khi thoát sang bên trái.",
+    "category": "animation",
+    "tags": ["pixel", "marquee", "gallery", "transition"],
+    "accessTier": "free",
+    "latestVersion": "1.0.0",
+    "entry": "pixel-slide-stream.tsx",
+    "exportName": "PixelSlideStream",
+    "dependencies": [],
+    "registryDependencies": ["@luva/frame-loop", "@luva/tactile-click"]
   }
 ]

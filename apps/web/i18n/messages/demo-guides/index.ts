@@ -30,6 +30,14 @@ import { spectrumAudioPlayerGuide } from './wave3/spectrum-audio-player'
 import { studioEqMixerGuide } from './wave3/studio-eq-mixer'
 import { tactileVolumeSliderGuide } from './wave3/tactile-volume-slider'
 import { vietqrTransferPadGuide } from './wave3/vietqr-transfer-pad'
+import {
+  pixelDissolveGuide,
+  pixelMatrixBoardGuide,
+  pixelRetroControlsGuide,
+  pixelRippleGridGuide,
+  pixelSlideStreamGuide,
+  pixelWeatherGuide,
+} from './wave4/pixel-guides'
 
 const vi: Record<string, DemoGuide> = {
   'glass-bubble': glassBubbleGuide.vi,
@@ -62,6 +70,12 @@ const vi: Record<string, DemoGuide> = {
   'tactile-volume-slider': tactileVolumeSliderGuide.vi,
   'studio-eq-mixer': studioEqMixerGuide.vi,
   'spectrum-audio-player': spectrumAudioPlayerGuide.vi,
+  'pixel-dissolve-reveal': pixelDissolveGuide.vi,
+  'pixel-ripple-grid': pixelRippleGridGuide.vi,
+  'pixel-matrix-board': pixelMatrixBoardGuide.vi,
+  'pixel-weather-diorama': pixelWeatherGuide.vi,
+  'pixel-retro-controls': pixelRetroControlsGuide.vi,
+  'pixel-slide-stream': pixelSlideStreamGuide.vi,
 }
 
 const en: Record<string, DemoGuide> = {
@@ -95,6 +109,12 @@ const en: Record<string, DemoGuide> = {
   'tactile-volume-slider': tactileVolumeSliderGuide.en,
   'studio-eq-mixer': studioEqMixerGuide.en,
   'spectrum-audio-player': spectrumAudioPlayerGuide.en,
+  'pixel-dissolve-reveal': pixelDissolveGuide.en,
+  'pixel-ripple-grid': pixelRippleGridGuide.en,
+  'pixel-matrix-board': pixelMatrixBoardGuide.en,
+  'pixel-weather-diorama': pixelWeatherGuide.en,
+  'pixel-retro-controls': pixelRetroControlsGuide.en,
+  'pixel-slide-stream': pixelSlideStreamGuide.en,
 }
 
 export const demoGuides = { vi, en }

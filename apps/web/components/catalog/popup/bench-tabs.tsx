@@ -7,14 +7,16 @@ import { tweenTo } from '@marketplace/web-kit/lib/gsap'
 import { useCallback, useEffect, useRef } from 'react'
 import { useMessages } from '../../../i18n/client'
 
-export type BenchView = 'animate' | 'preview' | 'code'
+export type BenchView = 'animate' | 'preview' | 'in-page' | 'code'
 
 export function BenchTabs({
   view,
+  hasInPage = false,
   hasCode,
   onChange,
 }: {
   view: BenchView
+  hasInPage?: boolean
   hasCode: boolean
   onChange: (view: BenchView) => void
 }) {
@@ -26,6 +28,7 @@ export function BenchTabs({
   const tabs: { id: BenchView; text: string; label?: string }[] = [
     { id: 'animate', text: m.animate },
     { id: 'preview', text: m.preview },
+    ...(hasInPage ? [{ id: 'in-page' as const, text: m.inPage }] : []),
     ...(hasCode ? [{ id: 'code' as const, text: '</>', label: m.code }] : []),
   ]
 

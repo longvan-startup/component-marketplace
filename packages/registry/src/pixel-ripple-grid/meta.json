@@ -1,0 +1,78 @@
+{
+  "summary": {
+    "vi": "Lưới nền pixel phát sáng theo sóng ô vuông Manhattan 8-bit khi rê và bấm chuột, tự ngủ 0% CPU lúc đứng yên.",
+    "en": "Interactive full-bleed 8-bit Manhattan square-wave pixel grid with quantized brightness steps and 0% idle CPU."
+  },
+  "knobs": [
+    {
+      "key": "cellSize",
+      "label": { "vi": "Cỡ ô lưới pixel (px)", "en": "Pixel cell size (px)" },
+      "type": "range",
+      "min": 14,
+      "max": 32,
+      "step": 2,
+      "default": 20
+    },
+    {
+      "key": "waveSpeed",
+      "label": { "vi": "Tốc độ sóng lan truyền", "en": "Wave propagation speed" },
+      "type": "range",
+      "min": 8,
+      "max": 28,
+      "step": 2,
+      "default": 16
+    }
+  ],
+  "autoplay": { "everyMs": 2200 },
+  "frame": { "maxWidth": "2xl" },
+  "labels": {
+    "vi": {
+      "stageLabel": "Lưới nền pixel phát sáng tương tác 8-bit",
+      "paletteCyber": "Xanh Cyber",
+      "paletteEmerald": "GameBoy",
+      "paletteSunset": "Hoàng hôn 8-bit",
+      "paletteMono": "Đơn sắc CRT",
+      "pulseBtn": "Phát sóng",
+      "hint": "Rê hoặc bấm vào bất kỳ ô nào để phóng sóng pixel vuông 8-bit"
+    },
+    "en": {
+      "stageLabel": "Interactive 8-bit pixel ripple grid canvas",
+      "paletteCyber": "Cyber Cyan",
+      "paletteEmerald": "GameBoy",
+      "paletteSunset": "Sunset 8-bit",
+      "paletteMono": "Mono CRT",
+      "pulseBtn": "Send wave",
+      "hint": "Move or click anywhere to send square 8-bit pixel waves across the grid"
+    }
+  },
+  "showcase": {
+    "layout": "full-bleed-hero",
+    "brand": "Voxel Lab",
+    "mockDomain": "voxellab.gg",
+    "accent": "#f97316",
+    "copy": {
+      "vi": {
+        "kicker": "XƯỞNG GAME INDIE & SÁNG TẠO",
+        "title": "Xây dựng thế giới 8-bit sống động trên nền web hiện đại",
+        "subtitle": "Voxel Lab thiết kế công cụ đồ họa pixel và sân chơi tương tác nhẹ mượt cho trình duyệt.",
+        "nav": ["Sản phẩm", "Phòng lab", "Cộng đồng"],
+        "ctaPrimary": "Mở bản dựng thử",
+        "ctaSecondary": "Xem kho dự án",
+        "highlights": [
+          "Sóng pixel thời gian thực",
+          "Nghỉ 0% CPU khi đứng yên",
+          "4 bảng màu retro tùy chọn"
+        ]
+      },
+      "en": {
+        "kicker": "INDIE GAME & INTERACTIVE STUDIO",
+        "title": "Build living 8-bit worlds right inside the modern browser",
+        "subtitle": "Voxel Lab crafts playful pixel-art tools and tactile web playgrounds with zero bloat.",
+        "nav": ["Works", "Playground", "Community"],
+        "ctaPrimary": "Launch sandbox",
+        "ctaSecondary": "Browse archive",
+        "highlights": ["Realtime square-wave grid", "0% idle CPU at rest", "4 retro color palettes"]
+      }
+    }
+  }
+}

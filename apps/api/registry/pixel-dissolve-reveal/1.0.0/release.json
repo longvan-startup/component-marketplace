@@ -1,0 +1,19 @@
+{
+  "slug": "pixel-dissolve-reveal",
+  "version": "1.0.0",
+  "dependencies": [],
+  "registryDependencies": [
+    "@luva/frame-loop",
+    "@luva/tactile-click"
+  ],
+  "files": [
+    {
+      "path": "dissolve-logic.ts",
+      "checksumSha256": "2f9605d2b643610cff5606c04a60b6b08fb0114cdac5f5959538b86606cb5f4f"
+    },
+    {
+      "path": "pixel-dissolve-reveal.tsx",
+      "checksumSha256": "25e0649dc35d184a716544bbea8b395b6e321ecc86994352b428269edea66e87"
+    }
+  ]
+}

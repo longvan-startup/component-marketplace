@@ -47,6 +47,13 @@ const vi = {
   qFactor: 'Độ sắc nét bộ lọc (Q)',
   defaultPreset: 'Preset khởi tạo',
   palette: 'Bảng màu cột sóng',
+  pixelSize: 'Cỡ ô pixel tối đa (px)',
+  durationMs: 'Thời lượng tan rã (ms)',
+  cellSize: 'Cỡ ô lưới pixel (px)',
+  waveSpeed: 'Tốc độ sóng lan truyền',
+  scrollSpeed: 'Tốc độ chạy chữ (cột/giây)',
+  initialXp: 'Điểm XP khởi đầu',
+  speed: 'Tốc độ trượt (px/giây)',
 }
 
 const en: typeof vi = {
@@ -97,6 +104,13 @@ const en: typeof vi = {
   qFactor: 'Filter resonance (Q)',
   defaultPreset: 'Initial EQ preset',
   palette: 'Spectrum palette',
+  pixelSize: 'Max pixel block size (px)',
+  durationMs: 'Dissolve duration (ms)',
+  cellSize: 'Pixel cell size (px)',
+  waveSpeed: 'Wave propagation speed',
+  scrollSpeed: 'Scroll speed (cols/sec)',
+  initialXp: 'Starting XP',
+  speed: 'Slide speed (px/sec)',
 }
 
 export const craftKnobLabels = { vi, en }

@@ -1,0 +1,18 @@
+{
+  "slug": "pixel-ripple-grid",
+  "version": "1.0.0",
+  "dependencies": [],
+  "registryDependencies": [
+    "@luva/frame-loop"
+  ],
+  "files": [
+    {
+      "path": "pixel-ripple-grid.tsx",
+      "checksumSha256": "395849edf69cdbad4104a82d025c5efa346b913621bb00530d2e16fc3b9cb8b6"
+    },
+    {
+      "path": "ripple-grid-math.ts",
+      "checksumSha256": "8de1d357e413cb4cb3ce44fa93062cfcbaa3f68e09ceae292d4fb5bace3fa1c4"
+    }
+  ]
+}

@@ -102,11 +102,13 @@ export function TactileControls({
   switchBounce = 16,
   autoplayTick,
   theme = 'dark',
+  bare = false,
   labels,
 }: {
   switchBounce?: number
   autoplayTick?: number
   theme?: 'dark' | 'light'
+  bare?: boolean
   labels?: Partial<TactileControlsLabels>
 }) {
   const m: TactileControlsLabels = { ...DEFAULT_LABELS, ...labels }
@@ -136,31 +138,37 @@ export function TactileControls({
   return (
     <section
       aria-label={m.stageLabel}
-      className={`flex w-full select-none flex-col gap-4 rounded-[22px] border px-3.5 py-5 transition-colors duration-200 sm:px-6 sm:py-6 ${
-        light
-          ? 'border-black/12 bg-[#ebe8e0] text-[#181714] shadow-[0_18px_42px_rgba(0,0,0,0.08)]'
-          : 'border-white/10 bg-[#121319] text-[#f4f4f6] shadow-[0_20px_48px_rgba(0,0,0,0.45)]'
-      }`}
+      className={
+        bare
+          ? 'flex w-full select-none flex-col gap-4'
+          : `flex w-full select-none flex-col gap-4 rounded-[22px] border px-3.5 py-5 transition-colors duration-200 sm:px-6 sm:py-6 ${
+              light
+                ? 'border-black/12 bg-[#ebe8e0] text-[#181714] shadow-[0_18px_42px_rgba(0,0,0,0.08)]'
+                : 'border-white/10 bg-[#121319] text-[#f4f4f6] shadow-[0_20px_48px_rgba(0,0,0,0.45)]'
+            }`
+      }
     >
-      <div className="flex flex-wrap items-center justify-between gap-2">
-        <p
-          className={`font-mono text-[10.5px] tracking-[0.14em] ${light ? 'text-[#666159]' : 'text-[#83889a]'}`}
-        >
-          {m.switchHeading}
-        </p>
-        <button
-          type="button"
-          aria-pressed={soundOn}
-          onClick={() => setSoundOn((s) => !s)}
-          className={`cursor-pointer whitespace-nowrap rounded-full border px-2.5 py-1 font-mono text-[11px] transition-colors ${
-            light
-              ? 'border-black/14 bg-black/[0.04] text-[#45413b] hover:bg-black/[0.08]'
-              : 'border-white/14 bg-white/[0.04] text-[#b4b8c6] hover:bg-white/[0.1] hover:text-white'
-          }`}
-        >
-          {soundOn ? m.soundOn : m.soundOff}
-        </button>
-      </div>
+      {!bare ? (
+        <div className="flex flex-wrap items-center justify-between gap-2">
+          <p
+            className={`font-mono text-[10.5px] tracking-[0.14em] ${light ? 'text-[#666159]' : 'text-[#83889a]'}`}
+          >
+            {m.switchHeading}
+          </p>
+          <button
+            type="button"
+            aria-pressed={soundOn}
+            onClick={() => setSoundOn((s) => !s)}
+            className={`cursor-pointer whitespace-nowrap rounded-full border px-2.5 py-1 font-mono text-[11px] transition-colors ${
+              light
+                ? 'border-black/14 bg-black/[0.04] text-[#45413b] hover:bg-black/[0.08]'
+                : 'border-white/14 bg-white/[0.04] text-[#b4b8c6] hover:bg-white/[0.1] hover:text-white'
+            }`}
+          >
+            {soundOn ? m.soundOn : m.soundOff}
+          </button>
+        </div>
+      ) : null}
 
       <div className="grid grid-cols-1 gap-3 sm:grid-cols-2">
         <SwitchCell
@@ -228,11 +236,13 @@ export function TactileControls({
         </SwitchCell>
       </div>
 
-      <p
-        className={`text-center font-mono text-[11px] ${light ? 'text-[#6a655d]' : 'text-[#7c8192]'}`}
-      >
-        {m.hint}
-      </p>
+      {!bare ? (
+        <p
+          className={`text-center font-mono text-[11px] ${light ? 'text-[#6a655d]' : 'text-[#7c8192]'}`}
+        >
+          {m.hint}
+        </p>
+      ) : null}
     </section>
   )
 }

@@ -21,6 +21,8 @@ export interface MarketHeaderCopy {
 export function MarketCandleHeader({
   copy,
   light = false,
+  symbol = 'LUVA',
+  exchange = 'NASDAQ · REAL-TIME',
   currentPrice,
   change,
   pct,
@@ -34,6 +36,8 @@ export function MarketCandleHeader({
 }: {
   copy: MarketHeaderCopy
   light?: boolean
+  symbol?: string
+  exchange?: string
   currentPrice: number
   change: number
   pct: number
@@ -71,7 +75,7 @@ export function MarketCandleHeader({
                 light ? 'text-[#18181b]' : 'text-[#f4f4f6]'
               }`}
             >
-              LUVA
+              {symbol}
             </span>
             <span
               className={`rounded border px-1.5 py-0.5 font-mono text-[10px] ${
@@ -80,7 +84,7 @@ export function MarketCandleHeader({
                   : 'border-white/10 bg-white/[0.04] text-[#8f96a3]'
               }`}
             >
-              NASDAQ · REAL-TIME
+              {exchange}
             </span>
             <span
               className={`font-mono text-[10px] ${light ? 'text-amber-600' : 'text-amber-400/90'}`}

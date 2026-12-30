@@ -9,6 +9,7 @@ import { createFrameLoop, prefersReducedMotion } from '../_shared/frame-loop'
 import { type BalanceVaultLabels, DEFAULT_VAULT_LABELS } from './vault-labels'
 import {
   DEFAULT_VAULT_ACCOUNTS,
+  DEFAULT_VAULT_ACCOUNTS_VI,
   filterTransactionsByCategory,
   maskBalanceString,
   scrambleBalanceFrame,
@@ -19,11 +20,12 @@ import { VaultSpendingBar } from './vault-spending-bar'
 export type { SpendingSlice, VaultAccount, VaultTransaction } from './vault-logic'
 
 export function BalanceVaultCard({
-  accounts = DEFAULT_VAULT_ACCOUNTS,
+  accounts,
   defaultHidden = false,
   scrambleMs = 280,
   autoplayTick,
   theme = 'dark',
+  bare = false,
   labels,
   onSelectAccount,
   onSelectCategory,
@@ -33,13 +35,20 @@ export function BalanceVaultCard({
   scrambleMs?: number
   autoplayTick?: number
   theme?: 'dark' | 'light'
+  bare?: boolean
   labels?: Partial<BalanceVaultLabels>
   onSelectAccount?: (accountId: string) => void
   onSelectCategory?: (categoryId: string | null) => void
 }) {
   const m: BalanceVaultLabels = { ...DEFAULT_VAULT_LABELS, ...labels }
   const isLight = theme === 'light'
-  const list = accounts.length > 0 ? accounts : DEFAULT_VAULT_ACCOUNTS
+  const isVi = m.tabChecking !== DEFAULT_VAULT_LABELS.tabChecking
+  const list =
+    accounts && accounts.length > 0
+      ? accounts
+      : isVi
+        ? DEFAULT_VAULT_ACCOUNTS_VI
+        : DEFAULT_VAULT_ACCOUNTS
 
   const [accountIndex, setAccountIndex] = useState(0)
   const [hidden, setHidden] = useState(defaultHidden)
@@ -96,11 +105,19 @@ export function BalanceVaultCard({
   return (
     <section
       aria-label={m.stageLabel}
-      className={`mx-auto flex w-full max-w-[460px] select-none flex-col gap-4 rounded-[22px] border p-4 transition-colors duration-200 sm:p-5 ${
-        isLight
-          ? 'border-black/10 bg-white text-[#18181b] shadow-[0_20px_48px_rgba(24,24,27,0.1)]'
-          : 'border-white/10 bg-[#111218] text-[#f4f4f6] shadow-[0_20px_48px_rgba(0,0,0,0.48)]'
-      }`}
+      className={
+        bare
+          ? `flex w-full select-none flex-col gap-4 rounded-2xl border p-4 transition-colors duration-200 sm:p-5 ${
+              isLight
+                ? 'border-zinc-200 bg-white text-[#18181b]'
+                : 'border-zinc-800 bg-[#111218] text-[#f4f4f6]'
+            }`
+          : `mx-auto flex w-full max-w-[460px] select-none flex-col gap-4 rounded-[22px] border p-4 transition-colors duration-200 sm:p-5 ${
+              isLight
+                ? 'border-black/10 bg-white text-[#18181b] shadow-[0_20px_48px_rgba(24,24,27,0.1)]'
+                : 'border-white/10 bg-[#111218] text-[#f4f4f6] shadow-[0_20px_48px_rgba(0,0,0,0.48)]'
+            }`
+      }
     >
       <div className="flex flex-wrap items-center justify-between gap-2">
         <div

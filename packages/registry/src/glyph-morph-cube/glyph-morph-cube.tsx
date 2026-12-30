@@ -17,7 +17,9 @@ import { createFrameLoop, prefersReducedMotion } from '../_shared/frame-loop'
 import { drawGlyphCubeFrame } from './glyph-cube-draw'
 import {
   buildIsometricCubeDots,
+  buildMountainRidgeDots,
   type CubeLatticeDot,
+  type GlyphMorphShape,
   type GlyphSetMode,
 } from './glyph-cube-geometry'
 import { DEFAULT_GLYPH_CUBE_LABELS, type GlyphCubeLabels } from './glyph-cube-labels'
@@ -27,29 +29,35 @@ const AUTOPLAY_MODES: readonly GlyphSetMode[] = ['symbols', 'numbers', 'binary']
 export interface GlyphMorphCubeProps {
   morphRadius?: number
   density?: number
+  shape?: GlyphMorphShape
+  defaultMode?: GlyphSetMode
   autoplayTick?: number
   theme?: 'dark' | 'light'
+  bare?: boolean
   labels?: Partial<GlyphCubeLabels>
 }
 
 export function GlyphMorphCube({
   morphRadius = 86,
   density = 11,
+  shape = 'cube',
+  defaultMode = 'symbols',
   autoplayTick = 0,
   theme = 'dark',
+  bare = false,
   labels,
 }: GlyphMorphCubeProps): ReactElement {
   const m: GlyphCubeLabels = { ...DEFAULT_GLYPH_CUBE_LABELS, ...labels }
   const isLight = theme === 'light'
-  const [mode, setMode] = useState<GlyphSetMode>('symbols')
+  const [mode, setMode] = useState<GlyphSetMode>(defaultMode)
   const canvasRef = useRef<HTMLCanvasElement>(null)
   const dotsRef = useRef<CubeLatticeDot[]>([])
   const pointerRef = useRef({ x: -999, y: -999, active: false })
   const pulseRef = useRef(-1)
   const clockRef = useRef(0)
   const wasAutoplayingRef = useRef(false)
-  const cfgRef = useRef({ morphRadius, mode, theme })
-  cfgRef.current = { morphRadius, mode, theme }
+  const cfgRef = useRef({ morphRadius, mode, theme, shape })
+  cfgRef.current = { morphRadius, mode, theme, shape }
   const loopRef = useRef<{ wake: () => void; sleep: () => void } | null>(null)
 
   const renderFrame = useCallback((step: boolean, dt = 0.016) => {
@@ -71,13 +79,15 @@ export function GlyphMorphCube({
       pulse: pulseRef.current,
       clock: clockRef.current,
       theme: cfgRef.current.theme,
+      shape: cfgRef.current.shape,
     })
   }, [])
 
   useEffect(() => {
-    dotsRef.current = buildIsometricCubeDots(density)
+    dotsRef.current =
+      shape === 'mountain' ? buildMountainRidgeDots(density) : buildIsometricCubeDots(density)
     renderFrame(false)
-  }, [density, renderFrame])
+  }, [density, renderFrame, shape])
 
   // biome-ignore lint/correctness/useExhaustiveDependencies: repaint immediately when theme switches at rest
   useEffect(() => {
@@ -150,6 +160,32 @@ export function GlyphMorphCube({
           ? 'border-black/12 bg-black/[0.04] text-[#525663] hover:bg-black/[0.08] hover:text-[#18181b]'
           : 'border-white/15 bg-white/[0.04] text-[#b4b8c6] hover:bg-white/[0.1] hover:text-white'
     }`
+
+  if (bare) {
+    return (
+      <section
+        aria-label={m.stageLabel}
+        className={`relative w-full select-none ${
+          shape === 'mountain' ? 'h-[260px] sm:h-[320px]' : 'h-[340px] sm:h-[400px]'
+        }`}
+      >
+        <canvas
+          ref={canvasRef}
+          aria-label={m.stageLabel}
+          onPointerMove={onMove}
+          onPointerDown={(e) => {
+            onMove(e)
+            triggerPulse()
+          }}
+          onPointerLeave={() => {
+            pointerRef.current.active = false
+            loopRef.current?.wake()
+          }}
+          className="block h-full w-full cursor-crosshair touch-none"
+        />
+      </section>
+    )
+  }
 
   return (
     <section

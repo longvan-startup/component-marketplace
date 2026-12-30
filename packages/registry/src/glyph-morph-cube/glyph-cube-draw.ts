@@ -2,6 +2,7 @@
 import {
   type CubeLatticeDot,
   type GlyphFace,
+  type GlyphMorphShape,
   type GlyphSetMode,
   pickCubeGlyph,
 } from './glyph-cube-geometry'
@@ -42,6 +43,7 @@ export function drawGlyphCubeFrame(
     pulse: number
     clock: number
     theme?: 'dark' | 'light'
+    shape?: GlyphMorphShape
   },
 ): boolean {
   const rect = canvas.getBoundingClientRect()
@@ -56,6 +58,7 @@ export function drawGlyphCubeFrame(
   if (!ctx) return false
 
   const isLight = opts.theme === 'light'
+  const isMountain = opts.shape === 'mountain'
   const dotColors = isLight ? LIGHT_DOT_COLOR : FACE_DOT_COLOR
   const glyphColors = isLight ? LIGHT_GLYPH_COLOR : FACE_GLYPH_COLOR
 
@@ -64,25 +67,27 @@ export function drawGlyphCubeFrame(
   const cy = h * 0.5
   const span = Math.min(w, h) * 0.41
   const rad = opts.morphRadius * dpr
-
-  ctx.strokeStyle = isLight ? 'rgba(24,24,27,0.1)' : 'rgba(255,255,255,0.07)'
-  ctx.lineWidth = dpr
   const dx = span * 0.866
-  ctx.beginPath()
-  ctx.moveTo(cx, cy - span)
-  ctx.lineTo(cx + dx, cy - span * 0.5)
-  ctx.lineTo(cx + dx, cy + span * 0.5)
-  ctx.lineTo(cx, cy + span)
-  ctx.lineTo(cx - dx, cy + span * 0.5)
-  ctx.lineTo(cx - dx, cy - span * 0.5)
-  ctx.closePath()
-  ctx.moveTo(cx, cy)
-  ctx.lineTo(cx, cy + span)
-  ctx.moveTo(cx, cy)
-  ctx.lineTo(cx + dx, cy - span * 0.5)
-  ctx.moveTo(cx, cy)
-  ctx.lineTo(cx - dx, cy - span * 0.5)
-  ctx.stroke()
+
+  if (!isMountain) {
+    ctx.strokeStyle = isLight ? 'rgba(24,24,27,0.1)' : 'rgba(255,255,255,0.07)'
+    ctx.lineWidth = dpr
+    ctx.beginPath()
+    ctx.moveTo(cx, cy - span)
+    ctx.lineTo(cx + dx, cy - span * 0.5)
+    ctx.lineTo(cx + dx, cy + span * 0.5)
+    ctx.lineTo(cx, cy + span)
+    ctx.lineTo(cx - dx, cy + span * 0.5)
+    ctx.lineTo(cx - dx, cy - span * 0.5)
+    ctx.closePath()
+    ctx.moveTo(cx, cy)
+    ctx.lineTo(cx, cy + span)
+    ctx.moveTo(cx, cy)
+    ctx.lineTo(cx + dx, cy - span * 0.5)
+    ctx.moveTo(cx, cy)
+    ctx.lineTo(cx - dx, cy - span * 0.5)
+    ctx.stroke()
+  }
 
   const tick = Math.floor(opts.clock * 5)
   let activeCount = opts.pulse >= 0 ? 1 : 0
@@ -90,8 +95,8 @@ export function drawGlyphCubeFrame(
   ctx.textBaseline = 'middle'
 
   for (const dot of dots) {
-    const px = cx + dot.nx * dx
-    const py = cy + dot.ny * span
+    const px = isMountain ? w * (0.02 + (dot.nx + 1) * 0.48) : cx + dot.nx * dx
+    const py = isMountain ? h * (0.08 + (dot.ny + 1) * 0.44) : cy + dot.ny * span
     let target = 0
     if (opts.pointer.active) {
       const d = Math.hypot(px - opts.pointer.x * dpr, py - opts.pointer.y * dpr)

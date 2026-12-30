@@ -63,12 +63,14 @@ export function KineticOtpVault({
   vaultSpeed = 100,
   autoplayTick,
   theme = 'dark',
+  bare = false,
   labels,
 }: {
   expectedCode?: string
   vaultSpeed?: number
   autoplayTick?: number
   theme?: 'dark' | 'light'
+  bare?: boolean
   labels?: Partial<KineticOtpVaultLabels>
 }) {
   const m: KineticOtpVaultLabels = { ...DEFAULT_LABELS, ...labels }
@@ -185,9 +187,15 @@ export function KineticOtpVault({
   return (
     <section
       aria-label={m.stageLabel}
-      className={`flex w-full flex-col items-center gap-4 rounded-[22px] border px-3.5 py-6 transition-colors duration-200 sm:px-6 sm:py-7 ${otpShellClass(light)}`}
+      className={
+        bare
+          ? 'flex w-full flex-col items-center gap-4'
+          : `flex w-full flex-col items-center gap-4 rounded-[22px] border px-3.5 py-6 transition-colors duration-200 sm:px-6 sm:py-7 ${otpShellClass(light)}`
+      }
     >
-      <OtpVaultHeader phase={phase} kicker={m.kicker} title={m.title} light={light} />
+      {!bare ? (
+        <OtpVaultHeader phase={phase} kicker={m.kicker} title={m.title} light={light} />
+      ) : null}
       <div
         ref={railRef}
         className={`relative w-full max-w-[336px] overflow-hidden rounded-2xl border p-2.5 sm:p-3 ${light ? 'border-zinc-200 bg-zinc-50' : 'border-white/10 bg-[#171821]'}`}
@@ -223,21 +231,25 @@ export function KineticOtpVault({
           ))}
         </div>
       </div>
-      <p
-        role="status"
-        className={`text-center font-mono text-[11px] ${otpStatusClass(phase, light)}`}
-      >
-        {phase === 'ok' ? m.statusOk : phase === 'err' ? m.statusErr : m.statusIdle}
-      </p>
-      <OtpVaultActions
-        soundOn={soundOn}
-        light={light}
-        labels={m}
-        onTryOk={() => runPreset(expectedCode)}
-        onTryErr={() => runPreset('948201')}
-        onReset={reset}
-        onToggleSound={() => setSoundOn((s) => !s)}
-      />
+      {!bare || phase !== 'idle' ? (
+        <p
+          role="status"
+          className={`text-center font-mono text-[11px] ${otpStatusClass(phase, light)}`}
+        >
+          {phase === 'ok' ? m.statusOk : phase === 'err' ? m.statusErr : m.statusIdle}
+        </p>
+      ) : null}
+      {!bare ? (
+        <OtpVaultActions
+          soundOn={soundOn}
+          light={light}
+          labels={m}
+          onTryOk={() => runPreset(expectedCode)}
+          onTryErr={() => runPreset('948201')}
+          onReset={reset}
+          onToggleSound={() => setSoundOn((s) => !s)}
+        />
+      ) : null}
     </section>
   )
 }

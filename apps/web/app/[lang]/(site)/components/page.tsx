@@ -1,5 +1,6 @@
 import type { Metadata } from 'next'
 import { CatalogGrid } from '@/components/catalog/gallery/catalog-grid'
+import { parseCollectionId } from '@/features/catalog/catalog-collections'
 import { parseOpenSlug } from '@/features/catalog/catalog-open'
 import {
   getCatalogSource,
@@ -14,6 +15,7 @@ interface CatalogPageProps {
   searchParams: Promise<{
     q?: string | string[]
     category?: string | string[]
+    collection?: string | string[]
     tag?: string | string[]
     page?: string | string[]
     open?: string | string[]
@@ -47,6 +49,7 @@ export default async function CatalogPage({ searchParams }: CatalogPageProps) {
         items={result.items}
         demos={demos}
         initialCategory={query.category}
+        initialCollection={parseCollectionId(params.collection)}
         initialTag={query.tag}
         initialQuery={query.q}
         initialOpen={parseOpenSlug(params.open, result.items)}

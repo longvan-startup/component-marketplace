@@ -30,6 +30,7 @@ export function TactileVolumeSlider({
   barCount = 24,
   autoplayTick,
   theme = 'dark',
+  bare = false,
   labels,
   onChange,
   onMuteChange,
@@ -38,6 +39,7 @@ export function TactileVolumeSlider({
   barCount?: number
   autoplayTick?: number
   theme?: 'dark' | 'light'
+  bare?: boolean
   labels?: Partial<TactileVolumeLabels>
   onChange?: (volume: number) => void
   onMuteChange?: (muted: boolean) => void
@@ -203,33 +205,39 @@ export function TactileVolumeSlider({
   return (
     <section
       aria-label={m.stageLabel}
-      className={`mx-auto flex w-full max-w-[460px] select-none flex-col gap-4 rounded-[22px] border p-4 transition-colors duration-200 sm:p-5 ${
-        isLight
-          ? 'border-black/10 bg-white text-[#18181b] shadow-[0_20px_48px_rgba(24,24,27,0.1)]'
-          : 'border-white/10 bg-[#111218] text-[#f4f4f6] shadow-[0_20px_48px_rgba(0,0,0,0.48)]'
-      }`}
+      className={
+        bare
+          ? 'flex w-full select-none flex-col gap-4'
+          : `mx-auto flex w-full max-w-[460px] select-none flex-col gap-4 rounded-[22px] border p-4 transition-colors duration-200 sm:p-5 ${
+              isLight
+                ? 'border-black/10 bg-white text-[#18181b] shadow-[0_20px_48px_rgba(24,24,27,0.1)]'
+                : 'border-white/10 bg-[#111218] text-[#f4f4f6] shadow-[0_20px_48px_rgba(0,0,0,0.48)]'
+            }`
+      }
     >
-      <div className="flex flex-wrap items-center justify-between gap-2">
-        <p
-          className={`font-mono text-[10.5px] tracking-[0.14em] ${isLight ? 'text-[#71717a]' : 'text-[#8b90a0]'}`}
-        >
-          {m.heading}
-        </p>
-        <button
-          type="button"
-          aria-pressed={monitorOn}
-          onClick={toggleMonitor}
-          className={`cursor-pointer rounded-full border px-3 py-1 font-mono text-[10.5px] font-bold transition-colors ${
-            monitorOn
-              ? 'border-emerald-500/50 bg-emerald-500/15 text-emerald-500'
-              : isLight
-                ? 'border-black/12 bg-black/[0.04] text-[#52525b]'
-                : 'border-white/12 bg-white/[0.05] text-[#a1a1aa]'
-          }`}
-        >
-          {monitorOn ? m.monitorOn : m.monitorOff}
-        </button>
-      </div>
+      {!bare ? (
+        <div className="flex flex-wrap items-center justify-between gap-2">
+          <p
+            className={`font-mono text-[10.5px] tracking-[0.14em] ${isLight ? 'text-[#71717a]' : 'text-[#8b90a0]'}`}
+          >
+            {m.heading}
+          </p>
+          <button
+            type="button"
+            aria-pressed={monitorOn}
+            onClick={toggleMonitor}
+            className={`cursor-pointer rounded-full border px-3 py-1 font-mono text-[10.5px] font-bold transition-colors ${
+              monitorOn
+                ? 'border-emerald-500/50 bg-emerald-500/15 text-emerald-500'
+                : isLight
+                  ? 'border-black/12 bg-black/[0.04] text-[#52525b]'
+                  : 'border-white/12 bg-white/[0.05] text-[#a1a1aa]'
+            }`}
+          >
+            {monitorOn ? m.monitorOn : m.monitorOff}
+          </button>
+        </div>
+      ) : null}
 
       <div className="flex items-end justify-between gap-2">
         <div className="flex items-baseline gap-2">
@@ -330,11 +338,13 @@ export function TactileVolumeSlider({
         </button>
       </div>
 
-      <p
-        className={`text-center font-mono text-[10.5px] ${isLight ? 'text-[#71717a]' : 'text-[#7f8494]'}`}
-      >
-        {m.hint}
-      </p>
+      {!bare ? (
+        <p
+          className={`text-center font-mono text-[10.5px] ${isLight ? 'text-[#71717a]' : 'text-[#7f8494]'}`}
+        >
+          {m.hint}
+        </p>
+      ) : null}
     </section>
   )
 }

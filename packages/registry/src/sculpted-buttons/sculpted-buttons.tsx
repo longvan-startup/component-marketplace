@@ -93,12 +93,14 @@ export function SculptedButtons({
   travel = 4,
   autoplayTick,
   theme = 'dark',
+  bare = false,
   labels,
 }: {
   magnetic?: number
   travel?: number
   autoplayTick?: number
   theme?: 'dark' | 'light'
+  bare?: boolean
   labels?: Partial<SculptedButtonsLabels>
 }) {
   const m: SculptedButtonsLabels = { ...DEFAULT_LABELS, ...labels }
@@ -141,45 +143,51 @@ export function SculptedButtons({
     <section
       ref={sectionRef}
       aria-label={m.stageLabel}
-      className={`flex w-full select-none flex-col gap-4 rounded-[22px] border px-3.5 py-5 shadow-[0_20px_48px_rgba(0,0,0,0.42)] transition-colors duration-250 sm:px-6 sm:py-6 ${
-        dark
-          ? 'border-white/10 bg-[#101117] text-[#f4f4f6]'
-          : 'border-black/12 bg-[#ebe8e0] text-[#161513]'
-      }`}
+      className={
+        bare
+          ? 'flex w-full select-none flex-col gap-4'
+          : `flex w-full select-none flex-col gap-4 rounded-[22px] border px-3.5 py-5 shadow-[0_20px_48px_rgba(0,0,0,0.42)] transition-colors duration-250 sm:px-6 sm:py-6 ${
+              dark
+                ? 'border-white/10 bg-[#101117] text-[#f4f4f6]'
+                : 'border-black/12 bg-[#ebe8e0] text-[#161513]'
+            }`
+      }
     >
-      <div className="flex flex-wrap items-center justify-between gap-2">
-        <p
-          className={`font-mono text-[10.5px] tracking-[0.14em] ${dark ? 'text-[#848a9c]' : 'text-[#6c6860]'}`}
-        >
-          {m.heading}
-        </p>
-        <div className="flex flex-wrap items-center gap-1.5">
-          <button
-            type="button"
-            data-btn-finish="dark"
-            onClick={() => setFinish('dark')}
-            className={pill(dark)}
+      {!bare ? (
+        <div className="flex flex-wrap items-center justify-between gap-2">
+          <p
+            className={`font-mono text-[10.5px] tracking-[0.14em] ${dark ? 'text-[#848a9c]' : 'text-[#6c6860]'}`}
           >
-            {m.finishDark}
-          </button>
-          <button
-            type="button"
-            data-btn-finish="light"
-            onClick={() => setFinish('light')}
-            className={pill(!dark)}
-          >
-            {m.finishLight}
-          </button>
-          <button
-            type="button"
-            aria-pressed={soundOn}
-            onClick={() => setSoundOn((s) => !s)}
-            className={pill(false)}
-          >
-            {soundOn ? m.soundOn : m.soundOff}
-          </button>
+            {m.heading}
+          </p>
+          <div className="flex flex-wrap items-center gap-1.5">
+            <button
+              type="button"
+              data-btn-finish="dark"
+              onClick={() => setFinish('dark')}
+              className={pill(dark)}
+            >
+              {m.finishDark}
+            </button>
+            <button
+              type="button"
+              data-btn-finish="light"
+              onClick={() => setFinish('light')}
+              className={pill(!dark)}
+            >
+              {m.finishLight}
+            </button>
+            <button
+              type="button"
+              aria-pressed={soundOn}
+              onClick={() => setSoundOn((s) => !s)}
+              className={pill(false)}
+            >
+              {soundOn ? m.soundOn : m.soundOff}
+            </button>
+          </div>
         </div>
-      </div>
+      ) : null}
 
       <div className="grid grid-cols-1 gap-3 sm:grid-cols-2 lg:grid-cols-3">
         <SpecimenCell index="01" caption={m.cncSub} dark={dark}>
@@ -220,11 +228,13 @@ export function SculptedButtons({
         </SpecimenCell>
       </div>
 
-      <p
-        className={`text-center font-mono text-[11px] ${dark ? 'text-[#7c8192]' : 'text-[#6c6860]'}`}
-      >
-        {m.hint}
-      </p>
+      {!bare ? (
+        <p
+          className={`text-center font-mono text-[11px] ${dark ? 'text-[#7c8192]' : 'text-[#6c6860]'}`}
+        >
+          {m.hint}
+        </p>
+      ) : null}
     </section>
   )
 }

@@ -1,0 +1,27 @@
+{
+  "slug": "pixel-weather-diorama",
+  "version": "1.0.0",
+  "dependencies": [],
+  "registryDependencies": [
+    "@luva/frame-loop",
+    "@luva/tactile-click"
+  ],
+  "files": [
+    {
+      "path": "pixel-weather-diorama.tsx",
+      "checksumSha256": "19feedb15b9bd6f02afb31b59a74251e498f1b07f14a6b7d4a9cc0d7e09cc73d"
+    },
+    {
+      "path": "weather-canvas.ts",
+      "checksumSha256": "858621a7fb74131533074b2230705f1a5bc97325f331c736234f899bf9d68d57"
+    },
+    {
+      "path": "weather-palettes.ts",
+      "checksumSha256": "13e74bd17807e9606ec8073603f91f509594fd5242df59e91eb1ec76205f830a"
+    },
+    {
+      "path": "weather-sprites.ts",
+      "checksumSha256": "91333fb9c39e4cb6cd44efc9e4db2a36ae0e86aba1cbce6d1fa9c9f42bd200d3"
+    }
+  ]
+}

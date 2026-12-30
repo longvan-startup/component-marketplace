@@ -22,18 +22,32 @@ import {
 export function TactileVernierRuler({
   friction = 90,
   magnify = 14,
+  initialValue = 50,
+  theme,
+  bare = false,
 }: {
   friction?: number
   magnify?: number
+  initialValue?: number
+  theme?: 'dark' | 'light'
+  bare?: boolean
 }) {
   const m = useMessages().craft.ruler
-  const dark = useRuntimeTheme() === 'dark'
-  const [displayValue, setDisplayValue] = useState(50)
+  const runtimeTheme = useRuntimeTheme()
+  const dark = (theme ?? runtimeTheme) === 'dark'
+  const startVal = clampRulerValue(initialValue)
+  const [displayValue, setDisplayValue] = useState(startVal)
   const [soundOn, setSoundOn] = useState(true)
   const stageRef = useRef<HTMLDivElement>(null)
   const canvasRef = useRef<HTMLCanvasElement>(null)
-  const stateRef = useRef({ value: 50, target: 50, velocity: 0, dragging: false, lastX: 0 })
-  const lastTickRef = useRef(50)
+  const stateRef = useRef({
+    value: startVal,
+    target: startVal,
+    velocity: 0,
+    dragging: false,
+    lastX: 0,
+  })
+  const lastTickRef = useRef(startVal)
   const soundRef = useRef(soundOn)
   const audioRef = useRef<AudioContext | null>(null)
   const loopRef = useRef<{ wake: () => void; sleep: () => void } | null>(null)
@@ -137,11 +151,15 @@ export function TactileVernierRuler({
   return (
     <section
       aria-label={m.dialLabel}
-      className={`flex w-full select-none flex-col items-center gap-4 rounded-[22px] border px-3 py-5 transition-colors duration-200 sm:gap-5 sm:px-5 sm:py-7 ${
-        dark
-          ? 'border-white/10 bg-[#14161c] text-[#f4f4f6] shadow-[0_18px_42px_rgba(0,0,0,0.48)]'
-          : 'border-black/12 bg-[#e9e8e3] text-[#181817] shadow-[0_14px_34px_rgba(24,24,23,0.1)]'
-      }`}
+      className={
+        bare
+          ? 'flex w-full select-none flex-col items-center gap-4'
+          : `flex w-full select-none flex-col items-center gap-4 rounded-[22px] border px-3 py-5 transition-colors duration-200 sm:gap-5 sm:px-5 sm:py-7 ${
+              dark
+                ? 'border-white/10 bg-[#14161c] text-[#f4f4f6] shadow-[0_18px_42px_rgba(0,0,0,0.48)]'
+                : 'border-black/12 bg-[#e9e8e3] text-[#181817] shadow-[0_14px_34px_rgba(24,24,23,0.1)]'
+            }`
+      }
     >
       <VernierOdometer value={displayValue} unit={m.unit} dark={dark} />
       <div
@@ -186,27 +204,31 @@ export function TactileVernierRuler({
           <span className="absolute -left-1 -top-1 block h-1.5 w-2.5 bg-[#d9381e] [clip-path:polygon(0_0,100%_0,50%_100%)]" />
         </span>
       </div>
-      <div className="flex flex-wrap items-center justify-center gap-2">
-        {presets.map((p) => (
-          <button
-            key={p.val}
-            type="button"
-            data-ruler-preset=""
-            onClick={() => jumpTo(p.val)}
-            className={chip(Math.abs(displayValue - p.val) <= 2)}
+      {!bare ? (
+        <>
+          <div className="flex flex-wrap items-center justify-center gap-2">
+            {presets.map((p) => (
+              <button
+                key={p.val}
+                type="button"
+                data-ruler-preset=""
+                onClick={() => jumpTo(p.val)}
+                className={chip(Math.abs(displayValue - p.val) <= 2)}
+              >
+                {p.label}
+              </button>
+            ))}
+            <button type="button" onClick={() => setSoundOn((s) => !s)} className={chip(soundOn)}>
+              {soundOn ? m.soundOn : m.soundOff}
+            </button>
+          </div>
+          <p
+            className={`text-center font-mono text-[11px] ${dark ? 'text-[#848a9c]' : 'text-[#71706a]'}`}
           >
-            {p.label}
-          </button>
-        ))}
-        <button type="button" onClick={() => setSoundOn((s) => !s)} className={chip(soundOn)}>
-          {soundOn ? m.soundOn : m.soundOff}
-        </button>
-      </div>
-      <p
-        className={`text-center font-mono text-[11px] ${dark ? 'text-[#848a9c]' : 'text-[#71706a]'}`}
-      >
-        {m.hint}
-      </p>
+            {m.hint}
+          </p>
+        </>
+      ) : null}
     </section>
   )
 }

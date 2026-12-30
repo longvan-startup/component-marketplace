@@ -37,21 +37,25 @@ const chip = (active: boolean, isLight: boolean) =>
 export interface SandEarthGlobeProps {
   spinSpeed?: number
   grainSize?: number
+  defaultPalette?: EarthPalette
   autoplayTick?: number
   theme?: 'dark' | 'light'
+  bare?: boolean
   labels?: Partial<SandEarthLabels>
 }
 
 export function SandEarthGlobe({
   spinSpeed = 18,
   grainSize = 18,
+  defaultPalette = 'gold',
   autoplayTick = 0,
   theme = 'dark',
+  bare = false,
   labels,
 }: SandEarthGlobeProps): ReactElement {
   const m: SandEarthLabels = { ...DEFAULT_SAND_EARTH_LABELS, ...labels }
   const isLight = theme === 'light'
-  const [palette, setPalette] = useState<EarthPalette>('gold')
+  const [palette, setPalette] = useState<EarthPalette>(defaultPalette)
   const sectionRef = useRef<HTMLElement>(null)
   const canvasRef = useRef<HTMLCanvasElement>(null)
   const grainsRef = useRef<SandEarthGrain[] | null>(null)
@@ -179,6 +183,26 @@ export function SandEarthGlobe({
 
   const stopDrag = () => {
     orbitRef.current.dragging = false
+  }
+
+  if (bare) {
+    return (
+      <section
+        ref={sectionRef}
+        aria-label={m.stageLabel}
+        className="relative h-[340px] w-full select-none sm:h-[420px]"
+      >
+        <canvas
+          ref={canvasRef}
+          aria-label={m.stageLabel}
+          onPointerDown={onDown}
+          onPointerMove={onMove}
+          onPointerUp={stopDrag}
+          onPointerCancel={stopDrag}
+          className="block h-full w-full cursor-grab touch-none active:cursor-grabbing"
+        />
+      </section>
+    )
   }
 
   return (

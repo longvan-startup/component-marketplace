@@ -49,6 +49,7 @@ export function VietQrTransferPad({
   accentTone = 'violet',
   autoplayTick,
   theme = 'dark',
+  bare = false,
   labels,
   onTransfer,
 }: {
@@ -58,6 +59,7 @@ export function VietQrTransferPad({
   accentTone?: 'violet' | 'emerald' | 'cobalt'
   autoplayTick?: number
   theme?: 'dark' | 'light'
+  bare?: boolean
   labels?: Partial<VietQrTransferLabels>
   onTransfer?: (result: TransferResult) => void
 }) {
@@ -128,31 +130,41 @@ export function VietQrTransferPad({
   return (
     <section
       aria-label={m.stageLabel}
-      className={`mx-auto flex w-full max-w-[410px] select-none flex-col gap-3.5 rounded-[22px] border p-4 transition-colors duration-200 sm:p-5 ${
-        isLight
-          ? 'border-black/10 bg-white text-[#18181b] shadow-[0_20px_48px_rgba(24,24,27,0.1)]'
-          : 'border-white/10 bg-[#111218] text-[#f4f4f6] shadow-[0_20px_48px_rgba(0,0,0,0.48)]'
-      }`}
+      className={
+        bare
+          ? `flex w-full select-none flex-col gap-3.5 rounded-2xl border p-4 transition-colors duration-200 sm:p-5 ${
+              isLight
+                ? 'border-zinc-200 bg-white text-[#18181b]'
+                : 'border-zinc-800 bg-[#111218] text-[#f4f4f6]'
+            }`
+          : `mx-auto flex w-full max-w-[410px] select-none flex-col gap-3.5 rounded-[22px] border p-4 transition-colors duration-200 sm:p-5 ${
+              isLight
+                ? 'border-black/10 bg-white text-[#18181b] shadow-[0_20px_48px_rgba(24,24,27,0.1)]'
+                : 'border-white/10 bg-[#111218] text-[#f4f4f6] shadow-[0_20px_48px_rgba(0,0,0,0.48)]'
+            }`
+      }
     >
-      <div className="flex items-center justify-between gap-2">
-        <p
-          className={`font-mono text-[10.5px] tracking-[0.12em] ${isLight ? 'text-[#71717a]' : 'text-[#8b90a0]'}`}
-        >
-          {m.heading}
-        </p>
-        <button
-          type="button"
-          aria-pressed={soundOn}
-          onClick={() => setSoundOn((s) => !s)}
-          className={`cursor-pointer rounded-full border px-2.5 py-1 font-mono text-[10.5px] font-medium ${
-            isLight
-              ? 'border-black/12 bg-black/[0.04] text-[#52525b]'
-              : 'border-white/12 bg-white/[0.05] text-[#a1a1aa]'
-          }`}
-        >
-          {soundOn ? m.soundOn : m.soundOff}
-        </button>
-      </div>
+      {!bare ? (
+        <div className="flex items-center justify-between gap-2">
+          <p
+            className={`font-mono text-[10.5px] tracking-[0.12em] ${isLight ? 'text-[#71717a]' : 'text-[#8b90a0]'}`}
+          >
+            {m.heading}
+          </p>
+          <button
+            type="button"
+            aria-pressed={soundOn}
+            onClick={() => setSoundOn((s) => !s)}
+            className={`cursor-pointer rounded-full border px-2.5 py-1 font-mono text-[10.5px] font-medium ${
+              isLight
+                ? 'border-black/12 bg-black/[0.04] text-[#52525b]'
+                : 'border-white/12 bg-white/[0.05] text-[#a1a1aa]'
+            }`}
+          >
+            {soundOn ? m.soundOn : m.soundOff}
+          </button>
+        </div>
+      ) : null}
 
       <div
         className={`grid grid-cols-2 gap-1 rounded-xl border p-1 ${

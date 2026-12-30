@@ -1,0 +1,80 @@
+{
+  "summary": {
+    "vi": "Thẻ thời tiết hoạt cảnh pixel 16-bit độ phân giải 160x90 với bầu trời phủ hạt Bayer, mây viền sáng, cực quang và nhà gỗ phát sáng.",
+    "en": "16-bit Bayer-dithered 160x90 pixel-art weather diorama card with rim-lit clouds, aurora skies, ringed planet, and lantern cabin."
+  },
+  "knobs": [
+    {
+      "key": "defaultWeather",
+      "label": { "vi": "Thời tiết mặc định", "en": "Default weather" },
+      "type": "enum",
+      "options": [
+        { "value": "sunny", "label": { "vi": "Nắng đẹp", "en": "Sunny" } },
+        { "value": "rain", "label": { "vi": "Mưa rào", "en": "Rain" } },
+        { "value": "night", "label": { "vi": "Đêm sao", "en": "Starry night" } },
+        { "value": "snow", "label": { "vi": "Tuyết rơi", "en": "Snow" } }
+      ],
+      "default": "sunny"
+    }
+  ],
+  "autoplay": { "everyMs": 3000 },
+  "frame": { "maxWidth": "xl" },
+  "labels": {
+    "vi": {
+      "stageLabel": "Thẻ thời tiết hoạt cảnh pixel sống động",
+      "cityDefault": "Đà Lạt",
+      "sunny": "Nắng đẹp",
+      "rain": "Mưa rào",
+      "night": "Đêm sao",
+      "snow": "Tuyết rơi",
+      "humidity": "Độ ẩm",
+      "wind": "Gió",
+      "hint": "Chuyển đổi 4 khung cảnh thời tiết pixel 16-bit phủ hạt Bayer ở độ phân giải 160x90"
+    },
+    "en": {
+      "stageLabel": "Animated pixel-art weather diorama card",
+      "cityDefault": "Da Lat",
+      "sunny": "Sunny",
+      "rain": "Rain",
+      "night": "Starry",
+      "snow": "Snow",
+      "humidity": "Humidity",
+      "wind": "Wind",
+      "hint": "Switch between four Bayer-dithered 160x90 pixel-art skies"
+    }
+  },
+  "showcase": {
+    "layout": "auth-checkout-split",
+    "brand": "Tabi Weather",
+    "mockDomain": "tabiweather.jp/tokyo",
+    "accent": "#0284c7",
+    "copy": {
+      "vi": {
+        "kicker": "TABI WEATHER · LỊCH TRÌNH DU LỊCH",
+        "title": "Thời tiết trực tiếp tại Tokyo",
+        "subtitle": "Theo dõi bầu trời điểm dừng chân sắp tới trước giờ khởi hành.",
+        "nav": ["Hôm nay", "7 ngày", "Điểm đến"],
+        "ctaPrimary": "Lưu thành phố",
+        "ctaSecondary": "Xem radar mưa",
+        "highlights": [
+          "Cập nhật 4 trạng thái bầu trời",
+          "Hiển thị sắc nét trên màn hình Retina",
+          "Nhẹ mượt không cần ảnh GIF"
+        ]
+      },
+      "en": {
+        "kicker": "TABI WEATHER · TRIP FORECAST",
+        "title": "Live sky forecast in Tokyo",
+        "subtitle": "Check current sky conditions at your next destination before boarding.",
+        "nav": ["Today", "7-Day", "Cities"],
+        "ctaPrimary": "Save city",
+        "ctaSecondary": "Rain radar",
+        "highlights": [
+          "4 live pixel skies",
+          "Nearest-neighbor Retina crispness",
+          "Zero external GIF assets"
+        ]
+      }
+    }
+  }
+}

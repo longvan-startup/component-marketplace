@@ -4,6 +4,7 @@ import type { CatalogItem } from '../features/catalog/catalog-source'
 import { WAVE1_COMPONENTS } from './wave1-components'
 import { WAVE2_COMPONENTS } from './wave2-components'
 import { WAVE3_COMPONENTS } from './wave3-components'
+import { WAVE4_PIXEL_COMPONENTS } from './wave4-components'
 
 export const MOCK_COMPONENTS: CatalogItem[] = [
   {
@@ -166,4 +167,5 @@ export const MOCK_COMPONENTS: CatalogItem[] = [
   ...WAVE1_COMPONENTS,
   ...WAVE2_COMPONENTS,
   ...WAVE3_COMPONENTS,
+  ...WAVE4_PIXEL_COMPONENTS,
 ]

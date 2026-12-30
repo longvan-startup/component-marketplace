@@ -597,6 +597,141 @@ export const GENERATED_CRAFT_LABELS: Record<
       hint: 'Press Play to drive the 24 real-time FFT spectrum columns with Web Audio',
     },
   },
+  'pixel-dissolve-reveal': {
+    vi: {
+      stageLabel: 'Khung chuyển ảnh vỡ hạt pixel tương tác',
+      heading: 'CHUYỂN ẢNH HẠT PIXEL · MOSAIC',
+      nextPlate: 'Ảnh tiếp theo',
+      dissolveBtn: 'Chạy lại hiệu ứng',
+      hint: 'Bấm đổi ảnh hoặc rê chuột trực tiếp lên ảnh để tạo vùng vỡ pixel sắc nét',
+    },
+    en: {
+      stageLabel: 'Interactive pixel dissolve photography reveal stage',
+      heading: 'PIXEL DISSOLVE · MOSAIC ENGINE',
+      nextPlate: 'Next plate',
+      dissolveBtn: 'Replay dissolve',
+      hint: 'Click a plate or scrub across the photograph to pixelate regions live',
+    },
+  },
+  'pixel-ripple-grid': {
+    vi: {
+      stageLabel: 'Lưới nền pixel phát sáng tương tác 8-bit',
+      paletteCyber: 'Xanh Cyber',
+      paletteEmerald: 'GameBoy',
+      paletteSunset: 'Hoàng hôn 8-bit',
+      paletteMono: 'Đơn sắc CRT',
+      pulseBtn: 'Phát sóng',
+      hint: 'Rê hoặc bấm vào bất kỳ ô nào để phóng sóng pixel vuông 8-bit',
+    },
+    en: {
+      stageLabel: 'Interactive 8-bit pixel ripple grid canvas',
+      paletteCyber: 'Cyber Cyan',
+      paletteEmerald: 'GameBoy',
+      paletteSunset: 'Sunset 8-bit',
+      paletteMono: 'Mono CRT',
+      pulseBtn: 'Send wave',
+      hint: 'Move or click anywhere to send square 8-bit pixel waves across the grid',
+    },
+  },
+  'pixel-matrix-board': {
+    vi: {
+      stageLabel: 'Bảng ma trận điểm ảnh LED 5x7',
+      heading: 'BẢNG MA TRẬN PIXEL · LED 5x7',
+      inputPlaceholder: 'Gõ dòng chữ hiển thị lên bảng…',
+      applyBtn: 'Hiển thị',
+      scrollOn: 'Chạy chữ: Bật',
+      scrollOff: 'Chạy chữ: Tắt',
+      hint: 'Đổi màu LED hoặc nhập chữ bất kỳ để thắp sáng ma trận điểm ảnh 5x7',
+    },
+    en: {
+      stageLabel: 'Retro 5x7 LED pixel matrix ticker board',
+      heading: 'PIXEL MATRIX · 5x7 LED',
+      inputPlaceholder: 'Type board message…',
+      applyBtn: 'Display',
+      scrollOn: 'Scroll: On',
+      scrollOff: 'Scroll: Off',
+      hint: 'Switch LED palettes or type your own message to light up the 5x7 matrix',
+    },
+  },
+  'pixel-weather-diorama': {
+    vi: {
+      stageLabel: 'Thẻ thời tiết hoạt cảnh pixel sống động',
+      cityDefault: 'Đà Lạt',
+      sunny: 'Nắng đẹp',
+      rain: 'Mưa rào',
+      night: 'Đêm sao',
+      snow: 'Tuyết rơi',
+      humidity: 'Độ ẩm',
+      wind: 'Gió',
+      hint: 'Chuyển đổi 4 khung cảnh thời tiết pixel 16-bit phủ hạt Bayer ở độ phân giải 160x90',
+    },
+    en: {
+      stageLabel: 'Animated pixel-art weather diorama card',
+      cityDefault: 'Da Lat',
+      sunny: 'Sunny',
+      rain: 'Rain',
+      night: 'Starry',
+      snow: 'Snow',
+      humidity: 'Humidity',
+      wind: 'Wind',
+      hint: 'Switch between four Bayer-dithered 160x90 pixel-art skies',
+    },
+  },
+  'pixel-retro-controls': {
+    vi: {
+      stageLabel: 'Bộ nút bấm 8-bit, thanh XP chia đốt và công tắc pixel',
+      heading: 'BỘ ĐIỀU KHIỂN PIXEL 8-BIT',
+      levelPrefix: 'CẤP',
+      claimBtn: 'Nhận +20 XP',
+      boostBtn: 'Thưởng +35 XP',
+      resetBtn: 'Đặt lại',
+      switchLabel: 'Âm thanh blip 8-bit',
+      switchOn: 'BẬT',
+      switchOff: 'TẮT',
+      sfxOn: 'Âm 8-bit: Bật',
+      sfxOff: 'Âm 8-bit: Tắt',
+      levelUpToast: 'LÊN CẤP MỚI!',
+      hint: 'Bấm các nút pixel bậc thang để tích XP và nghe tiếng blip 8-bit tổng hợp trực tiếp',
+    },
+    en: {
+      stageLabel: '8-bit pixel buttons, segmented XP bar, and retro switch',
+      heading: '8-BIT PIXEL CONTROLS · RETRO KIT',
+      levelPrefix: 'LVL',
+      claimBtn: 'Claim +20 XP',
+      boostBtn: 'Bonus +35 XP',
+      resetBtn: 'Reset',
+      switchLabel: '8-Bit Sound FX',
+      switchOn: 'ON',
+      switchOff: 'OFF',
+      sfxOn: 'SFX: ON',
+      sfxOff: 'SFX: OFF',
+      levelUpToast: 'LEVEL UP!',
+      hint: 'Press the stepped pixel buttons to earn XP and hear authentic square-wave 8-bit blips',
+    },
+  },
+  'pixel-slide-stream': {
+    vi: {
+      stageLabel:
+        'Dải thẻ ảnh trượt từ phải sang trái kèm hiệu ứng hình thành và phân rã pixel ở hai mép',
+      heading: 'PIXEL SLIDE STREAM · PHÂN RÃ HAI MÉP',
+      pause: 'Tạm dừng',
+      play: 'Chạy tiếp',
+      speedSlow: '0.6x',
+      speedNormal: '1.0x',
+      speedFast: '1.5x',
+      hint: 'Thẻ ảnh tụ từ hạt pixel bên phải, hiện sắc nét ở giữa và vỡ thành pixel khi trôi sang trái',
+    },
+    en: {
+      stageLabel: 'Right-to-left card marquee with edge pixel materialization and disintegration',
+      heading: 'PIXEL SLIDE STREAM · EDGE DISSOLVE',
+      pause: 'Pause',
+      play: 'Play',
+      speedSlow: '0.6x',
+      speedNormal: '1.0x',
+      speedFast: '1.5x',
+      hint: 'Cards assemble from crisp pixels on the right and dissolve into pixel particles on the left',
+    },
+  },
 }
 
 export const GENERATED_WEB_META: Record<string, GeneratedWebMetaEntry> = {
@@ -1465,6 +1600,455 @@ export const GENERATED_WEB_META: Record<string, GeneratedWebMetaEntry> = {
     },
     frame: {
       maxWidth: '2xl',
+    },
+  },
+  'pixel-dissolve-reveal': {
+    name: 'Pixel Dissolve Reveal',
+    category: 'animation',
+    accessTier: 'pro',
+    tags: ['pixel', 'photo', 'gallery', 'transition'],
+    latestVersion: '1.0.0',
+    summary: {
+      vi: 'Hiệu ứng chuyển ảnh vỡ thành lưới ô pixel vuông sắc nét 60fps kèm cọ pixel hóa vùng ảnh theo trỏ chuột.',
+      en: '60fps quantized square-pixel mosaic dissolve between real photographs with a live pointer pixel-lens brush.',
+    },
+    knobs: [
+      {
+        key: 'pixelSize',
+        label: {
+          vi: 'Cỡ ô pixel tối đa (px)',
+          en: 'Max pixel block size (px)',
+        },
+        type: 'range',
+        min: 8,
+        max: 32,
+        step: 2,
+        default: 18,
+      },
+      {
+        key: 'durationMs',
+        label: {
+          vi: 'Thời lượng tan rã (ms)',
+          en: 'Dissolve duration (ms)',
+        },
+        type: 'range',
+        min: 320,
+        max: 1200,
+        step: 40,
+        default: 680,
+      },
+    ],
+    autoplay: {
+      everyMs: 3200,
+    },
+    frame: {
+      maxWidth: '2xl',
+    },
+    showcase: {
+      layout: 'editorial-magazine',
+      mockDomain: 'ateliersora.co/lookbook-04',
+      brand: 'Atelier Sora',
+      accent: '#0d9488',
+      copy: {
+        vi: {
+          kicker: 'LOOKBOOK 04 · ĐỊA HÌNH & ÁNH SÁNG',
+          title: 'Bộ sưu tập ảnh phim giải mã qua lưới điểm ảnh',
+          subtitle:
+            'Chuyển mượt giữa ba bối cảnh tự nhiên với hiệu ứng tan rã ô vuông pixel sắc nét.',
+          nav: ['Bộ ảnh', 'Ấn phẩm', 'Triển lãm'],
+          ctaPrimary: 'Đặt sách ảnh',
+          ctaSecondary: 'Xem danh mục',
+          highlights: ['Hẻm núi sa thạch đỏ', 'Đồi cát tím hoàng hôn', 'Kiến trúc bê tông biển'],
+        },
+        en: {
+          kicker: 'LOOKBOOK 04 · TERRAIN & LIGHT',
+          title: 'Film photography decoded through a crisp pixel mosaic',
+          subtitle: 'Move across three photographic plates with quantized square-block dissolves.',
+          nav: ['Series', 'Editions', 'Exhibition'],
+          ctaPrimary: 'Order print',
+          ctaSecondary: 'View index',
+          highlights: ['Red sandstone walls', 'Violet dusk dunes', 'Coastal monolith pavilion'],
+        },
+      },
+    },
+  },
+  'pixel-ripple-grid': {
+    name: 'Pixel Ripple Grid',
+    category: 'animation',
+    accessTier: 'free',
+    tags: ['pixel', 'background', 'grid', 'interactive'],
+    latestVersion: '1.0.0',
+    summary: {
+      vi: 'Lưới nền pixel phát sáng theo sóng ô vuông Manhattan 8-bit khi rê và bấm chuột, tự ngủ 0% CPU lúc đứng yên.',
+      en: 'Interactive full-bleed 8-bit Manhattan square-wave pixel grid with quantized brightness steps and 0% idle CPU.',
+    },
+    knobs: [
+      {
+        key: 'cellSize',
+        label: {
+          vi: 'Cỡ ô lưới pixel (px)',
+          en: 'Pixel cell size (px)',
+        },
+        type: 'range',
+        min: 14,
+        max: 32,
+        step: 2,
+        default: 20,
+      },
+      {
+        key: 'waveSpeed',
+        label: {
+          vi: 'Tốc độ sóng lan truyền',
+          en: 'Wave propagation speed',
+        },
+        type: 'range',
+        min: 8,
+        max: 28,
+        step: 2,
+        default: 16,
+      },
+    ],
+    autoplay: {
+      everyMs: 2200,
+    },
+    frame: {
+      maxWidth: '2xl',
+    },
+    showcase: {
+      layout: 'full-bleed-hero',
+      mockDomain: 'voxellab.gg',
+      brand: 'Voxel Lab',
+      accent: '#f97316',
+      copy: {
+        vi: {
+          kicker: 'XƯỞNG GAME INDIE & SÁNG TẠO',
+          title: 'Xây dựng thế giới 8-bit sống động trên nền web hiện đại',
+          subtitle:
+            'Voxel Lab thiết kế công cụ đồ họa pixel và sân chơi tương tác nhẹ mượt cho trình duyệt.',
+          nav: ['Sản phẩm', 'Phòng lab', 'Cộng đồng'],
+          ctaPrimary: 'Mở bản dựng thử',
+          ctaSecondary: 'Xem kho dự án',
+          highlights: [
+            'Sóng pixel thời gian thực',
+            'Nghỉ 0% CPU khi đứng yên',
+            '4 bảng màu retro tùy chọn',
+          ],
+        },
+        en: {
+          kicker: 'INDIE GAME & INTERACTIVE STUDIO',
+          title: 'Build living 8-bit worlds right inside the modern browser',
+          subtitle:
+            'Voxel Lab crafts playful pixel-art tools and tactile web playgrounds with zero bloat.',
+          nav: ['Works', 'Playground', 'Community'],
+          ctaPrimary: 'Launch sandbox',
+          ctaSecondary: 'Browse archive',
+          highlights: [
+            'Realtime square-wave grid',
+            '0% idle CPU at rest',
+            '4 retro color palettes',
+          ],
+        },
+      },
+    },
+  },
+  'pixel-matrix-board': {
+    name: 'Pixel Matrix Board',
+    category: 'tool',
+    accessTier: 'free',
+    tags: ['pixel', 'typography', 'board', 'retro'],
+    latestVersion: '1.0.0',
+    summary: {
+      vi: 'Bảng hiển thị ma trận điểm ảnh LED 5x7 cổ điển hỗ trợ chạy chữ mượt, đổi 4 bảng màu phần cứng và gõ nội dung trực tiếp.',
+      en: 'Authentic 5x7 LED dot-pixel matrix ticker with smooth pixel-column scrolling, 4 retro hardware palettes, and live custom text.',
+    },
+    knobs: [
+      {
+        key: 'scrollSpeed',
+        label: {
+          vi: 'Tốc độ chạy chữ (cột/giây)',
+          en: 'Scroll speed (cols/sec)',
+        },
+        type: 'range',
+        min: 4,
+        max: 24,
+        step: 2,
+        default: 12,
+      },
+    ],
+    autoplay: {
+      everyMs: 3600,
+    },
+    frame: {
+      maxWidth: '2xl',
+    },
+    showcase: {
+      layout: 'dev-docs-landing',
+      mockDomain: 'status.kuroops.io',
+      brand: 'Kuro Ops',
+      accent: '#f59e0b',
+      copy: {
+        vi: {
+          kicker: 'KURO OPS · TRẠNG THÁI HỆ THỐNG',
+          title: 'Bảng giám sát cụm máy chủ theo thời gian thực',
+          subtitle:
+            'Hiển thị tình trạng vận hành các vùng biên bằng bảng LED ma trận độ tương phản cao.',
+          nav: ['Trạng thái', 'Sự cố', 'Lịch sử'],
+          ctaPrimary: 'Đăng ký nhận tin',
+          ctaSecondary: 'Xem API trạng thái',
+          highlights: [
+            'Độ trễ trung bình 14ms',
+            'Bảng LED không dùng ảnh ngoài',
+            'Hỗ trợ tiếng Việt không dấu',
+          ],
+        },
+        en: {
+          kicker: 'KURO OPS · SYSTEM STATUS',
+          title: 'Real-time edge cluster health ticker',
+          subtitle: 'Broadcast live uptime telemetry on a crisp high-contrast pixel matrix sign.',
+          nav: ['Status', 'Incidents', 'History'],
+          ctaPrimary: 'Subscribe updates',
+          ctaSecondary: 'Status API',
+          highlights: ['14ms median latency', 'Zero raster assets', 'Instant live text updates'],
+        },
+      },
+    },
+  },
+  'pixel-weather-diorama': {
+    name: 'Pixel Weather Diorama',
+    category: 'react-component',
+    accessTier: 'pro',
+    tags: ['pixel', 'card', 'weather', 'ambient'],
+    latestVersion: '1.0.0',
+    summary: {
+      vi: 'Thẻ thời tiết hoạt cảnh pixel 16-bit độ phân giải 160x90 với bầu trời phủ hạt Bayer, mây viền sáng, cực quang và nhà gỗ phát sáng.',
+      en: '16-bit Bayer-dithered 160x90 pixel-art weather diorama card with rim-lit clouds, aurora skies, ringed planet, and lantern cabin.',
+    },
+    knobs: [
+      {
+        key: 'defaultWeather',
+        label: {
+          vi: 'Thời tiết mặc định',
+          en: 'Default weather',
+        },
+        type: 'enum',
+        options: [
+          {
+            value: 'sunny',
+            label: {
+              vi: 'Nắng đẹp',
+              en: 'Sunny',
+            },
+          },
+          {
+            value: 'rain',
+            label: {
+              vi: 'Mưa rào',
+              en: 'Rain',
+            },
+          },
+          {
+            value: 'night',
+            label: {
+              vi: 'Đêm sao',
+              en: 'Starry night',
+            },
+          },
+          {
+            value: 'snow',
+            label: {
+              vi: 'Tuyết rơi',
+              en: 'Snow',
+            },
+          },
+        ],
+        default: 'sunny',
+      },
+    ],
+    autoplay: {
+      everyMs: 3000,
+    },
+    frame: {
+      maxWidth: 'xl',
+    },
+    showcase: {
+      layout: 'auth-checkout-split',
+      mockDomain: 'tabiweather.jp/tokyo',
+      brand: 'Tabi Weather',
+      accent: '#0284c7',
+      copy: {
+        vi: {
+          kicker: 'TABI WEATHER · LỊCH TRÌNH DU LỊCH',
+          title: 'Thời tiết trực tiếp tại Tokyo',
+          subtitle: 'Theo dõi bầu trời điểm dừng chân sắp tới trước giờ khởi hành.',
+          nav: ['Hôm nay', '7 ngày', 'Điểm đến'],
+          ctaPrimary: 'Lưu thành phố',
+          ctaSecondary: 'Xem radar mưa',
+          highlights: [
+            'Cập nhật 4 trạng thái bầu trời',
+            'Hiển thị sắc nét trên màn hình Retina',
+            'Nhẹ mượt không cần ảnh GIF',
+          ],
+        },
+        en: {
+          kicker: 'TABI WEATHER · TRIP FORECAST',
+          title: 'Live sky forecast in Tokyo',
+          subtitle: 'Check current sky conditions at your next destination before boarding.',
+          nav: ['Today', '7-Day', 'Cities'],
+          ctaPrimary: 'Save city',
+          ctaSecondary: 'Rain radar',
+          highlights: [
+            '4 live pixel skies',
+            'Nearest-neighbor Retina crispness',
+            'Zero external GIF assets',
+          ],
+        },
+      },
+    },
+  },
+  'pixel-retro-controls': {
+    name: 'Pixel Retro Controls',
+    category: 'react-component',
+    accessTier: 'free',
+    tags: ['pixel', 'button', 'switch', 'controls'],
+    latestVersion: '1.0.0',
+    summary: {
+      vi: 'Bộ nút bấm viền bậc thang 8-bit, thanh kinh nghiệm XP chia 10 đốt và công tắc retro kèm âm thanh blip Web Audio thuần.',
+      en: 'Zero-PNG stepped-border 8-bit pixel buttons, 10-segment XP progress bar, and retro switch with synthesized square-wave SFX.',
+    },
+    knobs: [
+      {
+        key: 'initialXp',
+        label: {
+          vi: 'Điểm XP khởi đầu',
+          en: 'Starting XP',
+        },
+        type: 'range',
+        min: 0,
+        max: 90,
+        step: 10,
+        default: 40,
+      },
+    ],
+    autoplay: {
+      everyMs: 2600,
+    },
+    frame: {
+      maxWidth: 'xl',
+    },
+    showcase: {
+      layout: 'dev-docs-landing',
+      mockDomain: 'app.questly.dev/daily',
+      brand: 'Questly',
+      accent: '#10b981',
+      copy: {
+        vi: {
+          kicker: 'QUESTLY · NHIỆM VỤ LẬP TRÌNH HẰNG NGÀY',
+          title: 'Hoàn thành chuỗi bài học và nhận điểm kinh nghiệm',
+          subtitle:
+            'Ghi nhận tiến độ học tập bằng thanh XP chia đốt và phản hồi âm thanh 8-bit vui tay.',
+          nav: ['Nhiệm vụ', 'Lộ trình', 'Bảng xếp hạng'],
+          ctaPrimary: 'Tiếp tục bài học',
+          ctaSecondary: 'Xem huy hiệu',
+          highlights: [
+            'Không dùng ảnh PNG ngoài',
+            'Âm thanh Web Audio 8-bit',
+            'Lún phím vật lý 2px',
+          ],
+        },
+        en: {
+          kicker: 'QUESTLY · DAILY CODING QUESTS',
+          title: 'Complete daily lessons and track your XP streak',
+          subtitle:
+            'Reward coding milestones with stepped pixel buttons and tactile 8-bit audio cues.',
+          nav: ['Quests', 'Paths', 'Leaderboard'],
+          ctaPrimary: 'Continue lesson',
+          ctaSecondary: 'View badges',
+          highlights: [
+            'Pure CSS stepped borders',
+            'Synthesized 8-bit Web Audio',
+            'Crisp 2px press travel',
+          ],
+        },
+      },
+    },
+  },
+  'pixel-slide-stream': {
+    name: 'Pixel Slide Stream',
+    category: 'animation',
+    accessTier: 'free',
+    tags: ['pixel', 'marquee', 'gallery', 'transition'],
+    latestVersion: '1.0.0',
+    summary: {
+      vi: 'Dải thẻ ảnh trượt liên tục từ phải sang trái: thẻ hình thành từ hạt pixel ở mép phải, sắc nét ở giữa rồi phân rã thành pixel khi biến mất bên trái.',
+      en: 'Continuous right-to-left photo card marquee that materializes from crisp square pixels on entry and disintegrates into pixel particles on exit.',
+    },
+    knobs: [
+      {
+        key: 'pixelSize',
+        label: {
+          vi: 'Cỡ hạt pixel (px)',
+          en: 'Pixel particle size (px)',
+        },
+        type: 'range',
+        min: 5,
+        max: 16,
+        step: 1,
+        default: 8,
+      },
+      {
+        key: 'speed',
+        label: {
+          vi: 'Tốc độ trượt (px/giây)',
+          en: 'Slide speed (px/sec)',
+        },
+        type: 'range',
+        min: 24,
+        max: 140,
+        step: 8,
+        default: 66,
+      },
+    ],
+    autoplay: {
+      everyMs: 3200,
+    },
+    frame: {
+      maxWidth: 'xl',
+    },
+    showcase: {
+      layout: 'editorial-magazine',
+      mockDomain: 'kinoarchive.co/frames',
+      brand: 'Kino Archive',
+      accent: '#4f46e5',
+      copy: {
+        vi: {
+          kicker: 'KINO ARCHIVE · BỘ SƯU TẬP KHUNG HÌNH 2026',
+          title: 'Dòng chảy khung hình điện ảnh không điểm dừng',
+          subtitle:
+            'Mỗi thước phim trôi ngang màn ảnh, tụ từ hạt điểm ảnh ở biên phải và tan vào bóng tối phía bên trái.',
+          nav: ['Lưu trữ', 'Đạo diễn', 'Triển lãm'],
+          ctaPrimary: 'Xem toàn bộ cuộn phim',
+          ctaSecondary: 'Tải bản in',
+          highlights: [
+            'Tự động gom sắc tố ảnh thật làm hạt pixel',
+            'Giảm tốc nhẹ khi rê chuột để soi chi tiết',
+            'Giữ mượt 60fps trên Canvas 2D độ phân giải cao',
+          ],
+        },
+        en: {
+          kicker: 'KINO ARCHIVE · 2026 FRAME INDEX',
+          title: 'An endless cinema reel in motion',
+          subtitle:
+            'Still frames glide across the viewport, coalescing from sharp pixels on entry and dissolving on exit.',
+          nav: ['Archive', 'Directors', 'Exhibitions'],
+          ctaPrimary: 'Browse full reel',
+          ctaSecondary: 'Order prints',
+          highlights: [
+            'Samples live colors directly from real photographs',
+            'Gently slows on hover for close inspection',
+            'Sustains 60fps on Retina Canvas 2D',
+          ],
+        },
+      },
     },
   },
 }

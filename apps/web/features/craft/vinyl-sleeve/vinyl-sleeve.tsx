@@ -14,10 +14,23 @@ import { createVinylAudioEngine, type VinylAudioEngine } from './vinyl-audio'
 import { VinylDeckInfo, VinylPlatter, VinylSleeveShelf } from './vinyl-parts'
 import { VINYL_ALBUMS } from './vinyl-sleeve-data'
 
-export function VinylSleevePlayer({ rpm = 33, lift = 24 }: { rpm?: number; lift?: number }) {
+export function VinylSleevePlayer({
+  rpm = 33,
+  lift = 24,
+  initialAlbum = 0,
+  theme,
+  bare = false,
+}: {
+  rpm?: number
+  lift?: number
+  initialAlbum?: number
+  theme?: 'dark' | 'light'
+  bare?: boolean
+}) {
   const m = useMessages().craft.vinyl
-  const dark = useRuntimeTheme() === 'dark'
-  const [selected, setSelected] = useState(0)
+  const runtimeTheme = useRuntimeTheme()
+  const dark = (theme ?? runtimeTheme) === 'dark'
+  const [selected, setSelected] = useState(initialAlbum)
   const [playing, setPlaying] = useState(true)
   const [swapping, setSwapping] = useState(false)
   const [soundOn, setSoundOn] = useState(true)
@@ -144,11 +157,15 @@ export function VinylSleevePlayer({ rpm = 33, lift = 24 }: { rpm?: number; lift?
       ref={rootRef}
       aria-label={m.deckLabel}
       style={{ '--sleeve-lift': `-${lift}px` } as CSSProperties}
-      className={`w-full rounded-[22px] border px-3.5 py-5 transition-colors duration-200 sm:px-7 sm:py-7 ${
-        dark
-          ? 'border-white/10 bg-[#15161c] text-[#f4f4f6] shadow-[0_18px_42px_rgba(0,0,0,0.48)]'
-          : 'border-black/10 bg-[#f3efe6] text-[#1c1b19] shadow-[0_14px_34px_rgba(28,27,25,0.12)]'
-      }`}
+      className={
+        bare
+          ? 'w-full transition-colors duration-200'
+          : `w-full rounded-[22px] border px-3.5 py-5 transition-colors duration-200 sm:px-7 sm:py-7 ${
+              dark
+                ? 'border-white/10 bg-[#15161c] text-[#f4f4f6] shadow-[0_18px_42px_rgba(0,0,0,0.48)]'
+                : 'border-black/10 bg-[#f3efe6] text-[#1c1b19] shadow-[0_14px_34px_rgba(28,27,25,0.12)]'
+            }`
+      }
     >
       <div className="flex flex-wrap items-center justify-center gap-4 pb-4 sm:gap-8 sm:pb-6">
         <VinylPlatter
@@ -176,13 +193,13 @@ export function VinylSleevePlayer({ rpm = 33, lift = 24 }: { rpm?: number; lift?
         selectLabel={m.selectAlbum}
         onSelect={selectAlbum}
       />
-      <p
-        className={`mt-3.5 text-center font-mono text-[11px] sm:mt-4 ${
-          dark ? 'text-[#848a9c]' : 'text-[#78736a]'
-        }`}
-      >
-        {m.hint}
-      </p>
+      {!bare ? (
+        <p
+          className={`mt-3.5 text-center font-mono text-[11px] sm:mt-4 ${dark ? 'text-[#848a9c]' : 'text-[#78736a]'}`}
+        >
+          {m.hint}
+        </p>
+      ) : null}
     </section>
   )
 }
