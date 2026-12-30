@@ -1,9 +1,11 @@
 #!/usr/bin/env node
-import { CliUsageError, HELP_TEXT, parseCliArgs } from './args.js'
+import { CliUsageError, parseCliArgs } from './args.js'
+import { HELP_TEXT } from './help.js'
+import { runInitCommand } from './init.js'
 import { runLoginCommand, runLogoutCommand } from './login.js'
 import { runAddCommand } from './runner.js'
 
-const CLI_VERSION = '0.1.0'
+const CLI_VERSION = '0.2.0'
 
 async function main(argv: readonly string[]): Promise<number> {
   try {
@@ -15,6 +17,9 @@ async function main(argv: readonly string[]): Promise<number> {
     if (cmd.kind === 'version') {
       console.log(CLI_VERSION)
       return 0
+    }
+    if (cmd.kind === 'init') {
+      return runInitCommand(cmd)
     }
     if (cmd.kind === 'login') {
       return await runLoginCommand(cmd)
