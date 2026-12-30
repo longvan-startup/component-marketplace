@@ -42,8 +42,6 @@ export const LEGACY_GRANDFATHERED_SLUGS: ReadonlySet<string> = new Set([
   'market-candle-chart',
   'metallic-card',
   'fluid-ink-ribbon',
-  'manga-spread-reader',
-  'manga-volume-shelf',
 ])
 
 function readComponentSources(dir: string): string {

@@ -1,0 +1,47 @@
+{
+  "slug": "manga-spread-reader",
+  "version": "1.2.0",
+  "dependencies": [],
+  "registryDependencies": [
+    "@luva/frame-loop",
+    "@luva/tactile-click"
+  ],
+  "files": [
+    {
+      "path": "manga-spread-reader.css",
+      "checksumSha256": "00238cc74a942a7cbaa7a6fe01cfb48111d60fedfc2d24f05d205b383e2a9482"
+    },
+    {
+      "path": "manga-spread-reader.tsx",
+      "checksumSha256": "fccf4ec094a09678d9a1976fee8ab1fe752b9c28da0698c66ae877f6212d3105"
+    },
+    {
+      "path": "spread-labels.ts",
+      "checksumSha256": "c717f9339b96eda4336760481ed9878bf6d35188643316c63d94ffba60adcb86"
+    },
+    {
+      "path": "spread-leaf-3d.tsx",
+      "checksumSha256": "90228aed7f7bc650ddc3d886007d4ceee05900005b8189d7e7f7ef7604cbceaa"
+    },
+    {
+      "path": "spread-logic.ts",
+      "checksumSha256": "3eb2dbb368f6733674ff274da5e2a64fd13f879f9fc9328e6c229c3080ea1deb"
+    },
+    {
+      "path": "spread-nav-bar.css",
+      "checksumSha256": "666c6816eb137aa299cf566e6cfe6a26dab87304003cbb6014aaf43e2cef34d1"
+    },
+    {
+      "path": "spread-nav-bar.tsx",
+      "checksumSha256": "07ac0fc7314dde9a46ccd99f33802315e48d26fbe825ce7374f09e559023a86c"
+    },
+    {
+      "path": "spread-page-face.tsx",
+      "checksumSha256": "9d002489d2ae7b701aa9f34ea60d53fdd240b02cdc556e1623d88372911d0a09"
+    },
+    {
+      "path": "use-book-turn.ts",
+      "checksumSha256": "5bd752e69b09d638dee07f08b492a8c1092c854daa8dfc066df69154c9bf5f10"
+    }
+  ]
+}

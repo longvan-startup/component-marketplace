@@ -476,49 +476,55 @@ export const GENERATED_CRAFT_LABELS: Record<
   'manga-spread-reader': {
     vi: {
       stageLabel: 'Trình đọc truyện tranh lật 2 trang đôi 3D',
-      chapterHeading: 'Kẻ Săn Sao · Chương 42',
+      chapterHeading: 'Kẻ Săn Sao — Chương 42',
       pagePrefix: 'Trang',
       prevSpread: 'Trang trước',
       nextSpread: 'Trang sau',
       toneDark: 'Tối',
       toneSepia: 'Giấy ngà',
       toneCrisp: 'Sáng',
-      soundOn: 'Tiếng giấy: Bật',
-      soundOff: 'Tiếng giấy: Tắt',
-      hint: 'Kéo trực tiếp mép trang qua giữa sách để lật 3D thật, bấm nút hoặc dùng phím mũi tên',
+      soundOn: 'Bật âm',
+      soundOff: 'Tắt âm',
+      hint: 'Kéo mép trang hoặc dùng phím mũi tên',
     },
     en: {
       stageLabel: 'Double-page manga reader with 3D page turn',
-      chapterHeading: 'Star Hunter · Chapter 42',
+      chapterHeading: 'Star Hunter — Chapter 42',
       pagePrefix: 'Page',
       prevSpread: 'Prev',
       nextSpread: 'Next',
       toneDark: 'Dark',
       toneSepia: 'Sepia',
       toneCrisp: 'Crisp',
-      soundOn: 'Page SFX: On',
-      soundOff: 'Page SFX: Off',
-      hint: 'Drag across the book to flip the page live, click Prev/Next, or use Left/Right arrows',
+      soundOn: 'Sound on',
+      soundOff: 'Sound off',
+      hint: 'Drag the page edge or use arrow keys',
     },
   },
   'manga-volume-shelf': {
     vi: {
       stageLabel: 'Kệ bìa truyện tranh 3D và tiến độ đọc',
-      heading: 'KỆ TRUYỆN ĐANG ĐỌC',
+      heading: 'Tủ truyện đang đọc',
       continueCta: 'Đọc tiếp',
       bookmarkAdd: 'Lưu vào tủ truyện',
       bookmarkRemove: 'Bỏ lưu tủ truyện',
       savedCountSuffix: 'đã lưu',
       readingPrefix: 'Đang đọc',
+      filterAll: 'Tất cả',
+      filterSaved: 'Đã lưu',
+      emptySaved: 'Chưa có tập nào được lưu.',
     },
     en: {
       stageLabel: '3D manga volume cover shelf with reading progress',
-      heading: 'MANGA READING SHELF',
-      continueCta: 'Continue reading',
+      heading: 'Reading shelf',
+      continueCta: 'Continue',
       bookmarkAdd: 'Save to shelf',
       bookmarkRemove: 'Remove bookmark',
       savedCountSuffix: 'saved',
       readingPrefix: 'Reading',
+      filterAll: 'All titles',
+      filterSaved: 'Saved',
+      emptySaved: 'No saved volumes yet.',
     },
   },
   'tactile-volume-slider': {
@@ -1564,10 +1570,10 @@ export const GENERATED_WEB_META: Record<string, GeneratedWebMetaEntry> = {
     category: 'animation',
     accessTier: 'free',
     tags: ['manga', 'comic', 'reader', '3d'],
-    latestVersion: '1.1.0',
+    latestVersion: '1.2.0',
     summary: {
-      vi: 'Trình đọc truyện tranh mở 2 trang đôi có hiệu ứng lật tờ giấy 3D qua gáy sách, đổi ánh sáng Tối/Giấy ngà/Sáng và hỗ trợ mảng ảnh thật.',
-      en: 'Double-page manga reader with 3D spine page-turn fold, dark/sepia/crisp lighting modes, keyboard shortcuts, and custom page images.',
+      vi: 'Trình đọc truyện tranh mở 2 trang đôi với ảnh mực đen trắng thật, lật tờ giấy 3D qua gáy sách và 3 chế độ ánh sáng giấy.',
+      en: 'Double-page manga reader on a warm walnut desk with real inked spreads, 3D spine leaf flip, corner drag, and paper lighting modes.',
     },
     knobs: [
       {
@@ -1621,16 +1627,32 @@ export const GENERATED_WEB_META: Record<string, GeneratedWebMetaEntry> = {
     frame: {
       maxWidth: '2xl',
     },
+    design: {
+      archetype: 'warm-paper',
+      anchor:
+        'Late-night Japanese tankobon open flat on a dark walnut reading desk with stacked cream page edges, inked halftone spreads, and crimson cloth trim',
+      previewTheme: 'dark',
+      previewBg: '#191715',
+      previewBare: false,
+      previewFullBleed: false,
+      palette: ['#1f1c19', '#f4eedf', '#c8372d', '#35302a', '#b0a79a'],
+      surface:
+        'warm walnut reading desk framing stacked cream paper edges, center spine crease, and ink-multiplied monochrome pages',
+      typography:
+        'clean host-inherited sans-serif with tabular numerals for folio numbers and spread counters',
+      signatureDetail:
+        'two-sided 3D turning leaf anchored at the center spine with corner peel cue and subtle stacked page thickness',
+    },
   },
   'manga-volume-shelf': {
     name: '3D Comic Bookshelf',
     category: 'animation',
     accessTier: 'free',
     tags: ['manga', 'comic', 'shelf', '3d'],
-    latestVersion: '1.1.0',
+    latestVersion: '1.2.0',
     summary: {
-      vi: 'Kệ trưng bày bìa tập truyện tranh 3D có gáy sách, ánh sáng nghiêng theo chuột, đánh dấu tủ truyện và thanh tiếp tục đọc.',
-      en: '3D manga tankobon cover shelf with spine highlights, pointer glare tilt, bookmark toggle, and quick resume bar.',
+      vi: 'Kệ bìa truyện tranh 3D phong cách hiệu sách với ảnh bìa minh họa thật, nếp gáy sách, bộ lọc tủ truyện và thanh đọc tiếp.',
+      en: 'Bookstore-grade 3D manga tankobon shelf with illustrated covers, spine grooves, saved-title filters, and resume footer.',
     },
     knobs: [
       {
@@ -1651,6 +1673,22 @@ export const GENERATED_WEB_META: Record<string, GeneratedWebMetaEntry> = {
     },
     frame: {
       maxWidth: '2xl',
+    },
+    design: {
+      archetype: 'photo-editorial',
+      anchor:
+        'Japanese Kinokuniya bookstore tankobon display shelf on warm birch paper with laminated 2:3 book covers, spine grooves, and vermilion ribbon tabs',
+      previewTheme: 'light',
+      previewBg: '#efeae1',
+      previewBare: false,
+      previewFullBleed: false,
+      palette: ['#faf7f1', '#1a1816', '#c8372d', '#dfd8cc', '#645e55'],
+      surface:
+        'warm birch paper shelf with subtle wooden ledge, laminated 2:3 covers, physical spine creases, and stacked cream page edges',
+      typography:
+        'clean host-inherited sans-serif with tabular numerals for chapter tags and progress percentages',
+      signatureDetail:
+        'laminated 2:3 book volumes with physical right-edge paper thickness, pointer glare tilt, and vermilion bookmark ribbons',
     },
   },
   'tactile-volume-slider': {
