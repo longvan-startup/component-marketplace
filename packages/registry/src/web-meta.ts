@@ -80,6 +80,40 @@ export const webShowcaseSchema = z.object({
   }),
 })
 
+/** Canonical visual archetypes used to enforce divergence across registry components. */
+export const DESIGN_ARCHETYPES = [
+  'swiss-editorial',
+  'warm-paper',
+  'industrial-hardware',
+  'neo-brutalist',
+  'daylight-minimal',
+  'retro-lcd-eink',
+  'optical-glass',
+  'horology-metal',
+  'tactile-toy',
+  'pro-monolith',
+  'generative-canvas',
+  'photo-editorial',
+] as const
+
+export const designArchetypeSchema = z.enum(DESIGN_ARCHETYPES)
+export const hexColorSchema = z.string().regex(/^#[0-9a-fA-F]{6}$/)
+
+/** Component design identity card & native preview staging metadata. */
+export const webDesignSchema = z.object({
+  archetype: designArchetypeSchema,
+  anchor: z.string().min(4).max(160),
+  previewTheme: z.enum(['light', 'dark']),
+  previewBg: hexColorSchema.optional(),
+  previewBare: z.boolean().optional(),
+  previewFullBleed: z.boolean().optional(),
+  palette: z.array(hexColorSchema).min(2).max(6),
+  surface: z.string().min(4).max(160),
+  typography: z.string().min(4).max(160),
+  signatureDetail: z.string().min(4).max(200),
+  brandAccentReason: z.string().min(8).max(200).optional(),
+})
+
 /** Per-component web metadata stored in `packages/registry/src/<slug>/meta.json`. */
 export const registryWebMetaSchema = z.object({
   summary: localizedTextSchema,
@@ -101,6 +135,7 @@ export const registryWebMetaSchema = z.object({
       en: z.record(z.string(), z.string()),
     })
     .optional(),
+  design: webDesignSchema.optional(),
   showcase: webShowcaseSchema.optional(),
   guide: z
     .object({
@@ -115,4 +150,6 @@ export type WebKnob = z.infer<typeof webKnobSchema>
 export type WebGuideLocale = z.infer<typeof webGuideLocaleSchema>
 export type WebShowcaseCopy = z.infer<typeof webShowcaseCopySchema>
 export type WebShowcase = z.infer<typeof webShowcaseSchema>
+export type DesignArchetype = z.infer<typeof designArchetypeSchema>
+export type WebDesignMeta = z.infer<typeof webDesignSchema>
 export type RegistryWebMeta = z.infer<typeof registryWebMetaSchema>
