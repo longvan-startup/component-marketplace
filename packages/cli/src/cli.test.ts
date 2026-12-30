@@ -1,5 +1,5 @@
 import { describe, expect, test } from 'bun:test'
-import { mkdtempSync, readFileSync, rmSync, writeFileSync } from 'node:fs'
+import { existsSync, mkdtempSync, readFileSync, rmSync, writeFileSync } from 'node:fs'
 import { tmpdir } from 'node:os'
 import { join } from 'node:path'
 import { CliUsageError, DEFAULT_REGISTRY_URL, parseCliArgs } from './args.js'
@@ -80,13 +80,15 @@ describe('mergeLuvaRegistryConfig', () => {
     expect(mergeLuvaRegistryConfig(config, 'https://api.example.test').changed).toBe(false)
   })
 
-  test('ensureLuvaRegistryConfig writes file and rejects invalid JSON', () => {
+  test('ensureLuvaRegistryConfig updates the file and rejects invalid JSON', () => {
     const dir = mkdtempSync(join(tmpdir(), 'luva-cli-test-'))
     try {
+      writeFileSync(join(dir, 'components.json'), '{"style":"new-york"}', 'utf8')
       const res = ensureLuvaRegistryConfig(dir, 'https://api.example.test')
       expect(res.changed).toBe(true)
       const content = readFileSync(res.filePath, 'utf8')
       expect(content).toContain(TOKEN_PLACEHOLDER)
+      expect(content).toContain('new-york')
       expect(ensureLuvaRegistryConfig(dir, 'https://api.example.test').changed).toBe(false)
 
       writeFileSync(res.filePath, '{ broken json', 'utf8')
@@ -98,6 +100,52 @@ describe('mergeLuvaRegistryConfig', () => {
 })
 
 describe('buildShadcnArgs & runAddCommand', () => {
+  test('a Pro install without components.json asks for shadcn init and leaves no file', () => {
+    const dir = mkdtempSync(join(tmpdir(), 'luva-cli-init-'))
+    try {
+      const install = () =>
+        runAddCommand(
+          {
+            kind: 'add',
+            slug: 'glass-bubble',
+            pro: true,
+            yes: false,
+            registryUrl: 'https://api.example.test',
+          },
+          {
+            cwd: dir,
+            env: { LUVA_TOKEN: 'token' },
+            spawn: () => expect.unreachable('shadcn must not start'),
+          },
+        )
+      expect(install).toThrow('npx shadcn@latest init')
+      expect(existsSync(join(dir, 'components.json'))).toBe(false)
+    } finally {
+      rmSync(dir, { recursive: true, force: true })
+    }
+  })
+
+  test('a failed install without @luva/ names the Pro form, a successful one stays quiet', () => {
+    const run = (status: number) => {
+      const errors: string[] = []
+      const code = runAddCommand(
+        {
+          kind: 'add',
+          slug: 'glass-bubble',
+          pro: false,
+          yes: false,
+          registryUrl: 'https://api.example.test',
+        },
+        { env: {}, stderr: (line) => errors.push(line), spawn: () => ({ status }) },
+      )
+      return { code, log: errors.join('\n') }
+    }
+    expect(run(1).code).toBe(1)
+    expect(run(1).log).toContain('npx luva-ui login')
+    expect(run(1).log).toContain('npx luva-ui add @luva/glass-bubble')
+    expect(run(0)).toEqual({ code: 0, log: '' })
+  })
+
   test('builds argument arrays for free, pinned, and pro installs', () => {
     expect(
       buildShadcnArgs({
@@ -166,6 +214,7 @@ describe('buildShadcnArgs & runAddCommand', () => {
     const secret = 'luva_pat_super_secret_value_123'
     const logs: string[] = []
     const errors: string[] = []
+    writeFileSync(join(dir, 'components.json'), '{}', 'utf8')
     try {
       const code = runAddCommand(
         {

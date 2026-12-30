@@ -609,6 +609,63 @@ describeIntegration('catalog endpoints (integration, requires TEST_DATABASE_URL)
     expect(md).not.toContain('PRO_SOURCE_MUST_NOT_BE_EXPOSED')
   })
 
+  test('llms.txt and .md links are absolute and answer 200', async () => {
+    const index = await (await fetch(`${baseUrl}/llms.txt`)).text()
+    expect(index).toContain(`${baseUrl}/r/registry.json`)
+    const link = index.match(/\((\S+\/r\/hero-section\.md)\)/)?.[1] ?? ''
+    expect(link).toBe(`${baseUrl}/r/hero-section.md`)
+    const markdown = await fetch(link)
+    expect(markdown.status).toBe(200)
+    const install = (await markdown.text()).match(/shadcn@latest add (\S+)/)?.[1] ?? ''
+    expect((await fetch(install)).status).toBe(200)
+  })
+
+  test('on Vercel the root /llms.txt and .md links use https and /api', async () => {
+    const original = process.env.VERCEL
+    process.env.VERCEL = '1'
+    const { app } = createServer({
+      env: makeTestEnv({ PORT: 0, DATABASE_URL: TEST_DB_URL }),
+      db: dbHandle,
+      registryRoot,
+    })
+    const vercel = app.listen(0)
+    try {
+      const port = (vercel.address() as { port: number }).port
+      for (const path of ['/llms.txt', '/api/llms.txt']) {
+        const text = await (await fetch(`http://127.0.0.1:${port}${path}`)).text()
+        expect(text).toContain(`https://127.0.0.1:${port}/api/r/hero-section.md`)
+        expect(text).not.toContain('http://')
+      }
+      const markdown = await fetch(`http://127.0.0.1:${port}/api/r/hero-section.md`)
+      expect(await markdown.text()).toContain(
+        `npx shadcn@latest add https://127.0.0.1:${port}/api/r/hero-section.json`,
+      )
+    } finally {
+      if (original === undefined) delete process.env.VERCEL
+      else process.env.VERCEL = original
+      await new Promise((resolve) => vercel.close(resolve))
+    }
+  })
+
+  test('GET /r/stacked-bars.json → docs tell the user how to import the installed file', async () => {
+    // The packaged registry, not the fixtures of this suite.
+    const { app } = createServer({
+      env: makeTestEnv({ PORT: 0, DATABASE_URL: TEST_DB_URL }),
+      db: dbHandle,
+    })
+    const server = app.listen(0)
+    try {
+      const { port } = server.address() as { port: number }
+      const response = await fetch(`http://127.0.0.1:${port}/r/stacked-bars.json`)
+      expect(response.status).toBe(200)
+      expect(((await response.json()) as { docs?: string }).docs).toContain(
+        "from '@/components/luva/stacked-bars/stacked-bars'",
+      )
+    } finally {
+      await new Promise((resolve) => server.close(resolve))
+    }
+  })
+
   test('GET /r/hidden-draft.md → returns 404 NOT_FOUND', async () => {
     const { status, body } = await get('/r/hidden-draft.md')
     expect(status).toBe(404)
