@@ -1,0 +1,26 @@
+{
+  "slug": "spring-file-stack",
+  "version": "1.1.0",
+  "dependencies": [],
+  "registryDependencies": [
+    "@luva/tactile-click"
+  ],
+  "files": [
+    {
+      "path": "file-stack-card.tsx",
+      "checksumSha256": "71d42c3c4ff9985ff77ae6f56d9ecd56a5258984d80d3d11d092bb71e53739bd"
+    },
+    {
+      "path": "file-stack-math.ts",
+      "checksumSha256": "f1d5bfc261fa33ed3b1800f29da1f4133961b78b9d0ff45f1bf08d00b1b3bcf5"
+    },
+    {
+      "path": "spring-file-stack.tsx",
+      "checksumSha256": "41e7886d331853cdd46279c27c24460e56b508c894b4b61fe389c40545616270"
+    },
+    {
+      "path": "spring-stack-labels.ts",
+      "checksumSha256": "4361a993a6e35f4a54fff54133017c9146fecc0a89948d45c1e46b3db0a4b20d"
+    }
+  ]
+}

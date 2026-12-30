@@ -1,0 +1,18 @@
+{
+  "slug": "tactile-controls",
+  "version": "1.1.0",
+  "dependencies": [],
+  "registryDependencies": [
+    "@luva/tactile-click"
+  ],
+  "files": [
+    {
+      "path": "tactile-controls.tsx",
+      "checksumSha256": "7261258432c7e472c31386cc3db898bb2ce5a25386727eac803f43989ca4e86b"
+    },
+    {
+      "path": "tactile-switch.tsx",
+      "checksumSha256": "b678e60756bebf08fbf84c89611a4fe4b3120d130d599039f5ddf9550175f798"
+    }
+  ]
+}

@@ -3,6 +3,7 @@ import { basename, dirname, join } from 'node:path'
 import { type AddCommand, REGISTRY_NAMESPACE, TOKEN_ENV_VAR } from './args.js'
 import { loadStoredToken } from './auth-store.js'
 import { ensureLuvaRegistryConfig } from './config.js'
+import { readEnvFileToken } from './env-file.js'
 
 export interface RunDeps {
   cwd?: string
@@ -79,12 +80,12 @@ export function runAddCommand(cmd: AddCommand, deps: RunDeps = {}): number {
   let childEnv: Record<string, string | undefined> = env
 
   if (cmd.pro) {
+    const projectToken = env[TOKEN_ENV_VAR]?.trim() || readEnvFileToken(cwd)
     const token =
-      env[TOKEN_ENV_VAR]?.trim() ||
-      loadStoredToken(cmd.registryUrl, { credentialsPath: deps.credentialsPath })
+      projectToken || loadStoredToken(cmd.registryUrl, { credentialsPath: deps.credentialsPath })
     if (!token) {
       stderr(
-        `Missing ${TOKEN_ENV_VAR} and no saved login found for ${cmd.registryUrl}.\n` +
+        `Missing ${TOKEN_ENV_VAR} (environment, .env.local or .env) and no saved login found for ${cmd.registryUrl}.\n` +
           `Authenticate first or export a Personal Access Token:\n` +
           `  npx luva-ui login\n` +
           `  # or: export ${TOKEN_ENV_VAR}="<your-token>"`,

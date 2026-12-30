@@ -1,4 +1,4 @@
-/** Bilingual label defaults and shared types for VietQrTransferPad. */
+/** Bilingual label defaults for VietQrTransferPad. */
 
 export interface VietQrTransferLabels {
   stageLabel: string
@@ -24,73 +24,30 @@ export interface VietQrTransferLabels {
   copiedAccount: string
   clearKey: string
   backspaceLabel: string
-  memoPlaceholder?: string
-  memoLabel?: string
-  demoNotice?: string
-  copyPayload?: string
-  copiedPayload?: string
-  downloadQr?: string
 }
 
 export const DEFAULT_VIETQR_LABELS: VietQrTransferLabels = {
-  stageLabel: 'VietQR transfer keypad and QR code generator',
-  heading: 'Bank transfer',
+  stageLabel: 'VietQR transfer keypad and QR generator',
+  heading: 'INSTANT BANK TRANSFER',
   modeTransfer: 'Transfer',
-  modeQr: 'VietQR',
+  modeQr: 'VietQR Code',
   recipientPrefix: 'To',
-  zeroFee: 'Free',
+  zeroFee: 'Zero fee',
   soundOn: 'Sound: On',
   soundOff: 'Sound: Off',
-  zeroAmount: 'Enter amount',
+  zeroAmount: 'Enter transfer amount',
   thousandUnit: 'thousand VND',
   millionUnit: 'million VND',
   billionUnit: 'billion VND',
   baseUnit: 'VND',
-  confirmPrefix: 'Send',
+  confirmPrefix: 'Confirm transfer',
   enterAmountCta: 'Enter an amount',
-  successTitle: 'Transfer recorded',
+  successTitle: 'Transfer completed',
   newTransfer: 'New transfer',
-  qrBadge: 'VietQR / NAPAS 247',
-  qrCaption: 'Updates live with amount and note',
-  copyAccount: 'Copy acct',
+  qrBadge: 'VIETQR · NAPAS 247',
+  qrCaption: 'Amount is embedded automatically inside this QR code',
+  copyAccount: 'Copy account',
   copiedAccount: 'Copied',
   clearKey: 'Clear',
   backspaceLabel: 'Delete last digit',
-  memoPlaceholder: 'Add a note (optional)',
-  memoLabel: 'Note',
-  demoNotice: 'Sample account for preview',
-  copyPayload: 'Copy QR',
-  copiedPayload: 'QR copied',
-  downloadQr: 'Save SVG',
-}
-
-export interface TransferRecipient {
-  name: string
-  bankName: string
-  accountNumber: string
-  bankBin?: string
-}
-
-export interface TransferResult {
-  recipient: TransferRecipient
-  amount: number
-  currency: string
-  memo?: string
-  referenceCode: string
-}
-
-export const DEFAULT_RECIPIENT: TransferRecipient = {
-  name: 'TRAN MINH QUAN',
-  bankName: 'MB Bank',
-  accountNumber: '0988 123 456',
-  bankBin: '970422',
-}
-
-export type NormalizedAccent = 'emerald' | 'cobalt' | 'vermilion'
-
-export const ACCENT_TONE_MAP: Record<string, NormalizedAccent> = {
-  emerald: 'emerald',
-  cobalt: 'cobalt',
-  violet: 'cobalt',
-  vermilion: 'vermilion',
 }

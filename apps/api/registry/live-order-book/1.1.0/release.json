@@ -1,0 +1,26 @@
+{
+  "slug": "live-order-book",
+  "version": "1.1.0",
+  "dependencies": [],
+  "registryDependencies": [
+    "@luva/frame-loop"
+  ],
+  "files": [
+    {
+      "path": "live-order-book.tsx",
+      "checksumSha256": "f11eaab12270038d385375bf009e25878d9a06d24c357228c50024c8d7ce4a61"
+    },
+    {
+      "path": "order-book-engine.ts",
+      "checksumSha256": "41b6771f5f79ba2cfc104586ab4e88ac0ef78873b4ebc39c2b9c3ecfafc07128"
+    },
+    {
+      "path": "order-book-labels.ts",
+      "checksumSha256": "82723b62ec0f3101d11c87a434048b30c4e556e767942fb7210f838b56d5f257"
+    },
+    {
+      "path": "order-book-rows.tsx",
+      "checksumSha256": "d3f7e72cfacdaaf8d2ffbb1e4f4e6d3b9c788a205c54980ecca6613b9193f084"
+    }
+  ]
+}

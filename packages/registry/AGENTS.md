@@ -95,6 +95,12 @@ shell ban, brand-bleed ban, chrome-sandwich ban, AI-cliche copy ban,
 every slug outside `LEGACY_GRANDFATHERED_SLUGS`. Never add new slugs to that
 legacy set; remove a slug when redesigning it.
 
+`scripts/verify-registry-releases.ts` fails when a component source differs from
+the release that users install. After changing a component, run
+`bun run registry:release <slug> <new version>`, set `latestVersion` in
+`registry.json`, and run `bun run registry:codegen`. Never edit or re-package a
+version that is already on `main`: CI and the production sync both refuse it.
+
 Run before declaring done:
 
 - `bun run verify:rules` (includes `verify-registry-diversity.ts`)

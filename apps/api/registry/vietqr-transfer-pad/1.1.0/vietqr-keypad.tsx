@@ -1,6 +1,5 @@
 'use client'
 
-import type { VietQrTransferLabels } from './vietqr-labels'
 import { formatCurrencyValue, type KeypadKey } from './vietqr-math'
 
 const KEY_ROWS: readonly KeypadKey[] = [
@@ -22,73 +21,59 @@ const QUICK_AMOUNTS = [100_000, 500_000, 1_000_000, 5_000_000] as const
 interface KeypadProps {
   recipientName: string
   bankName: string
-  accountNumber: string
   amount: number
   currency: string
   hint: string
-  memo: string
-  labels: VietQrTransferLabels
-  onMemoChange: (value: string) => void
+  accentBtn: string
+  isLight: boolean
+  recipientPrefix: string
+  zeroFee: string
+  clearKey: string
+  backspaceLabel: string
+  confirmPrefix: string
+  enterAmountCta: string
   onPreset: (value: number) => void
   onPressKey: (key: KeypadKey) => void
   onConfirm: () => void
 }
 
-function initialsOf(name: string): string {
-  const parts = name.trim().split(/\s+/).filter(Boolean)
-  if (parts.length === 0) return 'BK'
-  const first = parts[0]?.[0] ?? ''
-  const last = parts.length > 1 ? (parts.at(-1)?.[0] ?? '') : ''
-  return `${first}${last}`.toUpperCase()
-}
-
-/** Clean modern fintech recipient header, amount box, memo field, and numeric keypad. */
+/** Tactile numeric keypad and amount readout for VietQrTransferPad. */
 export function VietQrKeypad(props: KeypadProps) {
-  const { amount, currency, labels: m } = props
-  const memoPlaceholder = m.memoPlaceholder ?? 'Add a note (optional)'
+  const { isLight, amount, currency, accentBtn } = props
 
   return (
-    <div className="flex min-w-0 flex-col gap-3">
-      <div className="vqr-recipient min-w-0">
-        <span aria-hidden="true" className="vqr-avatar">
-          {initialsOf(props.recipientName)}
-        </span>
-        <div className="min-w-0 flex-1">
-          <p className="truncate text-[13px] font-semibold text-[var(--vqr-ink)]">
-            {props.recipientName}
-          </p>
-          <p className="truncate text-[11.5px] tabular-nums text-[var(--vqr-muted)]">
-            {props.bankName} / {props.accountNumber}
-          </p>
+    <>
+      <div
+        className={`rounded-2xl border p-3.5 ${
+          isLight ? 'border-black/10 bg-[#f7f7f5]' : 'border-white/10 bg-[#181922]'
+        }`}
+      >
+        <div className="mb-1.5 flex items-center justify-between gap-2 text-[11px]">
+          <span className={`min-w-0 truncate ${isLight ? 'text-[#52525b]' : 'text-[#a1a1aa]'}`}>
+            {props.recipientPrefix}:{' '}
+            <strong className={isLight ? 'text-[#18181b]' : 'text-white'}>
+              {props.recipientName}
+            </strong>{' '}
+            ({props.bankName})
+          </span>
+          <span className="shrink-0 font-semibold text-emerald-500">{props.zeroFee}</span>
         </div>
-        <span className="vqr-fee-badge">{m.zeroFee}</span>
-      </div>
-
-      <div className="vqr-amount-box min-w-0">
-        <div className="vqr-amount text-right text-[var(--vqr-ink)]">
+        <div className="text-right font-mono text-2xl font-extrabold tracking-tight tabular-nums sm:text-3xl">
           {formatCurrencyValue(amount, currency)}
         </div>
-        <div className="mt-1 flex items-center justify-between gap-2 text-[11.5px]">
+        <div className="mt-1 flex items-center justify-between gap-2 text-[11px]">
           <button
             type="button"
             onClick={() => props.onPressKey('clear')}
-            className="cursor-pointer font-medium text-[var(--vqr-muted)] hover:text-[var(--vqr-ink)]"
+            className={`cursor-pointer font-medium underline-offset-2 hover:underline ${
+              isLight ? 'text-[#71717a]' : 'text-[#8b90a0]'
+            }`}
           >
-            {m.clearKey}
+            {props.clearKey}
           </button>
-          <span className="truncate text-[var(--vqr-muted)]">{props.hint}</span>
+          <span className={isLight ? 'text-[#52525b]' : 'text-[#a1a1aa]'}>{props.hint}</span>
         </div>
       </div>
-
-      <input
-        type="text"
-        value={props.memo}
-        maxLength={50}
-        aria-label={memoPlaceholder}
-        placeholder={memoPlaceholder}
-        onChange={(e) => props.onMemoChange(e.target.value)}
-        className="vqr-memo-input"
-      />
 
       <div className="grid grid-cols-4 gap-1.5">
         {QUICK_AMOUNTS.map((preset) => {
@@ -98,9 +83,14 @@ export function VietQrKeypad(props: KeypadProps) {
             <button
               key={preset}
               type="button"
-              data-active={active ? 'true' : 'false'}
               onClick={() => props.onPreset(preset)}
-              className="vqr-chip focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[var(--vqr-accent)]"
+              className={`cursor-pointer rounded-lg border py-1.5 font-mono text-[11px] font-bold transition-colors ${
+                active
+                  ? `${accentBtn} border-transparent text-white`
+                  : isLight
+                    ? 'border-black/10 bg-[#f4f4f6] text-[#27272a] hover:border-black/25'
+                    : 'border-white/10 bg-[#1a1b24] text-[#d4d4d8] hover:border-white/25'
+              }`}
             >
               {tag}
             </button>
@@ -113,14 +103,18 @@ export function VietQrKeypad(props: KeypadProps) {
           <button
             key={k}
             type="button"
-            aria-label={k === 'del' ? m.backspaceLabel : k}
+            aria-label={k === 'del' ? props.backspaceLabel : k}
             onClick={() => props.onPressKey(k)}
-            className="vqr-key focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[var(--vqr-accent)]"
+            className={`flex h-11 cursor-pointer items-center justify-center rounded-xl border font-mono text-base font-bold transition-transform active:scale-95 ${
+              isLight
+                ? 'border-black/10 bg-[#f7f7f9] text-[#18181b] hover:bg-[#ededf2]'
+                : 'border-white/10 bg-[#1a1b24] text-white hover:bg-[#232532]'
+            }`}
           >
             {k === 'del' ? (
               <svg
                 viewBox="0 0 20 20"
-                className="size-4.5"
+                className="size-4"
                 fill="none"
                 stroke="currentColor"
                 strokeWidth="1.9"
@@ -140,12 +134,12 @@ export function VietQrKeypad(props: KeypadProps) {
         type="button"
         disabled={amount <= 0}
         onClick={props.onConfirm}
-        className="vqr-confirm focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[var(--vqr-accent)] disabled:cursor-not-allowed disabled:opacity-45"
+        className={`h-11 w-full cursor-pointer rounded-xl text-sm font-bold text-white transition-transform active:scale-[0.98] disabled:cursor-not-allowed disabled:opacity-45 ${accentBtn}`}
       >
         {amount > 0
-          ? `${m.confirmPrefix} ${formatCurrencyValue(amount, currency)}`
-          : m.enterAmountCta}
+          ? `${props.confirmPrefix} ${formatCurrencyValue(amount, currency)}`
+          : props.enterAmountCta}
       </button>
-    </div>
+    </>
   )
 }

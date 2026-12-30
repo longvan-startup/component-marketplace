@@ -760,7 +760,7 @@ export const GENERATED_WEB_META: Record<string, GeneratedWebMetaEntry> = {
     category: 'react-component',
     accessTier: 'pro',
     tags: ['dial', 'audio', 'knob', 'spring'],
-    latestVersion: '1.0.0',
+    latestVersion: '1.1.0',
     summary: {
       vi: 'Núm vặn cơ học có khấc dừng, lò xo đàn hồi mượt, lưu 3 kênh và âm thanh khấc.',
       en: 'Studio mechanical rotary encoder with discrete detents, spring settle, multi-channel memory, and Web Audio ticks.',
@@ -803,7 +803,7 @@ export const GENERATED_WEB_META: Record<string, GeneratedWebMetaEntry> = {
     category: 'react-component',
     accessTier: 'free',
     tags: ['button', 'safety', 'audio', 'confirm'],
-    latestVersion: '1.0.0',
+    latestVersion: '1.1.0',
     summary: {
       vi: 'Nút giữ xác nhận với vòng tiến trình SVG, quét màu clip-path và âm thanh nạp chốt.',
       en: 'Safety-interlock hold-to-confirm button with SVG radial gauge, inverted clip-path ink sweep, and spring recoil.',
@@ -834,7 +834,7 @@ export const GENERATED_WEB_META: Record<string, GeneratedWebMetaEntry> = {
     category: 'react-component',
     accessTier: 'pro',
     tags: ['stocks', 'orderbook', 'finance', 'trading'],
-    latestVersion: '1.0.0',
+    latestVersion: '1.1.0',
     summary: {
       vi: 'Sổ lệnh chứng khoán và crypto realtime với thanh độ sâu thanh khoản, chênh lệch spread và nhấp nháy khớp lệnh.',
       en: 'Institutional Bid/Ask order book depth ladder with proportional liquidity bars, spread telemetry, and tab-idle sleep.',
@@ -877,7 +877,7 @@ export const GENERATED_WEB_META: Record<string, GeneratedWebMetaEntry> = {
     category: 'animation',
     accessTier: 'free',
     tags: ['stack', 'cards', 'spring', 'folder'],
-    latestVersion: '1.0.0',
+    latestVersion: '1.1.0',
     summary: {
       vi: 'Chồng thẻ hồ sơ vật lý bung quạt theo lò xo khi rê chuột, hỗ trợ vuốt ngang lật thẻ và chọn lên đầu.',
       en: 'Editorial dossier deck that fans open on hover with spring lift, horizontal flick, and click-to-front.',
@@ -920,7 +920,7 @@ export const GENERATED_WEB_META: Record<string, GeneratedWebMetaEntry> = {
     category: 'animation',
     accessTier: 'pro',
     tags: ['earth', 'globe', 'sand', '3d'],
-    latestVersion: '1.0.0',
+    latestVersion: '1.1.0',
     summary: {
       vi: 'Quả địa cầu Trái Đất 3D bằng hạt cát thật, xoay quán tính và thổi cát bung 3D.',
       en: 'Interactive 3D sand particle Earth globe with inertial orbit and 3D scatter reform.',
@@ -967,7 +967,7 @@ export const GENERATED_WEB_META: Record<string, GeneratedWebMetaEntry> = {
     category: 'animation',
     accessTier: 'pro',
     tags: ['cube', 'matrix', 'glyph', 'hover'],
-    latestVersion: '1.0.0',
+    latestVersion: '1.1.0',
     summary: {
       vi: 'Khối lập phương 3D ma trận dot đứng tĩnh, rê chuột biến thành ký tự đặc biệt hoặc chữ số.',
       en: 'Stationary isometric 3D dot-matrix cube that morphs into glyphs and digits on hover.',
@@ -1014,7 +1014,7 @@ export const GENERATED_WEB_META: Record<string, GeneratedWebMetaEntry> = {
     category: 'animation',
     accessTier: 'pro',
     tags: ['water', 'ripple', 'physics', 'refraction'],
-    latestVersion: '1.0.0',
+    latestVersion: '1.1.0',
     summary: {
       vi: 'Mặt hồ nước tĩnh chân thực mô phỏng phương trình sóng 2D, khúc xạ đáy sỏi và ánh sáng.',
       en: 'Realistic still pond water surface with 2D wave-equation refraction and Fresnel glints.',
@@ -1108,7 +1108,7 @@ export const GENERATED_WEB_META: Record<string, GeneratedWebMetaEntry> = {
     category: 'animation',
     accessTier: 'free',
     tags: ['compare', 'curtain', 'editorial', 'photo'],
-    latestVersion: '1.0.0',
+    latestVersion: '1.1.0',
     summary: {
       vi: 'Màn kéo quang học chuyển mượt giữa ảnh Trắng-Đen film và ảnh Màu thật có lực quán tính.',
       en: 'Inertial optical divider transitioning smoothly between high-contrast B&W film grading and true color.',
@@ -1151,7 +1151,7 @@ export const GENERATED_WEB_META: Record<string, GeneratedWebMetaEntry> = {
     category: 'react-component',
     accessTier: 'free',
     tags: ['otp', 'auth', 'passcode', 'input'],
-    latestVersion: '1.0.0',
+    latestVersion: '1.1.0',
     summary: {
       vi: 'Ô nhập mã OTP 6 số có khung focus trượt từ tính, sóng mở khóa và quét laser khi sai mã.',
       en: 'Six-digit kinetic OTP vault with staggered domino unlock wave and crimson error laser sweep.',
@@ -1182,7 +1182,7 @@ export const GENERATED_WEB_META: Record<string, GeneratedWebMetaEntry> = {
     category: 'react-component',
     accessTier: 'free',
     tags: ['switch', 'toggle', 'rocker', 'micro-ui'],
-    latestVersion: '1.0.0',
+    latestVersion: '1.1.0',
     summary: {
       vi: 'Khay 4 kiểu công tắc tắt mở chế tác: trượt nhôm Braun, bập bênh I/O, gạt Sáng/Tối và cầu dao bảo mật.',
       en: 'Four physical mechanical ON/OFF toggle switches with spring bounce and synthesized Web Audio clicks.',
@@ -1213,7 +1213,7 @@ export const GENERATED_WEB_META: Record<string, GeneratedWebMetaEntry> = {
     category: 'react-component',
     accessTier: 'free',
     tags: ['button', 'magnetic', 'micro-ui', 'cnc'],
-    latestVersion: '1.0.0',
+    latestVersion: '1.1.0',
     summary: {
       vi: 'Bộ sưu tập 6 kiểu nút bấm chế tác: phím cơ CNC, hút từ tính, viền sáng, mực loang, async morph và cuộn chữ.',
       en: 'Specimen tray of six crafted interactive button styles with CNC press depth, magnetic pull, and tactile clicks.',
@@ -1256,7 +1256,7 @@ export const GENERATED_WEB_META: Record<string, GeneratedWebMetaEntry> = {
     category: 'react-component',
     accessTier: 'free',
     tags: ['banking', 'vietqr', 'transfer', 'fintech'],
-    latestVersion: '1.1.0',
+    latestVersion: '1.2.0',
     summary: {
       vi: 'Bàn phím chuyển khoản số gọn sạch chuẩn fintech với nội dung chuyển khoản và mã VietQR / NAPAS 247 thật có thể quét được.',
       en: 'Clean fintech transfer keypad with optional transfer note and real scannable EMVCo / NAPAS 247 VietQR encoding.',
@@ -1334,7 +1334,7 @@ export const GENERATED_WEB_META: Record<string, GeneratedWebMetaEntry> = {
     category: 'react-component',
     accessTier: 'free',
     tags: ['banking', 'balance', 'spending', 'fintech'],
-    latestVersion: '1.0.0',
+    latestVersion: '1.1.0',
     summary: {
       vi: 'Thẻ số dư ngân hàng số đa tài khoản với hiệu ứng giải mã ẩn/hiện số dư và thanh phân bổ chi tiêu lọc giao dịch trực tiếp.',
       en: 'Multi-account digital banking overview with scramble balance privacy toggle and interactive spending breakdown ledger.',
@@ -1365,7 +1365,7 @@ export const GENERATED_WEB_META: Record<string, GeneratedWebMetaEntry> = {
     category: 'animation',
     accessTier: 'free',
     tags: ['manga', 'comic', 'reader', '3d'],
-    latestVersion: '1.0.0',
+    latestVersion: '1.1.0',
     summary: {
       vi: 'Trình đọc truyện tranh mở 2 trang đôi có hiệu ứng lật tờ giấy 3D qua gáy sách, đổi ánh sáng Tối/Giấy ngà/Sáng và hỗ trợ mảng ảnh thật.',
       en: 'Double-page manga reader with 3D spine page-turn fold, dark/sepia/crisp lighting modes, keyboard shortcuts, and custom page images.',
@@ -1428,7 +1428,7 @@ export const GENERATED_WEB_META: Record<string, GeneratedWebMetaEntry> = {
     category: 'animation',
     accessTier: 'free',
     tags: ['manga', 'comic', 'shelf', '3d'],
-    latestVersion: '1.0.0',
+    latestVersion: '1.1.0',
     summary: {
       vi: 'Kệ trưng bày bìa tập truyện tranh 3D có gáy sách, ánh sáng nghiêng theo chuột, đánh dấu tủ truyện và thanh tiếp tục đọc.',
       en: '3D manga tankobon cover shelf with spine highlights, pointer glare tilt, bookmark toggle, and quick resume bar.',
@@ -1459,7 +1459,7 @@ export const GENERATED_WEB_META: Record<string, GeneratedWebMetaEntry> = {
     category: 'tool',
     accessTier: 'free',
     tags: ['audio', 'volume', 'slider', 'tactile'],
-    latestVersion: '1.0.0',
+    latestVersion: '1.1.0',
     summary: {
       vi: 'Thanh tăng giảm âm lượng cảm ứng với 24 cột đo cường độ dB, icon loa biến đổi theo mức âm, khấc cơ học và âm thử Web Audio.',
       en: 'Tactile acoustic volume controller with 24 graduated LED meter bars, dynamic speaker icon, dB readout, and live Web Audio monitor.',
@@ -1502,7 +1502,7 @@ export const GENERATED_WEB_META: Record<string, GeneratedWebMetaEntry> = {
     category: 'tool',
     accessTier: 'pro',
     tags: ['audio', 'equalizer', 'mixer', 'studio'],
-    latestVersion: '1.0.0',
+    latestVersion: '1.1.0',
     summary: {
       vi: 'Bộ chỉnh âm phòng thu 5 dải tần (60Hz–16kHz) với bộ lọc BiquadFilterNode thật, đường cong tần số live và 5 preset.',
       en: '5-band studio graphic equalizer (60Hz to 16kHz) with live Web Audio BiquadFilterNode shaping, response curve SVG, and presets.',
@@ -1579,7 +1579,7 @@ export const GENERATED_WEB_META: Record<string, GeneratedWebMetaEntry> = {
     category: 'react-component',
     accessTier: 'free',
     tags: ['audio', 'music', 'visualizer', 'spectrum'],
-    latestVersion: '1.0.0',
+    latestVersion: '1.1.0',
     summary: {
       vi: 'Trình phát nhạc có 24 cột sóng âm thanh nhảy lên xuống thời gian thực theo Web Audio AnalyserNode FFT kèm đỉnh rơi mượt.',
       en: 'Music player with 24 real-time vertical FFT audio spectrum columns, gravity peak-hold caps, and Web Audio playback.',
@@ -1642,7 +1642,7 @@ export const GENERATED_WEB_META: Record<string, GeneratedWebMetaEntry> = {
     category: 'animation',
     accessTier: 'pro',
     tags: ['pixel', 'photo', 'gallery', 'transition'],
-    latestVersion: '1.0.0',
+    latestVersion: '1.0.1',
     summary: {
       vi: 'Hiệu ứng chuyển ảnh vỡ thành lưới ô pixel vuông sắc nét 60fps kèm cọ pixel hóa vùng ảnh theo trỏ chuột.',
       en: '60fps quantized square-pixel mosaic dissolve between real photographs with a live pointer pixel-lens brush.',
@@ -1712,7 +1712,7 @@ export const GENERATED_WEB_META: Record<string, GeneratedWebMetaEntry> = {
     category: 'animation',
     accessTier: 'free',
     tags: ['pixel', 'background', 'grid', 'interactive'],
-    latestVersion: '1.0.0',
+    latestVersion: '1.0.1',
     summary: {
       vi: 'Lưới nền pixel phát sáng theo sóng ô vuông Manhattan 8-bit khi rê và bấm chuột, tự ngủ 0% CPU lúc đứng yên.',
       en: 'Interactive full-bleed 8-bit Manhattan square-wave pixel grid with quantized brightness steps and 0% idle CPU.',
@@ -1791,7 +1791,7 @@ export const GENERATED_WEB_META: Record<string, GeneratedWebMetaEntry> = {
     category: 'tool',
     accessTier: 'free',
     tags: ['pixel', 'typography', 'board', 'retro'],
-    latestVersion: '1.0.0',
+    latestVersion: '1.0.1',
     summary: {
       vi: 'Bảng hiển thị ma trận điểm ảnh LED 5x7 cổ điển hỗ trợ chạy chữ mượt, đổi 4 bảng màu phần cứng và gõ nội dung trực tiếp.',
       en: 'Authentic 5x7 LED dot-pixel matrix ticker with smooth pixel-column scrolling, 4 retro hardware palettes, and live custom text.',
