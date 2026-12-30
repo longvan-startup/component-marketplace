@@ -7,12 +7,12 @@ export const WAVE3_COMPONENTS: CatalogItem[] = [
     slug: 'vietqr-transfer-pad',
     name: 'QR Transfer Keypad',
     summary:
-      'Bàn phím chuyển khoản số thực chiến kết hợp tạo mã VietQR tự động nhúng số tiền và biên lai xác nhận.',
+      'Phiếu chuyển khoản giấy cotton kết hợp bàn phím số stoneware, mã VietQR đồng bộ số tiền và dấu mộc xác nhận giao dịch.',
     description:
-      'Bàn phím chuyển khoản số thực chiến cho ứng dụng ngân hàng số: nhập số tiền có phím 000 và mệnh giá nhanh, tự hiển thị đơn vị tiền, chuyển tab tạo mã VietQR nhúng đúng số tiền vừa nhập kèm biên lai xác nhận.',
+      'Phiếu chuyển khoản giấy cotton kết hợp bàn phím số stoneware, mã VietQR đồng bộ số tiền và dấu mộc xác nhận giao dịch.',
     category: 'react-component',
     tags: ['banking', 'vietqr', 'transfer', 'fintech'],
-    latestVersion: '1.0.0',
+    latestVersion: '1.1.0',
     author: 'van',
     isPublished: true,
     accessTier: 'free',

@@ -106,7 +106,7 @@ describe('verify-registry-diversity', () => {
     ).toBe(true)
   })
 
-  test('passes on the current repository state (36 legacy slugs grandfathered)', () => {
+  test('passes on the current repository state (active diversity checks on redesigned slugs)', () => {
     const root = resolve(import.meta.dir, '..')
     const results = runRegistryDiversityChecks(root)
     expect(results.length).toBeGreaterThan(0)

@@ -49,7 +49,6 @@ export const LEGACY_GRANDFATHERED_SLUGS: ReadonlySet<string> = new Set([
   'kinetic-otp-vault',
   'tactile-controls',
   'sculpted-buttons',
-  'vietqr-transfer-pad',
   'balance-vault-card',
   'manga-spread-reader',
   'manga-volume-shelf',
@@ -60,7 +59,6 @@ export const LEGACY_GRANDFATHERED_SLUGS: ReadonlySet<string> = new Set([
   'pixel-ripple-grid',
   'pixel-matrix-board',
   'pixel-weather-diorama',
-  'pixel-retro-controls',
   'pixel-slide-stream',
 ])
 

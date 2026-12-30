@@ -1,7 +1,19 @@
 {
   "summary": {
-    "vi": "Bộ nút bấm viền bậc thang 8-bit, thanh kinh nghiệm XP chia 10 đốt và công tắc retro kèm âm thanh blip Web Audio thuần.",
-    "en": "Zero-PNG stepped-border 8-bit pixel buttons, 10-segment XP progress bar, and retro switch with synthesized square-wave SFX."
+    "vi": "Bộ điều khiển XP phong cách máy chơi game cầm tay cổ điển với màn hình LCD ô lưới, công tắc trượt và nút bấm lõm cơ học.",
+    "en": "Molded handheld game deck with olive dot-matrix LCD XP meter, ribbed sound slide switch, and angled concave action buttons."
+  },
+  "design": {
+    "archetype": "retro-lcd-eink",
+    "anchor": "1989 Game Boy DMG-01 molded ABS handheld console with olive dot-matrix LCD and angled crimson keys",
+    "previewTheme": "dark",
+    "previewBg": "#1b1d19",
+    "previewBare": false,
+    "previewFullBleed": false,
+    "palette": ["#d6d1c3", "#4b5059", "#9bbc0f", "#0f380f", "#9c2155"],
+    "surface": "molded warm-grey ABS shell with recessed slate bezel, pixel-grid LCD, and diagonal speaker vents",
+    "typography": "crisp tabular monospace LCD readouts paired with bold molded chassis legends",
+    "signatureDetail": "asymmetric chamfered corner with six diagonal speaker slits and angled concave A/B buttons"
   },
   "knobs": [
     {
@@ -18,67 +30,59 @@
   "frame": { "maxWidth": "xl" },
   "labels": {
     "vi": {
-      "stageLabel": "Bộ nút bấm 8-bit, thanh XP chia đốt và công tắc pixel",
-      "heading": "BỘ ĐIỀU KHIỂN PIXEL 8-BIT",
-      "levelPrefix": "CẤP",
-      "claimBtn": "Nhận +20 XP",
-      "boostBtn": "Thưởng +35 XP",
+      "stageLabel": "Bộ nút bấm và thanh XP kiểu máy chơi game cầm tay",
+      "heading": "BỘ ĐIỀU KHIỂN PIXEL",
+      "levelPrefix": "LV",
+      "claimBtn": "+20 XP",
+      "boostBtn": "+35 XP",
       "resetBtn": "Đặt lại",
-      "switchLabel": "Âm thanh blip 8-bit",
+      "switchLabel": "Âm",
       "switchOn": "BẬT",
       "switchOff": "TẮT",
-      "sfxOn": "Âm 8-bit: Bật",
-      "sfxOff": "Âm 8-bit: Tắt",
-      "levelUpToast": "LÊN CẤP MỚI!",
-      "hint": "Bấm các nút pixel bậc thang để tích XP và nghe tiếng blip 8-bit tổng hợp trực tiếp"
+      "sfxOn": "BẬT",
+      "sfxOff": "TẮT",
+      "levelUpToast": "LÊN CẤP!",
+      "hint": "Bấm nút +20 hoặc +35 để cộng XP"
     },
     "en": {
-      "stageLabel": "8-bit pixel buttons, segmented XP bar, and retro switch",
-      "heading": "8-BIT PIXEL CONTROLS · RETRO KIT",
-      "levelPrefix": "LVL",
-      "claimBtn": "Claim +20 XP",
-      "boostBtn": "Bonus +35 XP",
+      "stageLabel": "Handheld pixel game console controls and XP meter",
+      "heading": "DOT MATRIX XP DECK",
+      "levelPrefix": "LV",
+      "claimBtn": "+20 XP",
+      "boostBtn": "+35 XP",
       "resetBtn": "Reset",
-      "switchLabel": "8-Bit Sound FX",
+      "switchLabel": "Sound",
       "switchOn": "ON",
       "switchOff": "OFF",
-      "sfxOn": "SFX: ON",
-      "sfxOff": "SFX: OFF",
+      "sfxOn": "ON",
+      "sfxOff": "OFF",
       "levelUpToast": "LEVEL UP!",
-      "hint": "Press the stepped pixel buttons to earn XP and hear authentic square-wave 8-bit blips"
+      "hint": "Use the A and B buttons to award XP"
     }
   },
   "showcase": {
     "layout": "dev-docs-landing",
     "brand": "Questly",
     "mockDomain": "app.questly.dev/daily",
-    "accent": "#10b981",
+    "accent": "#9c2155",
     "copy": {
       "vi": {
-        "kicker": "QUESTLY · NHIỆM VỤ LẬP TRÌNH HẰNG NGÀY",
+        "kicker": "QUESTLY / NHIỆM VỤ HẰNG NGÀY",
         "title": "Hoàn thành chuỗi bài học và nhận điểm kinh nghiệm",
-        "subtitle": "Ghi nhận tiến độ học tập bằng thanh XP chia đốt và phản hồi âm thanh 8-bit vui tay.",
+        "subtitle": "Ghi nhận tiến độ học tập bằng màn hình LCD ô lưới và phím bấm cơ học cổ điển.",
         "nav": ["Nhiệm vụ", "Lộ trình", "Bảng xếp hạng"],
         "ctaPrimary": "Tiếp tục bài học",
         "ctaSecondary": "Xem huy hiệu",
-        "highlights": [
-          "Không dùng ảnh PNG ngoài",
-          "Âm thanh Web Audio 8-bit",
-          "Lún phím vật lý 2px"
-        ]
+        "highlights": ["Màn hình LCD ô lưới", "Âm thanh blip cổ điển", "Phím lõm hành trình thật"]
       },
       "en": {
-        "kicker": "QUESTLY · DAILY CODING QUESTS",
+        "kicker": "QUESTLY / DAILY CODING QUESTS",
         "title": "Complete daily lessons and track your XP streak",
-        "subtitle": "Reward coding milestones with stepped pixel buttons and tactile 8-bit audio cues.",
+        "subtitle": "Reward coding milestones with an olive dot-matrix LCD meter and angled tactile buttons.",
         "nav": ["Quests", "Paths", "Leaderboard"],
         "ctaPrimary": "Continue lesson",
         "ctaSecondary": "View badges",
-        "highlights": [
-          "Pure CSS stepped borders",
-          "Synthesized 8-bit Web Audio",
-          "Crisp 2px press travel"
-        ]
+        "highlights": ["Olive dot-matrix LCD", "Synthesized retro blips", "Concave tactile keys"]
       }
     }
   }

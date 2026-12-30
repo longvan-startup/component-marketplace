@@ -1,4 +1,4 @@
-/** Pure XP progress stepping & 8-bit square-wave Web Audio SFX synthesizer for PixelRetroControls. */
+/** Pure XP progress stepping and 8-bit square-wave audio cue synthesizer for PixelRetroControls. */
 
 export function applyXpDelta(
   level: number,

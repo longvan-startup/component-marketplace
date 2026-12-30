@@ -1,0 +1,125 @@
+/* Ledger box, stoneware keycaps, stamp seal, and printed QR crop frame */
+
+.vqr-ledger {
+  background: var(--vqr-tray);
+  border: 1px solid var(--vqr-line);
+  border-radius: 3px;
+  padding: 12px 14px;
+}
+
+.vqr-amount {
+  font-family: "Iowan Old Style", Cambria, "Times New Roman", serif;
+  font-size: clamp(1.65rem, 6vw, 2.15rem);
+  font-weight: 700;
+  line-height: 1.15;
+  font-variant-numeric: lining-nums tabular-nums;
+  letter-spacing: -0.02em;
+}
+
+.vqr-chip {
+  padding: 6px 4px;
+  border-radius: 3px;
+  border: 1px solid var(--vqr-line);
+  background: transparent;
+  color: var(--vqr-muted);
+  font-size: 11px;
+  font-weight: 600;
+  font-variant-numeric: tabular-nums;
+  cursor: pointer;
+  transition:
+    background-color 120ms ease,
+    color 120ms ease,
+    border-color 120ms ease;
+}
+
+.vqr-chip[data-active="true"] {
+  background: var(--vqr-accent);
+  border-color: var(--vqr-accent);
+  color: var(--vqr-accent-ink);
+}
+
+.vqr-key {
+  display: flex;
+  height: 44px;
+  align-items: center;
+  justify-content: center;
+  border-radius: 5px;
+  border: 1px solid var(--vqr-line);
+  background: var(--vqr-key);
+  color: var(--vqr-ink);
+  font-family: "Iowan Old Style", Cambria, "Times New Roman", serif;
+  font-size: 17px;
+  font-weight: 600;
+  font-variant-numeric: lining-nums tabular-nums;
+  box-shadow:
+    inset 0 1px 0 rgba(255, 255, 255, 0.55),
+    0 2px 0 var(--vqr-key-edge),
+    0 3px 6px rgba(28, 27, 24, 0.08);
+  cursor: pointer;
+  transition:
+    transform 80ms ease,
+    box-shadow 80ms ease,
+    background-color 120ms ease;
+}
+
+.vqr-key:hover {
+  background: var(--vqr-key-hover);
+}
+
+.vqr-key:active {
+  transform: translateY(2px);
+  box-shadow: 0 0 0 var(--vqr-key-edge);
+}
+
+.vqr-confirm {
+  height: 44px;
+  width: 100%;
+  border-radius: 4px;
+  background: var(--vqr-accent);
+  color: var(--vqr-accent-ink);
+  font-size: 13px;
+  font-weight: 700;
+  letter-spacing: 0.01em;
+  box-shadow: 0 2px 0 rgba(0, 0, 0, 0.28);
+  cursor: pointer;
+  transition:
+    transform 80ms ease,
+    background-color 120ms ease;
+}
+
+.vqr-confirm:hover:not(:disabled) {
+  background: var(--vqr-accent-hover);
+}
+
+.vqr-confirm:active:not(:disabled) {
+  transform: translateY(1px);
+}
+
+.vqr-stamp {
+  display: inline-block;
+  padding: 2px 8px;
+  border: 2px solid var(--vqr-stamp);
+  outline: 1px solid var(--vqr-stamp);
+  outline-offset: 2px;
+  color: var(--vqr-stamp);
+  font-size: 10px;
+  font-weight: 800;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+  transform: rotate(-6deg);
+}
+
+.vqr-qr-frame {
+  position: relative;
+  padding: 12px;
+  background: #ffffff;
+  border: 1px solid var(--vqr-line);
+}
+
+.vqr-qr-corner {
+  position: absolute;
+  width: 10px;
+  height: 10px;
+  border-color: var(--vqr-accent);
+  pointer-events: none;
+}

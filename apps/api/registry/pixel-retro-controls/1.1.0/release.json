@@ -1,0 +1,28 @@
+{
+  "slug": "pixel-retro-controls",
+  "version": "1.1.0",
+  "dependencies": [],
+  "registryDependencies": [],
+  "files": [
+    {
+      "path": "dmg-controls.css",
+      "checksumSha256": "e88d11b85defae8fee0885e137d49accfcf89df7392c2f31dd6b222bc7efe087"
+    },
+    {
+      "path": "pixel-retro-controls.css",
+      "checksumSha256": "f220c95a2ccd6dc33bb0b278b68a201b26fa343f0bd12cbb80a25f2f9cdffb27"
+    },
+    {
+      "path": "pixel-retro-controls.tsx",
+      "checksumSha256": "72013194bf97170525f477db6e69230b2197217f36ec379b7a951e2744a2505e"
+    },
+    {
+      "path": "retro-audio.ts",
+      "checksumSha256": "68b220efe602c9fedae8a2a3df604efdb8912d3f9a340021e449d87a17aa57bb"
+    },
+    {
+      "path": "retro-labels.ts",
+      "checksumSha256": "dd433952629ed0df166dceb829c9c7179c91e93f501083aed853a6981ea5bdcc"
+    }
+  ]
+}

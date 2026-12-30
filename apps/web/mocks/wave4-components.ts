@@ -67,12 +67,12 @@ export const WAVE4_PIXEL_COMPONENTS: CatalogItem[] = [
     slug: 'pixel-retro-controls',
     name: 'Pixel Retro Controls',
     summary:
-      'Bộ nút bấm viền bậc thang 8-bit, thanh kinh nghiệm XP chia 10 đốt và công tắc retro kèm âm thanh blip Web Audio thuần.',
+      'Bộ điều khiển XP phong cách máy chơi game cầm tay cổ điển với màn hình LCD ô lưới, công tắc trượt và nút bấm lõm cơ học.',
     description:
-      'Bộ nút bấm viền bậc thang 8-bit vẽ bằng CSS thuần, thanh tiến độ kinh nghiệm XP chia 10 đốt và công tắc retro kèm âm thanh blip Web Audio tổng hợp.',
+      'Bộ điều khiển XP phong cách máy chơi game cầm tay cổ điển với màn hình LCD ô lưới, công tắc trượt và nút bấm lõm cơ học.',
     category: 'react-component',
     tags: ['pixel', 'button', 'switch', 'controls'],
-    latestVersion: '1.0.0',
+    latestVersion: '1.1.0',
     author: 'van',
     isPublished: true,
     accessTier: 'free',

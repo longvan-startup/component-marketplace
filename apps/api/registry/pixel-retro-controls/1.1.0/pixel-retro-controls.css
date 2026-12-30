@@ -1,0 +1,141 @@
+/* Molded ABS handheld console chassis, recessed screen bezel, and olive dot-matrix LCD */
+
+.dmg-deck {
+  --dmg-shell-a: #dfdbd0;
+  --dmg-shell-b: #ccc5b5;
+  --dmg-shell-edge: #9d9686;
+  --dmg-shell-ink: #2b3058;
+  --dmg-bezel: #4b5059;
+  --dmg-bezel-ink: #c7cbd1;
+  --dmg-lcd-bg: #9bbc0f;
+  --dmg-lcd-ink: #0f380f;
+  --dmg-lcd-dim: rgba(15, 56, 15, 0.16);
+  --dmg-slot-bg: #2a2824;
+  --dmg-btn-a: #9c2155;
+  --dmg-btn-a-edge: #5d1132;
+  --dmg-btn-b: #c47c18;
+  --dmg-btn-b-edge: #744709;
+  --dmg-rubber: #585b63;
+  --dmg-rubber-edge: #313338;
+
+  width: 100%;
+  max-width: 452px;
+  margin-inline: auto;
+  padding: 16px 18px 22px;
+  border-radius: 10px 10px 38px 10px;
+  background: linear-gradient(162deg, var(--dmg-shell-a) 0%, var(--dmg-shell-b) 100%);
+  color: var(--dmg-shell-ink);
+  box-shadow:
+    inset 0 2px 0 rgba(255, 255, 255, 0.65),
+    inset -3px -4px 0 rgba(0, 0, 0, 0.14),
+    0 3px 0 var(--dmg-shell-edge),
+    0 12px 20px -4px rgba(0, 0, 0, 0.36),
+    0 24px 44px -12px rgba(0, 0, 0, 0.48);
+  user-select: none;
+}
+
+.dmg-deck[data-bare="true"] {
+  max-width: 100%;
+  box-shadow:
+    inset 0 2px 0 rgba(255, 255, 255, 0.55),
+    inset -2px -3px 0 rgba(0, 0, 0, 0.12),
+    0 2px 0 var(--dmg-shell-edge);
+}
+
+.dmg-deck[data-theme="light"] {
+  --dmg-shell-a: #f2efe7;
+  --dmg-shell-b: #e2ddd0;
+  --dmg-shell-edge: #bdb6a7;
+  --dmg-shell-ink: #272b38;
+  --dmg-bezel: #32363e;
+  --dmg-bezel-ink: #d4d8de;
+  --dmg-lcd-bg: #cad5b4;
+  --dmg-lcd-ink: #152415;
+  --dmg-lcd-dim: rgba(21, 36, 21, 0.14);
+}
+
+.dmg-seam {
+  display: flex;
+  justify-content: space-between;
+  padding-bottom: 10px;
+  margin-bottom: 12px;
+  border-bottom: 1px solid rgba(0, 0, 0, 0.14);
+  box-shadow: 0 1px 0 rgba(255, 255, 255, 0.48);
+}
+
+.dmg-ridge {
+  height: 3px;
+  border-radius: 999px;
+  background: rgba(0, 0, 0, 0.12);
+  box-shadow: 0 1px 0 rgba(255, 255, 255, 0.5);
+}
+
+.dmg-bezel {
+  padding: 14px 18px 16px;
+  border-radius: 6px 6px 24px 6px;
+  background: linear-gradient(180deg, #545963 0%, var(--dmg-bezel) 100%);
+  box-shadow:
+    inset 0 2px 4px rgba(0, 0, 0, 0.36),
+    0 1px 0 rgba(255, 255, 255, 0.55);
+}
+
+.dmg-stripes {
+  display: flex;
+  flex-direction: column;
+  gap: 3px;
+  flex: 1;
+}
+
+.dmg-stripe-top {
+  height: 2px;
+  background: #8c2d57;
+}
+
+.dmg-stripe-bot {
+  height: 2px;
+  background: #2f437d;
+}
+
+.dmg-led-dot {
+  width: 8px;
+  height: 8px;
+  border-radius: 999px;
+  background: #4f201c;
+  box-shadow: inset 0 1px 2px rgba(0, 0, 0, 0.5);
+  transition:
+    background-color 140ms ease,
+    box-shadow 140ms ease;
+}
+
+.dmg-led-dot[data-on="true"] {
+  background: #e23e2a;
+  box-shadow:
+    inset 0 1px 1px rgba(255, 210, 200, 0.7),
+    0 0 6px rgba(226, 62, 42, 0.8);
+}
+
+.dmg-lcd {
+  padding: 14px;
+  border-radius: 3px;
+  background-color: var(--dmg-lcd-bg);
+  background-image:
+    repeating-linear-gradient(0deg, rgba(15, 56, 15, 0.08) 0 1px, transparent 1px 3px),
+    repeating-linear-gradient(90deg, rgba(15, 56, 15, 0.08) 0 1px, transparent 1px 3px);
+  color: var(--dmg-lcd-ink);
+  font-family: ui-monospace, "Cascadia Mono", "SF Mono", Menlo, Consolas, monospace;
+  box-shadow:
+    inset 2px 3px 6px rgba(15, 42, 15, 0.34),
+    inset -1px -1px 0 rgba(255, 255, 255, 0.25);
+}
+
+.dmg-cell {
+  height: 20px;
+  background: var(--dmg-lcd-dim);
+  border: 1px solid rgba(15, 56, 15, 0.24);
+  transition: background-color 90ms steps(2);
+}
+
+.dmg-cell[data-on="true"] {
+  background: var(--dmg-lcd-ink);
+  box-shadow: inset 2px 2px 0 rgba(255, 255, 255, 0.14);
+}

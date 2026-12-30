@@ -27,8 +27,8 @@ export interface VietQrTransferLabels {
 }
 
 export const DEFAULT_VIETQR_LABELS: VietQrTransferLabels = {
-  stageLabel: 'VietQR transfer keypad and QR generator',
-  heading: 'INSTANT BANK TRANSFER',
+  stageLabel: 'VietQR transfer slip and keypad',
+  heading: 'Bank transfer slip',
   modeTransfer: 'Transfer',
   modeQr: 'VietQR Code',
   recipientPrefix: 'To',
@@ -40,14 +40,41 @@ export const DEFAULT_VIETQR_LABELS: VietQrTransferLabels = {
   millionUnit: 'million VND',
   billionUnit: 'billion VND',
   baseUnit: 'VND',
-  confirmPrefix: 'Confirm transfer',
+  confirmPrefix: 'Send',
   enterAmountCta: 'Enter an amount',
-  successTitle: 'Transfer completed',
-  newTransfer: 'New transfer',
-  qrBadge: 'VIETQR · NAPAS 247',
-  qrCaption: 'Amount is embedded automatically inside this QR code',
+  successTitle: 'Transfer recorded',
+  newTransfer: 'New slip',
+  qrBadge: 'VietQR / Napas 247',
+  qrCaption: 'Amount updates inside this code as you type',
   copyAccount: 'Copy account',
   copiedAccount: 'Copied',
   clearKey: 'Clear',
   backspaceLabel: 'Delete last digit',
+}
+
+export interface TransferRecipient {
+  name: string
+  bankName: string
+  accountNumber: string
+}
+
+export interface TransferResult {
+  recipient: TransferRecipient
+  amount: number
+  currency: string
+  referenceCode: string
+}
+
+export const DEFAULT_RECIPIENT: TransferRecipient = {
+  name: 'TRAN MINH QUAN',
+  bankName: 'MB Bank',
+  accountNumber: '0988 123 456',
+}
+
+export type NormalizedAccent = 'emerald' | 'cobalt' | 'vermilion'
+
+export const ACCENT_HEX: Record<NormalizedAccent, { light: string; dark: string }> = {
+  emerald: { light: '#113c2f', dark: '#2e8f6d' },
+  cobalt: { light: '#1e3a5f', dark: '#4c7eb8' },
+  vermilion: { light: '#a83226', dark: '#c84b3c' },
 }
