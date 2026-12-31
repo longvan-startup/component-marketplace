@@ -27,7 +27,7 @@ export function PendingChanges({
 
   return (
     <div className="mt-5">
-      <h3 className="text-sm font-semibold text-foreground">{t.whatsNew}</h3>
+      <h3 className="text-sm font-semibold text-foreground">{t.whatsNew(total)}</h3>
       <ul className="mt-2 flex flex-col gap-2.5">
         {shown.map((commit) => {
           const { kind, text } = describeChange(commit.title)

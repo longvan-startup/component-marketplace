@@ -9,7 +9,7 @@ import { QUIET_BUTTON } from '../page-header'
 import { StudioSurface } from '../studio-surface'
 import type { WaitingRun } from './approval-dialog'
 import { PendingChanges, TEXT_LINK } from './pending-changes'
-import { ReleaseSteps } from './release-steps'
+import { ReleaseActions, ReleaseSteps } from './release-steps'
 import { StateIcon } from './state-icon'
 
 /* One site, read top to bottom: is anything waiting, what to press, what is new. */
@@ -33,16 +33,22 @@ export function TargetCard({
   const t = useMessages().controlRoom
   const locale = useLocale()
   const marketplaceUrl = useMarketplaceUrl()
-  const { target, action, live, pending, run } = data
+  const { target, action, live, candidate, pending, run } = data
   const waiting = run?.state === 'waiting'
   const status: Record<ControlRoomTarget['action'], [PipelineState, string]> = {
     'up-to-date': ['success', t.upToDate],
     'no-build': ['none', t.noBuild],
-    release: ['waiting', t.waitingCount(pending.total)],
+    release: ['waiting', t.newVersion],
     retry: ['failure', t.runFailed],
     'in-progress': waiting ? ['waiting', t.runWaiting] : ['running', t.runRunning],
   }
   const [dot, label] = status[action]
+  const moving = action === 'in-progress' ? run : null
+  const open = action === 'release' || action === 'retry' || moving
+  const next = moving?.sha ?? candidate?.sha
+  // A build can finish while an older one is on its way; its changes are not in that release.
+  const newer = moving && candidate && candidate.sha !== moving.sha ? candidate.sha : null
+  const count = newer ? 0 : pending.total
 
   return (
     <StudioSurface
@@ -72,6 +78,14 @@ export function TargetCard({
         <StateIcon state={dot} className="size-5" />
         {label}
       </p>
+      {open && next ? (
+        <p className="mt-1.5 text-sm text-foreground">
+          {moving ? t.goingUp(shortSha(next), count) : t.newestLine(shortSha(next), count)}
+        </p>
+      ) : null}
+      {newer ? (
+        <p className="mt-1 text-xs text-muted-foreground">{t.newerWaits(shortSha(newer))}</p>
+      ) : null}
       <p className="mt-1 text-xs text-muted-foreground">
         {live ? (
           <a
@@ -89,28 +103,32 @@ export function TargetCard({
       {action === 'no-build' ? (
         <p className="mt-4 text-sm text-muted-foreground">{t.noBuildBody}</p>
       ) : null}
-      {action === 'no-build' || action === 'up-to-date' ? null : (
-        <ReleaseSteps
+      {open && !moving ? (
+        <ReleaseActions
           data={data}
           requested={requested}
           previewHref={previewHref}
           onRelease={onRelease}
-          onApprove={() => {
-            if (!run) return
+        />
+      ) : null}
+      {moving ? (
+        <ReleaseSteps
+          run={moving}
+          onApprove={() =>
             onApprove({
-              id: run.id,
-              url: run.url,
+              id: moving.id,
+              url: moving.url,
               name: `Release ${t.targets[target]}`,
               detail:
-                pending.total > 0
-                  ? t.confirmBody(pending.total, shortSha(run.sha))
-                  : t.confirmFirst(shortSha(run.sha)),
+                count > 0
+                  ? t.confirmBody(count, shortSha(moving.sha))
+                  : t.confirmFirst(shortSha(moving.sha)),
               database: false,
             })
-          }}
+          }
         />
-      )}
-      <PendingChanges pending={pending} repositoryUrl={repositoryUrl} />
+      ) : null}
+      {newer ? null : <PendingChanges pending={pending} repositoryUrl={repositoryUrl} />}
     </StudioSurface>
   )
 }
