@@ -13,6 +13,7 @@ import { faqCopy } from '../../../i18n/pages/faq'
 import { guidesCopy } from '../../../i18n/pages/guides'
 import { legalCopy } from '../../../i18n/pages/legal'
 import { MIT_TEXT } from '../../../i18n/pages/mit-text'
+import { LUVA_PRO_LICENSE_TEXT } from '../../../i18n/pages/pro-license-text'
 import { useNav } from '../../../shell/nav/nav-context'
 import type { LegalSection } from '../../../shell/nav/routes'
 import { WEB_BASE_URL } from '../../../web-url'
@@ -116,6 +117,7 @@ export function LegalPage({
           <DocList items={section.body} />
           {section.id === 'license' ? (
             <View style={styles.license}>
+              <CodeBlock wrap code={LUVA_PRO_LICENSE_TEXT} maxHeight={384} />
               <CodeBlock wrap code={MIT_TEXT} maxHeight={384} />
             </View>
           ) : null}
@@ -128,5 +130,5 @@ export function LegalPage({
 const styles = StyleSheet.create({
   steps: { gap: 24 },
   toc: { flexDirection: 'row', flexWrap: 'wrap', columnGap: 24, marginTop: -16 },
-  license: { marginTop: 8 },
+  license: { marginTop: 8, gap: 16 },
 })

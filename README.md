@@ -116,4 +116,6 @@ Report bugs and request components in [GitHub Issues](https://github.com/longvan
 
 ## License
 
-Components installed from Luva UI, Free and Pro, and the `luva-ui` CLI are released under the [MIT License](packages/cli/LICENSE).
+Free components and the `luva-ui` CLI are released under the [MIT License](packages/cli/LICENSE).
+
+Pro releases that ship with the [Luva Pro License](licenses/LUVA-PRO-LICENSE.txt) follow it: use and change the code in any project, but do not resell or share the source. Pro releases without that text stay under MIT.

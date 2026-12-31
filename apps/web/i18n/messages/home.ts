@@ -25,13 +25,13 @@ const vi = {
   proPromoLabel: 'Luva Pro',
   proPromoTitle: 'Mở khóa trọn bộ hiệu ứng Pro',
   proPromoBody:
-    'Một gói thành viên để cài mọi component Pro, nhận bản cập nhật mới và giữ mã nguồn MIT.',
+    'Một gói thành viên để cài mọi component Pro, nhận bản cập nhật mới và giữ code đã cài.',
   proPromoCta: 'Xem gói thành viên',
   proPromoSecondary: 'Duyệt danh mục',
   whyTitle: 'Vì sao chọn Luva UI',
   why: [
     {
-      title: 'Mã nguồn MIT trọn vẹn',
+      title: 'Mã nguồn trọn vẹn',
       body: 'Chép code từ popup hoặc lệnh CLI thẳng vào dự án, tự do chỉnh sửa.',
     },
     {
@@ -97,13 +97,13 @@ const en: typeof vi = {
   proPromoLabel: 'Luva Pro',
   proPromoTitle: 'Unlock every Pro motion craft',
   proPromoBody:
-    'One membership to install all Pro components, get the latest updates, and keep MIT code.',
+    'One membership to install all Pro components, get the latest updates, and keep the code you install.',
   proPromoCta: 'View membership plans',
   proPromoSecondary: 'Browse catalog',
   whyTitle: 'Why Luva UI',
   why: [
     {
-      title: 'Full MIT source code',
+      title: 'Full source code',
       body: 'Copy code from the popup or CLI straight into your project to adapt.',
     },
     {

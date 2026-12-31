@@ -6,7 +6,7 @@ export interface CompareRow {
 
 export const pricingVi = {
   heroSubtitle:
-    'Mọi component đều kèm mã nguồn MIT trọn vẹn. Chỉnh trực tiếp trong Studio rồi cài vào dự án.',
+    'Mọi component đều kèm mã nguồn trọn vẹn. Chỉnh trực tiếp trong Studio rồi cài vào dự án.',
   billingLabel: 'Chọn chu kỳ thanh toán',
   billingYearly: 'Theo năm',
   billingMonthly: 'Theo tháng',
@@ -38,7 +38,7 @@ export const pricingVi = {
     'Mở khóa cài đặt toàn bộ 23+ component nhãn Pro',
     'Nhận mọi component Pro mới phát hành',
     'Chuyển động vật lý, âm thanh và 3D',
-    'Code đã cài thuộc quyền dùng vĩnh viễn theo MIT',
+    'Code đã cài được dùng vĩnh viễn',
   ],
   currentPlan: 'Gói hiện tại',
   signInForPro: 'Đăng nhập để dùng Pro',
@@ -47,7 +47,7 @@ export const pricingVi = {
   notIncludedLabel: 'Không bao gồm',
   compareRows: [
     {
-      label: 'Mã nguồn MIT trọn vẹn',
+      label: 'Mã nguồn trọn vẹn',
       free: 'Nhóm Free',
       pro: 'Tất cả 23+',
     },
@@ -100,13 +100,13 @@ export const pricingVi = {
       id: 'expiry',
       question: 'Khi gói Pro hết hạn, code đã cài có bị khóa không?',
       answer:
-        'Không. Mã nguồn đã cài thuộc giấy phép MIT và chạy mãi trong dự án của bạn. Chỉ cài mới hoặc cập nhật Pro tạm dừng.',
+        'Không. Mã nguồn đã cài được dùng và chạy mãi trong dự án của bạn. Chỉ cài mới hoặc cập nhật Pro tạm dừng.',
     },
     {
       id: 'commercial',
       question: 'Có dùng được cho dự án thương mại và khách hàng không?',
       answer:
-        'Có. Cả component Free lẫn Pro đều phát hành theo giấy phép MIT, cho phép bạn tự do chỉnh sửa và dùng cho sản phẩm thương mại hay dự án khách hàng.',
+        'Có. Cả component Free lẫn Pro đều được tự do chỉnh sửa và dùng cho sản phẩm thương mại hay dự án khách hàng. Riêng mã nguồn các bản Pro theo giấy phép Luva Pro thì không được bán lại hay chia sẻ.',
     },
     {
       id: 'billing',

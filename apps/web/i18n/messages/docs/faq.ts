@@ -1,8 +1,7 @@
 /** /faq: the membership and license rules from docs/PRODUCT.md, plus support notes. */
 const vi = {
   metaTitle: 'Câu hỏi thường gặp',
-  metaDescription:
-    'Free và Pro, giấy phép MIT, khi Pro hết hạn, cách cập nhật và hỗ trợ trình duyệt.',
+  metaDescription: 'Free và Pro, giấy phép, khi Pro hết hạn, cách cập nhật và hỗ trợ trình duyệt.',
   title: 'Câu hỏi thường gặp',
   lead: 'Gói, giấy phép và cách cài, trả lời ngắn gọn.',
   items: [
@@ -19,12 +18,12 @@ const vi = {
     {
       id: 'license',
       q: 'Code Pro dùng giấy phép gì?',
-      a: 'MIT, giống code Free. Gói Pro là quyền cài, không phải quyền dùng code bạn đã cài.',
+      a: 'Các bản Pro mới dùng giấy phép Luva Pro: dùng và sửa thoải mái trong mọi dự án, kể cả dự án khách hàng, nhưng không được bán lại hay chia sẻ mã nguồn. Bản nào không kèm giấy phép này thì vẫn theo MIT. Code Free dùng MIT.',
     },
     {
       id: 'expiry',
       q: 'Hết hạn Pro thì code đã cài có sao không?',
-      a: 'Không sao. Code đã nằm trong dự án nên vẫn chạy và vẫn dùng được theo MIT. Bạn chỉ chưa cài thêm hay cập nhật component Pro cho tới khi gia hạn.',
+      a: 'Không sao. Code đã nằm trong dự án nên vẫn chạy và vẫn dùng được, không giới hạn thời gian. Bạn chỉ chưa cài thêm hay cập nhật component Pro cho tới khi gia hạn.',
     },
     {
       id: 'updates',
@@ -48,7 +47,7 @@ const vi = {
 
 const en: typeof vi = {
   metaTitle: 'FAQ',
-  metaDescription: 'Free and Pro, the MIT license, when Pro expires, updates and browser support.',
+  metaDescription: 'Free and Pro, licenses, when Pro expires, updates and browser support.',
   title: 'Common questions',
   lead: 'Plans, license and installing, answered briefly.',
   items: [
@@ -65,12 +64,12 @@ const en: typeof vi = {
     {
       id: 'license',
       q: 'What license does Pro code use?',
-      a: 'MIT, like Free code. Pro is the right to install, not the right to use code you installed.',
+      a: 'New Pro releases use the Luva Pro License: use and change the code in any project, client work included, but do not resell or share the source. Releases without that text stay under MIT. Free code is MIT.',
     },
     {
       id: 'expiry',
       q: 'What happens to installed code when Pro expires?',
-      a: 'Nothing. The code lives in your project, so it keeps running and stays yours under MIT. You just cannot install or update Pro components until you renew.',
+      a: 'Nothing. The code lives in your project, so it keeps running and stays yours to use. You just cannot install or update Pro components until you renew.',
     },
     {
       id: 'updates',
