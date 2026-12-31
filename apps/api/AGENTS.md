@@ -34,24 +34,28 @@ are ignored (Vercel/compose inject plenty). Invalid values ⇒ `ApiConfigError`
 
 - exit 1 — message names the variable, NEVER its value.
 
-| Var                    | Meaning                                             | Invalid/missing behavior                                                                                                  |
-| ---------------------- | --------------------------------------------------- | ------------------------------------------------------------------------------------------------------------------------- |
-| `PORT`                 | listen port                                         | default `4000`; non-numeric/out-of-range ⇒ boot fails                                                                     |
-| `NODE_ENV`             | `development` / `test` / `production`               | default `development`; other values ⇒ boot fails                                                                          |
-| `DATABASE_URL`         | postgres connection (postgres.js)                   | optional; empty/missing ⇒ degraded (`/health` OK, `/health/db` 503); non-postgres scheme ⇒ boot fails                     |
-| `CORS_ORIGINS`         | CSV exact-match origin allowlist (dev cross-origin) | optional; prod same-origin `/api/*` (Vercel Services) needs none                                                          |
-| `AUTH_TRUSTED_ORIGINS` | CSV origins that sign in through their own proxy    | optional; exact http(s) origins only; wildcard or path ⇒ boot fails                                                       |
-| `BETTER_AUTH_SECRET`   | Better Auth signing/encryption secret               | required with `DATABASE_URL` in production; at least 32 characters; never log                                             |
-| `BETTER_AUTH_URL`      | Better Auth public API base URL                     | required with `DATABASE_URL` in production; absolute `http(s)` URL                                                        |
-| `RESEND_API_KEY`       | Resend API credential for verification/reset email  | optional; set or omit together with `AUTH_EMAIL_FROM`; never log                                                          |
-| `AUTH_EMAIL_FROM`      | Verified sender email address used by Resend        | optional; set or omit together with `RESEND_API_KEY`                                                                      |
-| `GOOGLE_CLIENT_ID`     | Google OAuth client id                              | optional; set or omit together with `GOOGLE_CLIENT_SECRET`; never log the secret                                          |
-| `GOOGLE_CLIENT_SECRET` | Google OAuth client secret                          | optional; pair with `GOOGLE_CLIENT_ID`                                                                                    |
-| `GITHUB_CLIENT_ID`     | GitHub OAuth client id                              | optional; set or omit together with `GITHUB_CLIENT_SECRET`; never log the secret                                          |
-| `GITHUB_CLIENT_SECRET` | GitHub OAuth client secret                          | optional; pair with `GITHUB_CLIENT_ID`                                                                                    |
-| `DB_POOL_MAX`          | postgres.js pool size for a long-running host       | optional integer 1–20; empty/missing keeps the driver default; invalid ⇒ boot fails; Vercel still forces 1                |
-| `DB_POOL_IDLE_TIMEOUT` | seconds before an idle pool connection closes       | optional integer 1–600; empty/missing keeps the driver default; invalid ⇒ boot fails; ignored on Vercel                   |
-| `TRUST_PROXY_HOPS`     | reverse-proxy hop count for Express `trust proxy`   | optional integer 0–5; unset/0 disables `trust proxy` so `X-Forwarded-For` is ignored; set to `1` behind nginx/Caddy on VM |
+| Var                               | Meaning                                             | Invalid/missing behavior                                                                                                  |
+| --------------------------------- | --------------------------------------------------- | ------------------------------------------------------------------------------------------------------------------------- |
+| `PORT`                            | listen port                                         | default `4000`; non-numeric/out-of-range ⇒ boot fails                                                                     |
+| `NODE_ENV`                        | `development` / `test` / `production`               | default `development`; other values ⇒ boot fails                                                                          |
+| `DATABASE_URL`                    | postgres connection (postgres.js)                   | optional; empty/missing ⇒ degraded (`/health` OK, `/health/db` 503); non-postgres scheme ⇒ boot fails                     |
+| `CORS_ORIGINS`                    | CSV exact-match origin allowlist (dev cross-origin) | optional; prod same-origin `/api/*` (Vercel Services) needs none                                                          |
+| `AUTH_TRUSTED_ORIGINS`            | CSV origins that sign in through their own proxy    | optional; exact http(s) origins only; wildcard or path ⇒ boot fails                                                       |
+| `BETTER_AUTH_SECRET`              | Better Auth signing/encryption secret               | required with `DATABASE_URL` in production; at least 32 characters; never log                                             |
+| `BETTER_AUTH_URL`                 | Better Auth public API base URL                     | required with `DATABASE_URL` in production; absolute `http(s)` URL                                                        |
+| `RESEND_API_KEY`                  | Resend API credential for verification/reset email  | optional; set or omit together with `AUTH_EMAIL_FROM`; never log                                                          |
+| `AUTH_EMAIL_FROM`                 | Verified sender email address used by Resend        | optional; set or omit together with `RESEND_API_KEY`                                                                      |
+| `GOOGLE_CLIENT_ID`                | Google OAuth client id                              | optional; set or omit together with `GOOGLE_CLIENT_SECRET`; never log the secret                                          |
+| `GOOGLE_CLIENT_SECRET`            | Google OAuth client secret                          | optional; pair with `GOOGLE_CLIENT_ID`                                                                                    |
+| `GITHUB_CLIENT_ID`                | GitHub OAuth client id                              | optional; set or omit together with `GITHUB_CLIENT_SECRET`; never log the secret                                          |
+| `GITHUB_CLIENT_SECRET`            | GitHub OAuth client secret                          | optional; pair with `GITHUB_CLIENT_ID`                                                                                    |
+| `GITHUB_RELEASE_TOKEN`            | Admin Control Room: Actions + Deployments write     | optional; missing ⇒ `/admin/control-room*` answers 503 `CONTROL_ROOM_NOT_CONFIGURED`; never log                           |
+| `GITHUB_RELEASE_REPOSITORY`       | `owner/name` whose `release.yml` is dispatched      | default `longvan-startup/component-marketplace`; not `owner/name` ⇒ boot fails                                            |
+| `VERCEL_AUTOMATION_BYPASS_SECRET` | Opens staged web + API builds for preview           | optional; set by Vercel once enabled; missing ⇒ no preview; never log                                                     |
+| `VERCEL_ADMIN_BYPASS_SECRET`      | Same secret of the admin project                    | optional; missing ⇒ no admin preview; never log                                                                           |
+| `DB_POOL_MAX`                     | postgres.js pool size for a long-running host       | optional integer 1–20; empty/missing keeps the driver default; invalid ⇒ boot fails; Vercel still forces 1                |
+| `DB_POOL_IDLE_TIMEOUT`            | seconds before an idle pool connection closes       | optional integer 1–600; empty/missing keeps the driver default; invalid ⇒ boot fails; ignored on Vercel                   |
+| `TRUST_PROXY_HOPS`                | reverse-proxy hop count for Express `trust proxy`   | optional integer 0–5; unset/0 disables `trust proxy` so `X-Forwarded-For` is ignored; set to `1` behind nginx/Caddy on VM |
 
 Never log the values of these variables (secrets live inside `DATABASE_URL`).
 

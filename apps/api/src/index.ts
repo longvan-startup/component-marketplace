@@ -79,6 +79,8 @@ import { createChatRouter } from './chat/routes'
 import { attachChatWebSocket } from './chat/ws'
 import { registerNotificationRoutes } from './community/notification-routes'
 import { createCommunityRouter } from './community/routes'
+import { linkedGitHubAccounts } from './control-room/access'
+import { controlRoomFromEnv, registerControlRoomRoutes } from './control-room/routes'
 import { type ApiEnv, applyDotEnvFile, parseApiEnv, resolveRootDotEnvPath } from './env'
 import { ApiHttpError, errorHandler, notFoundHandler, sendError } from './errors'
 import { createRedisHandle, type RedisHandle } from './infra/redis'
@@ -535,6 +537,11 @@ export function createServer(options: ServerOptions = {}) {
       ]
 
   registerAdminRoutes(apiRouter, { adminGuard, requireDb, now })
+  registerControlRoomRoutes(apiRouter, {
+    adminGuard,
+    controlRoom: controlRoomFromEnv(env, now),
+    githubAccounts: linkedGitHubAccounts(requireDb),
+  })
   const releaseDeps = { adminGuard, requireDb, cacheControl: PUBLIC_CATALOG_CACHE_CONTROL }
   registerReleaseRoutes(apiRouter, releaseDeps)
 

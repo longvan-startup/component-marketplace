@@ -130,6 +130,14 @@ export function IconTable({ className }: IconProps) {
   )
 }
 
+export function IconChevron({ className }: IconProps) {
+  return (
+    <Icon className={className}>
+      <path d="m8 5.5 4.5 4.5L8 14.5" {...STROKE} />
+    </Icon>
+  )
+}
+
 export function IconPlay({ className }: IconProps) {
   return (
     <Icon className={className}>
@@ -150,6 +158,18 @@ export function IconFolder({ className }: IconProps) {
   return (
     <Icon className={className}>
       <path d="M2.5 5h5l1.5 2h8.5v9h-15z" {...STROKE} />
+    </Icon>
+  )
+}
+
+export function IconRelease({ className }: IconProps) {
+  return (
+    <Icon className={className}>
+      <path d="M10 12.5v-9M6.5 7 10 3.5 13.5 7" {...STROKE} />
+      <path
+        d="M3.5 12v2.75A1.75 1.75 0 0 0 5.250 16.5h9.5a1.75 1.75 0 0 0 1.75-1.75V12"
+        {...STROKE}
+      />
     </Icon>
   )
 }

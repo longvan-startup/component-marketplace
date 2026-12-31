@@ -209,6 +209,7 @@ jobs:
 
       - name: Verify exact commit is staged and not assigned to a domain
         if: steps.configuration.outputs.configured == 'true'
+        id: staged
         env:
           VERCEL_TOKEN: ${{ secrets.VERCEL_PREPARATION_TOKEN }}
           VERCEL_ORG_ID: ${{ vars.VERCEL_TEAM_ID }}
@@ -244,6 +245,10 @@ jobs:
                   "https://api.vercel.com/v2/deployments/$deployment_id/aliases?teamId=$VERCEL_ORG_ID")" || continue
                 if jq -e '(.aliases | type) == "array" and (.aliases | length == 0)' <<< "$aliases" >/dev/null; then
                   echo "A ready immutable deployment for $TARGET_SHA is staged without aliases."
+                  host="$(jq -r '.url // empty' <<< "$details")"
+                  [[ "$deployment_id" =~ ^dpl_[A-Za-z0-9_-]+$ && "$host" =~ ^[a-z0-9-]+\.vercel\.app$ ]] || { echo "::error::Vercel returned an invalid deployment ID or URL."; exit 1; }
+                  echo "record=staged.${{ matrix.target }}.$TARGET_SHA.$deployment_id.$host" >> "$GITHUB_OUTPUT"
+                  echo "$deployment_id" > "$RUNNER_TEMP/staged.txt"
                   exit 0
                 fi
               fi
@@ -263,3 +268,14 @@ jobs:
           done
           echo "::error::Vercel did not report a ready staged deployment for $TARGET_SHA."
           exit 1
+
+      # The admin Control Room reads the deployment from the name of this artifact
+      # (apps/api/src/control-room/runs.ts), so nobody copies IDs out of a log.
+      - name: Record the staged deployment for the Control Room
+        if: steps.staged.outputs.record != ''
+        uses: actions/upload-artifact@v7
+        with:
+          name: ${{ steps.staged.outputs.record }}
+          path: ${{ runner.temp }}/staged.txt
+          retention-days: 30
+          overwrite: true

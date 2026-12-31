@@ -24,7 +24,12 @@ export function SidebarNav({ onNavigate }: { onNavigate?: () => void }) {
   const published = items.filter((item) => item.isPublished).length
   const drafts = items.length - published
   const pro = items.filter((item) => item.accessTier === 'pro').length
-  const counts = { overview: null, components: items.length, users: apiStats?.users.total ?? null }
+  const counts = {
+    overview: null,
+    components: items.length,
+    users: apiStats?.users.total ?? null,
+    controlRoom: null,
+  }
 
   const link = (
     href: string,
