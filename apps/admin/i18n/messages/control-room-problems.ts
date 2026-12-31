@@ -42,8 +42,8 @@ const vi = {
     'not-configured': {
       body: 'Làm ba bước này một lần. Đừng gửi khóa qua chat.',
       steps: [
-        'Trên GitHub, tạo GitHub App chỉ cài vào repo này, quyền Actions và Deployments: Read and write. Các bước chi tiết nằm ở mục Control Room trong docs/DEPLOYMENT.md.',
-        'Trên Vercel, thêm GITHUB_APP_CLIENT_ID và GITHUB_APP_CLIENT_SECRET của app vào dự án web và API, rồi release lại.',
+        'Trên GitHub, tạo GitHub App chỉ cài vào repo này, quyền Actions và Deployments: Read and write. Các bước chi tiết nằm trong docs/CONTROL_ROOM_SETUP.md.',
+        'Trên Vercel, thêm GITHUB_APP_CLIENT_ID và GITHUB_APP_CLIENT_SECRET của app vào dự án web và API, rồi release một bản dựng tạo sau đó.',
         'Để xem trước được, bật Protection Bypass for Automation ở cả hai dự án. Khóa của dự án admin lưu ở dự án web và API với tên VERCEL_ADMIN_BYPASS_SECRET.',
       ],
     },
@@ -93,8 +93,8 @@ const en: typeof vi = {
     'not-configured': {
       body: 'Do these three steps once. Never send a key in a chat.',
       steps: [
-        'On GitHub, create a GitHub App installed on this repository only, with Actions and Deployments: Read and write. The Control Room section of docs/DEPLOYMENT.md has every step.',
-        'On Vercel, add GITHUB_APP_CLIENT_ID and GITHUB_APP_CLIENT_SECRET of the app to the web and API project, then release again.',
+        'On GitHub, create a GitHub App installed on this repository only, with Actions and Deployments: Read and write. docs/CONTROL_ROOM_SETUP.md has every step.',
+        'On Vercel, add GITHUB_APP_CLIENT_ID and GITHUB_APP_CLIENT_SECRET of the app to the web and API project, then release a build made after that.',
         'For previews, turn on Protection Bypass for Automation in both projects. Store the admin project key in the web and API project as VERCEL_ADMIN_BYPASS_SECRET.',
       ],
     },

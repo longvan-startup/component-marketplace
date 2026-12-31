@@ -50,19 +50,7 @@ The release input is the oldest `READY` deployment for the latest CI-verified SH
 - The GitHub Actions block lists the recent runs of `ci.yml`, `cd.yml`, `db-migrate.yml` and `release.yml`, with their steps. Runs that wait for approval come first. A failed check or build can be run again from there; a failed migration or release cannot, because someone must read its log first.
 - Preview opens the staged build through Vercel's Protection Bypass for Automation. That build uses production data. The bypass key becomes part of the address the admin's browser opens, so rotate it if an admin leaves.
 
-Setup, once:
-
-1. An owner of the GitHub organization opens the GitHub App `marketplace-control-room` (Organization settings, Developer settings, GitHub Apps). Its settings:
-   - Callback URL: `https://<admin domain>/api/admin/control-room/github/callback`, and no other address.
-   - Expiring user access tokens stay on. The webhook stays off.
-   - Repository permissions: `Actions` and `Deployments: Read and write`. Nothing else has to be writable.
-   - Installed on this repository only. A changed permission has to be accepted on the installation.
-2. In the same place, generate a client secret and remove the old ones. Whoever has it cannot release by it alone, but keep it only in Vercel.
-3. The Vercel owner sets `GITHUB_APP_CLIENT_ID` and `GITHUB_APP_CLIENT_SECRET` in the production environment of the Marketplace project. `ADMIN_URL` has to be the address of the admin site; the web app already uses it.
-4. For previews, turn on Protection Bypass for Automation in both Vercel projects. Vercel gives the Marketplace project its own key as `VERCEL_AUTOMATION_BYPASS_SECRET`. Copy the key of the admin project into the Marketplace project as `VERCEL_ADMIN_BYPASS_SECRET`.
-5. Release the Marketplace project so the API reads the new values.
-
-For a local API, add `http://localhost:4000/admin/control-room/github/callback` as a second callback URL while you test, and remove it afterwards.
+The one-time setup of the GitHub App and the Vercel variables is in [`CONTROL_ROOM_SETUP.md`](CONTROL_ROOM_SETUP.md), written for an agent that guides the owner. New variables reach only a build that was made after they were added, and `CD preparation` does not build the same commit twice.
 
 ## Release targets
 

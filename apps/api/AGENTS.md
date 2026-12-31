@@ -59,6 +59,8 @@ are ignored (Vercel/compose inject plenty). Invalid values ⇒ `ApiConfigError`
 | `DB_POOL_IDLE_TIMEOUT`            | seconds before an idle pool connection closes       | optional integer 1–600; empty/missing keeps the driver default; invalid ⇒ boot fails; ignored on Vercel                                       |
 | `TRUST_PROXY_HOPS`                | reverse-proxy hop count for Express `trust proxy`   | optional integer 0–5; unset/0 disables `trust proxy` so `X-Forwarded-For` is ignored; set to `1` behind nginx/Caddy on VM                     |
 
+To set up the Control Room variables, guide the owner with `docs/CONTROL_ROOM_SETUP.md`.
+
 Never log the values of these variables (secrets live inside `DATABASE_URL`).
 
 ## Error envelope (issue #29 §B)

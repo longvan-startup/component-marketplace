@@ -14,7 +14,8 @@ source, GSAP, both languages) apply here too. Owner: @NguyenTuMinhLong.
   role; the API checks it with the GitHub account the person connects on that page.
 - `/control-room` only talks to `/api/admin/control-room*`. GitHub and Vercel secrets
   stay in the API. A release still needs a required reviewer, who approves here or on GitHub
-  (`docs/DEPLOYMENT.md`, "Control Room").
+  (`docs/DEPLOYMENT.md`, "Control Room"). To set it up, or when it does not connect, follow
+  `docs/CONTROL_ROOM_SETUP.md`.
 - The API decides who is an admin (`adminGuard`). The gate here only explains it.
 - Text goes in `i18n/messages/`, vi and en.
 
