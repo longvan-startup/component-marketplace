@@ -30,6 +30,14 @@ export interface VietQrTransferLabels {
   copyPayload?: string
   copiedPayload?: string
   downloadQr?: string
+  pendingTitle?: string
+  failedTitle?: string
+  retryTransfer?: string
+  referenceLabel?: string
+  bankLabel?: string
+  qrUnavailable?: string
+  bankUnknown?: string
+  accountInvalid?: string
 }
 
 export const DEFAULT_VIETQR_LABELS: VietQrTransferLabels = {
@@ -62,6 +70,14 @@ export const DEFAULT_VIETQR_LABELS: VietQrTransferLabels = {
   copyPayload: 'Copy QR',
   copiedPayload: 'QR copied',
   downloadQr: 'Save SVG',
+  pendingTitle: 'Waiting for confirmation',
+  failedTitle: 'Transfer not completed',
+  retryTransfer: 'Try again',
+  referenceLabel: 'Reference',
+  bankLabel: 'Bank',
+  qrUnavailable: 'QR code not available',
+  bankUnknown: 'This bank was not recognized. Check the bank name or its BIN.',
+  accountInvalid: 'The account number is not valid. Use 6 to 19 digits.',
 }
 
 export interface TransferRecipient {
@@ -76,7 +92,12 @@ export interface TransferResult {
   amount: number
   currency: string
   memo?: string
-  referenceCode: string
+}
+
+/** The app's answer once it knows the money has moved. */
+export interface TransferConfirmation {
+  /** The code from your bank or payment provider. */
+  referenceCode?: string
 }
 
 export const DEFAULT_RECIPIENT: TransferRecipient = {

@@ -7,11 +7,13 @@
  */
 import { useEffect, useMemo, useRef, useState } from 'react'
 import { playTactileClick } from '../_shared/tactile-click'
+import { useTransferRequest } from './use-transfer-request'
 import { VietQrKeypad } from './vietqr-keypad'
 import {
   ACCENT_TONE_MAP,
   DEFAULT_RECIPIENT,
   DEFAULT_VIETQR_LABELS,
+  type TransferConfirmation,
   type TransferRecipient,
   type TransferResult,
   type VietQrTransferLabels,
@@ -28,7 +30,7 @@ import { VietQrReceiptView } from './vietqr-receipt'
 import './vietqr-transfer-pad.css'
 import './vietqr-controls.css'
 
-export type { TransferRecipient, TransferResult } from './vietqr-labels'
+export type { TransferConfirmation, TransferRecipient, TransferResult } from './vietqr-labels'
 
 export function VietQrTransferPad({
   recipient = DEFAULT_RECIPIENT,
@@ -40,6 +42,7 @@ export function VietQrTransferPad({
   bare = false,
   labels,
   onTransfer,
+  confirmTransfer,
 }: {
   recipient?: TransferRecipient
   initialAmount?: number
@@ -50,6 +53,8 @@ export function VietQrTransferPad({
   bare?: boolean
   labels?: Partial<VietQrTransferLabels>
   onTransfer?: (result: TransferResult) => void
+  /** Resolve once the money has moved; the receipt shows success only then. */
+  confirmTransfer?: (result: TransferResult) => Promise<TransferConfirmation>
 }) {
   const m: VietQrTransferLabels = { ...DEFAULT_VIETQR_LABELS, ...labels }
   const normalizedAccent = ACCENT_TONE_MAP[accentTone] ?? 'emerald'
@@ -57,14 +62,14 @@ export function VietQrTransferPad({
   const [mode, setMode] = useState<'transfer' | 'qr'>('transfer')
   const [digits, setDigits] = useState(() => String(Math.max(0, Math.floor(initialAmount))))
   const [memo, setMemo] = useState('')
-  const [receipt, setReceipt] = useState<TransferResult | null>(null)
   const [copied, setCopied] = useState(false)
+  const { receipt, submit, reset } = useTransferRequest(confirmTransfer)
   const audioRef = useRef<AudioContext | null>(null)
 
   useEffect(() => {
     setDigits(String(Math.max(0, Math.floor(initialAmount))))
-    setReceipt(null)
-  }, [initialAmount])
+    reset()
+  }, [initialAmount, reset])
 
   useEffect(() => {
     if (!autoplayTick) return
@@ -79,21 +84,16 @@ export function VietQrTransferPad({
     billion: m.billionUnit,
     unit: m.baseUnit,
   })
-  const payload = useMemo(() => {
-    const bankBin = resolveBankBin(recipient.bankName, recipient.bankBin)
-    return buildVietQrPayload({
-      bankBin,
-      accountNumber: recipient.accountNumber,
-      amount,
-      memo,
-      currency,
-    })
-  }, [amount, currency, memo, recipient.accountNumber, recipient.bankBin, recipient.bankName])
+  const { accountNumber } = recipient
+  const bankBin = resolveBankBin(recipient.bankName, recipient.bankBin)
+  const payload = useMemo(
+    () => buildVietQrPayload({ bankBin, accountNumber, amount, memo, currency }),
+    [accountNumber, amount, bankBin, currency, memo],
+  )
 
   const clickSfx = (kind: 'on' | 'off' | 'latch') => playTactileClick(audioRef, kind)
 
   const pressKey = (key: KeypadKey) => {
-    setReceipt(null)
     setDigits((prev) => applyKeypadInput(prev, key))
     clickSfx(key === 'del' || key === 'clear' ? 'off' : 'on')
   }
@@ -105,11 +105,10 @@ export function VietQrTransferPad({
       amount,
       currency,
       memo: memo.trim() || undefined,
-      referenceCode: `TX${String((amount % 8999) + 1000)}`,
     }
-    setReceipt(result)
     clickSfx('latch')
     onTransfer?.(result)
+    void submit(result)
   }
 
   const copyText = (text: string) => {
@@ -151,6 +150,7 @@ export function VietQrTransferPad({
           amount={amount}
           currency={currency}
           payload={payload}
+          problem={bankBin ? m.accountInvalid : m.bankUnknown}
           isSampleRecipient={recipient === DEFAULT_RECIPIENT}
           copied={copied}
           labels={m}
@@ -159,19 +159,10 @@ export function VietQrTransferPad({
             setCopied(true)
             setTimeout(() => setCopied(false), 1600)
           }}
-          onCopyPayload={() => copyText(payload)}
+          onCopyPayload={() => payload && copyText(payload)}
         />
       ) : receipt ? (
-        <VietQrReceiptView
-          labels={m}
-          recipientName={receipt.recipient.name}
-          bankName={receipt.recipient.bankName}
-          amount={receipt.amount}
-          currency={receipt.currency}
-          memo={receipt.memo}
-          referenceCode={receipt.referenceCode}
-          onReset={() => setReceipt(null)}
-        />
+        <VietQrReceiptView labels={m} receipt={receipt} onReset={reset} />
       ) : (
         <VietQrKeypad
           recipientName={recipient.name}

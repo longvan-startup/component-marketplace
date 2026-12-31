@@ -12,7 +12,7 @@ export const WAVE3_COMPONENTS: CatalogItem[] = [
       'Bàn phím chuyển khoản số gọn sạch chuẩn fintech với nội dung chuyển khoản và mã VietQR / NAPAS 247 thật (EMVCo TLV + CRC16-CCITT + ISO/IEC 18004 QR) có thể quét được.',
     category: 'react-component',
     tags: ['banking', 'vietqr', 'transfer', 'fintech'],
-    latestVersion: '1.2.0',
+    latestVersion: '1.3.0',
     author: 'van',
     isPublished: true,
     accessTier: 'free',

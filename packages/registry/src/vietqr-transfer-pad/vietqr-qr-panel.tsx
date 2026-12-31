@@ -10,7 +10,9 @@ interface VietQrPanelProps {
   accountNumber: string
   amount: number
   currency: string
-  payload: string
+  /** `null` when the recipient is not valid; `problem` then says why. */
+  payload: string | null
+  problem?: string
   isSampleRecipient: boolean
   copied: boolean
   labels: VietQrTransferLabels
@@ -22,11 +24,12 @@ interface VietQrPanelProps {
 export function VietQrPanel(props: VietQrPanelProps) {
   const { payload, amount, currency, labels: m } = props
   const [payloadCopied, setPayloadCopied] = useState(false)
-  const qr = useMemo(() => encodeQrMatrix(payload), [payload])
+  const qr = useMemo(() => (payload ? encodeQrMatrix(payload) : null), [payload])
   const quiet = 4
-  const total = qr.size + quiet * 2
+  const total = (qr?.size ?? 0) + quiet * 2
   const pathData = useMemo(() => {
     const cmds: string[] = []
+    if (!qr) return ''
     for (let y = 0; y < qr.size; y++) {
       const row = qr.modules[y]
       if (!row) continue
@@ -59,18 +62,25 @@ export function VietQrPanel(props: VietQrPanelProps) {
         </p>
       </div>
 
-      <div className="vqr-qr-sheet">
-        <svg
-          viewBox={`0 0 ${total} ${total}`}
-          className="block size-48 sm:size-52"
-          shapeRendering="crispEdges"
-          role="img"
-          aria-label={`${m.qrBadge} ${props.accountName} ${formatCurrencyValue(amount, currency)}`}
-        >
-          <rect width={total} height={total} fill="#ffffff" />
-          <path d={pathData} fill="#0f172a" />
-        </svg>
-      </div>
+      {qr ? (
+        <div className="vqr-qr-sheet">
+          <svg
+            viewBox={`0 0 ${total} ${total}`}
+            className="block size-48 sm:size-52"
+            shapeRendering="crispEdges"
+            role="img"
+            aria-label={`${m.qrBadge} ${props.accountName} ${formatCurrencyValue(amount, currency)}`}
+          >
+            <rect width={total} height={total} fill="#ffffff" />
+            <path d={pathData} fill="#0f172a" />
+          </svg>
+        </div>
+      ) : (
+        <div role="alert" className="w-full space-y-1 rounded-xl bg-[var(--vqr-well)] px-4 py-8">
+          <p className="text-[13px] font-semibold text-[var(--vqr-ink)]">{m.qrUnavailable}</p>
+          <p className="text-xs leading-5 text-[var(--vqr-muted)]">{props.problem}</p>
+        </div>
+      )}
 
       <div className="space-y-0.5">
         <p className="text-[13px] font-semibold text-[var(--vqr-ink)]">{props.accountName}</p>
@@ -84,37 +94,43 @@ export function VietQrPanel(props: VietQrPanelProps) {
         ) : null}
       </div>
 
-      <div className="grid w-full grid-cols-3 gap-1.5">
-        <button
-          type="button"
-          data-active={props.copied ? 'true' : 'false'}
-          onClick={props.onCopyAccount}
-          className="vqr-action-btn focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[var(--vqr-accent)]"
-        >
-          {props.copied ? m.copiedAccount : m.copyAccount}
-        </button>
-        <button
-          type="button"
-          data-active={payloadCopied ? 'true' : 'false'}
-          onClick={() => {
-            props.onCopyPayload()
-            setPayloadCopied(true)
-            setTimeout(() => setPayloadCopied(false), 1600)
-          }}
-          className="vqr-action-btn focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[var(--vqr-accent)]"
-        >
-          {payloadCopied ? (m.copiedPayload ?? 'QR copied') : (m.copyPayload ?? 'Copy QR')}
-        </button>
-        <button
-          type="button"
-          onClick={handleDownload}
-          className="vqr-action-btn focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[var(--vqr-accent)]"
-        >
-          {m.downloadQr ?? 'Save SVG'}
-        </button>
-      </div>
+      {qr ? (
+        <>
+          <div className="grid w-full grid-cols-3 gap-1.5">
+            <button
+              type="button"
+              data-active={props.copied ? 'true' : 'false'}
+              onClick={props.onCopyAccount}
+              className="vqr-action-btn focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[var(--vqr-accent)]"
+            >
+              {props.copied ? m.copiedAccount : m.copyAccount}
+            </button>
+            <button
+              type="button"
+              data-active={payloadCopied ? 'true' : 'false'}
+              onClick={() => {
+                props.onCopyPayload()
+                setPayloadCopied(true)
+                setTimeout(() => setPayloadCopied(false), 1600)
+              }}
+              className="vqr-action-btn focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[var(--vqr-accent)]"
+            >
+              {payloadCopied ? (m.copiedPayload ?? 'QR copied') : (m.copyPayload ?? 'Copy QR')}
+            </button>
+            <button
+              type="button"
+              onClick={handleDownload}
+              className="vqr-action-btn focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[var(--vqr-accent)]"
+            >
+              {m.downloadQr ?? 'Save SVG'}
+            </button>
+          </div>
 
-      <p className="max-w-[290px] text-[11px] leading-4 text-[var(--vqr-muted)]">{m.qrCaption}</p>
+          <p className="max-w-[290px] text-[11px] leading-4 text-[var(--vqr-muted)]">
+            {m.qrCaption}
+          </p>
+        </>
+      ) : null}
     </div>
   )
 }

@@ -11,7 +11,7 @@ const vi = {
     chooseView: 'Chọn nội dung popup',
     animate: 'Tự chạy',
     preview: 'Xem trước',
-    inPage: 'Trong trang',
+    inPage: 'Trang mẫu',
     code: 'Mã nguồn',
     close: 'Đóng',
     previewLabel: 'Bản xem trước',
