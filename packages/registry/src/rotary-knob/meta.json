@@ -1,27 +1,35 @@
 {
   "summary": {
-    "vi": "Núm suy giảm tiền khuếch đại bằng nhôm anodized gia công chính xác với vòng khía, vạch chia góc, kim chỉ đỏ son và 3 phím nhớ kênh.",
-    "en": "Machined anodized aluminum preamp attenuator dial with knurled outer ring, calibrated radial tick scale, hairline vermilion pointer, and 3 channel memory keys."
+    "vi": "Núm xoay nhôm anodized trần không khung hộp đặt trên nền mờ obsidian với vòng chia 24 vạch mảnh và một vạch chỉ đỏ son duy nhất.",
+    "en": "Naked bead-blasted anodized rotary attenuator dial floating on matte obsidian with a calibrated 24-tick radial halo and single engraved vermilion index bar."
   },
   "design": {
     "archetype": "horology-metal",
-    "anchor": "Machined Leica/B&O anodized aluminum preamp attenuator dial with knurled outer ring, calibrated radial tick marks, hairline vermilion pointer needle, and 3",
+    "anchor": "Naked bead-blasted anodized rotary attenuator dial floating on matte obsidian with calibrated 24-tick radial halo and single engraved vermilion index bar",
     "previewTheme": "dark",
-    "previewBg": "#161719",
+    "previewBg": "#111112",
     "previewBare": false,
     "previewFullBleed": false,
-    "palette": ["#1e2024", "#f3f4f6", "#e85d2a", "#8c939e", "#2d3138"],
-    "surface": "brushed dark anodized aluminum chassis with concentric radial lathe sheen and recessed dial bezel",
-    "typography": "clean host-inherited sans labels with lining tabular numerals for detent readout",
-    "signatureDetail": "knurled metallic outer bezel ring with hairline vermilion indicator needle and 3 tactile channel memory buttons"
+    "palette": ["#111112", "#f4f3ef", "#e84a27", "#7c8089", "#24262b"],
+    "surface": "frameless matte obsidian stage with a bead-blasted anodized cylindrical dial cap and quiet concave dish",
+    "typography": "minimal host-inherited sans parameter label paired with lining tabular numeric readout",
+    "signatureDetail": "hairline ivory graduation halo surrounding a naked matte aluminum cap with one milled vermilion index notch"
   },
   "knobs": [
     {
+      "key": "channel",
+      "label": { "vi": "Thông số đo", "en": "Parameter" },
+      "type": "enum",
+      "options": [
+        { "value": "gain", "label": { "vi": "Gain (dB)", "en": "Gain (dB)" } },
+        { "value": "filter", "label": { "vi": "Filter (Hz)", "en": "Filter (Hz)" } },
+        { "value": "tempo", "label": { "vi": "Tempo (BPM)", "en": "Tempo (BPM)" } }
+      ],
+      "default": "gain"
+    },
+    {
       "key": "detents",
-      "label": {
-        "vi": "Số khấc dừng cơ học",
-        "en": "Mechanical detents"
-      },
+      "label": { "vi": "Số nấc dừng", "en": "Detents" },
       "type": "range",
       "min": 12,
       "max": 36,
@@ -30,10 +38,7 @@
     },
     {
       "key": "knobSpring",
-      "label": {
-        "vi": "Độ nảy lò xo núm",
-        "en": "Knob spring stiffness"
-      },
+      "label": { "vi": "Độ nảy lò xo", "en": "Spring stiffness" },
       "type": "range",
       "min": 8,
       "max": 24,
@@ -41,32 +46,22 @@
       "default": 16
     }
   ],
-  "autoplay": {
-    "everyMs": 1850
-  },
-  "frame": {
-    "maxWidth": "2xl"
-  },
+  "autoplay": { "everyMs": 2200 },
+  "frame": { "maxWidth": "lg" },
   "labels": {
     "vi": {
-      "stageLabel": "Núm suy giảm tiền khuếch đại",
-      "dialLabel": "Núm xoay suy giảm theo khấc",
+      "stageLabel": "Núm xoay suy giảm theo nấc",
+      "dialLabel": "Xoay để điều chỉnh giá trị",
       "chGain": "Gain",
       "chFilter": "Filter",
-      "chTempo": "Tempo",
-      "stepLabel": "Khấc",
-      "stopsLabel": "Mốc đặt nhanh",
-      "memoryLabel": "Bộ nhớ kênh"
+      "chTempo": "Tempo"
     },
     "en": {
-      "stageLabel": "Preamp rotary attenuator",
-      "dialLabel": "Detented rotary attenuator dial",
+      "stageLabel": "Detented rotary attenuator",
+      "dialLabel": "Rotate to adjust value",
       "chGain": "Gain",
       "chFilter": "Filter",
-      "chTempo": "Tempo",
-      "stepLabel": "Detent",
-      "stopsLabel": "Quick detent stops",
-      "memoryLabel": "Channel memory"
+      "chTempo": "Tempo"
     }
   }
 }

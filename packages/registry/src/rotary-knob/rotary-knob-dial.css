@@ -1,19 +1,15 @@
 .rka-dial-stage {
+  position: relative;
   display: grid;
   place-items: center;
-  min-width: 0;
-}
-
-.rka-seam {
-  display: none;
 }
 
 .rka-dial {
   position: relative;
   display: grid;
   place-items: center;
-  width: 212px;
-  height: 212px;
+  width: 260px;
+  height: 260px;
   border-radius: 999px;
   touch-action: none;
   cursor: grab;
@@ -25,8 +21,8 @@
 }
 
 .rka-dial:focus-visible {
-  outline: 2px solid var(--rka-accent);
-  outline-offset: 4px;
+  outline: 1.5px solid var(--rka-accent);
+  outline-offset: 6px;
 }
 
 .rka-scale {
@@ -37,144 +33,84 @@
   pointer-events: none;
 }
 
-.rka-scale-num {
-  fill: var(--rka-muted);
-  font-family: var(--rka-font);
-  font-size: 9px;
-  font-weight: 500;
-  font-variant-numeric: lining-nums tabular-nums;
-  letter-spacing: 0.02em;
-}
-
-.rka-well {
-  position: relative;
-  display: grid;
-  place-items: center;
-  width: 138px;
-  height: 138px;
-  border-radius: 999px;
-  background: var(--rka-dial-well);
-  box-shadow: var(--rka-dial-well-shadow);
-}
-
-.rka-rotor {
+.rka-cap-skirt {
   position: absolute;
-  inset: 6px;
+  width: 196px;
+  height: 196px;
   border-radius: 999px;
-  background-image: repeating-conic-gradient(
-    from 0deg,
-    var(--rka-knurl-a) 0deg 1.1deg,
-    var(--rka-knurl-b) 1.5deg 3.1deg,
-    var(--rka-knurl-c) 3.6deg 4.5deg,
-    var(--rka-knurl-a) 5deg
-  );
-  box-shadow: var(--rka-cap-shadow);
-  will-change: transform;
-}
-
-.rka-rotor-spec {
-  position: absolute;
-  inset: 6px;
-  border-radius: 999px;
+  background: var(--rka-cap-skirt);
+  transform: translateY(10px);
   pointer-events: none;
-  background: linear-gradient(
-    145deg,
-    var(--rka-spec-hi) 0%,
-    rgba(255, 255, 255, 0.02) 38%,
-    var(--rka-spec-lo) 100%
-  );
 }
 
 .rka-cap {
   position: relative;
   display: grid;
   place-items: center;
-  width: 108px;
-  height: 108px;
+  width: 168px;
+  height: 168px;
   border-radius: 999px;
-  border: 1px solid var(--rka-cap-ring);
-  background-color: var(--rka-cap-base);
-  background-image:
-    repeating-radial-gradient(
-      circle,
-      var(--rka-lathe-light) 0px,
-      var(--rka-lathe-light) 1px,
-      transparent 1px,
-      transparent 2.5px
-    ),
-    var(--rka-cap-sheen);
-  box-shadow:
-    inset 0 1px 1px rgba(255, 255, 255, 0.22),
-    inset 0 -2px 4px rgba(0, 0, 0, 0.32),
-    0 2px 6px rgba(0, 0, 0, 0.45);
+  border: 1px solid var(--rka-cap-border);
+  background: var(--rka-cap-outer);
+  box-shadow: var(--rka-cap-shadow);
   pointer-events: none;
 }
 
 .rka-dish {
-  width: 78px;
-  height: 78px;
+  width: 122px;
+  height: 122px;
   border-radius: 999px;
-  border: 1px solid var(--rka-dish-border);
   background: var(--rka-dish-bg);
   box-shadow: var(--rka-dish-shadow);
 }
 
 .rka-needle-layer {
   position: absolute;
-  inset: 6px;
+  inset: 0;
   pointer-events: none;
   will-change: transform;
 }
 
 .rka-needle {
   position: absolute;
-  top: 2px;
+  top: 12px;
   left: 50%;
-  width: 2.25px;
-  height: 25px;
+  width: 3px;
+  height: 22px;
   border-radius: 1.5px;
   transform: translateX(-50%);
   background: var(--rka-accent);
-  box-shadow: var(--rka-needle-shadow);
+  box-shadow: 0 1px 1px rgba(0, 0, 0, 0.38);
 }
 
-@container (min-width: 500px) {
-  .rka-seam {
-    display: block;
-    align-self: stretch;
-    width: 1px;
-    background: var(--rka-seam-dark);
-    box-shadow: 1px 0 0 var(--rka-seam-light);
-    margin-block: 6px;
-  }
-
+@media (max-width: 340px) {
   .rka-dial {
-    width: 228px;
-    height: 228px;
+    width: 232px;
+    height: 232px;
   }
 
-  .rka-well {
-    width: 150px;
-    height: 150px;
+  .rka-cap-skirt {
+    width: 174px;
+    height: 174px;
   }
 
   .rka-cap {
-    width: 118px;
-    height: 118px;
+    width: 148px;
+    height: 148px;
   }
 
   .rka-dish {
-    width: 84px;
-    height: 84px;
+    width: 108px;
+    height: 108px;
   }
 
   .rka-needle {
-    height: 28px;
+    top: 11px;
+    height: 19px;
   }
 }
 
 @media (prefers-reduced-motion: reduce) {
-  .rka-rotor,
   .rka-needle-layer {
     will-change: auto;
   }

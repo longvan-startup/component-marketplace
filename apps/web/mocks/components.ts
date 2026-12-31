@@ -98,11 +98,12 @@ export const MOCK_COMPONENTS: CatalogItem[] = [
     id: 'd8fdb50e-3871-4e02-a61a-18b6ec42ab9a',
     slug: 'vinyl-sleeve',
     name: 'Vinyl Sleeve Player',
-    summary: 'Kệ đĩa than bìa giấy Bauhaus với đĩa trượt lên khi rê và cần kim cơ học.',
+    summary:
+      'Mâm đĩa than không viền với bìa nghệ thuật thật, rãnh đĩa phản quang và cần kim xoay mượt.',
     description:
-      'Lấy cảm hứng từ máy nghe đĩa Braun của Dieter Rams: rê vào từng bìa giấy để kéo đĩa than trượt lên, bấm để đặt lên mâm quay nhôm phay kèm cần kim xoay mượt.',
+      'Trải nghiệm nghe đĩa than tối giản không khung hộp: đĩa đen nổi rõ viền và ánh rãnh trên cả nền tối lẫn nền sáng, bìa album nghệ thuật thật, hỗ trợ truyền danh sách đĩa và file audioUrl trực tiếp.',
     category: 'animation',
-    tags: ['vinyl', 'audio', 'braun', 'interaction'],
+    tags: ['vinyl', 'audio', 'turntable', 'interaction'],
     latestVersion: '1.0.0',
     author: 'van',
     isPublished: true,

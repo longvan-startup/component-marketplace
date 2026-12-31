@@ -2,109 +2,90 @@
   box-sizing: border-box;
   width: 100%;
   min-width: 0;
-  height: 54px;
-  border-radius: 9px;
+  height: 58px;
+  border-radius: 11px;
   border: 1px solid var(--kov-cell-border);
   background: var(--kov-cell-bg);
   box-shadow: var(--kov-cell-shadow);
   color: var(--kov-ink);
-  caret-color: var(--kov-accent);
+  caret-color: var(--kov-focus);
   text-align: center;
   font-family: inherit;
   font-size: 1.375rem;
-  font-weight: 600;
+  font-weight: 500;
   font-variant-numeric: lining-nums tabular-nums;
   line-height: 1;
   outline: none;
   transition:
+    transform 150ms cubic-bezier(0.22, 1, 0.36, 1),
     border-color 140ms ease,
     box-shadow 140ms ease,
     background-color 140ms ease,
     color 140ms ease;
 }
 
-.kov-strip {
-  position: absolute;
-  inset: auto 0 0;
-  height: 2px;
-  background: transparent;
-  transition: background-color 220ms ease;
+.kov-cell:disabled {
+  cursor: not-allowed;
+  opacity: 0.62;
 }
 
-.kov-status {
-  display: flex;
-  align-items: flex-start;
-  gap: 8px;
-  min-height: 20px;
-  margin: 0;
-  font-size: 0.8125rem;
-  font-weight: 400;
-  line-height: 1.4;
-  color: var(--kov-ink-muted);
+.kov-cell:focus-visible,
+.kov-cell--active {
+  border-width: 1.5px;
+  border-color: var(--kov-focus);
+  box-shadow: 0 0 0 4px var(--kov-focus-ring);
+  transform: translateY(-1px);
 }
 
-.kov-status-icon {
-  flex-shrink: 0;
-  margin-top: 2px;
-}
-
-.kov-footer {
-  display: flex;
-  flex-wrap: wrap;
-  align-items: center;
-  justify-content: space-between;
-  gap: 10px;
-  border-top: 1px solid var(--kov-border-subtle);
-  background: var(--kov-well);
-  padding: 12px 26px;
-}
-
-.kov-footer-group {
-  display: flex;
-  flex-wrap: wrap;
-  align-items: center;
-  gap: 8px;
-}
-
-.kov-btn {
-  display: inline-flex;
-  align-items: center;
-  justify-content: center;
-  min-height: 32px;
-  border-radius: 8px;
-  border: 1px solid var(--kov-border);
-  background: var(--kov-bg);
-  padding: 0 11px;
-  color: var(--kov-ink-muted);
-  font-family: inherit;
-  font-size: 0.78125rem;
-  font-weight: 500;
-  line-height: 1;
-  white-space: nowrap;
-  cursor: pointer;
-  transition:
-    background-color 140ms ease,
-    border-color 140ms ease,
-    color 140ms ease;
-}
-
-.kov-icon-btn {
-  display: inline-grid;
-  width: 32px;
-  height: 32px;
-  place-items: center;
-  border-radius: 8px;
-  border: 1px solid var(--kov-border-subtle);
+.kov-cell--verifying {
   background: transparent;
   color: var(--kov-ink-subtle);
-  cursor: pointer;
-  transition:
-    background-color 140ms ease,
-    border-color 140ms ease,
-    color 140ms ease;
 }
 
-.kov-shackle {
-  transform-origin: 16px 11px;
-  transition: transform 320ms cubic-bezier(0.22, 1, 0.36, 1);
+.kov-cell--ok {
+  border-width: 1.5px;
+  border-color: var(--kov-ok);
+  background: var(--kov-ok-soft);
+  color: var(--kov-ok);
+  box-shadow: 0 0 0 3px var(--kov-ok-ring);
+}
+
+.kov-cell--err {
+  border-width: 1.5px;
+  border-color: var(--kov-err);
+  background: var(--kov-err-soft);
+  color: var(--kov-err);
+  box-shadow: 0 0 0 3px var(--kov-err-ring);
+}
+
+.kov-cell:hover:not(:disabled):not(:focus-visible):not(.kov-cell--ok):not(.kov-cell--err) {
+  border-color: var(--kov-ink-subtle);
+}
+
+@media (max-width: 400px) {
+  .kov-grid {
+    grid-template-columns: repeat(3, minmax(0, 1fr)) 10px repeat(3, minmax(0, 1fr));
+    gap: 5px;
+  }
+
+  .kov-cell {
+    height: 50px;
+    border-radius: 10px;
+    font-size: 1.25rem;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .kov-cell {
+    transition: none;
+  }
+
+  .kov-cell:focus-visible,
+  .kov-cell--active {
+    transform: none;
+  }
+
+  .kov-beam {
+    display: none;
+  }
 }

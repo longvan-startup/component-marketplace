@@ -51,7 +51,6 @@ export const GENERATED_REGISTRY_SLUGS = [
   'pixel-ripple-grid',
   'pixel-matrix-board',
   'pixel-weather-diorama',
-  'pixel-retro-controls',
   'pixel-slide-stream',
 ] as const
 
@@ -61,9 +60,9 @@ export const GENERATED_CRAFT_RUNTIME: Record<string, GeneratedRuntimeEntry> = {
       import('@marketplace/registry/components/rotary-knob/rotary-knob').then(
         (mod) => mod.RotaryDetentKnob as ComponentType<Record<string, unknown>>,
       ),
-    defaultProps: { detents: 24, knobSpring: 16 },
-    autoplay: { everyMs: 1850 },
-    frame: { maxWidth: '2xl' },
+    defaultProps: { channel: 'gain', detents: 24, knobSpring: 16 },
+    autoplay: { everyMs: 2200 },
+    frame: { maxWidth: 'lg' },
     labels: GENERATED_CRAFT_LABELS['rotary-knob'],
   },
   'hold-to-confirm': {
@@ -101,7 +100,7 @@ export const GENERATED_CRAFT_RUNTIME: Record<string, GeneratedRuntimeEntry> = {
       import('@marketplace/registry/components/sand-earth-globe/sand-earth-globe').then(
         (mod) => mod.SandEarthGlobe as ComponentType<Record<string, unknown>>,
       ),
-    defaultProps: { spinSpeed: 18, grainSize: 18 },
+    defaultProps: { palette: 'gold', spinSpeed: 18, grainSize: 18 },
     autoplay: { everyMs: 2600 },
     frame: { maxWidth: '2xl' },
     labels: GENERATED_CRAFT_LABELS['sand-earth-globe'],
@@ -151,9 +150,9 @@ export const GENERATED_CRAFT_RUNTIME: Record<string, GeneratedRuntimeEntry> = {
       import('@marketplace/registry/components/kinetic-otp-vault/kinetic-otp-vault').then(
         (mod) => mod.KineticOtpVault as ComponentType<Record<string, unknown>>,
       ),
-    defaultProps: { vaultSpeed: 100 },
+    defaultProps: { vaultSpeed: 100, previewState: 'interactive' },
     autoplay: { everyMs: 2200 },
-    frame: { maxWidth: '2xl' },
+    frame: { maxWidth: 'lg' },
     labels: GENERATED_CRAFT_LABELS['kinetic-otp-vault'],
   },
   'tactile-controls': {
@@ -285,16 +284,6 @@ export const GENERATED_CRAFT_RUNTIME: Record<string, GeneratedRuntimeEntry> = {
     autoplay: { everyMs: 3000 },
     frame: { maxWidth: 'xl' },
     labels: GENERATED_CRAFT_LABELS['pixel-weather-diorama'],
-  },
-  'pixel-retro-controls': {
-    loader: () =>
-      import('@marketplace/registry/components/pixel-retro-controls/pixel-retro-controls').then(
-        (mod) => mod.PixelRetroControls as ComponentType<Record<string, unknown>>,
-      ),
-    defaultProps: { initialXp: 40 },
-    autoplay: { everyMs: 2600 },
-    frame: { maxWidth: 'xl' },
-    labels: GENERATED_CRAFT_LABELS['pixel-retro-controls'],
   },
   'pixel-slide-stream': {
     loader: () =>

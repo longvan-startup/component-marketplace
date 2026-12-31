@@ -1,6 +1,6 @@
 'use client'
 
-/** Daylight two-factor verification input with 6 lining tabular digit cells and inline feedback. */
+/** Frameless 6-digit verification input with crisp monochrome ink focus and spring wave feedback. */
 import './kinetic-otp-vault.css'
 import './kinetic-otp-vault-states.css'
 import './kinetic-otp-vault-motion.css'
@@ -17,17 +17,19 @@ import {
   OtpVaultStatus,
   otpSlotClass,
 } from './otp-vault-parts'
-import { useOtpVault } from './use-otp-vault'
+import { type OtpPreviewState, useOtpVault } from './use-otp-vault'
 
-export type { KineticOtpVaultLabels }
+export type { KineticOtpVaultLabels, OtpPreviewState }
 
 export interface KineticOtpVaultProps {
   expectedCode?: string
   vaultSpeed?: number
+  previewState?: OtpPreviewState
   autoplayTick?: number
   theme?: 'dark' | 'light'
   bare?: boolean
   disabled?: boolean
+  sound?: boolean
   showDemoActions?: boolean
   labels?: Partial<KineticOtpVaultLabels>
   onComplete?: (code: string) => void
@@ -38,26 +40,26 @@ export interface KineticOtpVaultProps {
 export function KineticOtpVault({
   expectedCode = '123456',
   vaultSpeed = 100,
+  previewState = 'interactive',
   autoplayTick,
   theme = 'light',
   bare = false,
   disabled = false,
-  showDemoActions,
+  sound = true,
+  showDemoActions = false,
   labels,
   onComplete,
   onVerify,
   onResend,
 }: KineticOtpVaultProps) {
   const m: KineticOtpVaultLabels = { ...DEFAULT_OTP_LABELS, ...labels }
-  const demoActionsVisible = showDemoActions ?? !onVerify
   const {
     digits,
+    hasInput,
     activeSlot,
     setActiveSlot,
     phase,
     isVerifying,
-    soundOn,
-    setSoundOn,
     inputRefs,
     railRef,
     beamRef,
@@ -66,24 +68,21 @@ export function KineticOtpVault({
     onKeyDown,
     onPaste,
     reset,
-  } = useOtpVault({ expectedCode, vaultSpeed, autoplayTick, disabled, onComplete, onVerify })
+  } = useOtpVault({
+    expectedCode,
+    vaultSpeed,
+    previewState,
+    autoplayTick,
+    disabled,
+    sound,
+    onComplete,
+    onVerify,
+  })
 
   const inputsDisabled = disabled || isVerifying
-  const statusText = resolveOtpStatusText(phase, m, demoActionsVisible, labels)
-  const railClass =
-    phase === 'ok'
-      ? 'kov-rail kov-rail--ok'
-      : phase === 'err'
-        ? 'kov-rail kov-rail--err'
-        : 'kov-rail'
-  const stripClass =
-    phase === 'ok'
-      ? 'kov-strip kov-strip--ok'
-      : phase === 'err'
-        ? 'kov-strip kov-strip--err'
-        : phase === 'verifying'
-          ? 'kov-strip kov-strip--verifying'
-          : 'kov-strip'
+  const statusText = resolveOtpStatusText(phase, m, showDemoActions, labels)
+  const showReset = hasInput || phase !== 'idle'
+  const showMeta = phase !== 'idle' || showDemoActions || Boolean(onResend) || showReset
 
   const renderCell = (slot: number) => (
     <input
@@ -107,7 +106,7 @@ export function KineticOtpVault({
   )
 
   const railNode = (
-    <div ref={railRef} className={railClass}>
+    <div ref={railRef} className="kov-rail">
       <div
         ref={beamRef}
         aria-hidden="true"
@@ -120,7 +119,6 @@ export function KineticOtpVault({
         </span>
         {OTP_SLOTS.slice(3, 6).map(renderCell)}
       </div>
-      <div aria-hidden="true" className={stripClass} />
     </div>
   )
 
@@ -138,23 +136,24 @@ export function KineticOtpVault({
         </div>
       ) : (
         <div className="kov-sheet">
-          <div className="kov-body">
-            <OtpVaultHeader phase={phase} kicker={m.kicker} title={m.title} />
-            {railNode}
-            <OtpVaultStatus phase={phase} message={statusText} />
-          </div>
-          <OtpVaultActions
-            soundOn={soundOn}
-            labels={m}
-            showDemoActions={demoActionsVisible}
-            disabled={disabled}
-            busy={isVerifying}
-            onTryOk={() => runPreset(expectedCode, true)}
-            onTryErr={() => runPreset('948201', true)}
-            onResend={onResend}
-            onReset={reset}
-            onToggleSound={() => setSoundOn((s) => !s)}
-          />
+          <OtpVaultHeader phase={phase} kicker={m.kicker} title={m.title} />
+          {railNode}
+          {showMeta ? (
+            <div className="kov-meta">
+              {phase !== 'idle' ? <OtpVaultStatus phase={phase} message={statusText} /> : null}
+              <OtpVaultActions
+                labels={m}
+                showDemoActions={showDemoActions}
+                showReset={showReset}
+                disabled={disabled}
+                busy={isVerifying}
+                onTryOk={() => runPreset(expectedCode, true)}
+                onTryErr={() => runPreset('948201', true)}
+                onResend={onResend}
+                onReset={reset}
+              />
+            </div>
+          ) : null}
         </div>
       )}
     </section>

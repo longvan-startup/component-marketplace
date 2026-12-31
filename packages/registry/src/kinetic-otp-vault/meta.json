@@ -1,19 +1,19 @@
 {
   "summary": {
-    "vi": "Hộp thoại xác thực hai lớp nền sáng với 6 ô chữ số thẳng hàng, viền focus xanh ngọc, hiệu ứng mở khóa và quét xóa khi sai mã.",
-    "en": "Daylight two-factor verification dialog with six lining tabular digit cells, teal focus ring, wave-lift unlock chime, and inline mismatch clear sweep."
+    "vi": "Ô nhập mã xác thực 6 chữ số không viền hộp kiểu Apple và Family với focus đen mực đơn sắc, phím tắt mượt và phản hồi lò xo khi đúng hoặc sai mã.",
+    "en": "Frameless 6-digit verification code input inspired by Apple and Family auth flows with monochrome ink focus, paste support, and tactile spring feedback."
   },
   "design": {
     "archetype": "daylight-minimal",
-    "anchor": "Production two-factor verification dialog on pure white surface with crisp lining tabular 6-digit inputs and clear inline verification feedback",
+    "anchor": "Frameless precision 6-digit verification input inspired by Apple and Family auth flows with monochrome ink focus and spring wave feedback",
     "previewTheme": "light",
-    "previewBg": "#eef1f6",
+    "previewBg": "#fafafa",
     "previewBare": false,
     "previewFullBleed": false,
-    "palette": ["#ffffff", "#0f172a", "#0d9488", "#dc2626", "#cbd5e1"],
-    "surface": "clean daylight white verification sheet with 1px architectural borders and soft layered elevation",
-    "typography": "host-inherited sans-serif throughout with lining tabular numerals inside the 6-digit cells",
-    "signatureDetail": "crisp teal focus ring across six individual digit cells with wave-lift unlock chime and inline clear/error sweep"
+    "palette": ["#fafafa", "#09090b", "#71717a", "#15803d", "#dc2626"],
+    "surface": "frameless open canvas with six standalone crisp white digit cells and soft 1px architectural hairline borders",
+    "typography": "host-inherited sans-serif with crisp lining tabular numerals inside the 6 individual digit cells",
+    "signatureDetail": "high-contrast ink focus lift on standalone digit cells paired with domino wave unlock and horizontal clear shake"
   },
   "knobs": [
     {
@@ -24,21 +24,32 @@
       "max": 150,
       "step": 10,
       "default": 100
+    },
+    {
+      "key": "previewState",
+      "label": { "vi": "Trạng thái mô phỏng", "en": "Preview state" },
+      "type": "enum",
+      "options": [
+        { "value": "interactive", "label": { "vi": "Nhập tự do", "en": "Interactive" } },
+        { "value": "valid", "label": { "vi": "Mã hợp lệ", "en": "Valid code" } },
+        { "value": "mismatch", "label": { "vi": "Mã sai", "en": "Mismatch" } }
+      ],
+      "default": "interactive"
     }
   ],
   "autoplay": { "everyMs": 2200 },
-  "frame": { "maxWidth": "2xl" },
+  "frame": { "maxWidth": "lg" },
   "labels": {
     "vi": {
       "stageLabel": "Ô nhập mã xác thực hai lớp 6 chữ số",
-      "kicker": "Xác thực hai lớp",
-      "title": "Nhập mã bảo mật",
+      "kicker": "Nhập mã 6 chữ số từ ứng dụng xác thực.",
+      "title": "Xác thực đăng nhập",
       "digitPrefix": "Chữ số",
-      "statusIdle": "Nhập 123456 để xác thực, hoặc mã khác để thử báo lỗi.",
-      "statusPrompt": "Nhập mã 6 chữ số để xác thực.",
+      "statusIdle": "Nhập mã 6 chữ số từ ứng dụng xác thực.",
+      "statusPrompt": "Nhập mã 6 chữ số từ ứng dụng xác thực.",
       "statusVerifying": "Đang xác thực mã…",
-      "statusOk": "Đã xác thực mã. Danh tính được xác nhận.",
-      "statusErr": "Mã không khớp. Đã xóa để bạn nhập lại.",
+      "statusOk": "Đã xác thực danh tính.",
+      "statusErr": "Mã không khớp. Vui lòng thử lại.",
       "demoOk": "Dùng mã đúng",
       "demoErr": "Thử mã sai",
       "resendBtn": "Gửi lại mã",
@@ -48,14 +59,14 @@
     },
     "en": {
       "stageLabel": "Six-digit two-factor verification code input",
-      "kicker": "Two-factor verification",
-      "title": "Enter your security code",
+      "kicker": "Enter the 6-digit code from your authenticator app.",
+      "title": "Two-factor verification",
       "digitPrefix": "Digit",
-      "statusIdle": "Enter 123456 to verify, or any other code to preview error feedback.",
-      "statusPrompt": "Enter the 6-digit code to verify.",
+      "statusIdle": "Enter the 6-digit code from your authenticator app.",
+      "statusPrompt": "Enter the 6-digit code from your authenticator app.",
       "statusVerifying": "Verifying code…",
-      "statusOk": "Code verified. Identity confirmed.",
-      "statusErr": "Code didn't match. Digits cleared to try again.",
+      "statusOk": "Identity verified.",
+      "statusErr": "That code didn't match. Try again.",
       "demoOk": "Use valid code",
       "demoErr": "Test mismatch",
       "resendBtn": "Resend code",

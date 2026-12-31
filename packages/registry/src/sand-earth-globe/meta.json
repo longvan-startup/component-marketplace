@@ -1,25 +1,36 @@
 {
   "summary": {
-    "vi": "Quả địa cầu Trái Đất 3D bằng hạt cát thật, xoay quán tính và thổi cát bung 3D.",
-    "en": "Full-bleed 3D particle Earth globe with golden coastlines, inertial orbit, and scatter reform."
+    "vi": "Quả địa cầu Trái Đất 3D bằng hạt cát nền trong suốt, hỗ trợ gắn nhãn điểm nút tùy chỉnh và kéo xoay quán tính.",
+    "en": "Transparent-ready 3D particle Earth globe with golden coastlines, custom labeled markers, inertial orbit, and double-click scatter."
   },
   "description": {
-    "vi": "Dựng đường bờ biển các châu lục thật trên mặt cầu 3D từ hơn 1.800 hạt cát sáng trên nền trời đêm tràn viền. Kéo xoay 360 độ theo quán tính, xem tọa độ tâm cầu, đổi bảng màu chấm tròn hoặc thổi hạt bung 3D rồi tụ lại lục địa.",
-    "en": "Plots true continental coastlines on an unframed 3D sphere using over 1,800 glowing sand particles with inertial orbit, live coordinates, corner palette dots, and 3D scatter reform."
+    "vi": "Dựng đường bờ biển các châu lục thật trên mặt cầu 3D từ hơn 1.800 hạt cát sáng, hòa liền nền hero sản phẩm không viền hộp. Hỗ trợ truyền markers có nhãn thành phố/độ trễ, đổi bảng màu từ props và nhấp đúp để bung hạt cát.",
+    "en": "Plots true continental coastlines on a seamless 3D sphere using over 1,800 glowing particles ready to sit directly on product heroes with custom labeled markers, controlled palettes, and double-click scatter reform."
   },
   "design": {
     "archetype": "generative-canvas",
-    "anchor": "Full-bleed celestial cartographic particle globe suspended in deep night space with golden coastline grains and floating minimal palette/disperse controls",
+    "anchor": "Seamless transparent-ready 3D cartographic particle globe suspended in open hero space with labeled edge nodes and double-click scatter reform",
     "previewTheme": "dark",
     "previewBg": "#0a0d12",
     "previewBare": true,
     "previewFullBleed": true,
     "palette": ["#0a0d12", "#f5d07a", "#38bdf8", "#f4f4f5", "#1c2430"],
-    "surface": "edge-to-edge deep space particle canvas with crisp golden continental grain clusters and minimalist glass corner pills",
-    "typography": "quiet host-inherited sans-serif labels with tabular coordinates",
-    "signatureDetail": "unframed full-bleed 3D rotating particle earth with floating corner palette dots and disperse trigger"
+    "surface": "transparent-ready deep space particle canvas blending seamlessly onto surrounding hero sections with zero corner chrome",
+    "typography": "quiet host-inherited sans-serif marker labels directly beside projected globe nodes",
+    "signatureDetail": "unframed seamless 3D rotating particle earth with labeled node beacons and double-click scatter reform"
   },
   "knobs": [
+    {
+      "key": "palette",
+      "label": { "vi": "Bảng màu hạt", "en": "Particle palette" },
+      "type": "enum",
+      "options": [
+        { "value": "gold", "label": { "vi": "Vàng hổ phách", "en": "Gold sand" } },
+        { "value": "earth", "label": { "vi": "Lục địa xanh", "en": "True Earth" } },
+        { "value": "violet", "label": { "vi": "Tím hoàng hôn", "en": "Dusk violet" } }
+      ],
+      "default": "gold"
+    },
     {
       "key": "spinSpeed",
       "label": { "vi": "Tốc độ tự xoay", "en": "Auto-spin speed" },
@@ -49,7 +60,7 @@
       "paletteViolet": "Tím hoàng hôn",
       "paletteEarth": "Lục địa thật",
       "focusVn": "Tâm Đông Nam Á",
-      "hint": "Kéo xoay 360° theo quán tính, bấm thổi cát để bung 3D rồi tụ lại bản đồ"
+      "hint": "Kéo xoay 360° theo quán tính hoặc nhấp đúp để bung hạt cát"
     },
     "en": {
       "stageLabel": "Interactive 3D sand particle Earth globe",
@@ -58,7 +69,7 @@
       "paletteViolet": "Dusk violet",
       "paletteEarth": "True Earth",
       "focusVn": "Focus SE Asia",
-      "hint": "Drag to orbit in 3D or disperse particles to reform coastlines"
+      "hint": "Drag to orbit in 3D or double-click to scatter particles"
     }
   }
 }

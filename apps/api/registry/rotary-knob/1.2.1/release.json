@@ -1,0 +1,42 @@
+{
+  "slug": "rotary-knob",
+  "version": "1.2.1",
+  "dependencies": [],
+  "registryDependencies": [
+    "@luva/frame-loop"
+  ],
+  "files": [
+    {
+      "path": "rotary-knob-dial.css",
+      "checksumSha256": "12cc0b38f66872cca972a3a5d51babcbf38205ea46348c0e1e7a7db0e65bc087"
+    },
+    {
+      "path": "rotary-knob-dial.tsx",
+      "checksumSha256": "9cdd63bde97fd5a413de388a6446db5791d5b9749554442be42eafef3a158118"
+    },
+    {
+      "path": "rotary-knob-labels.ts",
+      "checksumSha256": "2d35b10fae28f77d7a761b1978b29df2fe92103cce62ccb6cc9a3873bab9c1a6"
+    },
+    {
+      "path": "rotary-knob-light.css",
+      "checksumSha256": "f6f5a96e8072f68803579a2113ddad6913910e79a195c51db023bed9a431bc89"
+    },
+    {
+      "path": "rotary-knob-math.ts",
+      "checksumSha256": "cf0b481be27f15c81173e603f9c9f872727fa3490c32466ad613fe225188fafa"
+    },
+    {
+      "path": "rotary-knob.css",
+      "checksumSha256": "42eeed3eb49539a20ff0c3c31f932fab14b06a3746254826a2e5d94fd83121ca"
+    },
+    {
+      "path": "rotary-knob.tsx",
+      "checksumSha256": "db7a8e5929b7019dab0e5f93c017c4ccc77b5cdd152cb16841cb6c3d1ba8b9b9"
+    },
+    {
+      "path": "use-rotary-spring.ts",
+      "checksumSha256": "dfb96ca109b066f3ed7a8d7c2d0a5b2093b8b0e05c941ccc0f9b0a74fd288f67"
+    }
+  ]
+}

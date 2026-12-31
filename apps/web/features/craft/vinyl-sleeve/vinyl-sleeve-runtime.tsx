@@ -2,11 +2,13 @@
 
 import { useEffect, useRef, useState } from 'react'
 import { DEMO_CHANNEL, DEMO_PROTOCOL_VERSION, parseDemoMessage } from '../../demo/demo-bridge'
+import { useRuntimeTheme } from '../../demo/runtime-theme'
 import { useDemoAutoplay } from '../../demo/use-demo-autoplay'
 import { VinylSleevePlayer } from './vinyl-sleeve'
 
 export function VinylSleeveRuntime() {
-  const [values, setValues] = useState({ rpm: 33, lift: 24 })
+  const theme = useRuntimeTheme()
+  const [values, setValues] = useState({ rpm: 33, lift: 32 })
   const sceneRef = useRef<HTMLElement>(null)
 
   useDemoAutoplay({
@@ -37,10 +39,14 @@ export function VinylSleeveRuntime() {
     return () => window.removeEventListener('message', onMessage)
   }, [])
 
+  const stageBg = theme === 'dark' ? 'bg-[#131211]' : 'bg-[#f3efe7]'
   return (
-    <main ref={sceneRef} className="grid min-h-screen place-items-center bg-[#ebe7dd] p-2.5 sm:p-8">
+    <main
+      ref={sceneRef}
+      className={`grid min-h-screen place-items-center p-4 transition-colors duration-200 sm:p-8 ${stageBg}`}
+    >
       <div className="w-full min-w-0 max-w-2xl">
-        <VinylSleevePlayer rpm={values.rpm} lift={values.lift} />
+        <VinylSleevePlayer rpm={values.rpm} lift={values.lift} theme={theme} />
       </div>
     </main>
   )

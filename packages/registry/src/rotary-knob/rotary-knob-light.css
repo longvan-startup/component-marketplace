@@ -1,70 +1,27 @@
 .rka-root[data-theme="light"] {
-  --rka-accent: #d44a18;
-  --rka-accent-ink: #b33b10;
-  --rka-accent-glow: rgba(212, 74, 24, 0.32);
-  --rka-chassis-bg: linear-gradient(168deg, #f2f3f6 0%, #e5e7ec 48%, #d8dce3 100%);
-  --rka-grain: repeating-linear-gradient(
-    0deg,
-    rgba(255, 255, 255, 0.26) 0px 1px,
-    rgba(20, 24, 30, 0.024) 1px 2px
-  );
-  --rka-chassis-border: rgba(20, 24, 30, 0.14);
-  --rka-chassis-bevel:
-    inset 0 1px 0 rgba(255, 255, 255, 0.94), inset 0 -1px 0 rgba(20, 24, 30, 0.12);
-  --rka-chassis-shadow:
-    0 1px 3px rgba(20, 24, 30, 0.12), 0 10px 22px -8px rgba(20, 24, 30, 0.16),
-    0 24px 44px -16px rgba(20, 24, 30, 0.18);
-  --rka-seam-dark: rgba(20, 24, 30, 0.13);
-  --rka-seam-light: rgba(255, 255, 255, 0.85);
-  --rka-screw-bg: radial-gradient(circle at 32% 30%, #f5f6f8, #cfd4dc 65%, #a7aeb9);
-  --rka-screw-slot: rgba(30, 34, 42, 0.56);
-  --rka-ink: #17191e;
-  --rka-muted: #505764;
-  --rka-window-bg: linear-gradient(180deg, #f4f5f7 0%, #eceef2 100%);
-  --rka-window-border: rgba(20, 24, 30, 0.13);
-  --rka-window-shadow: inset 0 2px 6px rgba(20, 24, 30, 0.08), 0 1px 0 rgba(255, 255, 255, 0.86);
-  --rka-meter-off: #cfd4dc;
-  --rka-meter-on: #232730;
-  --rka-key-bg: linear-gradient(180deg, #fafbfc 0%, #e6e9ee 100%);
-  --rka-key-hover: linear-gradient(180deg, #ffffff 0%, #edf0f4 100%);
-  --rka-key-active-bg: linear-gradient(180deg, #dadfe6 0%, #e4e7ec 100%);
-  --rka-key-border: rgba(20, 24, 30, 0.14);
-  --rka-key-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.96), 0 1px 3px rgba(20, 24, 30, 0.12);
-  --rka-key-active-shadow:
-    inset 0 2px 4px rgba(20, 24, 30, 0.18), 0 1px 0 rgba(255, 255, 255, 0.85);
-  --rka-well-bg: #d7dbe2;
-  --rka-well-border: rgba(20, 24, 30, 0.1);
-  --rka-well-shadow: inset 0 2px 5px rgba(20, 24, 30, 0.1);
-  --rka-led-off: #afb6c2;
-  --rka-tick-off: #a7aeb9;
-  --rka-tick-on: #1f232b;
-  --rka-track: #c4cad3;
-  --rka-dial-well: radial-gradient(circle, #c8cdd6 0%, #d8dce3 78%, #e4e7ec 100%);
-  --rka-dial-well-shadow: inset 0 4px 12px rgba(20, 24, 30, 0.2), 0 1px 0 rgba(255, 255, 255, 0.92);
-  --rka-knurl-a: rgba(255, 255, 255, 0.86);
-  --rka-knurl-b: rgba(74, 80, 92, 0.56);
-  --rka-knurl-c: rgba(196, 202, 212, 0.88);
-  --rka-spec-hi: rgba(255, 255, 255, 0.42);
-  --rka-spec-lo: rgba(20, 24, 30, 0.16);
-  --rka-cap-base: #e2e5ea;
-  --rka-cap-sheen: conic-gradient(
-    from 215deg,
-    #f6f7f9,
-    #cfd4dc 48deg,
-    #ffffff 108deg,
-    #c6ccd6 168deg,
-    #eef0f3 232deg,
-    #cfd4dc 296deg,
-    #f6f7f9
-  );
-  --rka-cap-ring: rgba(20, 24, 30, 0.16);
+  --rka-ink: #141413;
+  --rka-muted: #6e6c66;
+  --rka-accent: #d9411f;
+  --rka-track: rgba(20, 20, 19, 0.14);
+  --rka-active-arc: #141413;
+  --rka-tick-off: rgba(20, 20, 19, 0.22);
+  --rka-tick-on: #141413;
+  --rka-end-dot: rgba(20, 20, 19, 0.38);
+  --rka-cap-outer: radial-gradient(circle at 36% 22%, #fbfaf7 0%, #e6e3dc 56%, #d2cec4 100%);
+  --rka-cap-border: rgba(20, 20, 19, 0.1);
   --rka-cap-shadow:
-    0 10px 20px rgba(20, 24, 30, 0.18), 0 2px 4px rgba(20, 24, 30, 0.14),
-    inset 0 1px 1px rgba(255, 255, 255, 0.96);
-  --rka-dish-bg: linear-gradient(155deg, #f3f4f7 0%, #dfe3e9 100%);
-  --rka-dish-border: rgba(20, 24, 30, 0.1);
+    inset 0 1px 0.5px rgba(255, 255, 255, 0.92),
+    inset 0 -2px 5px rgba(20, 20, 19, 0.1),
+    0 2px 4px rgba(20, 20, 19, 0.12),
+    0 12px 24px -6px rgba(20, 20, 19, 0.16),
+    0 24px 48px -12px rgba(20, 20, 19, 0.14);
+  --rka-cap-skirt: radial-gradient(
+    circle at 50% 62%,
+    rgba(20, 20, 19, 0.16) 0%,
+    rgba(20, 20, 19, 0.05) 60%,
+    transparent 74%
+  );
+  --rka-dish-bg: radial-gradient(circle at 58% 68%, #f3f1ec 0%, #e3dfd7 64%, #d8d3c9 100%);
   --rka-dish-shadow:
-    inset 0 2px 7px rgba(20, 24, 30, 0.1), inset 0 -1px 0 rgba(255, 255, 255, 0.86);
-  --rka-lathe-light: rgba(20, 24, 30, 0.032);
-  --rka-needle-shadow: 0 0 0 0.5px rgba(255, 255, 255, 0.45), 0 0 6px rgba(212, 74, 24, 0.24);
+    inset 0 2px 6px rgba(20, 20, 19, 0.12), inset 0 -1px 0 rgba(255, 255, 255, 0.85);
 }

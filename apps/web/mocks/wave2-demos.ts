@@ -11,6 +11,17 @@ export const WAVE2_DEMOS: DemoManifest[] = [
     src: '/runtime/rotary-knob',
     knobs: [
       {
+        key: 'channel',
+        label: 'Thông số đo',
+        type: 'enum',
+        options: [
+          { value: 'gain', label: 'Gain (dB)' },
+          { value: 'filter', label: 'Filter (Hz)' },
+          { value: 'tempo', label: 'Tempo (BPM)' },
+        ],
+        default: 'gain',
+      },
+      {
         key: 'detents',
         label: 'Số nấc chia vòng xoay',
         type: 'range',

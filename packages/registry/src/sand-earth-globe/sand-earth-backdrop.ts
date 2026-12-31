@@ -29,6 +29,7 @@ export function drawBackdropAndRing(
   dpr: number,
   pal: EarthPaletteTokens,
   isLight: boolean,
+  showStars = true,
 ): void {
   const aura = ctx.createRadialGradient(cx, cy, radius * 0.85, cx, cy, radius * 1.48)
   aura.addColorStop(0, pal.glow)
@@ -36,7 +37,7 @@ export function drawBackdropAndRing(
   ctx.fillStyle = aura
   ctx.fillRect(0, 0, w, h)
 
-  if (!isLight) {
+  if (!isLight && showStars) {
     const [sr, sg, sb] = pal.star
     for (const s of STAR_FIELD) {
       ctx.fillStyle = `rgba(${sr},${sg},${sb},${s.alpha.toFixed(2)})`

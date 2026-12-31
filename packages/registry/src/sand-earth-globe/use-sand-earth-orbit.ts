@@ -24,6 +24,7 @@ export function useSandEarthOrbit(cfg: {
   grainSize: number
   palette: EarthPalette
   theme: 'dark' | 'light'
+  bare?: boolean
   markers?: readonly GlobeMarker[]
 }) {
   const sectionRef = useRef<HTMLElement>(null)
@@ -57,6 +58,7 @@ export function useSandEarthOrbit(cfg: {
       palette = cfgRef.current.palette,
       grainSize = cfgRef.current.grainSize,
       theme = cfgRef.current.theme,
+      bare = cfgRef.current.bare,
     ) => {
       const canvas = canvasRef.current
       if (!canvas) return
@@ -68,6 +70,7 @@ export function useSandEarthOrbit(cfg: {
         grainSize,
         stepPhysics,
         theme,
+        bare,
       })
       const next = formatGlobeCoords(rotY, rotX)
       if (coordRef.current && next !== lastCoordRef.current) {
@@ -128,8 +131,8 @@ export function useSandEarthOrbit(cfg: {
       replaceBeaconGrains(getGrains(), cfgRef.current.markers)
       lastMarkersKeyRef.current = markersKey
     }
-    drawNow(false, cfg.palette, cfg.grainSize, cfg.theme)
-  }, [cfg.palette, cfg.theme, cfg.grainSize, markersKey, getGrains, drawNow])
+    drawNow(false, cfg.palette, cfg.grainSize, cfg.theme, cfg.bare)
+  }, [cfg.palette, cfg.theme, cfg.grainSize, cfg.bare, markersKey, getGrains, drawNow])
 
   const focusSeAsia = () => {
     const o = orbitRef.current

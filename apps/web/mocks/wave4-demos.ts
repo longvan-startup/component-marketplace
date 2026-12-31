@@ -3,7 +3,6 @@ import type { DemoManifest } from '../features/demo/demo-manifest'
 import {
   pixelDissolveGuide,
   pixelMatrixBoardGuide,
-  pixelRetroControlsGuide,
   pixelRippleGridGuide,
   pixelSlideStreamGuide,
   pixelWeatherGuide,
@@ -81,22 +80,6 @@ export const WAVE4_DEMOS: DemoManifest[] = [
     src: '/runtime/pixel-weather-diorama',
     knobs: [],
     guide: pixelWeatherGuide.vi,
-  },
-  {
-    slug: 'pixel-retro-controls',
-    src: '/runtime/pixel-retro-controls',
-    knobs: [
-      {
-        key: 'initialXp',
-        label: 'Điểm XP khởi đầu',
-        type: 'range',
-        min: 0,
-        max: 90,
-        step: 10,
-        default: 40,
-      },
-    ],
-    guide: pixelRetroControlsGuide.vi,
   },
   {
     slug: 'pixel-slide-stream',

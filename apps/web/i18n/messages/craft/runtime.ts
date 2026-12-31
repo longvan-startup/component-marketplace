@@ -1,14 +1,14 @@
 /** Bilingual runtime copy for the five tactile craft components. */
 const vi = {
   vinyl: {
-    pauseNeedle: 'Tạm dừng kim',
-    dropNeedle: 'Đặt kim phát',
-    soundOn: 'Nhạc đĩa: Bật',
-    soundOff: 'Nhạc đĩa: Tắt',
-    tapAudio: 'Chạm bật nhạc',
+    pauseNeedle: 'Tạm dừng',
+    dropNeedle: 'Phát đĩa',
+    soundOn: 'Tắt âm thanh',
+    soundOff: 'Bật âm thanh',
+    tapAudio: 'Chạm bật âm',
     selectAlbum: (name: string) => `Chọn đĩa ${name}`,
     deckLabel: 'Mâm đĩa than tương tác',
-    hint: 'Rê vào bìa kéo đĩa lên · bấm bìa hoặc đặt kim để nghe nhạc đĩa than',
+    hint: '',
   },
   ruler: {
     unit: 'mm · F/2.8',
@@ -68,14 +68,14 @@ const vi = {
 
 const en: typeof vi = {
   vinyl: {
-    pauseNeedle: 'Lift tonearm',
-    dropNeedle: 'Drop needle',
-    soundOn: 'Vinyl audio: On',
-    soundOff: 'Vinyl audio: Off',
+    pauseNeedle: 'Pause',
+    dropNeedle: 'Play',
+    soundOn: 'Mute audio',
+    soundOff: 'Enable audio',
     tapAudio: 'Tap for audio',
     selectAlbum: (name: string) => `Play record ${name}`,
     deckLabel: 'Interactive vinyl turntable',
-    hint: 'Hover a sleeve to slide the vinyl · click any sleeve or drop needle for vinyl audio',
+    hint: '',
   },
   ruler: {
     unit: 'mm · F/2.8',

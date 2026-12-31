@@ -103,6 +103,7 @@ export function drawSandEarthFrame(
     grainSize: number
     stepPhysics: boolean
     theme?: 'dark' | 'light'
+    bare?: boolean
   },
 ): boolean {
   const rect = canvas.getBoundingClientRect()
@@ -123,7 +124,7 @@ export function drawSandEarthFrame(
   const pal = getEarthPaletteTokens(opts.palette, isLight ? 'light' : 'dark')
 
   ctx.clearRect(0, 0, w, h)
-  drawBackdropAndRing(ctx, w, h, cx, cy, radius, dpr, pal, isLight)
+  drawBackdropAndRing(ctx, w, h, cx, cy, radius, dpr, pal, isLight, !opts.bare)
   drawSphereAndGraticule(ctx, cx, cy, radius, dpr, opts.rotY, opts.rotX, pal)
 
   const cosY = Math.cos(opts.rotY)

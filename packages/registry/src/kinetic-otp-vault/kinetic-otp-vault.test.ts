@@ -101,11 +101,11 @@ describe('kinetic-otp-vault DX contract', () => {
     expect(events).toEqual(['verifying'])
   })
 
-  test('resolves status copy for preview, consumer, override, and verifying states', () => {
-    expect(resolveOtpStatusText('idle', DEFAULT_OTP_LABELS, true)).toContain('123456')
+  test('resolves clean production copy without leaking demo passcode hints', () => {
     expect(resolveOtpStatusText('idle', DEFAULT_OTP_LABELS, false)).toBe(
-      'Enter the 6-digit code to verify.',
+      'Enter the 6-digit code from your authenticator app.',
     )
+    expect(resolveOtpStatusText('idle', DEFAULT_OTP_LABELS, true)).not.toContain('123456')
     expect(
       resolveOtpStatusText('idle', DEFAULT_OTP_LABELS, false, {
         statusIdle: 'Check your inbox for the code.',
@@ -122,32 +122,39 @@ describe('kinetic-otp-vault DX contract', () => {
     expect(svg?.props.className).toBe('kov-status-icon kov-spinner')
   })
 
-  test('controls demo buttons, resend button, busy lock, and disabled state in OtpVaultActions', () => {
+  test('hides demo buttons by default and supports opt-in demo, resend, reset, and busy locks', () => {
     const noop = () => {}
-    const previewEls = collectElements(
+    expect(
       OtpVaultActions({
-        soundOn: true,
         labels: DEFAULT_OTP_LABELS,
         onTryOk: noop,
         onTryErr: noop,
         onReset: noop,
-        onToggleSound: noop,
+      }),
+    ).toBeNull()
+
+    const optInDemoEls = collectElements(
+      OtpVaultActions({
+        labels: DEFAULT_OTP_LABELS,
+        showDemoActions: true,
+        showReset: true,
+        onTryOk: noop,
+        onTryErr: noop,
+        onReset: noop,
       }),
     )
-    expect(previewEls.some((el) => el.props['data-otp-ok'] === '')).toBe(true)
-    expect(previewEls.some((el) => el.props['data-otp-err'] === '')).toBe(true)
-    expect(previewEls.some((el) => el.props['data-otp-resend'] === '')).toBe(false)
+    expect(optInDemoEls.some((el) => el.props['data-otp-ok'] === '')).toBe(true)
+    expect(optInDemoEls.some((el) => el.props['data-otp-err'] === '')).toBe(true)
+    expect(optInDemoEls.some((el) => el.props['data-otp-reset'] === '')).toBe(true)
 
     const prodEls = collectElements(
       OtpVaultActions({
-        soundOn: true,
         labels: DEFAULT_OTP_LABELS,
-        showDemoActions: false,
+        showReset: true,
         onResend: noop,
         onTryOk: noop,
         onTryErr: noop,
         onReset: noop,
-        onToggleSound: noop,
       }),
     )
     expect(prodEls.some((el) => el.props['data-otp-ok'] === '')).toBe(false)
@@ -156,34 +163,31 @@ describe('kinetic-otp-vault DX contract', () => {
 
     const busyButtons = collectElements(
       OtpVaultActions({
-        soundOn: true,
         labels: DEFAULT_OTP_LABELS,
-        showDemoActions: false,
+        showReset: true,
         busy: true,
         onResend: noop,
         onTryOk: noop,
         onTryErr: noop,
         onReset: noop,
-        onToggleSound: noop,
       }),
     ).filter((el) => el.type === 'button')
-    expect(busyButtons.length).toBe(3)
-    expect(busyButtons.filter((el) => el.props.disabled === true).length).toBe(2)
+    expect(busyButtons.length).toBe(2)
+    expect(busyButtons.every((el) => el.props.disabled === true)).toBe(true)
 
     const disabledButtons = collectElements(
       OtpVaultActions({
-        soundOn: true,
         labels: DEFAULT_OTP_LABELS,
         showDemoActions: true,
+        showReset: true,
         disabled: true,
         onResend: noop,
         onTryOk: noop,
         onTryErr: noop,
         onReset: noop,
-        onToggleSound: noop,
       }),
     ).filter((el) => el.type === 'button')
-    expect(disabledButtons.length).toBe(5)
+    expect(disabledButtons.length).toBe(4)
     expect(disabledButtons.every((el) => el.props.disabled === true)).toBe(true)
   })
 })

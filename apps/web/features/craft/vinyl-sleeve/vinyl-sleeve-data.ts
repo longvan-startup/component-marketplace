@@ -1,50 +1,59 @@
-/** Bauhaus / Braun vinyl album artwork metadata for VinylSleevePlayer. */
+/** Editorial album catalog metadata for VinylSleevePlayer using Public Domain museum art. */
+export type VinylArtId = 'kyoto' | 'concrete' | 'zurich' | 'pacific'
 
 export interface VinylAlbum {
   id: string
   name: string
   artist: string
-  side: string
   year: string
+  coverUrl: string
   coreColor: string
-  art: 'kyoto' | 'concrete' | 'zurich' | 'pacific'
+  rpmLabel?: string
+  audioUrl?: string
+  art?: VinylArtId
 }
+
+export type VinylAlbumItem = VinylAlbum
 
 export const VINYL_ALBUMS: readonly VinylAlbum[] = [
   {
-    id: 'kyoto',
-    name: 'Kyoto Rain Study',
-    artist: 'Haruomi Studio · 1979 Remaster',
-    side: 'SIDE A · 33⅓ RPM · PRESSING 01',
-    year: '1979',
-    coreColor: '#d94e28',
+    id: 'amber-dusk',
+    name: 'Late Rain in Da Lat',
+    artist: 'Minh Ha Quartet',
+    year: '1978',
+    rpmLabel: '33⅓ RPM',
+    coreColor: '#c4512d',
+    coverUrl: '/demo/vinyl-sleeve/amber-dusk.webp',
     art: 'kyoto',
   },
   {
-    id: 'concrete',
-    name: 'Concrete Light',
-    artist: 'Tadao Acoustic Ensemble',
-    side: 'SIDE B · 45 RPM · PRESSING 02',
-    year: '1984',
-    coreColor: '#2e5e4e',
+    id: 'brutalist-noon',
+    name: 'Noon Shadow',
+    artist: 'Linh & The Brass Tape',
+    year: '1983',
+    rpmLabel: '45 RPM',
+    coreColor: '#2d6a58',
+    coverUrl: '/demo/vinyl-sleeve/brutalist-noon.webp',
     art: 'concrete',
   },
   {
-    id: 'zurich',
-    name: 'Zurich Grid 04',
-    artist: 'Müller-Brockmann Tape Works',
-    side: 'SIDE A · 33⅓ RPM · PRESSING 03',
-    year: '1968',
-    coreColor: '#c98a18',
+    id: 'blue-hour-cafe',
+    name: 'After Eleven',
+    artist: 'Trio Van Phong',
+    year: '1971',
+    rpmLabel: '33⅓ RPM',
+    coreColor: '#b8832c',
+    coverUrl: '/demo/vinyl-sleeve/blue-hour-cafe.webp',
     art: 'zurich',
   },
   {
-    id: 'pacific',
-    name: 'Pacific Mist',
-    artist: 'Okinawa Field Recordings',
-    side: 'SIDE A · 33⅓ RPM · PRESSING 04',
-    year: '1991',
-    coreColor: '#31577a',
+    id: 'coastline-tape',
+    name: 'Salt & Highway',
+    artist: 'Nha Trang Wave Club',
+    year: '1989',
+    rpmLabel: '33⅓ RPM',
+    coreColor: '#2f6b8a',
+    coverUrl: '/demo/vinyl-sleeve/coastline-tape.webp',
     art: 'pacific',
   },
 ]

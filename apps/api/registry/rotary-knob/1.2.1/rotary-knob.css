@@ -1,0 +1,83 @@
+.rka-root {
+  --rka-font: var(--font-sans, ui-sans-serif, system-ui, sans-serif);
+  --rka-ink: #f4f3ef;
+  --rka-muted: #8a8e96;
+  --rka-accent: #e84a27;
+  --rka-track: rgba(244, 243, 239, 0.14);
+  --rka-active-arc: #f4f3ef;
+  --rka-tick-off: rgba(244, 243, 239, 0.22);
+  --rka-tick-on: #f4f3ef;
+  --rka-end-dot: rgba(244, 243, 239, 0.34);
+  --rka-cap-outer: radial-gradient(circle at 36% 24%, #35383f 0%, #23252a 48%, #17191d 100%);
+  --rka-cap-border: rgba(255, 255, 255, 0.12);
+  --rka-cap-shadow:
+    inset 0 1px 0.5px rgba(255, 255, 255, 0.22),
+    inset 0 -2px 6px rgba(0, 0, 0, 0.52),
+    0 2px 5px rgba(0, 0, 0, 0.65),
+    0 14px 28px -6px rgba(0, 0, 0, 0.72),
+    0 28px 56px -14px rgba(0, 0, 0, 0.8);
+  --rka-cap-skirt: radial-gradient(
+    circle at 50% 62%,
+    rgba(0, 0, 0, 0.68) 0%,
+    rgba(0, 0, 0, 0.22) 60%,
+    transparent 74%
+  );
+  --rka-dish-bg: radial-gradient(circle at 58% 68%, #292b31 0%, #1d1f24 62%, #15171b 100%);
+  --rka-dish-shadow: inset 0 2px 8px rgba(0, 0, 0, 0.65), inset 0 -1px 0 rgba(255, 255, 255, 0.08);
+
+  position: relative;
+  display: flex;
+  width: 100%;
+  max-width: 300px;
+  margin-inline: auto;
+  flex-direction: column;
+  align-items: center;
+  gap: 8px;
+  background: transparent;
+  color: var(--rka-ink);
+  font-family: var(--rka-font);
+  font-variant-numeric: lining-nums tabular-nums;
+  user-select: none;
+}
+
+.rka-readout-block {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 2px;
+  text-align: center;
+}
+
+.rka-param-label {
+  margin: 0;
+  font-size: 0.75rem;
+  font-weight: 500;
+  letter-spacing: 0.01em;
+  color: var(--rka-muted);
+}
+
+.rka-readout {
+  display: inline-flex;
+  align-items: baseline;
+  gap: 5px;
+  margin: 0;
+  line-height: 1.1;
+}
+
+.rka-readout-val {
+  font-size: 1.75rem;
+  font-weight: 500;
+  letter-spacing: -0.03em;
+  color: var(--rka-ink);
+}
+
+.rka-readout-unit {
+  font-size: 0.8125rem;
+  font-weight: 450;
+  color: var(--rka-muted);
+}
+
+.rka-root[data-disabled="true"] {
+  opacity: 0.52;
+  pointer-events: none;
+}

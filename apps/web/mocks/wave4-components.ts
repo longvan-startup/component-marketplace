@@ -63,21 +63,6 @@ export const WAVE4_PIXEL_COMPONENTS: CatalogItem[] = [
     accessTier: 'pro',
   },
   {
-    id: 'b4e1a905-7c2d-4f6a-9c12-1048d3a51f05',
-    slug: 'pixel-retro-controls',
-    name: 'Pixel Retro Controls',
-    summary:
-      'Bộ UI pixel có thể tách rời gồm PixelButton, PixelSwitch, PixelProgress và PixelBadge đầy đủ props chuẩn để cài vào app game hoặc gamification.',
-    description:
-      'Bộ UI pixel có thể tách rời gồm PixelButton, PixelSwitch, PixelProgress và PixelBadge với props chuẩn controlled/uncontrolled và âm thanh phản hồi tùy chọn.',
-    category: 'react-component',
-    tags: ['pixel', 'button', 'switch', 'controls'],
-    latestVersion: '1.1.0',
-    author: 'van',
-    isPublished: true,
-    accessTier: 'free',
-  },
-  {
     id: 'b4e1a906-7c2d-4f6a-9c12-1048d3a51f06',
     slug: 'pixel-slide-stream',
     name: 'Pixel Slide Stream',

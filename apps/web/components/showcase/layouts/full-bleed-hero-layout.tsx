@@ -38,8 +38,8 @@ export function FullBleedHeroLayout({ config, copy, theme }: LayoutProps) {
               config.slug === 'fluid-ink-ribbon'
                 ? { defaultPalette: 'teal' }
                 : config.slug === 'pixel-ripple-grid'
-                  ? { defaultPalette: 'sunset', cellSize: 24 }
-                  : { defaultRain: true }
+                  ? { defaultPalette: 'sunset', cellSize: 24, hideControls: true }
+                  : { defaultRain: true, hideControls: true }
             }
           />
         </div>
@@ -261,7 +261,19 @@ export function FullBleedHeroLayout({ config, copy, theme }: LayoutProps) {
               bare
               widgetProps={
                 config.slug === 'sand-earth-globe'
-                  ? { defaultPalette: 'earth', grainSize: 20 }
+                  ? {
+                      palette: 'gold',
+                      grainSize: 19,
+                      hideControls: true,
+                      markers: [
+                        { lat: 10.8, lon: 106.7, label: 'Saigon · 4ms' },
+                        { lat: 1.35, lon: 103.82, label: 'Singapore · 8ms' },
+                        { lat: 35.68, lon: 139.69, label: 'Tokyo · 11ms' },
+                        { lat: 50.11, lon: 8.68, label: 'Frankfurt · 29ms' },
+                        { lat: 40.71, lon: -74.0, label: 'New York · 24ms' },
+                        { lat: -33.87, lon: 151.21, label: 'Sydney · 19ms' },
+                      ],
+                    }
                   : undefined
               }
             />

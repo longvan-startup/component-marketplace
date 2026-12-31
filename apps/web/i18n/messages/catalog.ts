@@ -124,12 +124,6 @@ const vi = {
       description:
         'Khung cảnh thời tiết pixel vẽ sắc nét theo chế độ nearest-neighbor với 4 bầu trời Nắng đẹp, Mưa rào, Đêm sao và Tuyết rơi.',
     },
-    'pixel-retro-controls': {
-      summary:
-        'Bộ UI pixel có thể tách rời gồm PixelButton, PixelSwitch, PixelProgress và PixelBadge đầy đủ props chuẩn.',
-      description:
-        'Bộ primitive giao diện 8-bit gồm nút bấm vát cạnh, công tắc accessible, thanh tiến trình chia đốt và badge trạng thái với props chuẩn controlled/uncontrolled.',
-    },
   } as Record<string, { summary: string; description: string }>,
 }
 
@@ -254,12 +248,6 @@ const en: typeof vi = {
         '16-bit Bayer-dithered 160x90 pixel-art weather diorama card with rim-lit clouds, aurora skies, ringed planet, and lantern cabin.',
       description:
         '16-bit Bayer-dithered 160x90 pixel-art weather scene switching live across sunset meadow, lantern rain, aurora night, and snow skies.',
-    },
-    'pixel-retro-controls': {
-      summary:
-        'Composable 8-bit pixel UI primitive kit exporting PixelButton, PixelSwitch, PixelProgress, and PixelBadge.',
-      description:
-        'Standalone pixel-styled button, switch, segmented progress bar, and badge primitives with controlled/uncontrolled React props and optional sound cues.',
     },
     'pixel-slide-stream': {
       summary:

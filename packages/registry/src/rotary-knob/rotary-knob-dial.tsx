@@ -1,15 +1,13 @@
 'use client'
 
 /**
- * Machined anodized aluminum rotary dial with radial detent tick scale,
- * knurled outer bezel ring, fixed lathe sheen, and hairline vermilion needle.
+ * Naked bead-blasted anodized rotary dial with 24-tick radial graduation halo,
+ * subtle concave dish, and a single milled vermilion index notch.
  */
 import { type KeyboardEvent, type PointerEvent, useEffect, useRef } from 'react'
 import './rotary-knob-dial.css'
 import {
   buildDialTicks,
-  DIAL_NUM_R,
-  DIAL_SCALE_NUMS,
   DIAL_TRACK_R,
   describeDialArc,
   MAX_ANGLE_DEG,
@@ -24,6 +22,7 @@ interface DialProps {
   detents: number
   label: string
   valueText: string
+  disabled?: boolean
   onChangeNorm: (nextNorm: number) => void
 }
 
@@ -33,20 +32,22 @@ export function RotaryKnobDial({
   detents,
   label,
   valueText,
+  disabled = false,
   onChangeNorm,
 }: DialProps) {
   const dialRef = useRef<HTMLDivElement>(null)
   const dragRef = useRef({ active: false, norm })
   dragRef.current.norm = norm
-  const stateRef = useRef({ norm, detents, onChangeNorm })
-  stateRef.current = { norm, detents, onChangeNorm }
+  const stateRef = useRef({ norm, detents, disabled, onChangeNorm })
+  stateRef.current = { norm, detents, disabled, onChangeNorm }
 
   useEffect(() => {
     const el = dialRef.current
     if (!el) return
     const handleWheel = (e: globalThis.WheelEvent) => {
+      const { norm: cur, detents: det, disabled: off, onChangeNorm: emit } = stateRef.current
+      if (off) return
       e.preventDefault()
-      const { norm: cur, detents: det, onChangeNorm: emit } = stateRef.current
       const step = 1 / Math.max(4, det)
       emit(cur + (e.deltaY < 0 ? step : -step))
     }
@@ -56,7 +57,7 @@ export function RotaryKnobDial({
 
   const updateFromPointer = (clientX: number, clientY: number) => {
     const el = dialRef.current
-    if (!el) return
+    if (!el || stateRef.current.disabled) return
     const r = el.getBoundingClientRect()
     const next = pointerAngleToNorm(
       r.left + r.width / 2,
@@ -70,13 +71,14 @@ export function RotaryKnobDial({
   }
 
   const onDown = (e: PointerEvent<HTMLDivElement>) => {
+    if (disabled) return
     dragRef.current.active = true
     e.currentTarget.setPointerCapture(e.pointerId)
     updateFromPointer(e.clientX, e.clientY)
   }
 
   const onMove = (e: PointerEvent<HTMLDivElement>) => {
-    if (!dragRef.current.active) return
+    if (!dragRef.current.active || disabled) return
     updateFromPointer(e.clientX, e.clientY)
   }
 
@@ -85,6 +87,7 @@ export function RotaryKnobDial({
   }
 
   const onKeyDown = (e: KeyboardEvent<HTMLDivElement>) => {
+    if (disabled) return
     const step = 1 / Math.max(4, detents)
     if (e.key === 'ArrowRight' || e.key === 'ArrowUp') {
       e.preventDefault()
@@ -111,14 +114,17 @@ export function RotaryKnobDial({
   const clampedAngle = Math.max(MIN_ANGLE_DEG, Math.min(MAX_ANGLE_DEG, angleDeg))
   const trackPath = describeDialArc(DIAL_TRACK_R, MIN_ANGLE_DEG, MAX_ANGLE_DEG)
   const activeArc = describeDialArc(DIAL_TRACK_R, MIN_ANGLE_DEG, clampedAngle)
+  const startDot = polarToSvg(107, MIN_ANGLE_DEG)
+  const endDot = polarToSvg(107, MAX_ANGLE_DEG)
 
   return (
     <div className="rka-dial-stage">
       <div
         ref={dialRef}
         role="slider"
-        tabIndex={0}
+        tabIndex={disabled ? -1 : 0}
         aria-label={label}
+        aria-disabled={disabled || undefined}
         aria-valuemin={0}
         aria-valuemax={100}
         aria-valuenow={Math.round(norm * 100)}
@@ -135,15 +141,15 @@ export function RotaryKnobDial({
             d={trackPath}
             fill="none"
             stroke="var(--rka-track)"
-            strokeWidth={1.25}
+            strokeWidth={1.1}
             strokeLinecap="round"
           />
           {activeArc ? (
             <path
               d={activeArc}
               fill="none"
-              stroke="var(--rka-accent)"
-              strokeWidth={1.6}
+              stroke="var(--rka-active-arc)"
+              strokeWidth={1.35}
               strokeLinecap="round"
             />
           ) : null}
@@ -161,31 +167,18 @@ export function RotaryKnobDial({
                     ? 'var(--rka-tick-on)'
                     : 'var(--rka-tick-off)'
               }
-              strokeWidth={t.active ? 2 : t.major ? 1.6 : 1.05}
+              strokeWidth={t.active ? 1.85 : t.major ? 1.35 : 0.9}
               strokeLinecap="round"
             />
           ))}
-          {DIAL_SCALE_NUMS.map((n) => {
-            const p = polarToSvg(DIAL_NUM_R, n.deg)
-            return (
-              <text key={n.text} x={p.x} y={p.y + 3} textAnchor="middle" className="rka-scale-num">
-                {n.text}
-              </text>
-            )
-          })}
+          <circle cx={startDot.x} cy={startDot.y} r={1.4} fill="var(--rka-end-dot)" />
+          <circle cx={endDot.x} cy={endDot.y} r={1.4} fill="var(--rka-end-dot)" />
         </svg>
 
-        <div className="rka-well">
-          <div className="rka-rotor" style={{ transform: `rotate(${angleDeg}deg)` }} />
-          <div className="rka-rotor-spec" aria-hidden="true" />
-          <div className="rka-cap" aria-hidden="true">
-            <div className="rka-dish" />
-          </div>
-          <div
-            className="rka-needle-layer"
-            style={{ transform: `rotate(${angleDeg}deg)` }}
-            aria-hidden="true"
-          >
+        <div className="rka-cap-skirt" aria-hidden="true" />
+        <div className="rka-cap" aria-hidden="true">
+          <div className="rka-dish" />
+          <div className="rka-needle-layer" style={{ transform: `rotate(${angleDeg}deg)` }}>
             <span className="rka-needle" />
           </div>
         </div>

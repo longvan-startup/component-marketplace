@@ -1,8 +1,8 @@
 'use client'
 
 /**
- * 3D Sand Earth Globe — Unframed full-bleed celestial cartographic particle
- * globe with golden coastline grains, inertial orbit, and scatter reform.
+ * 3D Sand Earth Globe — Seamless transparent-ready cartographic particle globe
+ * with golden coastline grains, inertial orbit, custom markers, and double-click scatter.
  */
 import { type ReactElement, type ReactNode, useEffect, useState } from 'react'
 import type { GlobeMarker } from './earth-landmass'
@@ -20,6 +20,7 @@ const AUTOPLAY_PALETTES: readonly EarthPalette[] = ['gold', 'earth', 'violet']
 export interface SandEarthGlobeProps {
   spinSpeed?: number
   grainSize?: number
+  palette?: EarthPalette
   defaultPalette?: EarthPalette
   autoplayTick?: number
   theme?: 'dark' | 'light'
@@ -33,24 +34,35 @@ export interface SandEarthGlobeProps {
 export function SandEarthGlobe({
   spinSpeed = 18,
   grainSize = 18,
+  palette,
   defaultPalette = 'gold',
   autoplayTick = 0,
   theme = 'dark',
   bare = false,
   labels,
   markers,
-  hideControls = false,
+  hideControls = true,
   children,
 }: SandEarthGlobeProps): ReactElement {
   const m: SandEarthLabels = { ...DEFAULT_SAND_EARTH_LABELS, ...labels }
-  const [palette, setPalette] = useState<EarthPalette>(defaultPalette)
-  const orbit = useSandEarthOrbit({ spinSpeed, grainSize, palette, theme, markers })
+  const [innerPalette, setInnerPalette] = useState<EarthPalette>(defaultPalette)
+  const activePalette = palette ?? innerPalette
+  const orbit = useSandEarthOrbit({
+    spinSpeed,
+    grainSize,
+    palette: activePalette,
+    theme,
+    bare,
+    markers,
+  })
 
   useEffect(() => {
     if (!autoplayTick) return
     if (autoplayTick % 3 === 0) orbit.disperse()
-    else setPalette(AUTOPLAY_PALETTES[autoplayTick % AUTOPLAY_PALETTES.length] ?? 'gold')
-  }, [autoplayTick, orbit.disperse])
+    else if (palette === undefined) {
+      setInnerPalette(AUTOPLAY_PALETTES[autoplayTick % AUTOPLAY_PALETTES.length] ?? 'gold')
+    }
+  }, [autoplayTick, orbit.disperse, palette])
 
   return (
     <section
@@ -67,6 +79,7 @@ export function SandEarthGlobe({
         onPointerMove={orbit.onPointerMove}
         onPointerUp={orbit.stopDrag}
         onPointerCancel={orbit.stopDrag}
+        onDoubleClick={orbit.disperse}
         onKeyDown={orbit.onKeyDown}
         className="seg-canvas"
       />
@@ -84,13 +97,13 @@ export function SandEarthGlobe({
       )}
       {!hideControls && (
         <SandEarthControls
-          palette={palette}
+          palette={activePalette}
           theme={theme}
           labels={m}
           coordRef={orbit.coordRef}
           initialRotY={SE_ASIA_ROT_Y}
           initialRotX={SE_ASIA_ROT_X}
-          onPaletteChange={setPalette}
+          onPaletteChange={setInnerPalette}
           onFocusSeAsia={orbit.focusSeAsia}
           onDisperse={orbit.disperse}
         />

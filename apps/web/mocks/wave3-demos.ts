@@ -54,6 +54,17 @@ export const WAVE3_DEMOS: DemoManifest[] = [
         step: 20,
         default: 420,
       },
+      {
+        key: 'paperTone',
+        label: 'Ánh sáng trang đọc',
+        type: 'enum',
+        options: [
+          { value: 'dark', label: 'Tối ban đêm' },
+          { value: 'sepia', label: 'Giấy ngà Sepia' },
+          { value: 'crisp', label: 'Trắng sáng' },
+        ],
+        default: 'dark',
+      },
     ],
     guide: mangaSpreadReaderGuide.vi,
   },

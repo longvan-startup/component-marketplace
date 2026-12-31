@@ -1,0 +1,117 @@
+.rka-dial-stage {
+  position: relative;
+  display: grid;
+  place-items: center;
+}
+
+.rka-dial {
+  position: relative;
+  display: grid;
+  place-items: center;
+  width: 260px;
+  height: 260px;
+  border-radius: 999px;
+  touch-action: none;
+  cursor: grab;
+  outline: none;
+}
+
+.rka-dial:active {
+  cursor: grabbing;
+}
+
+.rka-dial:focus-visible {
+  outline: 1.5px solid var(--rka-accent);
+  outline-offset: 6px;
+}
+
+.rka-scale {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  pointer-events: none;
+}
+
+.rka-cap-skirt {
+  position: absolute;
+  width: 196px;
+  height: 196px;
+  border-radius: 999px;
+  background: var(--rka-cap-skirt);
+  transform: translateY(10px);
+  pointer-events: none;
+}
+
+.rka-cap {
+  position: relative;
+  display: grid;
+  place-items: center;
+  width: 168px;
+  height: 168px;
+  border-radius: 999px;
+  border: 1px solid var(--rka-cap-border);
+  background: var(--rka-cap-outer);
+  box-shadow: var(--rka-cap-shadow);
+  pointer-events: none;
+}
+
+.rka-dish {
+  width: 122px;
+  height: 122px;
+  border-radius: 999px;
+  background: var(--rka-dish-bg);
+  box-shadow: var(--rka-dish-shadow);
+}
+
+.rka-needle-layer {
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+  will-change: transform;
+}
+
+.rka-needle {
+  position: absolute;
+  top: 12px;
+  left: 50%;
+  width: 3px;
+  height: 22px;
+  border-radius: 1.5px;
+  transform: translateX(-50%);
+  background: var(--rka-accent);
+  box-shadow: 0 1px 1px rgba(0, 0, 0, 0.38);
+}
+
+@media (max-width: 340px) {
+  .rka-dial {
+    width: 232px;
+    height: 232px;
+  }
+
+  .rka-cap-skirt {
+    width: 174px;
+    height: 174px;
+  }
+
+  .rka-cap {
+    width: 148px;
+    height: 148px;
+  }
+
+  .rka-dish {
+    width: 108px;
+    height: 108px;
+  }
+
+  .rka-needle {
+    top: 11px;
+    height: 19px;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .rka-needle-layer {
+    will-change: auto;
+  }
+}

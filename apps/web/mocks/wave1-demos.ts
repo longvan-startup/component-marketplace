@@ -15,6 +15,17 @@ export const WAVE1_DEMOS: DemoManifest[] = [
     src: '/runtime/sand-earth-globe',
     knobs: [
       {
+        key: 'palette',
+        label: 'Bảng màu hạt',
+        type: 'enum',
+        options: [
+          { value: 'gold', label: 'Vàng hổ phách' },
+          { value: 'earth', label: 'Lục địa xanh' },
+          { value: 'violet', label: 'Tím hoàng hôn' },
+        ],
+        default: 'gold',
+      },
+      {
         key: 'spinSpeed',
         label: 'Tốc độ tự xoay',
         type: 'range',
@@ -147,6 +158,17 @@ export const WAVE1_DEMOS: DemoManifest[] = [
         max: 150,
         step: 10,
         default: 100,
+      },
+      {
+        key: 'previewState',
+        label: 'Trạng thái mô phỏng',
+        type: 'enum',
+        options: [
+          { value: 'interactive', label: 'Nhập tự do' },
+          { value: 'valid', label: 'Mã hợp lệ' },
+          { value: 'mismatch', label: 'Mã sai' },
+        ],
+        default: 'interactive',
       },
     ],
     guide: kineticOtpVaultGuide.vi,
