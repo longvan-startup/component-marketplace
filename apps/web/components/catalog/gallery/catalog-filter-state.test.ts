@@ -21,8 +21,8 @@ describe('deriveCatalogView', () => {
       true,
     )
     expect(view.visibleItems.slice(firstProIndex).every((i) => i.accessTier === 'pro')).toBe(true)
-    expect(initialCatalogLimit(view.visibleItems, 'all', '')).toBe(6)
-    expect(initialCatalogLimit(view.visibleItems, 'pro', '')).toBe(6)
+    expect(initialCatalogLimit(view.visibleItems, 'all', '', 4)).toBe(4)
+    expect(initialCatalogLimit(view.visibleItems, 'pro', '', 8)).toBe(8)
   })
 
   test('keeps category counts and visible items synchronized when filtering by Pro tier', () => {

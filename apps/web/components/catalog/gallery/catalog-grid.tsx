@@ -10,6 +10,7 @@ import { CATEGORIES_IN_ORDER } from '@marketplace/web-kit/catalog/labels'
 import { useEffect, useMemo, useRef, useState } from 'react'
 import type { CollectionId } from '../../../features/catalog/catalog-collections'
 import type { ApiMode, CatalogItem } from '../../../features/catalog/catalog-source'
+import { fullRowLimit, useCatalogBatch } from '../../../features/catalog/use-catalog-batch'
 import { useCatalogRecovery } from '../../../features/catalog/use-catalog-recovery'
 import { useFavorites } from '../../../features/catalog/use-favorites'
 import type { DemoManifest } from '../../../features/demo/demo-manifest'
@@ -31,7 +32,6 @@ import { CatalogRevealVeil } from './previews/catalog-reveal-veil'
 
 const CAT_ORDER: readonly (CatalogCategory | undefined)[] = [undefined, ...CATEGORIES_IN_ORDER]
 const TIER_ORDER: readonly TierFilter[] = ['all', 'free', 'pro']
-const BATCH_STEP = 6
 const TEASER_COUNT = 4
 
 export function CatalogGrid({
@@ -113,8 +113,9 @@ export function CatalogGrid({
   useCatalogCardMotion(scopeRef, gridRef, filterKey, dirRef)
 
   const activeFilterText = [query, tag, collection].filter(Boolean).join(' ')
-  const visibleLimit =
-    initialCatalogLimit(visibleItems, tier, activeFilterText, BATCH_STEP) + extraShown
+  const { batch, columns } = useCatalogBatch()
+  const firstBatch = initialCatalogLimit(visibleItems, tier, activeFilterText, batch)
+  const visibleLimit = fullRowLimit(firstBatch, extraShown, columns)
   const displayedItems = visibleItems.slice(0, visibleLimit)
   const hiddenItems = visibleItems.slice(visibleLimit)
   const remainingCount = hiddenItems.length
@@ -244,10 +245,10 @@ export function CatalogGrid({
             <CatalogRevealVeil
               teasers={teaserItems}
               remaining={remainingCount}
-              stepSize={BATCH_STEP}
+              stepSize={batch}
               total={visibleItems.length}
               proOnly={proOnlyVeil}
-              onLoadMore={() => setExtraShown((n) => n + BATCH_STEP)}
+              onLoadMore={() => setExtraShown((n) => n + batch)}
               onShowAll={() => setExtraShown(visibleItems.length)}
             />
           ) : null}
