@@ -83,7 +83,7 @@ test('Bench keeps the preview and controls in a responsive dialog', () => {
   expect(html).toContain('>Thử điều chỉnh</h3>')
   expect(html).toContain('md:grid-cols-[minmax(0,1fr)_340px]')
   expect(html).toContain('>Tự chạy</button>')
-  expect(html).toContain('>Trong trang</button>')
+  expect(html).toContain('>Trang mẫu</button>')
   expect(html).toContain('>Chi tiết</h3>')
   expect(html).not.toContain('Mã nguồn')
 })
