@@ -10,17 +10,20 @@ import { QUIET_BUTTON } from '../../page-header'
 import { StudioSurface } from '../../studio-surface'
 import { ActionRow } from './action-row'
 
-const SHOWN = 6
-
 /* What GitHub runs right now. What waits for a person is always on top. */
 export function ActionsPanel({
   source,
   version,
   repositoryUrl,
+  limit,
+  className = '',
 }: {
   source: ControlRoomSource
   version: string
   repositoryUrl: string
+  /** Rows shown before "show more". */
+  limit: number
+  className?: string
 }) {
   const t = useMessages().controlRoomActions
   const { announce } = useAdminData()
@@ -28,10 +31,10 @@ export function ActionsPanel({
   const [openId, setOpenId] = useState<number | null>(null)
   const [all, setAll] = useState(false)
   const actions = data?.actions ?? []
-  const shown = all ? actions : actions.slice(0, SHOWN)
+  const shown = all ? actions : actions.slice(0, limit)
 
   return (
-    <StudioSurface aria-labelledby="github-actions" className="p-5">
+    <StudioSurface aria-labelledby="github-actions" className={`@container p-5 ${className}`}>
       <div className="flex flex-wrap items-start justify-between gap-3">
         <div>
           <h2 id="github-actions" className="text-xl font-medium text-foreground">
@@ -80,9 +83,9 @@ export function ActionsPanel({
           ))}
         </ul>
       ) : null}
-      {actions.length > SHOWN ? (
+      {actions.length > limit ? (
         <button type="button" onClick={() => setAll(!all)} className={`${QUIET_BUTTON} mt-3`}>
-          {all ? t.showLess : t.more(actions.length - SHOWN)}
+          {all ? t.showLess : t.more(actions.length - limit)}
         </button>
       ) : null}
     </StudioSurface>

@@ -13,6 +13,10 @@ const vi = {
   mainPreparing: 'Đang chuẩn bị bản mới, vài phút nữa sẽ có:',
   mainFailed: 'Code mới nhất bị lỗi nên chưa thành bản mới:',
   targets: { 'vercel-services': 'Web và API', 'vercel-admin': 'Trang quản trị' },
+  targetNotes: {
+    'vercel-services': 'Trang khách dùng để xem và cài component, kèm máy chủ API.',
+    'vercel-admin': 'Trang bạn đang mở, chỉ admin vào được. Release riêng.',
+  },
   open: 'Mở trang',
   neverReleased: 'Chưa release lần nào',
   liveLine: (sha: string, ago: string) => `Đang chạy bản ${sha}, lên ${ago}`,
@@ -107,6 +111,10 @@ const en: typeof vi = {
   mainPreparing: 'Preparing a new version, ready in a few minutes:',
   mainFailed: 'The newest code failed, so there is no new version from it:',
   targets: { 'vercel-services': 'Web and API', 'vercel-admin': 'Admin' },
+  targetNotes: {
+    'vercel-services': 'The site customers use to browse and install, with its API.',
+    'vercel-admin': 'The site you are on, for admins only. Released on its own.',
+  },
   open: 'Open site',
   neverReleased: 'Never released',
   liveLine: (sha, ago) => `Running ${sha}, released ${ago}`,

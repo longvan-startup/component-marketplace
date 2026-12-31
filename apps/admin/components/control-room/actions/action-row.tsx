@@ -7,7 +7,7 @@ import { describeChange, timeAgo } from '../../../features/control-room/release-
 import { useMessages } from '../../../i18n/client'
 import { IconChevron } from '../../admin-icons'
 import { INK_BUTTON } from '../../page-header'
-import { StateDot } from '../state-dot'
+import { StateIcon } from '../state-icon'
 import { ActionJobs } from './action-jobs'
 
 /* One run: what it is, how it goes, what it was for. Opens to its steps. */
@@ -49,8 +49,8 @@ export function ActionRow({
           onClick={onToggle}
           className="-mx-2 flex min-w-0 flex-1 basis-64 items-center gap-3 rounded-xl px-2 py-2 text-left outline-none transition-colors hover:bg-muted focus-visible:ring-2 focus-visible:ring-ring"
         >
-          <StateDot state={state} />
-          <span className="min-w-0 flex-1 sm:grid sm:grid-cols-[minmax(0,13rem)_minmax(0,1fr)] sm:gap-x-4">
+          <StateIcon state={state} />
+          <span className="min-w-0 flex-1 @2xl:grid @2xl:grid-cols-[minmax(0,13rem)_minmax(0,1fr)] @2xl:gap-x-4">
             <span className="block">
               <span className="block text-sm font-medium text-foreground">{name}</span>
               <span

@@ -9,7 +9,7 @@ import { QUIET_BUTTON } from '../page-header'
 import { StudioSurface } from '../studio-surface'
 import { PendingChanges, TEXT_LINK } from './pending-changes'
 import { ReleaseSteps } from './release-steps'
-import { StateDot } from './state-dot'
+import { StateIcon } from './state-icon'
 
 /* One site, read top to bottom: is anything waiting, what to press, what is new. */
 export function TargetCard({
@@ -18,12 +18,14 @@ export function TargetCard({
   requested,
   previewHref,
   onRelease,
+  className = '',
 }: {
   data: ControlRoomTarget
   repositoryUrl: string
   requested: boolean
   previewHref: string
   onRelease: () => void
+  className?: string
 }) {
   const t = useMessages().controlRoom
   const locale = useLocale()
@@ -40,11 +42,17 @@ export function TargetCard({
   const [dot, label] = status[action]
 
   return (
-    <StudioSurface aria-labelledby={`release-${target}`} className="flex flex-col p-5">
+    <StudioSurface
+      aria-labelledby={`release-${target}`}
+      className={`flex flex-col p-5 ${className}`}
+    >
       <div className="flex items-start justify-between gap-3">
-        <h2 id={`release-${target}`} className="text-sm text-muted-foreground">
-          {t.targets[target]}
-        </h2>
+        <div>
+          <h2 id={`release-${target}`} className="text-sm font-semibold text-foreground">
+            {t.targets[target]}
+          </h2>
+          <p className="mt-0.5 text-xs text-muted-foreground">{t.targetNotes[target]}</p>
+        </div>
         <a
           href={target === 'vercel-services' ? marketplaceUrl : '/'}
           target="_blank"
@@ -54,8 +62,11 @@ export function TargetCard({
           {t.open}
         </a>
       </div>
-      <p role="status" className="flex items-center gap-2.5 text-xl font-medium text-foreground">
-        <StateDot state={dot} />
+      <p
+        role="status"
+        className="mt-4 flex items-center gap-2.5 text-xl font-medium text-foreground"
+      >
+        <StateIcon state={dot} className="size-5" />
         {label}
       </p>
       <p className="mt-1 text-xs text-muted-foreground">

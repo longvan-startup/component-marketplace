@@ -29,6 +29,11 @@ export function ControlRoomView({ apiMode }: { apiMode: ApiMode }) {
   let intro = t.intro
   if (apiMode === 'mock') intro = t.sampleData
   else if (repository && !problem) intro = t.connected(repository)
+  // With one card to act on, the quiet card and GitHub Actions share the other column.
+  const busy = data?.targets.filter(
+    ({ action }) => action !== 'up-to-date' && action !== 'no-build',
+  )
+  const split = busy?.length === 1
   const chosen = data?.targets.find((entry) => entry.target === confirming)
 
   return (
@@ -59,7 +64,9 @@ export function ControlRoomView({ apiMode }: { apiMode: ApiMode }) {
             </p>
           ) : null}
           {data.main ? <MainStatus main={data.main} /> : null}
-          <div className="grid items-start gap-3 lg:grid-cols-2">
+          <div
+            className={`grid items-start gap-3 lg:grid-cols-2 ${split ? 'lg:grid-rows-[auto_1fr]' : ''}`}
+          >
             {data.targets.map((target) => (
               <TargetCard
                 key={target.target}
@@ -68,14 +75,23 @@ export function ControlRoomView({ apiMode }: { apiMode: ApiMode }) {
                 requested={room.requested === target.target}
                 previewHref={room.source.previewHref(target.target)}
                 onRelease={() => setConfirming(target.target)}
+                className={
+                  split
+                    ? busy?.includes(target)
+                      ? 'lg:col-start-1 lg:row-span-2 lg:row-start-1'
+                      : 'lg:col-start-2 lg:row-start-1'
+                    : ''
+                }
               />
             ))}
+            <ActionsPanel
+              source={room.source}
+              version={data.checkedAt}
+              repositoryUrl={data.repositoryUrl}
+              limit={split ? 4 : 6}
+              className={split ? 'lg:col-start-2 lg:row-start-2' : 'lg:col-span-2'}
+            />
           </div>
-          <ActionsPanel
-            source={room.source}
-            version={data.checkedAt}
-            repositoryUrl={data.repositoryUrl}
-          />
         </Reveal>
       ) : problem ? (
         <Blocked problem={problem} onRetry={() => void room.refresh()} />

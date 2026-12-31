@@ -5,9 +5,8 @@ import { useState } from 'react'
 import type { ControlRoomSource } from '../../../features/control-room/control-room-source'
 import { useJobs } from '../../../features/control-room/use-actions'
 import { useMessages } from '../../../i18n/client'
-import { IconCheck } from '../../admin-icons'
 import { QUIET_BUTTON } from '../../page-header'
-import { StateDot } from '../state-dot'
+import { StateIcon } from '../state-icon'
 
 /** Housekeeping GitHub adds around every job. */
 const HOUSEKEEPING = /^(Set up job|Complete job|Post |Initialize containers|Stop containers)/
@@ -38,7 +37,7 @@ export function ActionJobs({
   const [problem, setProblem] = useState<'refused' | 'failed' | null>(null)
 
   return (
-    <div id={id} className="flex flex-col gap-4 pb-4 pl-5">
+    <div id={id} className="flex flex-col gap-4 pb-4 pl-7">
       {failed ? <p className="text-sm text-danger">{t.jobsFailed}</p> : null}
       {!jobs && !failed ? <p className="text-sm text-muted-foreground">{t.loading}</p> : null}
       {jobs?.map((job) => (
@@ -84,17 +83,11 @@ function Job({ job }: { job: ControlRoomJobs[number] }) {
       {steps.length === 0 ? (
         <p className="mt-1 text-xs text-muted-foreground">{t.noSteps}</p>
       ) : (
-        <ol className="mt-2 grid gap-x-6 gap-y-1.5 text-xs sm:grid-cols-2 xl:grid-cols-3">
+        <ol className="mt-2 grid gap-x-6 gap-y-1.5 text-xs @md:grid-cols-2 @3xl:grid-cols-3">
           {steps.map(({ name, state }, index) => (
             // biome-ignore lint/suspicious/noArrayIndexKey: a job may repeat a step name, and steps never move.
             <li key={`${index}-${name}`} className="flex min-w-0 items-center gap-2">
-              <span className="flex size-3.5 shrink-0 items-center justify-center">
-                {state === 'success' ? (
-                  <IconCheck className="size-3.5 text-accent" />
-                ) : (
-                  <StateDot state={state} />
-                )}
-              </span>
+              <StateIcon state={state} className="size-3.5" />
               <span className={`min-w-0 break-words ${TEXT[state] ?? 'text-muted-foreground'}`}>
                 {name}
                 <span className="sr-only">, {t.states[state]}</span>
