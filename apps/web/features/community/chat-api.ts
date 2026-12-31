@@ -100,6 +100,16 @@ export function mergeChatMessage(
   return [...existing, incoming].sort((a, b) => compareChatSeq(a.seq, b.seq))
 }
 
+/** True when the newest page starts after everything loaded, so messages are missing between. */
+export function hasMessageGap(
+  existing: readonly ChatMessage[],
+  latest: readonly ChatMessage[],
+): boolean {
+  const known = existing.at(-1)
+  const first = latest[0]
+  return Boolean(known && first && compareChatSeq(known.seq, first.seq) < 0)
+}
+
 /** Applies a `message.deleted` tombstone event in-place without breaking ordering. */
 export function applyChatDeletion(
   existing: readonly ChatMessage[],

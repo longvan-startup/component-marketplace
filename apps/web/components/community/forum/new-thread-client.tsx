@@ -1,6 +1,6 @@
 'use client'
 
-import { ApiClientError } from '@marketplace/web-kit/lib/api-client'
+import { FORUM_LIMITS } from '@marketplace/shared'
 import { buttonClasses } from '@marketplace/web-kit/ui/button'
 /**
  * Thread composer for /community/new. Publishes to `POST /community/threads`
@@ -8,7 +8,7 @@ import { buttonClasses } from '@marketplace/web-kit/ui/button'
  */
 import Link from 'next/link'
 import { useRouter } from 'next/navigation'
-import { type FormEvent, useState } from 'react'
+import { type FormEvent, useEffect, useState } from 'react'
 import type { ApiMode } from '../../../features/catalog/catalog-source'
 import { createForumThreadLive, parseTagInput } from '../../../features/community/community-api'
 import {
@@ -20,8 +20,15 @@ import {
   FORUM_CATEGORIES,
   type ForumCategorySlug,
 } from '../../../features/community/community-types'
+import { communityProblem } from '../../../features/community/live/community-problem'
+import {
+  clearThreadDraft,
+  readThreadDraft,
+  saveThreadDraft,
+} from '../../../features/community/live/thread-draft'
 import { useMessages } from '../../../i18n/client'
 import { ComponentPicker } from '../server/component-picker'
+import { CategoryPicker } from './category-picker'
 import { BackToForumLink, CommunityAuthBanner } from './community-auth-banner'
 
 const FIELD =
@@ -52,13 +59,28 @@ export function NewThreadClient({
   const [authPrompt, setAuthPrompt] = useState(false)
   const [error, setError] = useState<string | null>(null)
 
+  // Signing in leaves this page, so what was written comes back afterwards.
+  useEffect(() => {
+    const draft = readThreadDraft()
+    if (!draft || initialBody) return
+    setCategory(draft.category)
+    setComponentSlug(draft.componentSlug)
+    setTitle(draft.title)
+    setBody(draft.body)
+    setTagsRaw(draft.tagsRaw)
+  }, [initialBody])
+
   const handleSubmit = async (e: FormEvent) => {
     e.preventDefault()
     if (title.trim().length < 8) return setError(m.composer.errorTitle)
     if (body.trim().length < 20) return setError(m.composer.errorBody)
+    const tags = parseTagInput(tagsRaw)
+    const { maxThreadTags, maxTagLength } = FORUM_LIMITS
+    if (tags.length > maxThreadTags || tags.some((tag) => tag.length > maxTagLength)) {
+      return setError(m.composer.errorTags)
+    }
     setError(null)
     setAuthPrompt(false)
-    const tags = parseTagInput(tagsRaw)
 
     if (sourceMode === 'mock') {
       const { state: next, thread } = addThread(loadCommunityState(), {
@@ -82,10 +104,14 @@ export function NewThreadClient({
         componentSlug: componentSlug || null,
         tags,
       })
+      clearThreadDraft()
       router.push(`/community/threads/${created.id}`)
     } catch (err) {
-      if (err instanceof ApiClientError && err.status === 401) setAuthPrompt(true)
-      else setError(err instanceof Error ? err.message : m.loadError)
+      const problem = communityProblem(err)
+      if (problem === 'signin') {
+        saveThreadDraft({ category, componentSlug, title, body, tagsRaw })
+        setAuthPrompt(true)
+      } else setError(m.problems[problem])
     } finally {
       setSubmitting(false)
     }
@@ -104,28 +130,7 @@ export function NewThreadClient({
       {authPrompt ? <CommunityAuthBanner /> : null}
 
       <form onSubmit={(e) => void handleSubmit(e)} className="flex flex-col gap-5">
-        <fieldset className="flex flex-col gap-2">
-          <legend className="text-xs font-semibold text-foreground">
-            {m.composer.categoryLabel}
-          </legend>
-          <div className="flex flex-wrap gap-2">
-            {FORUM_CATEGORIES.filter((c) => !c.modOnly).map((cat) => (
-              <button
-                key={cat.slug}
-                type="button"
-                aria-pressed={category === cat.slug}
-                onClick={() => setCategory(cat.slug)}
-                className={`cursor-pointer rounded-full border px-3.5 py-1.5 text-xs font-medium transition-colors sm:text-sm ${
-                  category === cat.slug
-                    ? 'border-primary/50 bg-primary/14 text-primary'
-                    : 'border-border bg-card text-muted-foreground hover:text-foreground'
-                }`}
-              >
-                {m.categories[cat.slug]}
-              </button>
-            ))}
-          </div>
-        </fieldset>
+        <CategoryPicker value={category} onChange={setCategory} />
 
         <div className="flex flex-col gap-1.5 text-xs font-semibold text-foreground">
           <span>{m.composer.componentLabel}</span>
@@ -152,6 +157,7 @@ export function NewThreadClient({
           {m.composer.bodyLabel}
           <textarea
             rows={6}
+            maxLength={FORUM_LIMITS.maxThreadBodyLength}
             value={body}
             onChange={(e) => setBody(e.target.value)}
             placeholder={m.composer.bodyPlaceholder}

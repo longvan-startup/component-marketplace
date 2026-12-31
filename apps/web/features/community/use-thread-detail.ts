@@ -1,6 +1,6 @@
 'use client'
 
-import { ApiClientError } from '@marketplace/web-kit/lib/api-client'
+import { useNavSession } from '@marketplace/web-kit/session/nav-session'
 /** Stateful hook for Thread Detail across `live` REST API and `mock` local store. */
 import { useEffect, useMemo, useState } from 'react'
 import type { ApiMode } from '../catalog/catalog-source'
@@ -20,6 +20,8 @@ import {
   toggleThreadUpvote,
 } from './community-store'
 import type { ForumReply, ThreadDetail } from './community-types'
+import { type CommunityProblem, communityProblem } from './live/community-problem'
+import { setThreadLiked, useLikedThreads } from './live/use-liked-threads'
 
 export function useThreadDetail({
   threadId,
@@ -28,6 +30,7 @@ export function useThreadDetail({
   initialReplies,
   guestAuthorName,
   loadErrorLabel,
+  problemLabels,
 }: {
   threadId: string
   sourceMode: ApiMode
@@ -35,11 +38,13 @@ export function useThreadDetail({
   initialReplies?: readonly ForumReply[]
   guestAuthorName: string
   loadErrorLabel: string
+  problemLabels: Record<CommunityProblem, string>
 }) {
+  const { user } = useNavSession()
+  const likedIds = useLikedThreads(sourceMode === 'live')
   const [mockState, setMockState] = useState<CommunityState>(() => createInitialCommunityState())
   const [liveThread, setLiveThread] = useState<ThreadDetail | null>(initialThread ?? null)
   const [liveReplies, setLiveReplies] = useState<ForumReply[]>(() => [...(initialReplies ?? [])])
-  const [liveUpvoted, setLiveUpvoted] = useState(false)
   const [loading, setLoading] = useState(sourceMode === 'live' && initialThread === undefined)
   const [authPrompt, setAuthPrompt] = useState(false)
   const [errorText, setErrorText] = useState<string | null>(null)
@@ -85,9 +90,16 @@ export function useThreadDetail({
     [sourceMode, liveReplies, mockState.replies, thread],
   )
 
+  const liveUpvoted = thread ? likedIds.includes(thread.id) : false
+  // The API refuses anyone else, so nobody else gets the button.
+  const mayAccept =
+    sourceMode === 'mock' ||
+    (user !== null && (user.role === 'admin' || user.id === thread?.author?.id))
+
   const handleApiError = (err: unknown) => {
-    if (err instanceof ApiClientError && err.status === 401) setAuthPrompt(true)
-    else setErrorText(err instanceof Error ? err.message : loadErrorLabel)
+    const problem = communityProblem(err)
+    if (problem === 'signin') setAuthPrompt(true)
+    else setErrorText(problemLabels[problem])
   }
 
   const toggleUpvote = async () => {
@@ -104,7 +116,7 @@ export function useThreadDetail({
     setErrorText(null)
     try {
       const res = await toggleForumUpvoteLive(thread.id, liveUpvoted)
-      setLiveUpvoted(res.upvoted)
+      setThreadLiked(thread.id, res.upvoted)
       setLiveThread((prev) => (prev ? { ...prev, upvoteCount: res.upvoteCount } : prev))
     } catch (err) {
       handleApiError(err)
@@ -168,6 +180,7 @@ export function useThreadDetail({
         ? liveUpvoted
         : mockState.upvotedIds.includes(thread.id)
       : false,
+    canAccept: thread?.threadType === 'question' && mayAccept,
     loading,
     authPrompt,
     errorText,

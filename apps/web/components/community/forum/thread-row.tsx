@@ -30,7 +30,7 @@ const IDEA_TONE: Record<ForumIdeaStatus, string> = {
 const PILL =
   'relative z-10 inline-flex h-8 cursor-pointer items-center gap-1.5 rounded-full border border-border/80 bg-muted/55 px-3 text-xs font-medium text-foreground transition-[border-color,background-color,transform] duration-150 hover:border-primary/45 hover:bg-muted active:scale-95 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring'
 const TITLE =
-  'relative z-10 text-[17px] font-semibold leading-snug tracking-[-0.018em] text-foreground transition-colors group-hover:text-primary sm:text-[18px]'
+  'relative z-10 wrap-anywhere text-[17px] font-semibold leading-snug tracking-[-0.018em] text-foreground transition-colors group-hover:text-primary sm:text-[18px]'
 
 interface ThreadRowProps {
   thread: ThreadSummary
@@ -159,7 +159,7 @@ export function ThreadRow(p: ThreadRowProps) {
           {thread.title}
         </Link>
       )}
-      <p className="relative z-10 max-w-[68ch] line-clamp-3 text-sm leading-6 text-muted-foreground">
+      <p className="relative z-10 max-w-[68ch] wrap-anywhere line-clamp-3 text-sm leading-6 text-muted-foreground">
         {thread.excerpt}
       </p>
       <div className="relative z-10 flex flex-wrap items-center gap-2 pt-0.5">

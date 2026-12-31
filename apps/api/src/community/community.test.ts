@@ -350,6 +350,12 @@ describeIntegration(
       expect(react1).toEqual({ threadId: thread.id, upvoteCount: 1, upvoted: true })
       expect(react2).toEqual({ threadId: thread.id, upvoteCount: 1, upvoted: true })
 
+      const liked = async (cookie?: string) =>
+        fetch(`${baseUrl}/community/reactions`, { headers: cookie ? { cookie } : {} })
+      expect((await liked()).status).toBe(401)
+      expect(await (await liked(userCookie)).json()).toEqual({ threadIds: [thread.id] })
+      expect(await (await liked(otherCookie)).json()).toEqual({ threadIds: [] })
+
       const unreact1 = (await (
         await fetch(`${baseUrl}/community/threads/${thread.id}/reactions`, {
           method: 'DELETE',

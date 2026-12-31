@@ -196,6 +196,9 @@ export const threadReactionResponseSchema = z.object({
   upvoted: z.boolean(),
 })
 
+/** Threads the signed-in user has liked, newest like first (`GET /community/reactions`). */
+export const likedThreadsResponseSchema = z.object({ threadIds: z.array(z.uuid()) })
+
 /* ------------------------------------------------------------------ */
 /* Joined component community groups (issue #439 §3)                   */
 /* ------------------------------------------------------------------ */
@@ -227,5 +230,6 @@ export type ThreadListResponse = z.infer<typeof threadListResponseSchema>
 export type ThreadDetailResponse = z.infer<typeof threadDetailResponseSchema>
 export type ReplyListResponse = z.infer<typeof replyListResponseSchema>
 export type ThreadReactionResponse = z.infer<typeof threadReactionResponseSchema>
+export type LikedThreadsResponse = z.infer<typeof likedThreadsResponseSchema>
 export type JoinedComponentsResponse = z.infer<typeof joinedComponentsResponseSchema>
 export type JoinedComponentMutationResponse = z.infer<typeof joinedComponentMutationResponseSchema>

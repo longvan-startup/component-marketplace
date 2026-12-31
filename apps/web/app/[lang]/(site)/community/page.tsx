@@ -4,7 +4,7 @@ import { getCatalogSource, resolveApiMode } from '@/features/catalog/catalog-sou
 import { fetchChatChannels, fetchChatMessages } from '@/features/community/chat-api'
 import { fetchForumThreads } from '@/features/community/community-api'
 import { FORUM_CATEGORIES, type ForumCategorySlug } from '@/features/community/community-types'
-import { FORUM_PAGE_SIZE } from '@/features/community/use-forum-feed'
+import { FORUM_PAGE_SIZE } from '@/features/community/live/use-live-forum-feed'
 import { getMessages } from '@/i18n/server'
 
 export const dynamic = 'force-dynamic'

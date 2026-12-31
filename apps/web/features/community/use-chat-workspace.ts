@@ -1,22 +1,8 @@
 'use client'
 
-import { ApiClientError } from '@marketplace/web-kit/lib/api-client'
-/**
- * Stateful hook driving the Community Live Chat workspace across both `live`
- * (REST + `/ws/chat` WebSocket with subscribe/resume/tombstone sync) and `mock`
- * preview modes.
- */
-import { useCallback, useEffect, useMemo, useRef, useState } from 'react'
+/** The Live Chat workspace across the `live` API and the `mock` local store. */
+import { useEffect, useMemo, useState } from 'react'
 import type { ApiMode } from '../catalog/catalog-source'
-import {
-  applyChatDeletion,
-  fetchChatChannels,
-  fetchChatMessages,
-  markChatReadLive,
-  mergeChatMessage,
-  sendChatMessageLive,
-} from './chat-api'
-import { type ChatSocketHandle, type ChatSocketStatus, createChatSocket } from './chat-socket'
 import {
   appendChatMessage,
   type CommunityState,
@@ -27,168 +13,92 @@ import {
   saveCommunityState,
 } from './community-store'
 import type { ChatChannel, ChatMessage } from './community-types'
+import { useLiveChat } from './live/use-live-chat'
+
+const NO_MESSAGES: readonly ChatMessage[] = []
 
 export function useChatWorkspace({
   sourceMode,
+  open = true,
   initialChannels,
   initialMessages,
   initialChannelSlug,
   guestAuthorName,
 }: {
   sourceMode: ApiMode
+  /** Whether the chat is on screen. A hidden chat does not use the network. */
+  open?: boolean
   initialChannels?: readonly ChatChannel[]
   initialMessages?: readonly ChatMessage[]
   initialChannelSlug?: string
   guestAuthorName: string
 }) {
+  const isLive = sourceMode === 'live'
   const [mockState, setMockState] = useState<CommunityState>(() => createInitialCommunityState())
-  const [liveChannels, setLiveChannels] = useState<ChatChannel[]>(() => [
-    ...(initialChannels ?? []),
-  ])
-  const [liveByChannel, setLiveByChannel] = useState<Record<string, ChatMessage[]>>(() => {
-    const firstId = initialChannels?.[0]?.id
-    return firstId && initialMessages ? { [firstId]: [...initialMessages] } : {}
-  })
-  const [wsStatus, setWsStatus] = useState<ChatSocketStatus>('connecting')
-  const [activeId, setActiveId] = useState<string>(() => {
-    const list = sourceMode === 'live' ? (initialChannels ?? []) : listChatChannels()
+  const [notice, setNotice] = useState(false)
+  const [chosenId, setChosenId] = useState<string>(() => {
+    const list = isLive ? (initialChannels ?? []) : listChatChannels()
     const matched = initialChannelSlug ? list.find((c) => c.slug === initialChannelSlug) : undefined
     return matched?.id ?? list[0]?.id ?? ''
   })
-  const [notice, setNotice] = useState(false)
-  const [authPrompt, setAuthPrompt] = useState(false)
-  const [loadFailed, setLoadFailed] = useState(false)
-  const socketRef = useRef<ChatSocketHandle | null>(null)
-  const byChannelRef = useRef(liveByChannel)
-  byChannelRef.current = liveByChannel
+  const live = useLiveChat({
+    enabled: isLive,
+    open,
+    initialChannels,
+    initialMessages,
+    chosenId,
+  })
+
+  useEffect(() => {
+    if (!isLive) setMockState(loadCommunityState())
+  }, [isLive])
 
   const channels = useMemo(
-    () => (sourceMode === 'live' ? liveChannels : listChatChannels()),
-    [sourceMode, liveChannels],
+    () => (isLive ? live.channels : listChatChannels()),
+    [isLive, live.channels],
   )
-  const activeChannel = useMemo(
-    () => channels.find((c) => c.id === activeId) ?? channels[0],
-    [channels, activeId],
-  )
+  const activeChannel = channels.find((c) => c.id === chosenId) ?? channels[0]
 
-  const syncChannelMessages = useCallback(async (channelId: string) => {
-    try {
-      const res = await fetchChatMessages(channelId)
-      setLiveByChannel((prev) => ({ ...prev, [channelId]: res.items }))
-      const last = res.items[res.items.length - 1]
-      if (last) void markChatReadLive(channelId, last.seq).catch(() => {})
-    } catch {
-      setLoadFailed(true)
-    }
-  }, [])
-
-  useEffect(() => {
-    if (sourceMode === 'mock') {
-      setMockState(loadCommunityState())
-      return
-    }
-    if (liveChannels.length > 0) return
-    void fetchChatChannels()
-      .then((items) => {
-        setLiveChannels(items)
-        if (items[0] && !activeId) setActiveId(items[0].id)
-      })
-      .catch(() => setLoadFailed(true))
-  }, [sourceMode, liveChannels.length, activeId])
-
-  useEffect(() => {
-    if (sourceMode !== 'live' || !activeChannel) return
-    if (!byChannelRef.current[activeChannel.id]) {
-      void syncChannelMessages(activeChannel.id)
-    }
-    const lastSeq = byChannelRef.current[activeChannel.id]?.at(-1)?.seq
-    if (!socketRef.current) {
-      socketRef.current = createChatSocket({
-        initialChannelId: activeChannel.id,
-        getLastSeq: (cid) => byChannelRef.current[cid]?.at(-1)?.seq,
-        onStatus: setWsStatus,
-        onReconnect: (cid) => void syncChannelMessages(cid),
-        onEvent: (event) => {
-          if (event.type === 'message.created') {
-            setLiveByChannel((prev) => ({
-              ...prev,
-              [event.channelId]: mergeChatMessage(prev[event.channelId] ?? [], event.message),
-            }))
-          } else if (event.type === 'message.deleted') {
-            setLiveByChannel((prev) => ({
-              ...prev,
-              [event.channelId]: applyChatDeletion(prev[event.channelId] ?? [], event.messageId),
-            }))
-          }
-        },
-      })
-    } else {
-      socketRef.current.setChannel(activeChannel.id, lastSeq)
-    }
-  }, [sourceMode, activeChannel, syncChannelMessages])
-
-  useEffect(() => {
-    return () => {
-      socketRef.current?.close()
-      socketRef.current = null
-    }
-  }, [])
-
-  const messages = useMemo(
-    () =>
-      !activeChannel
-        ? []
-        : sourceMode === 'live'
-          ? (liveByChannel[activeChannel.id] ?? [])
-          : messagesForChannel(mockState.messages, activeChannel.id),
-    [sourceMode, activeChannel, liveByChannel, mockState.messages],
-  )
+  const messages = useMemo(() => {
+    if (!activeChannel) return NO_MESSAGES
+    if (isLive) return live.messages ?? NO_MESSAGES
+    return messagesForChannel(mockState.messages, activeChannel.id)
+  }, [isLive, activeChannel, live.messages, mockState.messages])
 
   const sendMessage = async (rawBody: string, linkedComponentSlug?: string): Promise<boolean> => {
     const body = rawBody.trim()
     if (!activeChannel || !body) return false
-    if (sourceMode === 'mock') {
-      setMockState((prev) => {
-        const { state: next } = appendChatMessage(prev, {
-          channelId: activeChannel.id,
-          body,
-          linkedComponentSlug,
-          author: { id: '10000000-0000-4000-8000-000000000099', name: guestAuthorName },
-        })
-        saveCommunityState(next)
-        return next
-      })
-      setNotice(true)
-      return true
-    }
-    setAuthPrompt(false)
-    try {
-      const created = await sendChatMessageLive(activeChannel.id, {
+    if (isLive) return live.send(body, linkedComponentSlug)
+    setMockState((prev) => {
+      const { state: next } = appendChatMessage(prev, {
+        channelId: activeChannel.id,
         body,
         linkedComponentSlug,
+        author: { id: '10000000-0000-4000-8000-000000000099', name: guestAuthorName },
       })
-      setLiveByChannel((prev) => ({
-        ...prev,
-        [activeChannel.id]: mergeChatMessage(prev[activeChannel.id] ?? [], created),
-      }))
-      return true
-    } catch (err) {
-      if (err instanceof ApiClientError && err.status === 401) setAuthPrompt(true)
-      return false
-    }
+      saveCommunityState(next)
+      return next
+    })
+    setNotice(true)
+    return true
   }
 
   return {
     channels,
     activeChannel,
     messages,
-    wsStatus,
+    hasOlder: live.hasOlder,
+    loadingOlder: live.loadingOlder,
+    loadOlder: live.loadOlder,
+    wsStatus: live.status,
     notice,
-    authPrompt,
-    loadFailed,
+    authPrompt: live.problem === 'signin',
+    problem: live.problem,
+    loadFailed: live.loadFailed,
     selectChannel: (id: string) => {
-      setActiveId(id)
+      setChosenId(id)
       setNotice(false)
+      live.clearProblem()
     },
     sendMessage,
   }

@@ -135,11 +135,11 @@ export function ThreadArticle({
         </div>
       </div>
 
-      <h1 className="text-2xl font-bold leading-tight tracking-[-0.022em] text-foreground sm:text-[28px]">
+      <h1 className="wrap-anywhere text-2xl font-bold leading-tight tracking-[-0.022em] text-foreground sm:text-[28px]">
         {thread.title}
       </h1>
 
-      <p className="max-w-[68ch] whitespace-pre-line text-[15px] leading-7 text-foreground/92">
+      <p className="max-w-[68ch] whitespace-pre-line wrap-anywhere text-[15px] leading-7 text-foreground/92">
         {thread.body}
       </p>
 

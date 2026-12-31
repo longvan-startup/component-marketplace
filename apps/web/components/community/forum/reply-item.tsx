@@ -14,14 +14,17 @@ import { formatShortDate } from './thread-row'
 export function ReplyItem({
   reply,
   allReplies,
-  isQuestion,
+  canAccept,
+  isLocked,
   acceptedReplyId,
   onReply,
   onToggleAccepted,
 }: {
   reply: ForumReply
   allReplies: readonly ForumReply[]
-  isQuestion: boolean
+  /** Only the asker or an admin may choose the answer. */
+  canAccept: boolean
+  isLocked: boolean
   acceptedReplyId?: string | null
   onReply: (reply: ForumReply) => void
   onToggleAccepted: (replyId: string) => void
@@ -80,10 +83,12 @@ export function ReplyItem({
               ) : null}
             </div>
 
-            <p className="whitespace-pre-line text-sm leading-6 text-foreground/90">{reply.body}</p>
+            <p className="whitespace-pre-line wrap-anywhere text-sm leading-6 text-foreground/90">
+              {reply.body}
+            </p>
 
             <div className="flex flex-wrap items-center gap-3 pt-0.5 text-xs">
-              {reply.depth < MAX_REPLY_DEPTH ? (
+              {reply.depth < MAX_REPLY_DEPTH && !isLocked ? (
                 <button
                   type="button"
                   onClick={() => onReply(reply)}
@@ -92,7 +97,7 @@ export function ReplyItem({
                   {m.replyAction}
                 </button>
               ) : null}
-              {isQuestion ? (
+              {canAccept ? (
                 <button
                   type="button"
                   data-accept-reply={reply.id}
@@ -114,7 +119,8 @@ export function ReplyItem({
               key={child.id}
               reply={child}
               allReplies={allReplies}
-              isQuestion={isQuestion}
+              canAccept={canAccept}
+              isLocked={isLocked}
               acceptedReplyId={acceptedReplyId}
               onReply={onReply}
               onToggleAccepted={onToggleAccepted}

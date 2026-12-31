@@ -6,9 +6,12 @@
 import {
   type CreateReplyRequest,
   type CreateThreadRequest,
+  FORUM_LIMITS,
   type ForumCategorySlug,
   type ForumReply,
   type ForumSort,
+  likedThreadsResponseSchema,
+  replyListResponseSchema,
   replySchema,
   type ThreadDetail,
   type ThreadDetailResponse,
@@ -64,6 +67,29 @@ export async function fetchForumThreads(
   return threadListResponseSchema.parse(raw)
 }
 
+const MAX_REPLY_PAGES = 10
+
+/** The detail holds the first page of replies. This adds the pages after it. */
+async function withLaterReplies(
+  threadId: string,
+  first: ForumReply[],
+  options: ForumApiOptions,
+): Promise<ForumReply[]> {
+  const replies = [...first]
+  if (replies.length < FORUM_LIMITS.defaultInitialReplies) return replies
+  try {
+    for (let page = 2; page <= MAX_REPLY_PAGES; page += 1) {
+      const path = `/community/threads/${encodeURIComponent(threadId)}/replies?page=${page}`
+      const next = replyListResponseSchema.parse(await apiFetchJson<unknown>(path, options))
+      replies.push(...next.items)
+      if (next.items.length === 0 || replies.length >= next.total) break
+    }
+  } catch {
+    // The thread is still readable with the replies that did load.
+  }
+  return replies
+}
+
 export async function fetchForumThreadDetail(
   threadId: string,
   options: ForumApiOptions = {},
@@ -73,7 +99,8 @@ export async function fetchForumThreadDetail(
       `/community/threads/${encodeURIComponent(threadId)}`,
       options,
     )
-    return threadDetailResponseSchema.parse(raw)
+    const detail = threadDetailResponseSchema.parse(raw)
+    return { ...detail, replies: await withLaterReplies(threadId, detail.replies, options) }
   } catch (error) {
     if (error instanceof ApiClientError && error.status === 404) return null
     throw error
@@ -120,6 +147,15 @@ export async function toggleForumUpvoteLive(
     },
   )
   return threadReactionResponseSchema.parse(raw)
+}
+
+/** IDs of the threads the signed-in user has liked. */
+export async function fetchLikedThreadIds(options: ForumApiOptions = {}): Promise<string[]> {
+  const raw = await apiFetchJson<unknown>('/community/reactions', {
+    ...options,
+    credentials: 'include',
+  })
+  return likedThreadsResponseSchema.parse(raw).threadIds
 }
 
 export async function setForumAcceptedReplyLive(
