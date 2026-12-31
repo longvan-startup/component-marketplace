@@ -154,6 +154,18 @@ export function IconFolder({ className }: IconProps) {
   )
 }
 
+export function IconRelease({ className }: IconProps) {
+  return (
+    <Icon className={className}>
+      <path d="M10 12.5v-9M6.5 7 10 3.5 13.5 7" {...STROKE} />
+      <path
+        d="M3.5 12v2.75A1.75 1.75 0 0 0 5.250 16.5h9.5a1.75 1.75 0 0 0 1.75-1.75V12"
+        {...STROKE}
+      />
+    </Icon>
+  )
+}
+
 export function IconSignOut({ className }: IconProps) {
   return (
     <Icon className={className}>

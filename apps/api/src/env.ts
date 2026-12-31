@@ -177,6 +177,16 @@ const envConfigSchema = z
     GOOGLE_CLIENT_SECRET: optionalConfigValue,
     GITHUB_CLIENT_ID: optionalConfigValue,
     GITHUB_CLIENT_SECRET: optionalConfigValue,
+    /** Fine-grained token of the admin Control Room: this repository, Actions read and write. */
+    GITHUB_RELEASE_TOKEN: optionalConfigValue,
+    GITHUB_RELEASE_REPOSITORY: z
+      .string()
+      .regex(/^[\w.-]+\/[\w.-]+$/)
+      .default('longvan-startup/component-marketplace'),
+    /** Opens a staged build that Vercel protects. Vercel sets it on its own project once enabled. */
+    VERCEL_AUTOMATION_BYPASS_SECRET: optionalConfigValue,
+    /** The same secret of the admin project, which this API has to be given. */
+    VERCEL_ADMIN_BYPASS_SECRET: optionalConfigValue,
     /** Long-running host only. Vercel ignores this and keeps a single connection. */
     DB_POOL_MAX: optionalBoundedInt('DB_POOL_MAX', 1, 20),
     /** Seconds. Unset keeps the driver default. Ignored on Vercel. */

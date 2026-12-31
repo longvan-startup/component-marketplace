@@ -6,9 +6,13 @@ source, GSAP, both languages) apply here too. Owner: @NguyenTuMinhLong.
 
 ## Scope
 
-- Pages have no `/admin` prefix: `/`, `/components`, `/users`, `/login`.
+- Pages have no `/admin` prefix: `/`, `/components`, `/users`, `/control-room`,
+  `/login`.
 - Never import from another app (CI-enforced: `bun run boundary`). Shared code
   comes from `@marketplace/web-kit` and `@marketplace/shared`.
+- `/control-room` only talks to `/api/admin/control-room*`. GitHub and Vercel secrets
+  stay in the API, and a release still needs its approval on GitHub
+  (`docs/DEPLOYMENT.md`, "Control Room").
 - The API decides who is an admin (`adminGuard`). The gate here only explains it.
 - Text goes in `i18n/messages/`, vi and en.
 

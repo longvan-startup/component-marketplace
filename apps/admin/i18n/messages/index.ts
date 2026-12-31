@@ -6,6 +6,7 @@
 import type { CatalogCategory } from '@marketplace/shared'
 import type { Locale } from '@marketplace/web-kit/i18n/config'
 import { adminCatalog } from './catalog'
+import { controlRoom } from './control-room'
 import { adminOverview } from './overview'
 import { adminShell } from './shell'
 import { signIn } from './sign-in'
@@ -21,6 +22,7 @@ export function messagesFor(locale: Locale) {
   return {
     catalog: adminCatalog[locale],
     categories: categories[locale],
+    controlRoom: controlRoom[locale],
     overview: adminOverview[locale],
     shell: adminShell[locale],
     signIn: signIn[locale],

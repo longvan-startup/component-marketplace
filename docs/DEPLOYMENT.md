@@ -37,6 +37,22 @@ The `Production release` workflow can be started only with GitHub `workflow_disp
 
 The release input is the oldest `READY` deployment for the latest CI-verified SHA from the deployments that Vercel returns; ties are broken by deployment ID. Alias assignment does not affect candidate ranking, so a Vercel alias-state update cannot switch the selected ID. The `CD preparation` staging job is serialized per commit SHA and reuses an existing ready staged deployment only when `GET /v2/deployments/{id}/aliases` confirms it has no assigned aliases. The deployment details `alias` field alone is not authoritative: it can be empty while a custom alias points at the deployment. Checking the alias endpoint prevents a promoted deployment from being mistaken for a fresh staging candidate.
 
+## Control Room
+
+`/control-room` in the admin app shows what is live, what waits, and starts `Production release` for you. It replaces copying the SHA and the deployment ID by hand; the workflow and its approval stay the same.
+
+- `CD preparation` records each staged build as an artifact named `staged.<target>.<sha>.<deployment id>.<host>`, kept for 30 days. The API reads the ID from that name and never accepts one from the browser.
+- Before it dispatches, the API reads GitHub again and answers `409` when a newer build exists, a release of that target is running, the version is live, or the last release of that build failed and the request does not name the failed run.
+- The dispatch runs as the owner of `GITHUB_RELEASE_TOKEN`, so GitHub shows that person as the actor. The API logs the ID of the admin who asked.
+- The `production` environment still waits for a reviewer. The token cannot approve.
+- Preview opens the staged build through Vercel's Protection Bypass for Automation. That build uses production data. The bypass key becomes part of the address the admin's browser opens, so rotate it if an admin leaves.
+
+Setup, once, by the Vercel owner:
+
+1. Create a fine-grained GitHub token for this repository only, with `Actions: Read and write`. Store it as `GITHUB_RELEASE_TOKEN` in the production environment of the Marketplace project.
+2. Turn on Protection Bypass for Automation in both Vercel projects. Vercel gives the Marketplace project its own key as `VERCEL_AUTOMATION_BYPASS_SECRET`. Copy the key of the admin project into the Marketplace project as `VERCEL_ADMIN_BYPASS_SECRET`.
+3. Release the Marketplace project so the API reads the new values.
+
 ## Release targets
 
 | Target              | Release boundary                                                | Current behavior                                                                                                    |

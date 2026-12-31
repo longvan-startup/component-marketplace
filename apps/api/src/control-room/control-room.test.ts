@@ -1,0 +1,289 @@
+import { afterAll, beforeEach, describe, expect, spyOn, test } from 'bun:test'
+import { apiErrorSchema, controlRoomResponseSchema } from '@marketplace/shared'
+import express from 'express'
+import { ApiHttpError } from '../errors'
+import { createGitHubClient, type GitHubRun } from './github'
+import { registerControlRoomRoutes } from './routes'
+import { liveRelease, parseStagedArtifact, releaseOf } from './runs'
+import { createControlRoom } from './service'
+
+const OLD = 'a'.repeat(40)
+const NEW = 'b'.repeat(40)
+const TOKEN = 'github-token-value'
+const SECRET = 'bypass-secret-value'
+
+let nextId = 1
+function run(title: string, conclusion: string | null, day: number, extra = {}): GitHubRun {
+  const at = `2026-12-${String(day).padStart(2, '0')}T08:00:00Z`
+  return {
+    id: nextId++,
+    head_sha: NEW,
+    display_title: title,
+    status: conclusion ? 'completed' : 'in_progress',
+    conclusion,
+    html_url: 'https://github.com/o/r/actions/runs/1',
+    created_at: at,
+    updated_at: at,
+    head_commit: { message: 'feat: new\n\nbody', timestamp: at, author: { name: 'Dev' } },
+    ...extra,
+  }
+}
+const release = (sha: string, conclusion: string | null, day: number, extra = {}) =>
+  run(`Production release - vercel-services - ${sha}`, conclusion, day, extra)
+
+/** What the fake GitHub holds. Each test changes only what it is about. */
+let world: { releases: GitHubRun[]; artifacts: string[]; compare: object; status: number }
+let dispatched: unknown[]
+let calls: string[]
+
+const fakeFetch = (async (input: string, init?: RequestInit) => {
+  const path = String(input).replace('https://api.github.com/repos/o/r', '')
+  calls.push(path)
+  if (world.status !== 200) return new Response(TOKEN, { status: world.status })
+  if (init?.method === 'POST') {
+    dispatched.push(JSON.parse(String(init.body)))
+    return new Response(null, { status: 204 })
+  }
+  if (path.includes('/release.yml/')) return Response.json({ workflow_runs: world.releases })
+  if (path.includes('/ci.yml/')) return Response.json({ workflow_runs: [run('ci', 'success', 9)] })
+  if (path.includes('/cd.yml/')) return Response.json({ workflow_runs: [run('cd', 'success', 9)] })
+  if (path.includes('/artifacts')) {
+    const artifacts = world.artifacts.map((name) => ({ name, expired: false }))
+    return Response.json({ artifacts })
+  }
+  if (path.includes('/jobs')) {
+    const steps = [{ name: 'Promote', status: 'completed', conclusion: 'success' }]
+    return Response.json({ jobs: [{ steps }] })
+  }
+  if (path.includes('/compare/')) return Response.json(world.compare)
+  return new Response(null, { status: 404 })
+}) as unknown as typeof fetch
+
+function room() {
+  return createControlRoom({
+    github: createGitHubClient({ token: TOKEN, repository: 'o/r', fetchImpl: fakeFetch }),
+    previewSecrets: { 'vercel-services': SECRET },
+    now: () => new Date('2026-12-10T00:00:00Z'),
+  })
+}
+
+beforeEach(() => {
+  dispatched = []
+  calls = []
+  world = {
+    status: 200,
+    releases: [release(OLD, 'success', 1)],
+    artifacts: [`staged.vercel-services.${NEW}.dpl_New1.web-abc.vercel.app`],
+    compare: {
+      status: 'ahead',
+      total_commits: 3,
+      commits: [
+        { sha: OLD, commit: { message: 'Merge pull request #1 from o/x', author: null } },
+        { sha: OLD, commit: { message: 'first', author: null } },
+        { sha: NEW, commit: { message: 'second\n\nbody', author: null } },
+      ],
+      files: [
+        { filename: 'packages/db/drizzle/0025_installs.sql', status: 'added' },
+        { filename: 'packages/db/drizzle/meta/_journal.json', status: 'modified' },
+      ],
+    },
+  }
+})
+
+const services = async () => (await room().overview()).targets[0]
+const codeOf = (promise: Promise<unknown>) =>
+  promise.then(
+    () => 'no error',
+    (error) => (error instanceof ApiHttpError ? error.code : String(error)),
+  )
+
+describe('reading GitHub runs', () => {
+  test('only a release run title with a known target and full SHA counts', () => {
+    expect(releaseOf(release(OLD, 'success', 1))).toEqual({ target: 'vercel-services', sha: OLD })
+    expect(releaseOf(run('Production release - other - abc', 'success', 1))).toBeNull()
+  })
+
+  test('dispatching an old version again does not make it the live one', () => {
+    const runs = [
+      release(OLD, 'success', 5),
+      release(NEW, 'success', 3),
+      release(OLD, 'success', 1),
+    ]
+    expect(liveRelease(runs)?.display_title).toContain(NEW)
+  })
+
+  test('refuses an artifact that names another host', () => {
+    const name = `staged.vercel-admin.${NEW}.dpl_x.evil.example.com`
+    expect(parseStagedArtifact(name)).toBeNull()
+  })
+})
+
+describe('overview', () => {
+  test('shows what the ready build adds to the live version, newest first', async () => {
+    const target = await services()
+    expect(target?.live?.sha).toBe(OLD)
+    expect(target?.candidate).toEqual({ sha: NEW, canPreview: true })
+    expect(target?.pending.commits.map((commit) => commit.title)).toEqual(['second', 'first'])
+    expect(target?.pending.total).toBe(2)
+    expect(target?.pending.migrations).toEqual(['0025_installs.sql'])
+    expect(target?.action).toBe('release')
+  })
+
+  test('a build that is older than the live version is not offered', async () => {
+    world.compare = { ...world.compare, status: 'behind', commits: [], total_commits: 0 }
+    expect((await services())?.action).toBe('up-to-date')
+  })
+
+  test('a failed release of the same build asks for a retry', async () => {
+    world.releases = [release(NEW, 'failure', 4), ...world.releases]
+    const target = await services()
+    expect(target?.action).toBe('retry')
+    expect(target?.retryRunId).toBe(world.releases[0]?.id ?? 0)
+  })
+
+  test('a run waiting for approval counts as in progress', async () => {
+    world.releases = [release(NEW, null, 4, { status: 'waiting' }), ...world.releases]
+    const target = await services()
+    expect(target?.run?.state).toBe('waiting')
+    expect(target?.action).toBe('in-progress')
+  })
+
+  test('without a recorded build there is nothing to release', async () => {
+    world.artifacts = []
+    expect((await services())?.action).toBe('no-build')
+    // The newest commit of main is live already, so nothing is missing either.
+    world.releases = [release(NEW, 'success', 4)]
+    expect((await services())?.action).toBe('up-to-date')
+  })
+
+  test('several readers share one set of GitHub calls', async () => {
+    const shared = room()
+    await Promise.all([shared.overview(), shared.overview()])
+    expect(calls.filter((path) => path.includes('/release.yml/'))).toHaveLength(1)
+  })
+})
+
+describe('starting a release', () => {
+  test('sends the deployment ID the server found', async () => {
+    await room().start({ target: 'vercel-services', sha: NEW })
+    expect(dispatched).toEqual([
+      {
+        ref: 'main',
+        inputs: {
+          target: 'vercel-services',
+          target_sha: NEW,
+          vercel_deployment_id: 'dpl_New1',
+        },
+      },
+    ])
+  })
+
+  test('refuses a build that is no longer the newest', async () => {
+    const start = room().start({ target: 'vercel-services', sha: OLD })
+    expect(await codeOf(start)).toBe('RELEASE_CANDIDATE_CHANGED')
+    expect(dispatched).toEqual([])
+  })
+
+  test('refuses while another release runs, and when the version is live', async () => {
+    world.releases = [release(NEW, null, 4), ...world.releases]
+    const body = { target: 'vercel-services', sha: NEW } as const
+    expect(await codeOf(room().start(body))).toBe('RELEASE_IN_PROGRESS')
+    world.releases = [release(NEW, 'success', 4)]
+    expect(await codeOf(room().start(body))).toBe('RELEASE_UP_TO_DATE')
+    expect(dispatched).toEqual([])
+  })
+
+  test('a retry must name the failed run', async () => {
+    world.releases = [release(NEW, 'failure', 4), ...world.releases]
+    const body = { target: 'vercel-services', sha: NEW } as const
+    expect(await codeOf(room().start(body))).toBe('RELEASE_RETRY_REQUIRED')
+    await room().start({ ...body, retryRunId: world.releases[0]?.id })
+    expect(dispatched).toMatchObject([
+      { inputs: { retry_failed_run_id: String(world.releases[0]?.id) } },
+    ])
+  })
+})
+
+describe('routes', () => {
+  const servers: { close: () => void }[] = []
+  const log = spyOn(console, 'log').mockImplementation(() => {})
+  afterAll(() => {
+    for (const server of servers) server.close()
+    log.mockRestore()
+  })
+
+  function serve(options: { allowed?: boolean; configured?: boolean } = {}) {
+    const { allowed = true, configured = true } = options
+    const app = express()
+    const api = express.Router()
+    app.use(express.json(), api)
+    registerControlRoomRoutes(api, {
+      adminGuard: [(_req, res, next) => (allowed ? next() : void res.status(403).end())],
+      controlRoom: configured ? room() : null,
+    })
+    app.use(((error, _req, res, _next) => {
+      const status = error.status ?? 500
+      res.status(status).json({ code: error.code ?? 'X', message: error.message, status })
+    }) as express.ErrorRequestHandler)
+    const server = app.listen(0)
+    servers.push(server)
+    return `http://127.0.0.1:${(server.address() as { port: number }).port}/admin/control-room`
+  }
+
+  test('answers with the shared contract and never the secrets', async () => {
+    const response = await fetch(serve())
+    const text = await response.text()
+    expect(response.headers.get('cache-control')).toBe('no-store')
+    const body = controlRoomResponseSchema.parse(JSON.parse(text))
+    expect(body.targets).toHaveLength(2)
+    expect(body.repositoryUrl).toBe('https://github.com/o/r')
+    expect(text).not.toContain(SECRET)
+    expect(text).not.toContain(TOKEN)
+  })
+
+  test('every route is behind the admin guard', async () => {
+    const base = serve({ allowed: false })
+    expect((await fetch(base)).status).toBe(403)
+    expect((await fetch(`${base}/preview/vercel-services`)).status).toBe(403)
+    expect((await fetch(`${base}/releases`, { method: 'POST' })).status).toBe(403)
+    expect(calls).toEqual([])
+  })
+
+  test('says so when the token is not set', async () => {
+    const response = await fetch(serve({ configured: false }))
+    expect(response.status).toBe(503)
+    expect(apiErrorSchema.parse(await response.json()).code).toBe('CONTROL_ROOM_NOT_CONFIGURED')
+  })
+
+  test('preview redirects to the staged build, and is 404 without its secret', async () => {
+    const base = serve()
+    const ready = await fetch(`${base}/preview/vercel-services`, { redirect: 'manual' })
+    expect(ready.status).toBe(302)
+    const target = new URL(ready.headers.get('location') ?? '')
+    expect(target.host).toBe('web-abc.vercel.app')
+    expect(target.searchParams.get('x-vercel-protection-bypass')).toBe(SECRET)
+    expect((await fetch(`${base}/preview/vercel-admin`)).status).toBe(404)
+    expect((await fetch(`${base}/preview/else`)).status).toBe(404)
+  })
+
+  test('a refused token becomes a 502 that does not repeat what GitHub said', async () => {
+    world.status = 401
+    const response = await fetch(serve())
+    expect(response.status).toBe(502)
+    expect(await response.text()).not.toContain(TOKEN)
+  })
+
+  test('starts a release, and rejects a body with a deployment ID of its own', async () => {
+    const url = `${serve()}/releases`
+    const post = (body: object) =>
+      fetch(url, {
+        method: 'POST',
+        headers: { 'content-type': 'application/json' },
+        body: JSON.stringify(body),
+      })
+    const body = { target: 'vercel-services', sha: NEW }
+    expect((await post({ ...body, deploymentId: 'dpl_other' })).status).toBe(422)
+    expect((await post(body)).status).toBe(202)
+    expect(dispatched).toHaveLength(1)
+  })
+})
