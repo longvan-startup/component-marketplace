@@ -21,9 +21,9 @@ const STEPS = [
   'Promote deployment',
   'Check production health',
 ]
-const sha = (seed: string) => seed.repeat(40).slice(0, 40)
-const LIVE = sha('9e1d744')
-const NEXT = sha('f973a02')
+// Real commits of the repository, so the links to GitHub open.
+const LIVE = '9e1d744b1d36ad037372b402321695ce72ce4de4'
+const NEXT = '8a78971646edeb402c2e19bce561b4fe62493e44'
 
 const ago = (minutes: number) => new Date(Date.now() - minutes * 60_000).toISOString()
 const commit = (id: string, title: string, author: string, minutes: number): ControlRoomCommit => ({
@@ -35,10 +35,25 @@ const commit = (id: string, title: string, author: string, minutes: number): Con
 
 function pendingCommits(): ControlRoomCommit[] {
   return [
-    commit(NEXT, 'fix(registry,web): polish 4 components', 'Long', 42),
-    commit(sha('00efbc9'), 'feat(api): count installers once a month', 'Long', 180),
-    commit(sha('3af4bfb'), 'feat(registry): move eight Pro components', 'Long', 260),
-    commit(sha('ac844e1'), 'fix(web): keep the FAQ back link', 'NavGund', 1_500),
+    commit(NEXT, 'feat(api): count people who install', 'Long', 42),
+    commit(
+      'f973a0242247196d5afc622db7a7b83bc5a5cf3a',
+      'fix(registry,web): polish 4 components',
+      'Long',
+      180,
+    ),
+    commit(
+      '3af4bfb3e6af0fdb8ff78369ed5c506f4ecea9e9',
+      'feat(registry): move eight Pro components to luva-pro',
+      'Long',
+      260,
+    ),
+    commit(
+      '986b15f7eb169ac5051ee2d1e096f59be4df3397',
+      'feat(web,api): add the Luva Pro License for new Pro releases',
+      'Long',
+      1_500,
+    ),
   ]
 }
 
