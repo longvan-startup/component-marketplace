@@ -12,6 +12,7 @@ import { useMessages } from '../../i18n/client'
 import { useAdminData } from '../admin-data'
 import { PageHeader, QUIET_BUTTON } from '../page-header'
 import { ActionsPanel } from './actions/actions-panel'
+import { ApprovalDialog, type WaitingRun } from './approval-dialog'
 import { Blocked } from './blocked'
 import { MainStatus } from './main-status'
 import { ReleaseDialog } from './release-dialog'
@@ -20,10 +21,12 @@ import { TargetCard } from './target-card'
 /* What is live, what waits and the button that ships it, one card per target. */
 export function ControlRoomView({ apiMode }: { apiMode: ApiMode }) {
   const t = useMessages().controlRoom
+  const { sent } = useMessages().controlRoomActions.approval
   const locale = useLocale()
   const { announce } = useAdminData()
   const room = useControlRoom(apiMode)
   const { data, problem } = room
+  const [approving, setApproving] = useState<WaitingRun | null>(null)
   const [confirming, setConfirming] = useState<ReleaseTarget | null>(null)
   const repository = data?.repositoryUrl.replace('https://github.com/', '')
   let intro = t.intro
@@ -75,6 +78,7 @@ export function ControlRoomView({ apiMode }: { apiMode: ApiMode }) {
                 requested={room.requested === target.target}
                 previewHref={room.source.previewHref(target.target)}
                 onRelease={() => setConfirming(target.target)}
+                onApprove={setApproving}
                 className={
                   split
                     ? busy?.includes(target)
@@ -89,6 +93,7 @@ export function ControlRoomView({ apiMode }: { apiMode: ApiMode }) {
               version={data.checkedAt}
               repositoryUrl={data.repositoryUrl}
               limit={split ? 4 : 6}
+              onApprove={setApproving}
               className={split ? 'lg:col-start-2 lg:row-start-2' : 'lg:col-span-2'}
             />
           </div>
@@ -102,6 +107,18 @@ export function ControlRoomView({ apiMode }: { apiMode: ApiMode }) {
         </div>
       )}
 
+      {approving ? (
+        <ApprovalDialog
+          run={approving}
+          source={room.source}
+          onClose={() => setApproving(null)}
+          onApprove={async () => {
+            const refused = await room.approve(approving.id)
+            if (!refused) announce(sent)
+            return refused
+          }}
+        />
+      ) : null}
       {chosen ? (
         <ReleaseDialog
           data={chosen}

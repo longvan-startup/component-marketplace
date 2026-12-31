@@ -9,6 +9,7 @@ import {
 import { ApiHttpError } from '../errors'
 import { createRepositoryAccess } from './access'
 import { createActions } from './actions'
+import { createApproval } from './approval'
 import type { GitHubClient, GitHubRun } from './github'
 import {
   commitOfRun,
@@ -18,6 +19,7 @@ import {
   pendingOf,
   pipelineState,
   releaseOf,
+  releaseRun,
   type StagedBuild,
 } from './runs'
 
@@ -92,19 +94,7 @@ export function createControlRoom({ github, previewSecrets, now }: ControlRoomOp
         ? { sha: build.sha, canPreview: Boolean(newer && previewSecrets[target]) }
         : null,
       pending: comparison && newer ? pendingOf(comparison) : NOTHING_PENDING,
-      run:
-        latest && latestSha
-          ? {
-              id: latest.id,
-              sha: latestSha,
-              state,
-              url: latest.html_url,
-              startedAt: new Date(latest.created_at).toISOString(),
-              steps: jobs
-                .flatMap((job) => job.steps ?? [])
-                .map((step) => ({ name: step.name, state: pipelineState(step) })),
-            }
-          : null,
+      run: latest && latestSha ? releaseRun(latest, latestSha, jobs) : null,
       retryRunId: failed && latest ? latest.id : null,
       action,
     }
@@ -153,9 +143,18 @@ export function createControlRoom({ github, previewSecrets, now }: ControlRoomOp
     return next.overview
   }
 
+  const actions = createActions(github, now)
+  const approval = createApproval(github, actions.find)
+
   return {
     allows: createRepositoryAccess(github, now),
-    actions: createActions(github, now),
+    actions,
+    approval,
+    /** After an approval the next reading must come from GitHub. */
+    forget(): void {
+      cached = null
+      actions.forget()
+    },
     overview: async () => (await overview()).response,
 
     /** The staged build with Vercel's bypass, or null when there is nothing to preview. */

@@ -15,11 +15,13 @@ export function ReleaseSteps({
   requested,
   previewHref,
   onRelease,
+  onApprove,
 }: {
   data: ControlRoomTarget
   requested: boolean
   previewHref: string
   onRelease: () => void
+  onApprove: () => void
 }) {
   const t = useMessages().controlRoom
   const { action, candidate, run, pending } = data
@@ -29,8 +31,8 @@ export function ReleaseSteps({
   const stateOf = (step: number): StepState =>
     step === at ? 'now' : step < at && running ? 'done' : 'later'
   const progress = run && running && !waiting ? runProgress(run) : null
-  const link = (href: string, label: string, look = QUIET_BUTTON) => (
-    <a href={href} target="_blank" rel="noreferrer" className={look}>
+  const link = (href: string, label: string) => (
+    <a href={href} target="_blank" rel="noreferrer" className={QUIET_BUTTON}>
       {label}
     </a>
   )
@@ -69,7 +71,11 @@ export function ReleaseSteps({
         )}
       </Step>
       <Step number={3} state={stateOf(3)} title={t.approve} note={t.approveNote}>
-        {waiting && run ? link(run.url, t.approveOpen, INK_BUTTON) : null}
+        {waiting ? (
+          <button type="button" onClick={onApprove} className={INK_BUTTON}>
+            {t.approveOpen}
+          </button>
+        ) : null}
       </Step>
       <Step
         number={4}

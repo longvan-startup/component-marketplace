@@ -1,11 +1,12 @@
 /** Pure readings of GitHub Actions data. No request is made here. */
 import {
   type ControlRoomCommit,
+  type ControlRoomRun,
   type PipelineState,
   type ReleaseTarget,
   releaseTargetSchema,
 } from '@marketplace/shared'
-import type { GitHubComparison, GitHubRun } from './github'
+import type { GitHubComparison, GitHubJob, GitHubRun } from './github'
 
 export function pipelineState(run: { status: string | null; conclusion: string | null }) {
   const { status, conclusion } = run
@@ -46,6 +47,19 @@ export function liveRelease(runs: GitHubRun[]): GitHubRun | null {
     b.created_at.localeCompare(a.created_at),
   )
   return newestFirst[0] ?? null
+}
+
+export function releaseRun(run: GitHubRun, sha: string, jobs: GitHubJob[]): ControlRoomRun {
+  return {
+    id: run.id,
+    sha,
+    state: pipelineState(run),
+    url: run.html_url,
+    startedAt: toIso(run.created_at),
+    steps: jobs
+      .flatMap((job) => job.steps ?? [])
+      .map((step) => ({ name: step.name, state: pipelineState(step) })),
+  }
 }
 
 export interface StagedBuild {

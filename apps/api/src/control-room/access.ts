@@ -4,7 +4,7 @@
  */
 import { type DatabaseHandle, schema } from '@marketplace/db'
 import { and, eq } from 'drizzle-orm'
-import type { Request, RequestHandler } from 'express'
+import type { Request, RequestHandler, Response } from 'express'
 import { ApiHttpError } from '../errors'
 import type { GitHubClient } from './github'
 
@@ -49,9 +49,12 @@ export interface RepositoryGuardDeps {
   githubAccounts: (userId: string) => Promise<string[]>
 }
 
+/** The GitHub accounts of the person, once `requireRepositoryAccess` let them in. */
+export const githubAccountIds = (res: Response): string[] => res.locals.githubAccountIds ?? []
+
 /** Runs after `adminGuard`. Anything but a read asks GitHub again. */
 export function requireRepositoryAccess(deps: RepositoryGuardDeps): RequestHandler {
-  return async (req: Request, _res, next) => {
+  return async (req: Request, res, next) => {
     const allows = deps.allows()
     const userId = req.authSession?.user.id
     const accountIds = userId ? await deps.githubAccounts(userId) : []
@@ -61,6 +64,7 @@ export function requireRepositoryAccess(deps: RepositoryGuardDeps): RequestHandl
     if (!(await allows(accountIds, { fresh: req.method !== 'GET' }))) {
       throw new ApiHttpError(403, 'REPOSITORY_ACCESS_REQUIRED', 'No write access to the repository')
     }
+    res.locals.githubAccountIds = accountIds
     next()
   }
 }

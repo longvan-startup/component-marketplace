@@ -55,6 +55,7 @@ const jobsSchema = z.object({
     }),
   ),
 })
+export type GitHubJob = z.infer<typeof jobsSchema>['jobs'][number]
 const compareSchema = z.object({
   status: z.enum(['identical', 'ahead', 'behind', 'diverged']),
   total_commits: z.number(),
@@ -69,6 +70,24 @@ const compareSchema = z.object({
   ),
   files: z.array(z.object({ filename: z.string(), status: z.string() })).optional(),
 })
+const pendingDeploymentsSchema = z.array(
+  z.object({
+    environment: z.object({ id: z.number() }),
+    current_user_can_approve: z.boolean(),
+    reviewers: z.array(
+      z.object({
+        type: z.string(),
+        /** A team has a name instead of a login. */
+        reviewer: z.object({
+          id: z.number(),
+          login: z.string().optional(),
+          name: z.string().nullish(),
+        }),
+      }),
+    ),
+  }),
+)
+export type GitHubPendingDeployment = z.infer<typeof pendingDeploymentsSchema>[number]
 const userSchema = z.object({ login: z.string() })
 const permissionSchema = z.object({
   permission: z.string(),
@@ -145,6 +164,12 @@ export function createGitHubClient(config: {
     run: (runId: number) => find(`${repo}/actions/runs/${runId}`, actionRunSchema),
     async rerunFailed(runId: number): Promise<void> {
       await call(`${repo}/actions/runs/${runId}/rerun-failed-jobs`, {})
+    },
+    pendingDeployments: (runId: number) =>
+      read(`/actions/runs/${runId}/pending_deployments`, pendingDeploymentsSchema),
+    async approve(runId: number, environmentIds: number[], comment: string): Promise<void> {
+      const body = { environment_ids: environmentIds, state: 'approved', comment }
+      await call(`${repo}/actions/runs/${runId}/pending_deployments`, body)
     },
     async artifactNames(runId: number): Promise<string[]> {
       const { artifacts } = await read(

@@ -34,6 +34,14 @@ describe('control room source', () => {
     expect(await refused('REPOSITORY_ACCESS_REQUIRED')).toBe('no-access')
   })
 
+  test('tells why an approval was refused', async () => {
+    const refused = (status: number, code: string) =>
+      problem(answering(status, { code, message: 'x' }).approve(5))
+    expect(await refused(403, 'APPROVER_REQUIRED')).toBe('not-approver')
+    expect(await refused(409, 'APPROVAL_NOT_SET_UP')).toBe('approval-setup')
+    expect(await refused(409, 'APPROVAL_NOT_WAITING')).toBe('not-waiting')
+  })
+
   test('says when a run can no longer run again', async () => {
     const source = answering(409, { code: 'ACTION_NOT_RERUNNABLE', message: 'x' })
     expect(await problem(source.rerun(5))).toBe('not-rerunnable')
@@ -54,6 +62,9 @@ describe('release state', () => {
     const after = await source.read()
     expect(after.targets[0]?.action).toBe('in-progress')
     expect(isMoving(after)).toBe(true)
+    expect(after.targets[0]?.run?.state).toBe('waiting')
+    await source.approve(after.targets[0]?.run?.id ?? 0)
+    expect((await source.read()).targets[0]?.run?.state).toBe('running')
   })
 
   test('progress names the failed step', () => {

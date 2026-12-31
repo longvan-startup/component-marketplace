@@ -8,6 +8,7 @@ import { useMessages } from '../../../i18n/client'
 import { useAdminData } from '../../admin-data'
 import { QUIET_BUTTON } from '../../page-header'
 import { StudioSurface } from '../../studio-surface'
+import type { WaitingRun } from '../approval-dialog'
 import { ActionRow } from './action-row'
 
 /* What GitHub runs right now. What waits for a person is always on top. */
@@ -16,6 +17,7 @@ export function ActionsPanel({
   version,
   repositoryUrl,
   limit,
+  onApprove,
   className = '',
 }: {
   source: ControlRoomSource
@@ -23,6 +25,7 @@ export function ActionsPanel({
   repositoryUrl: string
   /** Rows shown before "show more". */
   limit: number
+  onApprove: (run: WaitingRun) => void
   className?: string
 }) {
   const t = useMessages().controlRoomActions
@@ -74,6 +77,7 @@ export function ActionsPanel({
               version={data.checkedAt}
               open={openId === action.id}
               onToggle={() => setOpenId(openId === action.id ? null : action.id)}
+              onApprove={onApprove}
               onRerun={async () => {
                 const problem = await rerun(action.id)
                 if (!problem) announce(t.rerunSent)

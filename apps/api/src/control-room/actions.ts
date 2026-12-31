@@ -71,6 +71,10 @@ export function createActions(github: GitHubClient, now: () => Date) {
   }
 
   return {
+    find,
+    forget: () => {
+      cached = null
+    },
     list(): Promise<ControlRoomActionsResponse> {
       const at = now().getTime()
       if (cached && at - cached.at < CACHE_MS) return cached.response

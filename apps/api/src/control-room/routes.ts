@@ -1,4 +1,6 @@
 import {
+  approvalResponseSchema,
+  approveActionResponseSchema,
   controlRoomActionsResponseSchema,
   controlRoomJobsResponseSchema,
   controlRoomResponseSchema,
@@ -10,7 +12,7 @@ import {
 import type { RequestHandler, Router } from 'express'
 import type { ApiEnv } from '../env'
 import { ApiHttpError } from '../errors'
-import { requireRepositoryAccess } from './access'
+import { githubAccountIds, requireRepositoryAccess } from './access'
 import { createGitHubClient } from './github'
 import { type ControlRoom, createControlRoom } from './service'
 
@@ -78,6 +80,21 @@ export function registerControlRoomRoutes(
   apiRouter.get('/admin/control-room/actions/:id/jobs', ...guard, async (req, res) => {
     const jobs = await requireRoom().actions.jobs(runId(req.params.id))
     res.set('Cache-Control', 'no-store').json(controlRoomJobsResponseSchema.parse({ jobs }))
+  })
+
+  apiRouter.get('/admin/control-room/actions/:id/approval', ...guard, async (req, res) => {
+    const id = runId(req.params.id)
+    const approval = await requireRoom().approval.read(id, githubAccountIds(res))
+    res.set('Cache-Control', 'no-store').json(approvalResponseSchema.parse(approval))
+  })
+
+  apiRouter.post('/admin/control-room/actions/:id/approve', ...guard, async (req, res) => {
+    const room = requireRoom()
+    const id = runId(req.params.id)
+    await room.approval.approve(id, githubAccountIds(res))
+    room.forget()
+    console.log('[control-room] run approved', { adminId: req.authSession?.user.id, runId: id })
+    res.json(approveActionResponseSchema.parse({ status: 'approved' }))
   })
 
   apiRouter.post('/admin/control-room/actions/:id/rerun', ...guard, async (req, res) => {

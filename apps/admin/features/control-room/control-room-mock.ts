@@ -12,7 +12,7 @@ import { createMockActions } from './actions-mock'
 import type { ControlRoomSource } from './control-room-source'
 
 const DELAY_MS = 320
-const APPROVAL_MS = 8_000
+const RUN_ID = 501
 const STEP_MS = 4_000
 const REPOSITORY_URL = 'https://github.com/longvan-startup/component-marketplace'
 const RUN_URL = `${REPOSITORY_URL}/actions`
@@ -58,18 +58,18 @@ function pendingCommits(): ControlRoomCommit[] {
   ]
 }
 
-/** The release run as it looks `elapsed` ms after it was asked for. */
-function runAt(elapsed: number, startedAt: number): ControlRoomRun {
-  const done = Math.floor((elapsed - APPROVAL_MS) / STEP_MS)
+/** The release run as it looks `elapsed` ms after its approval, null while it waits. */
+function runAt(elapsed: number | null, startedAt: number): ControlRoomRun {
+  const done = Math.floor((elapsed ?? 0) / STEP_MS)
   let state: PipelineState = 'running'
-  if (elapsed < APPROVAL_MS) state = 'waiting'
+  if (elapsed === null) state = 'waiting'
   else if (done >= STEPS.length) state = 'success'
   const stepState = (index: number): PipelineState => {
     if (index < done) return 'success'
     return index === done ? 'running' : 'queued'
   }
   return {
-    id: 501,
+    id: RUN_ID,
     sha: NEXT,
     state,
     url: RUN_URL,
@@ -81,11 +81,14 @@ function runAt(elapsed: number, startedAt: number): ControlRoomRun {
 
 export function createMockControlRoomSource(): ControlRoomSource {
   const startedAt = new Map<string, number>()
+  const approvedAt = new Map<number, number>()
   const pause = () => new Promise((resolve) => setTimeout(resolve, DELAY_MS))
 
   function services(): ControlRoomTarget {
     const asked = startedAt.get('vercel-services')
-    const run = asked === undefined ? null : runAt(Date.now() - asked, asked)
+    const approved = approvedAt.get(RUN_ID)
+    const elapsed = approved === undefined ? null : Date.now() - approved
+    const run = asked === undefined ? null : runAt(elapsed, asked)
     const released = run?.state === 'success'
     return {
       target: 'vercel-services',
@@ -105,7 +108,7 @@ export function createMockControlRoomSource(): ControlRoomSource {
   }
 
   return {
-    ...createMockActions(pause),
+    ...createMockActions(pause, approvedAt),
     read: async (): Promise<ControlRoomResponse> => {
       await pause()
       const [newest] = pendingCommits()

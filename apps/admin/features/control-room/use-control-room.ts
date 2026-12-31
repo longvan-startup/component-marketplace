@@ -15,6 +15,9 @@ const MOVING_MS = 12_000
 /** A request was sent but GitHub has not listed its run yet. */
 const REQUESTED_MS = 4_000
 
+/** GitHub needs a moment before an approved run stops saying it waits. */
+const APPROVED_MS = 2_000
+
 const problemOf = (error: unknown): ControlRoomProblem =>
   error instanceof ControlRoomError ? error.problem : 'unavailable'
 
@@ -85,6 +88,18 @@ export function useControlRoom(apiMode: ApiMode) {
     return null
   }
 
+  /** @returns null once GitHub took the approval, or why it was refused. */
+  const approve = async (actionId: number): Promise<ControlRoomProblem | null> => {
+    try {
+      await source.approve(actionId)
+    } catch (error) {
+      return problemOf(error)
+    }
+    await new Promise((resolve) => setTimeout(resolve, APPROVED_MS))
+    await refresh()
+    return null
+  }
+
   return {
     data,
     problem,
@@ -92,6 +107,7 @@ export function useControlRoom(apiMode: ApiMode) {
     requested: requested?.target ?? null,
     refresh,
     start,
+    approve,
     source,
   }
 }

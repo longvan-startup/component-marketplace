@@ -122,4 +122,13 @@ export const controlRoomJobsResponseSchema = z.object({
 })
 export type ControlRoomJobs = z.infer<typeof controlRoomJobsResponseSchema>['jobs']
 
+export const approvalResponseSchema = z.object({
+  /** `not-set-up`: the person may approve, but the API's token may not, so only GitHub can. */
+  status: z.enum(['allowed', 'not-reviewer', 'not-set-up']),
+  /** GitHub logins of who may approve. */
+  reviewers: z.array(z.string()),
+})
+export type ApprovalResponse = z.infer<typeof approvalResponseSchema>
+
+export const approveActionResponseSchema = z.object({ status: z.literal('approved') })
 export const rerunActionResponseSchema = z.object({ status: z.literal('requested') })

@@ -1,5 +1,7 @@
 /** The only module that knows how the Control Room reaches the API (#572). */
 import {
+  type ApprovalResponse,
+  approvalResponseSchema,
   type ControlRoomActionsResponse,
   type ControlRoomJobs,
   type ControlRoomResponse,
@@ -32,6 +34,9 @@ export type ControlRoomProblem =
   | 'retry'
   | 'unavailable'
   | 'not-rerunnable'
+  | 'not-waiting'
+  | 'not-approver'
+  | 'approval-setup'
 
 export class ControlRoomError extends Error {
   readonly problem: ControlRoomProblem
@@ -48,6 +53,9 @@ export interface ControlRoomSource {
   /** Recent GitHub Actions runs. */
   actions(): Promise<ControlRoomActionsResponse>
   jobs(actionId: number): Promise<ControlRoomJobs>
+  /** Whether this person may approve a waiting run, and who may. */
+  approval(actionId: number): Promise<ApprovalResponse>
+  approve(actionId: number): Promise<void>
   /** Runs the failed jobs of a check or a build again. */
   rerun(actionId: number): Promise<void>
   /** Address that opens the build waiting to go live. */
@@ -65,6 +73,9 @@ const PROBLEM_BY_CODE: Record<string, ControlRoomProblem> = {
   RELEASE_CANDIDATE_CHANGED: 'changed',
   RELEASE_UP_TO_DATE: 'up-to-date',
   RELEASE_RETRY_REQUIRED: 'retry',
+  APPROVAL_NOT_WAITING: 'not-waiting',
+  APPROVER_REQUIRED: 'not-approver',
+  APPROVAL_NOT_SET_UP: 'approval-setup',
   ACTION_NOT_RERUNNABLE: 'not-rerunnable',
 }
 
@@ -109,6 +120,9 @@ export function createHttpControlRoomSource(deps: HttpDeps = {}): ControlRoomSou
     actions: () => get('/actions', (payload) => controlRoomActionsResponseSchema.parse(payload)),
     jobs: (id) =>
       get(`/actions/${id}/jobs`, (payload) => controlRoomJobsResponseSchema.parse(payload).jobs),
+    approval: (id) =>
+      get(`/actions/${id}/approval`, (payload) => approvalResponseSchema.parse(payload)),
+    approve: (id) => send(`/actions/${id}/approve`),
     rerun: (id) => send(`/actions/${id}/rerun`),
     previewHref: (target) => {
       const base = deps.publicApiUrl ?? resolveApiBaseUrl('browser')

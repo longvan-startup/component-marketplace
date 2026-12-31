@@ -7,6 +7,7 @@ import { shortSha, timeAgo } from '../../features/control-room/release-state'
 import { useMessages } from '../../i18n/client'
 import { QUIET_BUTTON } from '../page-header'
 import { StudioSurface } from '../studio-surface'
+import type { WaitingRun } from './approval-dialog'
 import { PendingChanges, TEXT_LINK } from './pending-changes'
 import { ReleaseSteps } from './release-steps'
 import { StateIcon } from './state-icon'
@@ -18,6 +19,7 @@ export function TargetCard({
   requested,
   previewHref,
   onRelease,
+  onApprove,
   className = '',
 }: {
   data: ControlRoomTarget
@@ -25,6 +27,7 @@ export function TargetCard({
   requested: boolean
   previewHref: string
   onRelease: () => void
+  onApprove: (run: WaitingRun) => void
   className?: string
 }) {
   const t = useMessages().controlRoom
@@ -92,6 +95,19 @@ export function TargetCard({
           requested={requested}
           previewHref={previewHref}
           onRelease={onRelease}
+          onApprove={() => {
+            if (!run) return
+            onApprove({
+              id: run.id,
+              url: run.url,
+              name: `Release ${t.targets[target]}`,
+              detail:
+                pending.total > 0
+                  ? t.confirmBody(pending.total, shortSha(run.sha))
+                  : t.confirmFirst(shortSha(run.sha)),
+              database: false,
+            })
+          }}
         />
       )}
       <PendingChanges pending={pending} repositoryUrl={repositoryUrl} />

@@ -2,6 +2,7 @@ import { beforeEach, describe, expect, test } from 'bun:test'
 import { controlRoomActionsResponseSchema } from '@marketplace/shared'
 import { ApiHttpError } from '../errors'
 import { createActions } from './actions'
+import { createApproval } from './approval'
 import { createGitHubClient } from './github'
 
 const SHA = 'c'.repeat(40)
@@ -26,13 +27,20 @@ function run(file: string, conclusion: string | null, extra: object = {}) {
 
 let runs: ReturnType<typeof run>[]
 let posted: string[]
+let bodies: unknown[]
+let pending: object[]
+let approveStatus: number
+const reviewer = (id: number, login: string) => ({ type: 'User', reviewer: { id, login } })
 const fakeFetch = (async (input: string, init?: RequestInit) => {
   const path = String(input).replace('https://api.github.com/repos/o/r', '')
   if (init?.method === 'POST') {
     posted.push(path)
+    bodies.push(JSON.parse(String(init.body)))
+    if (path.endsWith('/pending_deployments')) return Response.json([], { status: approveStatus })
     return new Response('{}', { status: 201 })
   }
   if (path.startsWith('/actions/runs?')) return Response.json({ workflow_runs: runs })
+  if (path.endsWith('/pending_deployments')) return Response.json(pending)
   if (path.endsWith('/jobs')) {
     const step = { name: 'Lint', status: 'completed', conclusion: 'failure' }
     const job = { name: 'Check', status: 'completed', conclusion: 'failure', html_url: null }
@@ -42,11 +50,9 @@ const fakeFetch = (async (input: string, init?: RequestInit) => {
   return found ? Response.json(found) : new Response(null, { status: 404 })
 }) as unknown as typeof fetch
 
-const actions = () =>
-  createActions(
-    createGitHubClient({ token: 't', repository: 'o/r', fetchImpl: fakeFetch }),
-    () => new Date('2026-12-31T09:00:00Z'),
-  )
+const github = createGitHubClient({ token: 't', repository: 'o/r', fetchImpl: fakeFetch })
+const actions = () => createActions(github, () => new Date('2026-12-31T09:00:00Z'))
+const approval = () => createApproval(github, actions().find)
 const codeOf = (promise: Promise<unknown>) =>
   promise.then(
     () => 'no error',
@@ -56,6 +62,15 @@ const codeOf = (promise: Promise<unknown>) =>
 beforeEach(() => {
   runs = []
   posted = []
+  bodies = []
+  approveStatus = 200
+  pending = [
+    {
+      environment: { id: 5 },
+      current_user_can_approve: true,
+      reviewers: [reviewer(7, 'dev'), reviewer(8, 'long')],
+    },
+  ]
 })
 
 describe('actions list', () => {
@@ -129,6 +144,81 @@ describe('one run', () => {
       'NOT_FOUND',
     ])
     expect(await codeOf(actions().rerun(999_999))).toBe('NOT_FOUND')
+    expect(posted).toEqual([])
+  })
+})
+
+describe('approval', () => {
+  const waiting = (file = 'release.yml') => {
+    const found = run(file, null, { status: 'waiting' })
+    runs = [found]
+    return found.id
+  }
+
+  test('a required reviewer approves, and GitHub gets their name', async () => {
+    const id = waiting()
+    expect(await approval().read(id, ['7'])).toEqual({
+      status: 'allowed',
+      reviewers: ['dev', 'long'],
+    })
+    await approval().approve(id, ['7'])
+    expect(posted).toEqual([`/actions/runs/${id}/pending_deployments`])
+    expect(bodies).toEqual([
+      {
+        environment_ids: [5],
+        state: 'approved',
+        comment: 'Approved by dev in the Control Room',
+      },
+    ])
+  })
+
+  test('write access alone is not enough, nor is being on the list of only one environment', async () => {
+    const id = waiting('db-migrate.yml')
+    expect((await approval().read(id, ['9'])).status).toBe('not-reviewer')
+    expect(await codeOf(approval().approve(id, ['9']))).toBe('APPROVER_REQUIRED')
+    expect(await codeOf(approval().approve(id, []))).toBe('APPROVER_REQUIRED')
+    pending.push({
+      environment: { id: 6 },
+      current_user_can_approve: true,
+      reviewers: [reviewer(8, 'long')],
+    })
+    expect(await codeOf(approval().approve(id, ['7']))).toBe('APPROVER_REQUIRED')
+    expect(posted).toEqual([])
+  })
+
+  test('a team with the same number as the person does not count', async () => {
+    const id = waiting()
+    pending = [
+      {
+        environment: { id: 5 },
+        current_user_can_approve: true,
+        reviewers: [{ type: 'Team', reviewer: { id: 7, name: 'Core' } }],
+      },
+    ]
+    expect(await approval().read(id, ['7'])).toEqual({
+      status: 'not-reviewer',
+      reviewers: ['Core'],
+    })
+  })
+
+  test('says so when the token may not approve', async () => {
+    const id = waiting()
+    approveStatus = 403
+    expect(await codeOf(approval().approve(id, ['7']))).toBe('APPROVAL_NOT_SET_UP')
+    pending = [{ ...pending[0], current_user_can_approve: false }]
+    expect((await approval().read(id, ['7'])).status).toBe('not-set-up')
+    expect(await codeOf(approval().approve(id, ['7']))).toBe('APPROVAL_NOT_SET_UP')
+    expect(posted).toHaveLength(1)
+  })
+
+  test('only a waiting release or database update can be approved', async () => {
+    runs = [run('release.yml', 'success'), run('ci.yml', null, { status: 'waiting' })]
+    for (const { id } of runs) {
+      expect(await codeOf(approval().approve(id, ['7']))).toBe('APPROVAL_NOT_WAITING')
+    }
+    const id = waiting()
+    pending = []
+    expect(await codeOf(approval().approve(id, ['7']))).toBe('APPROVAL_NOT_WAITING')
     expect(posted).toEqual([])
   })
 })

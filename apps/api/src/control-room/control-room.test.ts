@@ -271,6 +271,8 @@ describe('routes', () => {
     expect((await fetch(`${base}/actions`)).status).toBe(403)
     expect((await fetch(`${base}/actions/1/jobs`)).status).toBe(403)
     expect((await fetch(`${base}/actions/1/rerun`, { method: 'POST' })).status).toBe(403)
+    expect((await fetch(`${base}/actions/1/approval`)).status).toBe(403)
+    expect((await fetch(`${base}/actions/1/approve`, { method: 'POST' })).status).toBe(403)
     expect(calls).toEqual([])
   })
 
@@ -295,6 +297,8 @@ describe('routes', () => {
     expect(await refusal(await fetch(`${base}/actions`))).toEqual(refused)
     const rerun = await fetch(`${base}/actions/1/rerun`, { method: 'POST' })
     expect(await refusal(rerun)).toEqual(refused)
+    const approve = await fetch(`${base}/actions/1/approve`, { method: 'POST' })
+    expect(await refusal(approve)).toEqual(refused)
     expect(dispatched).toEqual([])
   })
 

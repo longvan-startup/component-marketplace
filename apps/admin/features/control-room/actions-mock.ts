@@ -1,4 +1,4 @@
-/** Sample GitHub Actions runs. A failed one can be run again and then finishes. */
+/** Sample GitHub Actions runs. A failed one can run again, a waiting one can be approved. */
 import type { ControlRoomAction, ControlRoomJobs, PipelineState } from '@marketplace/shared'
 import type { ControlRoomSource } from './control-room-source'
 
@@ -78,10 +78,12 @@ const SAMPLES: Sample[] = [
 
 export function createMockActions(
   pause: () => Promise<unknown>,
-): Pick<ControlRoomSource, 'actions' | 'jobs' | 'rerun'> {
+  /** When each waiting run was approved. */
+  approvedAt: Map<number, number>,
+): Pick<ControlRoomSource, 'actions' | 'jobs' | 'rerun' | 'approval' | 'approve'> {
   const rerunAt = new Map<number, number>()
   const stateOf = ({ id, state }: Sample): PipelineState => {
-    const asked = rerunAt.get(id)
+    const asked = rerunAt.get(id) ?? approvedAt.get(id)
     if (asked === undefined) return state
     return Date.now() - asked < RERUN_MS ? 'running' : 'success'
   }
@@ -113,6 +115,14 @@ export function createMockActions(
         return { name, state: index === FAILED_AT ? state : ('queued' as const) }
       })
       return [{ name: 'Lint / Typecheck / Test / Build', state, url: RUNS_URL, steps }]
+    },
+    approval: async () => {
+      await pause()
+      return { status: 'allowed', reviewers: ['DaoDungVan', 'NguyenTuMinhLong'] }
+    },
+    approve: async (id) => {
+      await pause()
+      approvedAt.set(id, Date.now())
     },
     rerun: async (id) => {
       await pause()

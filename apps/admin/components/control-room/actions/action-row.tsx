@@ -7,6 +7,7 @@ import { describeChange, timeAgo } from '../../../features/control-room/release-
 import { useMessages } from '../../../i18n/client'
 import { IconChevron } from '../../admin-icons'
 import { INK_BUTTON } from '../../page-header'
+import type { WaitingRun } from '../approval-dialog'
 import { StateIcon } from '../state-icon'
 import { ActionJobs } from './action-jobs'
 
@@ -17,6 +18,7 @@ export function ActionRow({
   version,
   open,
   onToggle,
+  onApprove,
   onRerun,
 }: {
   action: ControlRoomAction
@@ -24,6 +26,7 @@ export function ActionRow({
   version: string
   open: boolean
   onToggle: () => void
+  onApprove: (run: WaitingRun) => void
   onRerun: () => Promise<'refused' | 'failed' | null>
 }) {
   const messages = useMessages()
@@ -73,9 +76,21 @@ export function ActionRow({
           />
         </button>
         {state === 'waiting' ? (
-          <a href={action.url} target="_blank" rel="noreferrer" className={INK_BUTTON}>
+          <button
+            type="button"
+            onClick={() =>
+              onApprove({
+                id,
+                url: action.url,
+                name,
+                detail: describeChange(action.title).text,
+                database: kind === 'database',
+              })
+            }
+            className={INK_BUTTON}
+          >
             {t.approve}
-          </a>
+          </button>
         ) : null}
       </div>
       {open ? (
