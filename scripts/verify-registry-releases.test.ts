@@ -65,11 +65,13 @@ describe('registry release check', () => {
   test('only files inside a version folder count as a published release', () => {
     expect(
       findRewrittenReleases([
+        'apps/api/registry/hold-to-confirm/1.0.0/hold-to-confirm.tsx',
+        // Moved to luva-pro, so its deletion here is expected.
         'apps/api/registry/rotary-knob/1.0.0/rotary-knob.tsx',
         'apps/api/registry/_shared/frame-loop.ts',
         'apps/api/registry/README.md',
         'packages/registry/src/rotary-knob/rotary-knob.tsx',
       ]),
-    ).toEqual(['apps/api/registry/rotary-knob/1.0.0/rotary-knob.tsx'])
+    ).toEqual(['apps/api/registry/hold-to-confirm/1.0.0/hold-to-confirm.tsx'])
   })
 })

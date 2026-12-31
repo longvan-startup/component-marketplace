@@ -1,6 +1,6 @@
 # Pro source
 
-New Pro components live in the private repository `longvan-startup/luva-pro`. This repository is public, so any Pro code pushed here can be copied for free. The 16 Pro components in `PUBLIC_PRO_SLUGS` (`scripts/pro-source.ts`) were public before the split and stay here.
+New Pro components live in the private repository `longvan-startup/luva-pro`. This repository is public, so any Pro code pushed here can be copied for free. The older Pro components in `PUBLIC_PRO_SLUGS` (`scripts/pro-source.ts`) still have their source inside `apps/web` and stay here for now. The ones in `MOVED_PRO_SLUGS` were public first and moved to luva-pro on 2026-12-31. Their versions from before the move stay under MIT and remain in the Git history.
 
 ## Layout of luva-pro
 
@@ -10,9 +10,9 @@ New Pro components live in the private repository `longvan-startup/luva-pro`. Th
 
 ## How the code gets into a build
 
-`pro-source.json` pins one commit of luva-pro. `null` means no private component yet. The staging build (`cd.yml`) and the production release (`release.yml`) check out that commit with the secret `LUVA_PRO_DEPLOY_KEY`, a read-only deploy key, and run `bun run registry:pro merge`. After the merge the build, the API and `registry:sync` read the Pro components like any other.
+`pro-source.json` pins one commit of luva-pro. The staging build (`cd.yml`) and the production release (`release.yml`) check out that commit with the secret `LUVA_PRO_DEPLOY_KEY`, a read-only deploy key, and run `bun run registry:pro merge`. After the merge the build, the API and `registry:sync` read the Pro components like any other.
 
-Pull request CI and a normal checkout never have the private code. The API image on GHCR does not contain it either.
+Pull request CI and a normal checkout never have the private code, so the web app shows no live demo for those components there. The API image on GHCR does not contain it either.
 
 ## Add or change a Pro component
 

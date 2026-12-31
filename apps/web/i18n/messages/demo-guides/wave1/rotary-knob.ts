@@ -27,7 +27,7 @@ export function StudioMixer() {
     'Tự phát âm click nhẹ theo từng nấc xoay và âm dừng êm ở 2 đầu 0% / 100%.',
     'Chuyển giữa 3 kênh Gain, Filter, Tempo để lưu riêng góc xoay từng thông số.',
   ],
-  license: 'Luva Pro',
+  license: 'Luva Pro License',
 }
 
 const en: DemoGuide = {
@@ -57,7 +57,7 @@ export function StudioMixer() {
     'Synthesizes crisp mechanical detent ticks per step plus heavy end-stop clunks.',
     'Switches between Gain, Filter, and Tempo channels while preserving each dial position.',
   ],
-  license: 'Luva Pro',
+  license: 'Luva Pro License',
 }
 
 export const rotaryKnobGuide = { vi, en }

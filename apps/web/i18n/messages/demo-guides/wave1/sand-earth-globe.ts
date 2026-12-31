@@ -28,7 +28,7 @@ export function GlobalHero() {
     'Kéo chuột xoay 360° theo quán tính, bấm tâm Đông Nam Á hoặc thổi tan hạt cát trong không gian 3D rồi gom lại.',
     'Tự dừng vòng lặp khi cuộn khuất màn hình hoặc ẩn tab và tôn trọng prefers-reduced-motion.',
   ],
-  license: 'MIT',
+  license: 'Luva Pro License',
 }
 
 const en: DemoGuide = {
@@ -59,7 +59,7 @@ export function GlobalHero() {
     'Drag to orbit 360° with inertia, snap to SE Asia, or disperse particles in 3D and watch Earth reform.',
     'Pauses automatically when off-screen or hidden and respects prefers-reduced-motion.',
   ],
-  license: 'MIT',
+  license: 'Luva Pro License',
 }
 
 export const sandEarthGlobeGuide = { vi, en }

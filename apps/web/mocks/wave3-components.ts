@@ -87,7 +87,7 @@ export const WAVE3_COMPONENTS: CatalogItem[] = [
       'Bộ chỉnh âm phòng thu 5 dải tần (60Hz đến 16kHz) với bộ lọc BiquadFilterNode Web Audio thật, 5 cần gạt cơ học -12dB đến +12dB, đồ thị đường cong tần số live và 5 preset chuẩn phòng thu.',
     category: 'tool',
     tags: ['audio', 'equalizer', 'mixer', 'studio'],
-    latestVersion: '1.2.0',
+    latestVersion: '1.3.0',
     author: 'van',
     isPublished: true,
     accessTier: 'pro',

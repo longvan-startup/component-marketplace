@@ -3,6 +3,7 @@ import { existsSync } from 'node:fs'
 import { readdir, readFile } from 'node:fs/promises'
 import { join, resolve } from 'node:path'
 import { type RegistryManifestItem, registryManifestSchema } from '@marketplace/registry'
+import { MOVED_PRO_SLUGS } from './pro-source'
 import { readPackagedFiles, toLf } from './registry-release'
 
 const ROOT_DIR = resolve(import.meta.dir, '..')
@@ -30,9 +31,15 @@ export async function findStaleFiles(item: RegistryManifestItem, root: string): 
   return stale.sort()
 }
 
-/** Picks the files of already published versions out of a list of changed or deleted paths. */
+/**
+ * Picks the files of already published versions out of a list of changed or deleted paths.
+ * Releases that moved to luva-pro are gone from this repository on purpose.
+ */
 export function findRewrittenReleases(changedPaths: readonly string[]): string[] {
-  return changedPaths.filter((path) => /^apps\/api\/registry\/[^/]+\/\d+\.\d+\.\d+\//.test(path))
+  return changedPaths.filter((path) => {
+    const slug = path.match(/^apps\/api\/registry\/([^/]+)\/\d+\.\d+\.\d+\//)?.[1]
+    return slug !== undefined && !MOVED_PRO_SLUGS.has(slug)
+  })
 }
 
 /** Lists the tracked files that exist at `baseRef` and were changed or deleted since. */

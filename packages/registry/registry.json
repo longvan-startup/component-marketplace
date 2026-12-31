@@ -154,19 +154,6 @@
     "registryDependencies": []
   },
   {
-    "slug": "rotary-knob",
-    "name": "Rotary Detent Knob",
-    "description": "Núm vặn cơ học có khấc dừng, lò xo đàn hồi mượt, lưu 3 kênh và âm thanh khấc.",
-    "category": "react-component",
-    "tags": ["dial", "audio", "knob", "spring"],
-    "accessTier": "pro",
-    "latestVersion": "1.2.0",
-    "entry": "rotary-knob.tsx",
-    "exportName": "RotaryDetentKnob",
-    "dependencies": [],
-    "registryDependencies": ["@luva/frame-loop"]
-  },
-  {
     "slug": "hold-to-confirm",
     "name": "Hold-to-Confirm Detent",
     "description": "Nút giữ xác nhận với vòng tiến trình SVG, quét màu clip-path và âm thanh nạp chốt.",
@@ -176,19 +163,6 @@
     "latestVersion": "1.2.0",
     "entry": "hold-to-confirm.tsx",
     "exportName": "HoldToConfirm",
-    "dependencies": [],
-    "registryDependencies": ["@luva/frame-loop"]
-  },
-  {
-    "slug": "live-order-book",
-    "name": "Live Order Book",
-    "description": "Bảng độ sâu thị trường chuẩn sàn giao dịch cho các cặp LUVA/USD, BTC/USD, ETH/USD: thanh thanh khoản Bid/Ask tự giãn mượt, đo tỷ lệ mua bán, đổi bước giá 1x/5x/10x và tự ngủ khi ẩn tab.",
-    "category": "react-component",
-    "tags": ["stocks", "orderbook", "finance", "trading"],
-    "accessTier": "pro",
-    "latestVersion": "1.2.0",
-    "entry": "live-order-book.tsx",
-    "exportName": "LiveOrderBook",
     "dependencies": [],
     "registryDependencies": ["@luva/frame-loop"]
   },
@@ -204,45 +178,6 @@
     "exportName": "SpringFileStack",
     "dependencies": [],
     "registryDependencies": ["@luva/tactile-click"]
-  },
-  {
-    "slug": "sand-earth-globe",
-    "name": "3D Sand Earth Globe",
-    "description": "Dựng bản đồ các châu lục thật trên mặt cầu 3D từ hơn 1.800 hạt cát sáng trên nền không gian sâu. Kéo xoay 360 độ theo quán tính, đổi bảng màu hoặc thổi cát bung ra rồi tụ lại đúng đường bờ biển.",
-    "category": "animation",
-    "tags": ["earth", "globe", "sand", "3d"],
-    "accessTier": "pro",
-    "latestVersion": "1.2.0",
-    "entry": "sand-earth-globe.tsx",
-    "exportName": "SandEarthGlobe",
-    "dependencies": [],
-    "registryDependencies": ["@luva/frame-loop"]
-  },
-  {
-    "slug": "glyph-morph-cube",
-    "name": "Glyph Morph 3D Cube",
-    "description": "Khối lập phương isometric dựng từ lưới chấm chính xác trên cả 3 mặt sáng tối. Rê trỏ chuột để tạo vùng biến hình mượt từ hạt dot sang ký tự đặc biệt (#@%*), chữ số (0-9) hoặc nhị phân (01).",
-    "category": "animation",
-    "tags": ["cube", "matrix", "glyph", "hover"],
-    "accessTier": "pro",
-    "latestVersion": "1.2.0",
-    "entry": "glyph-morph-cube.tsx",
-    "exportName": "GlyphMorphCube",
-    "dependencies": [],
-    "registryDependencies": ["@luva/frame-loop"]
-  },
-  {
-    "slug": "still-pond-ripple",
-    "name": "Still Pond Water Ripple",
-    "description": "Mô phỏng vật lý chiều cao mặt nước thời gian thực trên nền đáy sỏi tối giản. Chạm hoặc vuốt tay tạo giọt nước và sóng giao thoa khúc xạ ánh sáng chân thực, tự ngủ về 0% CPU khi mặt hồ phẳng lặng.",
-    "category": "animation",
-    "tags": ["water", "ripple", "physics", "refraction"],
-    "accessTier": "pro",
-    "latestVersion": "1.2.0",
-    "entry": "still-pond-ripple.tsx",
-    "exportName": "StillPondRipple",
-    "dependencies": [],
-    "registryDependencies": ["@luva/frame-loop"]
   },
   {
     "slug": "fluid-ink-ribbon",
@@ -349,19 +284,6 @@
     "registryDependencies": ["@luva/frame-loop", "@luva/tactile-click"]
   },
   {
-    "slug": "manga-volume-shelf",
-    "name": "3D Comic Bookshelf",
-    "description": "Kệ bìa truyện tranh 3D phong cách hiệu sách với ảnh bìa minh họa thật, nếp gáy sách, hiệu ứng nghiêng ánh sáng, lọc tủ truyện và thanh đọc tiếp.",
-    "category": "animation",
-    "tags": ["manga", "comic", "shelf", "3d"],
-    "accessTier": "free",
-    "latestVersion": "1.2.0",
-    "entry": "manga-volume-shelf.tsx",
-    "exportName": "MangaVolumeShelf",
-    "dependencies": [],
-    "registryDependencies": ["@luva/tactile-click"]
-  },
-  {
     "slug": "tactile-volume-slider",
     "name": "Tactile Volume Slider",
     "description": "Bộ chỉnh âm lượng nhôm bạc phòng thu với thang LED dB 24 cột chuyển màu xanh-vàng-đỏ, phím tắt tiếng/tối đa và kéo đàn hồi.",
@@ -375,19 +297,6 @@
     "registryDependencies": ["@luva/tactile-click"]
   },
   {
-    "slug": "studio-eq-mixer",
-    "name": "Studio EQ Mixer",
-    "description": "Bộ chỉnh âm 5 dải tần (60Hz–16kHz) kiểu rack phòng thu tối màu với bộ lọc BiquadFilterNode, đồ thị đường cong xanh ngọc và 5 preset.",
-    "category": "tool",
-    "tags": ["audio", "equalizer", "mixer", "studio"],
-    "accessTier": "pro",
-    "latestVersion": "1.2.0",
-    "entry": "studio-eq-mixer.tsx",
-    "exportName": "StudioEqMixer",
-    "dependencies": [],
-    "registryDependencies": ["@luva/frame-loop", "@luva/tactile-click"]
-  },
-  {
     "slug": "spectrum-audio-player",
     "name": "Audio Spectrum Player",
     "description": "Trình phát nhạc kiểu DAC kim loại xước với 24 cột phổ tần màu vàng champagne có đỉnh rơi trọng lực và cụm điều khiển cơ học.",
@@ -397,19 +306,6 @@
     "latestVersion": "1.2.0",
     "entry": "spectrum-audio-player.tsx",
     "exportName": "AudioSpectrumPlayer",
-    "dependencies": [],
-    "registryDependencies": ["@luva/frame-loop", "@luva/tactile-click"]
-  },
-  {
-    "slug": "pixel-dissolve-reveal",
-    "name": "Pixel Dissolve Reveal",
-    "description": "Khung trưng bày ảnh nghệ thuật nền giấy bông sáng với hiệu ứng chuyển ảnh phân rã pixel sắc nét và kính lúp pixel hóa vùng ảnh theo con trỏ.",
-    "category": "animation",
-    "tags": ["pixel", "photo", "gallery", "transition"],
-    "accessTier": "pro",
-    "latestVersion": "1.1.0",
-    "entry": "pixel-dissolve-reveal.tsx",
-    "exportName": "PixelDissolveReveal",
     "dependencies": [],
     "registryDependencies": ["@luva/frame-loop", "@luva/tactile-click"]
   },
@@ -427,6 +323,19 @@
     "registryDependencies": ["@luva/frame-loop"]
   },
   {
+    "slug": "manga-volume-shelf",
+    "name": "3D Comic Bookshelf",
+    "description": "Kệ bìa truyện tranh 3D phong cách hiệu sách với ảnh bìa minh họa thật, nếp gáy sách, hiệu ứng nghiêng ánh sáng, lọc tủ truyện và thanh đọc tiếp.",
+    "category": "animation",
+    "tags": ["manga", "comic", "shelf", "3d"],
+    "accessTier": "free",
+    "latestVersion": "1.2.0",
+    "entry": "manga-volume-shelf.tsx",
+    "exportName": "MangaVolumeShelf",
+    "dependencies": [],
+    "registryDependencies": ["@luva/tactile-click"]
+  },
+  {
     "slug": "pixel-matrix-board",
     "name": "Pixel Matrix Board",
     "description": "Bảng hiển thị LED ma trận 5x7 kiểu ga tàu Nhật vỏ nhôm tối, chữ chạy màu vàng hổ phách mặc định và ô nhập thông điệp trực tiếp.",
@@ -436,19 +345,6 @@
     "latestVersion": "1.1.0",
     "entry": "pixel-matrix-board.tsx",
     "exportName": "PixelMatrixBoard",
-    "dependencies": [],
-    "registryDependencies": ["@luva/frame-loop", "@luva/tactile-click"]
-  },
-  {
-    "slug": "pixel-weather-diorama",
-    "name": "Pixel Weather Diorama",
-    "description": "Khung thời tiết để bàn trắng sứ bọc hoạt cảnh pixel Bayer 160x90 sắc nét với 4 chế độ bầu trời Nắng, Mưa, Đêm sao và Tuyết rơi.",
-    "category": "react-component",
-    "tags": ["pixel", "card", "weather", "ambient"],
-    "accessTier": "pro",
-    "latestVersion": "1.1.0",
-    "entry": "pixel-weather-diorama.tsx",
-    "exportName": "PixelWeatherDiorama",
     "dependencies": [],
     "registryDependencies": ["@luva/frame-loop", "@luva/tactile-click"]
   },

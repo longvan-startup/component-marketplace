@@ -13,28 +13,6 @@ export const GENERATED_CRAFT_LABELS: Record<
   string,
   { vi: Record<string, string>; en: Record<string, string> }
 > = {
-  'rotary-knob': {
-    vi: {
-      stageLabel: 'Núm suy giảm tiền khuếch đại',
-      dialLabel: 'Núm xoay suy giảm theo khấc',
-      chGain: 'Gain',
-      chFilter: 'Filter',
-      chTempo: 'Tempo',
-      stepLabel: 'Khấc',
-      stopsLabel: 'Mốc đặt nhanh',
-      memoryLabel: 'Bộ nhớ kênh',
-    },
-    en: {
-      stageLabel: 'Preamp rotary attenuator',
-      dialLabel: 'Detented rotary attenuator dial',
-      chGain: 'Gain',
-      chFilter: 'Filter',
-      chTempo: 'Tempo',
-      stepLabel: 'Detent',
-      stopsLabel: 'Quick detent stops',
-      memoryLabel: 'Channel memory',
-    },
-  },
   'hold-to-confirm': {
     vi: {
       stageLabel: 'Nút giữ để xác nhận hành động',
@@ -83,38 +61,6 @@ export const GENERATED_CRAFT_LABELS: Record<
       statusEarly: 'Released early. Hold until the ring completes.',
       statusConfirmed: 'Confirmed.',
       reset: 'Reset',
-    },
-  },
-  'live-order-book': {
-    vi: {
-      stageLabel: 'Sổ lệnh thị trường theo chiều sâu thanh khoản',
-      colPrice: 'Giá (USD)',
-      colSize: 'Khối lượng',
-      colTotal: 'Tổng lũy kế',
-      spread: 'Chênh lệch',
-      pause: 'Tạm dừng',
-      resume: 'Tiếp tục',
-      bidPicked: 'Lệnh mua',
-      askPicked: 'Lệnh bán',
-      bidDepth: 'KL mua',
-      askDepth: 'KL bán',
-      clear: 'Bỏ chọn',
-      tickStep: 'Bước giá',
-    },
-    en: {
-      stageLabel: 'Market order book depth ladder',
-      colPrice: 'Price (USD)',
-      colSize: 'Size',
-      colTotal: 'Cumulative',
-      spread: 'Spread',
-      pause: 'Pause',
-      resume: 'Resume',
-      bidPicked: 'Bid limit',
-      askPicked: 'Ask limit',
-      bidDepth: 'Bid vol',
-      askDepth: 'Ask vol',
-      clear: 'Clear',
-      tickStep: 'Tick step',
     },
   },
   'spring-file-stack': {
@@ -179,62 +125,6 @@ export const GENERATED_CRAFT_LABELS: Record<
       arcFoot: 'Jun 03, 2025',
       arcTag: 'Signed',
       hint: 'Select or drag any folder tab to bring it forward',
-    },
-  },
-  'sand-earth-globe': {
-    vi: {
-      stageLabel: 'Quả địa cầu Trái Đất 3D bằng hạt cát tương tác',
-      disperse: 'Thổi cát',
-      paletteGold: 'Cát vàng',
-      paletteViolet: 'Tím hoàng hôn',
-      paletteEarth: 'Lục địa thật',
-      focusVn: 'Tâm Đông Nam Á',
-      hint: 'Kéo xoay 360° theo quán tính, bấm thổi cát để bung 3D rồi tụ lại bản đồ',
-    },
-    en: {
-      stageLabel: 'Interactive 3D sand particle Earth globe',
-      disperse: 'Disperse',
-      paletteGold: 'Gold sand',
-      paletteViolet: 'Dusk violet',
-      paletteEarth: 'True Earth',
-      focusVn: 'Focus SE Asia',
-      hint: 'Drag to orbit in 3D or disperse particles to reform coastlines',
-    },
-  },
-  'glyph-morph-cube': {
-    vi: {
-      stageLabel: 'Khối lập phương 3D chấm ma trận biến đổi ký tự khi rê chuột',
-      modeSymbols: 'Ký tự (#@%*)',
-      modeNumbers: 'Chữ số (0-9)',
-      modeBinary: 'Nhị phân (01)',
-      pulse: 'Xung quét',
-      hint: 'Rê chuột trên 3 mặt lập phương để biến hạt dot thành ký tự hoặc chữ số',
-    },
-    en: {
-      stageLabel: 'Isometric 3D dot cube morphing into glyphs and digits on hover',
-      modeSymbols: 'Symbols (#@%*)',
-      modeNumbers: 'Digits (0-9)',
-      modeBinary: 'Binary (01)',
-      pulse: 'Sweep pulse',
-      hint: 'Move across all three isometric faces to morph dots into symbols or digits',
-    },
-  },
-  'still-pond-ripple': {
-    vi: {
-      stageLabel: 'Mặt hồ đá Nhật với sóng nước khúc xạ tương tác',
-      dropBtn: 'Thả giọt',
-      rainOn: 'Đang mưa',
-      rainOff: 'Mưa nhẹ',
-      clearBtn: 'Làm phẳng mặt hồ',
-      hint: 'Chạm hoặc kéo trên mặt hồ để tạo sóng khúc xạ',
-    },
-    en: {
-      stageLabel: 'Japanese stone-garden reflection pool with interactive water ripples',
-      dropBtn: 'Drop',
-      rainOn: 'Raining',
-      rainOff: 'Rain',
-      clearBtn: 'Calm surface',
-      hint: 'Tap or drag across the pond to cast refracted ripples',
     },
   },
   'fluid-ink-ribbon': {
@@ -501,32 +391,6 @@ export const GENERATED_CRAFT_LABELS: Record<
       hint: 'Drag the page edge or use arrow keys',
     },
   },
-  'manga-volume-shelf': {
-    vi: {
-      stageLabel: 'Kệ bìa truyện tranh 3D và tiến độ đọc',
-      heading: 'Tủ truyện đang đọc',
-      continueCta: 'Đọc tiếp',
-      bookmarkAdd: 'Lưu vào tủ truyện',
-      bookmarkRemove: 'Bỏ lưu tủ truyện',
-      savedCountSuffix: 'đã lưu',
-      readingPrefix: 'Đang đọc',
-      filterAll: 'Tất cả',
-      filterSaved: 'Đã lưu',
-      emptySaved: 'Chưa có tập nào được lưu.',
-    },
-    en: {
-      stageLabel: '3D manga volume cover shelf with reading progress',
-      heading: 'Reading shelf',
-      continueCta: 'Continue',
-      bookmarkAdd: 'Save to shelf',
-      bookmarkRemove: 'Remove bookmark',
-      savedCountSuffix: 'saved',
-      readingPrefix: 'Reading',
-      filterAll: 'All titles',
-      filterSaved: 'Saved',
-      emptySaved: 'No saved volumes yet.',
-    },
-  },
   'tactile-volume-slider': {
     vi: {
       stageLabel: 'Bộ điều chỉnh âm lượng kiểm âm',
@@ -549,32 +413,6 @@ export const GENERATED_CRAFT_LABELS: Record<
       mutedBadge: 'Muted',
       sliderAria: 'Master output volume',
       presetAria: 'Set volume to {value}%',
-    },
-  },
-  'studio-eq-mixer': {
-    vi: {
-      stageLabel: 'Bộ chỉnh âm tham số phòng thu 5 dải tần trực tiếp',
-      heading: 'EQ tham số',
-      playTest: 'Phát thử',
-      stopTest: 'Dừng phát',
-      presetFlat: 'Cân bằng',
-      presetBass: 'Bass',
-      presetVocal: 'Vocal',
-      presetLofi: 'Lo-Fi',
-      presetClub: 'Club',
-      hint: 'Kéo cần gạt hiệu chuẩn (-12dB đến +12dB) hoặc chọn preset',
-    },
-    en: {
-      stageLabel: '5-band parametric studio equalizer with live filter shaping',
-      heading: 'Parametric EQ',
-      playTest: 'Play test',
-      stopTest: 'Stop test',
-      presetFlat: 'Flat',
-      presetBass: 'Bass',
-      presetVocal: 'Vocal',
-      presetLofi: 'Lo-Fi',
-      presetClub: 'Club',
-      hint: 'Drag any calibrated fader (-12dB to +12dB) or pick a preset',
     },
   },
   'spectrum-audio-player': {
@@ -601,22 +439,6 @@ export const GENERATED_CRAFT_LABELS: Record<
       hint: '',
     },
   },
-  'pixel-dissolve-reveal': {
-    vi: {
-      stageLabel: 'Khung ảnh triển lãm với hiệu ứng chuyển ô pixel',
-      heading: 'Bộ ảnh phong cảnh chọn lọc',
-      nextPlate: 'Ảnh tiếp',
-      dissolveBtn: 'Chạy lại',
-      hint: 'Chọn ảnh hoặc rê chuột lên khung ảnh để xem ô pixel',
-    },
-    en: {
-      stageLabel: 'Gallery print frame with pixel dissolve transitions',
-      heading: 'Selected landscape prints',
-      nextPlate: 'Next plate',
-      dissolveBtn: 'Replay',
-      hint: 'Select a plate or hover over the photograph to inspect pixels',
-    },
-  },
   'pixel-ripple-grid': {
     vi: {
       stageLabel: 'Lưới nền pixel phát sáng tương tác 8-bit',
@@ -637,6 +459,32 @@ export const GENERATED_CRAFT_LABELS: Record<
       hint: 'Move or click anywhere to send square 8-bit pixel waves across the grid',
     },
   },
+  'manga-volume-shelf': {
+    vi: {
+      stageLabel: 'Kệ bìa truyện tranh 3D và tiến độ đọc',
+      heading: 'Tủ truyện đang đọc',
+      continueCta: 'Đọc tiếp',
+      bookmarkAdd: 'Lưu vào tủ truyện',
+      bookmarkRemove: 'Bỏ lưu tủ truyện',
+      savedCountSuffix: 'đã lưu',
+      readingPrefix: 'Đang đọc',
+      filterAll: 'Tất cả',
+      filterSaved: 'Đã lưu',
+      emptySaved: 'Chưa có tập nào được lưu.',
+    },
+    en: {
+      stageLabel: '3D manga volume cover shelf with reading progress',
+      heading: 'Reading shelf',
+      continueCta: 'Continue',
+      bookmarkAdd: 'Save to shelf',
+      bookmarkRemove: 'Remove bookmark',
+      savedCountSuffix: 'saved',
+      readingPrefix: 'Reading',
+      filterAll: 'All titles',
+      filterSaved: 'Saved',
+      emptySaved: 'No saved volumes yet.',
+    },
+  },
   'pixel-matrix-board': {
     vi: {
       stageLabel: 'Bảng LED ma trận điểm ảnh 5x7 kiểu ga tàu',
@@ -655,30 +503,6 @@ export const GENERATED_CRAFT_LABELS: Record<
       scrollOn: 'Scroll',
       scrollOff: 'Hold',
       hint: 'Enter a message or switch LED phosphor color to update the display',
-    },
-  },
-  'pixel-weather-diorama': {
-    vi: {
-      stageLabel: 'Thẻ thời tiết hoạt cảnh pixel sống động',
-      cityDefault: 'Đà Lạt',
-      sunny: 'Nắng đẹp',
-      rain: 'Mưa rào',
-      night: 'Đêm sao',
-      snow: 'Tuyết rơi',
-      humidity: 'Độ ẩm',
-      wind: 'Gió',
-      hint: 'Chuyển đổi 4 khung cảnh thời tiết pixel 16-bit phủ hạt Bayer ở độ phân giải 160x90',
-    },
-    en: {
-      stageLabel: 'Animated pixel-art weather diorama card',
-      cityDefault: 'Da Lat',
-      sunny: 'Sunny',
-      rain: 'Rain',
-      night: 'Starry',
-      snow: 'Snow',
-      humidity: 'Humidity',
-      wind: 'Wind',
-      hint: 'Switch between four Bayer-dithered 160x90 pixel-art skies',
     },
   },
   'pixel-retro-controls': {
@@ -770,65 +594,6 @@ export const GENERATED_CRAFT_LABELS: Record<
 }
 
 export const GENERATED_WEB_META: Record<string, GeneratedWebMetaEntry> = {
-  'rotary-knob': {
-    name: 'Rotary Detent Knob',
-    category: 'react-component',
-    accessTier: 'pro',
-    tags: ['dial', 'audio', 'knob', 'spring'],
-    latestVersion: '1.2.0',
-    summary: {
-      vi: 'Núm suy giảm tiền khuếch đại bằng nhôm anodized gia công chính xác với vòng khía, vạch chia góc, kim chỉ đỏ son và 3 phím nhớ kênh.',
-      en: 'Machined anodized aluminum preamp attenuator dial with knurled outer ring, calibrated radial tick scale, hairline vermilion pointer, and 3 channel memory keys.',
-    },
-    knobs: [
-      {
-        key: 'detents',
-        label: {
-          vi: 'Số khấc dừng cơ học',
-          en: 'Mechanical detents',
-        },
-        type: 'range',
-        min: 12,
-        max: 36,
-        step: 2,
-        default: 24,
-      },
-      {
-        key: 'knobSpring',
-        label: {
-          vi: 'Độ nảy lò xo núm',
-          en: 'Knob spring stiffness',
-        },
-        type: 'range',
-        min: 8,
-        max: 24,
-        step: 1,
-        default: 16,
-      },
-    ],
-    autoplay: {
-      everyMs: 1850,
-    },
-    frame: {
-      maxWidth: '2xl',
-    },
-    design: {
-      archetype: 'horology-metal',
-      anchor:
-        'Machined Leica/B&O anodized aluminum preamp attenuator dial with knurled outer ring, calibrated radial tick marks, hairline vermilion pointer needle, and 3',
-      previewTheme: 'dark',
-      previewBg: '#161719',
-      previewBare: false,
-      previewFullBleed: false,
-      palette: ['#1e2024', '#f3f4f6', '#e85d2a', '#8c939e', '#2d3138'],
-      surface:
-        'brushed dark anodized aluminum chassis with concentric radial lathe sheen and recessed dial bezel',
-      typography:
-        'clean host-inherited sans labels with lining tabular numerals for detent readout',
-      signatureDetail:
-        'knurled metallic outer bezel ring with hairline vermilion indicator needle and 3 tactile channel memory buttons',
-    },
-  },
   'hold-to-confirm': {
     name: 'Hold-to-Confirm Detent',
     category: 'react-component',
@@ -874,65 +639,6 @@ export const GENERATED_WEB_META: Record<string, GeneratedWebMetaEntry> = {
         'host-inherited sans-serif with lining tabular numerals for hold countdown progress',
       signatureDetail:
         'flat precision crimson hold-sweep button with integrated circular progress ring and crisp emerald confirmation state',
-    },
-  },
-  'live-order-book': {
-    name: 'Live Order Book',
-    category: 'react-component',
-    accessTier: 'pro',
-    tags: ['stocks', 'orderbook', 'finance', 'trading'],
-    latestVersion: '1.2.0',
-    summary: {
-      vi: 'Sổ lệnh giao dịch chuyên nghiệp với lưới kẻ mảnh, thanh độ sâu thanh khoản lũy kế mua bán, bộ chia spread trung tâm và chuyển bước giá.',
-      en: 'Institutional exchange bid/ask order-book depth ladder on matte obsidian slate with 1px hairline grid, cumulative liquidity bars, centered spread divider, and tick-step switcher.',
-    },
-    knobs: [
-      {
-        key: 'tickMs',
-        label: {
-          vi: 'Nhịp cập nhật (ms)',
-          en: 'Tick interval (ms)',
-        },
-        type: 'range',
-        min: 250,
-        max: 1200,
-        step: 50,
-        default: 550,
-      },
-      {
-        key: 'levels',
-        label: {
-          vi: 'Số mức giá hiển thị',
-          en: 'Visible depth levels',
-        },
-        type: 'range',
-        min: 4,
-        max: 8,
-        step: 1,
-        default: 6,
-      },
-    ],
-    autoplay: {
-      everyMs: 2800,
-    },
-    frame: {
-      maxWidth: 'lg',
-    },
-    design: {
-      archetype: 'pro-monolith',
-      anchor:
-        'Institutional exchange order-book depth ladder on matte obsidian slate with 1px hairline grid, bid emerald and ask coral cumulative depth bars, and clean',
-      previewTheme: 'dark',
-      previewBg: '#0c0f14',
-      previewBare: false,
-      previewFullBleed: false,
-      palette: ['#12161e', '#e6edf3', '#10b981', '#f43f5e', '#262d3a'],
-      surface:
-        'matte obsidian trading desk panel with crisp 1px hairline dividers and translucent emerald/coral cumulative depth bars',
-      typography:
-        'crisp host-inherited sans headers paired with lining tabular monospace price and size columns',
-      signatureDetail:
-        'razor-sharp cumulative bid/ask depth ladder with centered spread divider and compact pair/tick switcher',
     },
   },
   'spring-file-stack': {
@@ -992,194 +698,6 @@ export const GENERATED_WEB_META: Record<string, GeneratedWebMetaEntry> = {
         'clean host-inherited sans-serif with crisp folder tab labels and tabular archival dates',
       signatureDetail:
         'physical die-cut top folder index tabs fanning open on spring curves with pointer drag cycling',
-    },
-  },
-  'sand-earth-globe': {
-    name: '3D Sand Earth Globe',
-    category: 'animation',
-    accessTier: 'pro',
-    tags: ['earth', 'globe', 'sand', '3d'],
-    latestVersion: '1.2.0',
-    summary: {
-      vi: 'Quả địa cầu Trái Đất 3D bằng hạt cát thật, xoay quán tính và thổi cát bung 3D.',
-      en: 'Full-bleed 3D particle Earth globe with golden coastlines, inertial orbit, and scatter reform.',
-    },
-    description: {
-      vi: 'Dựng đường bờ biển các châu lục thật trên mặt cầu 3D từ hơn 1.800 hạt cát sáng trên nền trời đêm tràn viền. Kéo xoay 360 độ theo quán tính, xem tọa độ tâm cầu, đổi bảng màu chấm tròn hoặc thổi hạt bung 3D rồi tụ lại lục địa.',
-      en: 'Plots true continental coastlines on an unframed 3D sphere using over 1,800 glowing sand particles with inertial orbit, live coordinates, corner palette dots, and 3D scatter reform.',
-    },
-    knobs: [
-      {
-        key: 'spinSpeed',
-        label: {
-          vi: 'Tốc độ tự xoay',
-          en: 'Auto-spin speed',
-        },
-        type: 'range',
-        min: 0,
-        max: 60,
-        step: 2,
-        default: 18,
-      },
-      {
-        key: 'grainSize',
-        label: {
-          vi: 'Kích thước hạt cát',
-          en: 'Sand grain size',
-        },
-        type: 'range',
-        min: 10,
-        max: 30,
-        step: 1,
-        default: 18,
-      },
-    ],
-    autoplay: {
-      everyMs: 2600,
-    },
-    frame: {
-      maxWidth: '2xl',
-    },
-    design: {
-      archetype: 'generative-canvas',
-      anchor:
-        'Full-bleed celestial cartographic particle globe suspended in deep night space with golden coastline grains and floating minimal palette/disperse controls',
-      previewTheme: 'dark',
-      previewBg: '#0a0d12',
-      previewBare: true,
-      previewFullBleed: true,
-      palette: ['#0a0d12', '#f5d07a', '#38bdf8', '#f4f4f5', '#1c2430'],
-      surface:
-        'edge-to-edge deep space particle canvas with crisp golden continental grain clusters and minimalist glass corner pills',
-      typography: 'quiet host-inherited sans-serif labels with tabular coordinates',
-      signatureDetail:
-        'unframed full-bleed 3D rotating particle earth with floating corner palette dots and disperse trigger',
-    },
-  },
-  'glyph-morph-cube': {
-    name: 'Glyph Morph 3D Cube',
-    category: 'animation',
-    accessTier: 'pro',
-    tags: ['cube', 'matrix', 'glyph', 'hover'],
-    latestVersion: '1.2.0',
-    summary: {
-      vi: 'Khối lập phương 3D ma trận chấm trên nền giấy phấn ấm, rê chuột biến thành ký tự hoặc chữ số nổi đỏ son.',
-      en: 'Stationary isometric 3D dot-matrix cube on warm chalk stock that morphs into vermilion-lit glyphs on hover.',
-    },
-    description: {
-      vi: 'Khối lập phương isometric dựng từ lưới chấm mực đen tương phản cao trên cả 3 mặt. Rê trỏ chuột để mở vùng biến hình từ chấm sang ký tự (#@%*), chữ số (0-9) hoặc nhị phân (01) kèm điểm nhấn đỏ son.',
-      en: 'Isometric 3D cube built from a calibrated ink-black dot lattice across three shaded faces. Hovering morphs dots into symbols (#@%*), digits (0-9), or binary (01) with a vermilion cursor highlight.',
-    },
-    knobs: [
-      {
-        key: 'morphRadius',
-        label: {
-          vi: 'Bán kính biến hình (px)',
-          en: 'Morph radius (px)',
-        },
-        type: 'range',
-        min: 40,
-        max: 140,
-        step: 4,
-        default: 86,
-      },
-      {
-        key: 'density',
-        label: {
-          vi: 'Mật độ chấm ma trận',
-          en: 'Matrix dot density',
-        },
-        type: 'range',
-        min: 7,
-        max: 15,
-        step: 1,
-        default: 11,
-      },
-    ],
-    autoplay: {
-      everyMs: 110,
-    },
-    frame: {
-      maxWidth: '2xl',
-    },
-    design: {
-      archetype: 'swiss-editorial',
-      anchor:
-        'Swiss kinetic typography exhibition poster on warm chalk stock with ink-black isometric dot-to-glyph matrix and vermilion cursor morph highlight',
-      previewTheme: 'light',
-      previewBg: '#f1efe9',
-      previewBare: false,
-      previewFullBleed: false,
-      palette: ['#faf9f5', '#141413', '#d9381e', '#d6d2c8', '#57534e'],
-      surface:
-        'warm chalk exhibition poster board with razor 1px hairline border and flat architectural framing',
-      typography:
-        'crisp host-inherited sans labels paired with clean tabular monospace matrix glyphs',
-      signatureDetail:
-        'ink-black isometric 3D dot matrix morphing smoothly into typographic glyphs with vermilion cursor reveal highlight',
-    },
-  },
-  'still-pond-ripple': {
-    name: 'Still Pond Water Ripple',
-    category: 'animation',
-    accessTier: 'pro',
-    tags: ['water', 'ripple', 'physics', 'refraction'],
-    latestVersion: '1.2.0',
-    summary: {
-      vi: 'Mặt hồ đá Nhật tràn viền với sóng nước giao thoa, khúc xạ đáy sỏi và nút bật mưa nổi.',
-      en: 'Full-bleed Japanese reflection pool with optical caustic ripples over wet river pebbles and a floating rain toggle.',
-    },
-    description: {
-      vi: 'Bề mặt nước mô phỏng phương trình sóng 2D tràn viền trên nền đá sỏi sông ướt. Chạm hoặc vuốt để tạo vòng sóng khúc xạ cùng ánh sáng giao thoa, tự nghỉ về mức tối ưu khi mặt hồ phẳng lặng.',
-      en: 'Edge-to-edge 2D height-field water over wet dark river pebbles. Tap or drag to cast refracted ripples and specular caustics, settling to idle when calm.',
-    },
-    knobs: [
-      {
-        key: 'damping',
-        label: {
-          vi: 'Độ dịu sóng nước',
-          en: 'Wave damping',
-        },
-        type: 'range',
-        min: 90,
-        max: 99,
-        step: 1,
-        default: 97,
-      },
-      {
-        key: 'refraction',
-        label: {
-          vi: 'Độ khúc xạ đáy hồ',
-          en: 'Riverbed refraction',
-        },
-        type: 'range',
-        min: 8,
-        max: 32,
-        step: 2,
-        default: 18,
-      },
-    ],
-    autoplay: {
-      everyMs: 1250,
-    },
-    frame: {
-      maxWidth: '2xl',
-    },
-    design: {
-      archetype: 'optical-glass',
-      anchor:
-        'Full-bleed Japanese stone-garden reflection pool over wet dark river pebbles with optical caustic ripples and subtle rain toggle',
-      previewTheme: 'dark',
-      previewBg: '#0d1417',
-      previewBare: true,
-      previewFullBleed: true,
-      palette: ['#0d1417', '#67e8f9', '#1e3a44', '#cbd5e1', '#142228'],
-      surface:
-        'edge-to-edge submerged river-pebble pool canvas with optical specular caustic shimmer and translucent floating corner pill',
-      typography:
-        'quiet host-inherited sans-serif micro-label for floating rain and pulse controls',
-      signatureDetail:
-        'full-bleed interactive water height-field refraction with subtle floating translucent rain toggle',
     },
   },
   'fluid-ink-ribbon': {
@@ -1644,53 +1162,6 @@ export const GENERATED_WEB_META: Record<string, GeneratedWebMetaEntry> = {
         'two-sided 3D turning leaf anchored at the center spine with corner peel cue and subtle stacked page thickness',
     },
   },
-  'manga-volume-shelf': {
-    name: '3D Comic Bookshelf',
-    category: 'animation',
-    accessTier: 'free',
-    tags: ['manga', 'comic', 'shelf', '3d'],
-    latestVersion: '1.2.0',
-    summary: {
-      vi: 'Kệ bìa truyện tranh 3D phong cách hiệu sách với ảnh bìa minh họa thật, nếp gáy sách, bộ lọc tủ truyện và thanh đọc tiếp.',
-      en: 'Bookstore-grade 3D manga tankobon shelf with illustrated covers, spine grooves, saved-title filters, and resume footer.',
-    },
-    knobs: [
-      {
-        key: 'tiltStrength',
-        label: {
-          vi: 'Độ nghiêng bìa 3D (độ)',
-          en: '3D cover tilt (deg)',
-        },
-        type: 'range',
-        min: 4,
-        max: 20,
-        step: 2,
-        default: 12,
-      },
-    ],
-    autoplay: {
-      everyMs: 2400,
-    },
-    frame: {
-      maxWidth: '2xl',
-    },
-    design: {
-      archetype: 'photo-editorial',
-      anchor:
-        'Japanese Kinokuniya bookstore tankobon display shelf on warm birch paper with laminated 2:3 book covers, spine grooves, and vermilion ribbon tabs',
-      previewTheme: 'light',
-      previewBg: '#efeae1',
-      previewBare: false,
-      previewFullBleed: false,
-      palette: ['#faf7f1', '#1a1816', '#c8372d', '#dfd8cc', '#645e55'],
-      surface:
-        'warm birch paper shelf with subtle wooden ledge, laminated 2:3 covers, physical spine creases, and stacked cream page edges',
-      typography:
-        'clean host-inherited sans-serif with tabular numerals for chapter tags and progress percentages',
-      signatureDetail:
-        'laminated 2:3 book volumes with physical right-edge paper thickness, pointer glare tilt, and vermilion bookmark ribbons',
-    },
-  },
   'tactile-volume-slider': {
     name: 'Tactile Volume Slider',
     category: 'tool',
@@ -1747,99 +1218,6 @@ export const GENERATED_WEB_META: Record<string, GeneratedWebMetaEntry> = {
       typography: 'host-inherited sans-serif paired with lining tabular percentage and dB readouts',
       signatureDetail:
         'graduated emerald-to-amber-to-crimson dB LED meter track with elastic edge stretch and tactile mute/max keys',
-    },
-  },
-  'studio-eq-mixer': {
-    name: 'Studio EQ Mixer',
-    category: 'tool',
-    accessTier: 'pro',
-    tags: ['audio', 'equalizer', 'mixer', 'studio'],
-    latestVersion: '1.2.0',
-    summary: {
-      vi: 'Bộ chỉnh âm tham số phòng thu 5 dải tần (60Hz–16kHz) với bộ lọc BiquadFilterNode thật, đường cong đáp tuyến hiệu chuẩn và 5 preset.',
-      en: '5-band parametric studio equalizer (60Hz to 16kHz) with live BiquadFilterNode shaping, calibrated frequency response curve, and studio presets.',
-    },
-    knobs: [
-      {
-        key: 'qFactor',
-        label: {
-          vi: 'Độ sắc nét bộ lọc (Q)',
-          en: 'Filter resonance (Q)',
-        },
-        type: 'range',
-        min: 0.5,
-        max: 3,
-        step: 0.1,
-        default: 1.1,
-      },
-      {
-        key: 'defaultPreset',
-        label: {
-          vi: 'Preset khởi tạo',
-          en: 'Initial EQ preset',
-        },
-        type: 'enum',
-        options: [
-          {
-            value: 'flat',
-            label: {
-              vi: 'Cân bằng (Flat)',
-              en: 'Flat',
-            },
-          },
-          {
-            value: 'bass',
-            label: {
-              vi: 'Tăng Bass',
-              en: 'Bass',
-            },
-          },
-          {
-            value: 'vocal',
-            label: {
-              vi: 'Giọng hát (Vocal)',
-              en: 'Vocal',
-            },
-          },
-          {
-            value: 'lofi',
-            label: {
-              vi: 'Lo-Fi ấm',
-              en: 'Lo-Fi',
-            },
-          },
-          {
-            value: 'club',
-            label: {
-              vi: 'Sôi động (Club)',
-              en: 'Club',
-            },
-          },
-        ],
-        default: 'flat',
-      },
-    ],
-    autoplay: {
-      everyMs: 2200,
-    },
-    frame: {
-      maxWidth: '2xl',
-    },
-    design: {
-      archetype: 'pro-monolith',
-      anchor:
-        'SSL / mastering console 5-band parametric EQ rack module on matte obsidian aluminum with calibrated dB scale, recessed fader slots, and emerald frequency curve',
-      previewTheme: 'dark',
-      previewBg: '#121417',
-      previewBare: false,
-      previewFullBleed: false,
-      palette: ['#181b20', '#eef1f5', '#10b981', '#f59e0b', '#2a3039'],
-      surface:
-        'matte obsidian aluminum rack faceplate with crisp 1px calibrated dB gridlines, recessed fader tracks, and machined caps',
-      typography:
-        'clean host-inherited sans labels with lining tabular dB and Hz frequency readouts',
-      signatureDetail:
-        'live emerald frequency response curve above five mechanical calibrated -12/+12 dB fader columns with subtle studio presets',
     },
   },
   'spectrum-audio-player': {
@@ -1919,93 +1297,6 @@ export const GENERATED_WEB_META: Record<string, GeneratedWebMetaEntry> = {
         'clean host-inherited sans-serif track metadata paired with lining tabular elapsed time',
       signatureDetail:
         '24-band champagne-amber phosphor spectrum analyzer with gravity-falling peak caps and precision playback controls',
-    },
-  },
-  'pixel-dissolve-reveal': {
-    name: 'Pixel Dissolve Reveal',
-    category: 'animation',
-    accessTier: 'pro',
-    tags: ['pixel', 'photo', 'gallery', 'transition'],
-    latestVersion: '1.1.0',
-    summary: {
-      vi: 'Hiệu ứng chuyển ảnh vỡ thành lưới ô pixel vuông sắc nét kèm cọ pixel hóa vùng ảnh theo trỏ chuột.',
-      en: 'Quantized square-pixel mosaic dissolve between real photographs with a live pointer pixel-lens brush.',
-    },
-    knobs: [
-      {
-        key: 'pixelSize',
-        label: {
-          vi: 'Cỡ ô pixel tối đa (px)',
-          en: 'Max pixel block size (px)',
-        },
-        type: 'range',
-        min: 8,
-        max: 32,
-        step: 2,
-        default: 18,
-      },
-      {
-        key: 'durationMs',
-        label: {
-          vi: 'Thời lượng tan rã (ms)',
-          en: 'Dissolve duration (ms)',
-        },
-        type: 'range',
-        min: 320,
-        max: 1200,
-        step: 40,
-        default: 680,
-      },
-    ],
-    autoplay: {
-      everyMs: 3200,
-    },
-    frame: {
-      maxWidth: '2xl',
-    },
-    design: {
-      archetype: 'photo-editorial',
-      anchor:
-        'Contemporary photo gallery print frame on warm archival cotton board displaying real landscape photographs with crisp pixel-dissolve transitions',
-      previewTheme: 'light',
-      previewBg: '#f0ede6',
-      previewBare: false,
-      previewFullBleed: false,
-      palette: ['#faf8f4', '#18181b', '#0f766e', '#dfd9ce', '#646058'],
-      surface:
-        'warm archival cotton gallery print mat with 1px hairline border and subtle ambient depth',
-      typography:
-        'clean host-inherited sans-serif photo titles and captions with lining tabular slide counter',
-      signatureDetail:
-        'crisp square pixel-dissolve photo transitions framed inside a sunlit museum print border',
-    },
-    showcase: {
-      layout: 'editorial-magazine',
-      mockDomain: 'ateliersora.co/editions',
-      brand: 'Atelier Sora',
-      accent: '#0f766e',
-      copy: {
-        vi: {
-          kicker: 'Ấn phẩm ảnh phong cảnh',
-          title: 'Ba bức ảnh phong cảnh chuyển cảnh bằng lưới ô pixel vuông',
-          subtitle:
-            'Chuyển giữa bờ biển nắng sớm, hồ thông hoàng hôn và thung lũng sông băng tuyết phủ.',
-          nav: ['Bộ ảnh', 'Ấn phẩm', 'Triển lãm'],
-          ctaPrimary: 'Đặt bản in',
-          ctaSecondary: 'Xem danh mục',
-          highlights: ['Bờ biển bình minh', 'Hoàng hôn rừng thông', 'Thung lũng núi tuyết'],
-        },
-        en: {
-          kicker: 'Landscape edition',
-          title: 'Three landscape plates revealed through crisp square pixels',
-          subtitle:
-            'Move between coastal surf, alpine dusk, and a braided glacial valley with quantized dissolves.',
-          nav: ['Series', 'Editions', 'Exhibition'],
-          ctaPrimary: 'Order print',
-          ctaSecondary: 'View index',
-          highlights: ['Golden tide shore', 'Alpine pine dusk', 'Glacial valley ridge'],
-        },
-      },
     },
   },
   'pixel-ripple-grid': {
@@ -2103,6 +1394,53 @@ export const GENERATED_WEB_META: Record<string, GeneratedWebMetaEntry> = {
       },
     },
   },
+  'manga-volume-shelf': {
+    name: '3D Comic Bookshelf',
+    category: 'animation',
+    accessTier: 'free',
+    tags: ['manga', 'comic', 'shelf', '3d'],
+    latestVersion: '1.2.0',
+    summary: {
+      vi: 'Kệ bìa truyện tranh 3D phong cách hiệu sách với ảnh bìa minh họa thật, nếp gáy sách, bộ lọc tủ truyện và thanh đọc tiếp.',
+      en: 'Bookstore-grade 3D manga tankobon shelf with illustrated covers, spine grooves, saved-title filters, and resume footer.',
+    },
+    knobs: [
+      {
+        key: 'tiltStrength',
+        label: {
+          vi: 'Độ nghiêng bìa 3D (độ)',
+          en: '3D cover tilt (deg)',
+        },
+        type: 'range',
+        min: 4,
+        max: 20,
+        step: 2,
+        default: 12,
+      },
+    ],
+    autoplay: {
+      everyMs: 2400,
+    },
+    frame: {
+      maxWidth: '2xl',
+    },
+    design: {
+      archetype: 'photo-editorial',
+      anchor:
+        'Japanese Kinokuniya bookstore tankobon display shelf on warm birch paper with laminated 2:3 book covers, spine grooves, and vermilion ribbon tabs',
+      previewTheme: 'light',
+      previewBg: '#efeae1',
+      previewBare: false,
+      previewFullBleed: false,
+      palette: ['#faf7f1', '#1a1816', '#c8372d', '#dfd8cc', '#645e55'],
+      surface:
+        'warm birch paper shelf with subtle wooden ledge, laminated 2:3 covers, physical spine creases, and stacked cream page edges',
+      typography:
+        'clean host-inherited sans-serif with tabular numerals for chapter tags and progress percentages',
+      signatureDetail:
+        'laminated 2:3 book volumes with physical right-edge paper thickness, pointer glare tilt, and vermilion bookmark ribbons',
+    },
+  },
   'pixel-matrix-board': {
     name: 'Pixel Matrix Board',
     category: 'tool',
@@ -2181,114 +1519,6 @@ export const GENERATED_WEB_META: Record<string, GeneratedWebMetaEntry> = {
             'Crisp 5x7 vector-free bitmap font',
             'Four transit LED phosphor colors',
             'Instant live message updates',
-          ],
-        },
-      },
-    },
-  },
-  'pixel-weather-diorama': {
-    name: 'Pixel Weather Diorama',
-    category: 'react-component',
-    accessTier: 'pro',
-    tags: ['pixel', 'card', 'weather', 'ambient'],
-    latestVersion: '1.1.0',
-    summary: {
-      vi: 'Khung thời tiết để bàn bằng sứ trắng đặt hoạt cảnh pixel 16-bit 160x90 phủ hạt Bayer, số đo nhiệt độ rõ nét và 4 phím chuyển bầu trời.',
-      en: 'Porcelain-white desk weather frame showcasing a crisp 160x90 Bayer-dithered 16-bit sky diorama with clean sans temperature readout and four tactile sky tabs.',
-    },
-    knobs: [
-      {
-        key: 'defaultWeather',
-        label: {
-          vi: 'Thời tiết mặc định',
-          en: 'Default weather',
-        },
-        type: 'enum',
-        options: [
-          {
-            value: 'sunny',
-            label: {
-              vi: 'Nắng đẹp',
-              en: 'Sunny',
-            },
-          },
-          {
-            value: 'rain',
-            label: {
-              vi: 'Mưa rào',
-              en: 'Rain',
-            },
-          },
-          {
-            value: 'night',
-            label: {
-              vi: 'Đêm sao',
-              en: 'Starry night',
-            },
-          },
-          {
-            value: 'snow',
-            label: {
-              vi: 'Tuyết rơi',
-              en: 'Snow',
-            },
-          },
-        ],
-        default: 'sunny',
-      },
-    ],
-    autoplay: {
-      everyMs: 3000,
-    },
-    frame: {
-      maxWidth: 'xl',
-    },
-    design: {
-      archetype: 'tactile-toy',
-      anchor:
-        'Porcelain-white desk weather frame showcasing a crisp 160x90 Bayer-dithered 16-bit sky diorama with clean sans temperature readout and 4 compact sky tabs',
-      previewTheme: 'light',
-      previewBg: '#e9eef2',
-      previewBare: false,
-      previewFullBleed: false,
-      palette: ['#ffffff', '#182026', '#0284c7', '#f59e0b', '#d8e0e6'],
-      surface:
-        'porcelain-white sculpted desk weather station frame with soft matte bevel, recessed pixel viewport, and tactile condition keys',
-      typography:
-        'clean host-inherited sans-serif city and weather labels with lining tabular temperature readout',
-      signatureDetail:
-        'crisp nearest-neighbor 160x90 Bayer-dithered animated diorama framed inside a clean daylight porcelain desk shell',
-    },
-    showcase: {
-      layout: 'auth-checkout-split',
-      mockDomain: 'tabiweather.jp/tokyo',
-      brand: 'Tabi Weather',
-      accent: '#0284c7',
-      copy: {
-        vi: {
-          kicker: 'TABI WEATHER · LỊCH TRÌNH DU LỊCH',
-          title: 'Thời tiết trực tiếp tại Tokyo',
-          subtitle: 'Theo dõi bầu trời điểm dừng chân sắp tới trước giờ khởi hành.',
-          nav: ['Hôm nay', '7 ngày', 'Điểm đến'],
-          ctaPrimary: 'Lưu thành phố',
-          ctaSecondary: 'Xem radar mưa',
-          highlights: [
-            'Cập nhật 4 trạng thái bầu trời',
-            'Hiển thị sắc nét trên màn hình Retina',
-            'Nhẹ mượt không cần ảnh GIF',
-          ],
-        },
-        en: {
-          kicker: 'TABI WEATHER · TRIP FORECAST',
-          title: 'Live sky forecast in Tokyo',
-          subtitle: 'Check current sky conditions at your next destination before boarding.',
-          nav: ['Today', '7-Day', 'Cities'],
-          ctaPrimary: 'Save city',
-          ctaSecondary: 'Rain radar',
-          highlights: [
-            '4 live pixel skies',
-            'Nearest-neighbor Retina crispness',
-            'Zero external GIF assets',
           ],
         },
       },
