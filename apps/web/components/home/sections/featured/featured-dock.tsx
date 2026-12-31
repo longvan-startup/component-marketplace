@@ -7,20 +7,17 @@
  */
 import { useState } from 'react'
 import type { CatalogItem } from '../../../../features/catalog/catalog-source'
-import type { DemoManifest } from '../../../../features/demo/demo-manifest'
 import { useMessages } from '../../../../i18n/client'
-import { FeaturedCardStage } from '../featured-card-stage'
+import { CatalogStage } from '../../../catalog/gallery/catalog-stage'
 import { dockWaveScale } from './featured-arc-math'
 
 export function FeaturedDock({
   items,
-  demos,
   activeIndex,
   onSelect,
   onStep,
 }: {
   items: readonly CatalogItem[]
-  demos: readonly (DemoManifest | null)[]
   activeIndex: number
   onSelect: (index: number) => void
   onStep: (delta: 1 | -1) => void
@@ -84,7 +81,7 @@ export function FeaturedDock({
                 }`}
               >
                 <span className="pointer-events-none absolute left-1/2 top-1/2 h-[176px] w-[224px] -translate-x-1/2 -translate-y-1/2 scale-[0.19] sm:scale-[0.26]">
-                  <FeaturedCardStage item={item} demo={demos[idx] ?? null} />
+                  <CatalogStage item={item} inset="flush" />
                 </span>
                 {active ? (
                   <span

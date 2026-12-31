@@ -9,20 +9,17 @@ import { prefersReducedMotion, tweenTo } from '@marketplace/web-kit/lib/gsap'
  */
 import { type PointerEvent, type RefObject, useRef } from 'react'
 import type { CatalogItem } from '../../../../features/catalog/catalog-source'
-import type { DemoManifest } from '../../../../features/demo/demo-manifest'
 import { useMessages } from '../../../../i18n/client'
-import { FeaturedCardStage } from '../featured-card-stage'
+import { CatalogStage } from '../../../catalog/gallery/catalog-stage'
 
 export function FeaturedStageCard({
   item,
-  demo,
   isCenter,
   cardRef,
   openerRef,
   onSelectOrOpen,
 }: {
   item: CatalogItem
-  demo: DemoManifest | null
   isCenter: boolean
   cardRef: (el: HTMLDivElement | null) => void
   openerRef?: RefObject<HTMLButtonElement | null>
@@ -88,7 +85,7 @@ export function FeaturedStageCard({
             : 'border-white/12 shadow-[0_20px_50px_rgba(0,0,0,0.34)]'
         }`}
       >
-        <FeaturedCardStage item={item} demo={demo} />
+        <CatalogStage item={item} inset="overlay" />
 
         {/* Optical glass rim highlight + specular cursor sheen */}
         <div
