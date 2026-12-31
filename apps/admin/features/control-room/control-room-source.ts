@@ -18,7 +18,15 @@ import { createMockControlRoomSource } from './control-room-mock'
 const TIMEOUT_MS = 30_000
 
 export type ControlRoomProblem =
-  'not-configured' | 'github' | 'in-progress' | 'changed' | 'up-to-date' | 'retry' | 'unavailable'
+  | 'github-account'
+  | 'no-access'
+  | 'not-configured'
+  | 'github'
+  | 'in-progress'
+  | 'changed'
+  | 'up-to-date'
+  | 'retry'
+  | 'unavailable'
 
 export class ControlRoomError extends Error {
   readonly problem: ControlRoomProblem
@@ -36,7 +44,13 @@ export interface ControlRoomSource {
   previewHref(target: ReleaseTarget): string
 }
 
+/** Problems that close the page: what was read before must not stay on screen. */
+export const isClosed = (problem: ControlRoomProblem | null) =>
+  problem === 'github-account' || problem === 'no-access'
+
 const PROBLEM_BY_CODE: Record<string, ControlRoomProblem> = {
+  GITHUB_ACCOUNT_REQUIRED: 'github-account',
+  REPOSITORY_ACCESS_REQUIRED: 'no-access',
   RELEASE_IN_PROGRESS: 'in-progress',
   RELEASE_CANDIDATE_CHANGED: 'changed',
   RELEASE_UP_TO_DATE: 'up-to-date',

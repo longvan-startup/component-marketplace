@@ -28,6 +28,12 @@ describe('control room source', () => {
     expect(await problem(source.start({ target: 'vercel-admin', sha: SHA }))).toBe('changed')
   })
 
+  test('tells an admin without GitHub apart from one without access to the repository', async () => {
+    const refused = (code: string) => problem(answering(403, { code, message: 'x' }).read())
+    expect(await refused('GITHUB_ACCOUNT_REQUIRED')).toBe('github-account')
+    expect(await refused('REPOSITORY_ACCESS_REQUIRED')).toBe('no-access')
+  })
+
   test('preview goes through the API, which holds the secret', () => {
     expect(answering(200, {}).previewHref('vercel-admin')).toBe(
       'https://api.test/admin/control-room/preview/vercel-admin',

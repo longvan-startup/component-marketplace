@@ -69,7 +69,7 @@ describe('apiFetchJson', () => {
     try {
       await apiFetchJson('/components', {
         fetchImpl: async () =>
-          new Response('{}', { status: 503, statusText: 'Service Unavailable' }),
+          new Response('{"code":"DOWN"}', { status: 503, statusText: 'Service Unavailable' }),
         publicApiUrl: 'https://public.example.test',
         runtime: 'browser',
       })
@@ -78,6 +78,7 @@ describe('apiFetchJson', () => {
       expect(error instanceof ApiClientError).toBe(true)
       const e = error as ApiClientError
       expect(e.status).toBe(503)
+      expect(e.code).toBe('DOWN')
       expect(e.path).toBe('/components')
     }
   })

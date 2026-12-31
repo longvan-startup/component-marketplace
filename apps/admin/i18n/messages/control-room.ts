@@ -55,6 +55,8 @@ const vi = {
   cancel: 'Để sau',
   sent: 'Đã gửi yêu cầu release.',
   problems: {
+    'github-account': 'Tài khoản này chưa có GitHub.',
+    'no-access': 'GitHub của bạn chưa có quyền trên repo.',
     'not-configured': 'Control Room chưa được nối với GitHub.',
     github: 'GitHub không trả lời hoặc từ chối token. Thử lại sau ít phút.',
     'in-progress': 'Đang có một lần release chạy rồi.',
@@ -64,13 +66,31 @@ const vi = {
     unavailable: 'Chưa kết nối được máy chủ. Thử lại.',
   },
   tryAgain: 'Thử lại',
-  setupTitle: 'Nối Control Room với GitHub',
-  setupBody: 'Người quản lý Vercel làm ba bước này một lần. Đừng gửi token qua chat.',
-  setupSteps: [
-    'Trên GitHub, tạo fine-grained token chỉ cho repo này, quyền Actions: Read and write.',
-    'Trên Vercel, thêm token vào dự án web và API với tên GITHUB_RELEASE_TOKEN, rồi release lại.',
-    'Để xem trước được, bật Protection Bypass for Automation ở cả hai dự án. Khóa của dự án admin lưu ở dự án web và API với tên VERCEL_ADMIN_BYPASS_SECRET.',
-  ],
+  openMarketplace: 'Mở Luva UI',
+  help: {
+    'github-account': {
+      body: 'Trang này chỉ mở cho người có quyền Write trên repo GitHub, nên cần biết GitHub của bạn.',
+      steps: [
+        'Mở Luva UI, đăng xuất rồi đăng nhập lại bằng nút GitHub. GitHub phải dùng cùng email với tài khoản admin này.',
+        'Quay lại đây và bấm Thử lại.',
+      ],
+    },
+    'no-access': {
+      body: 'Bạn là admin của Luva UI, nhưng trang này còn cần quyền Write trên repo GitHub.',
+      steps: [
+        'Nhờ người quản lý repo thêm GitHub của bạn vào repo với quyền Write.',
+        'Nhận lời mời trong email của GitHub, rồi quay lại đây bấm Thử lại.',
+      ],
+    },
+    'not-configured': {
+      body: 'Người quản lý Vercel làm ba bước này một lần. Đừng gửi token qua chat.',
+      steps: [
+        'Trên GitHub, tạo fine-grained token chỉ cho repo này, quyền Actions: Read and write.',
+        'Trên Vercel, thêm token vào dự án web và API với tên GITHUB_RELEASE_TOKEN, rồi release lại.',
+        'Để xem trước được, bật Protection Bypass for Automation ở cả hai dự án. Khóa của dự án admin lưu ở dự án web và API với tên VERCEL_ADMIN_BYPASS_SECRET.',
+      ],
+    },
+  },
 }
 
 const en: typeof vi = {
@@ -130,6 +150,8 @@ const en: typeof vi = {
   cancel: 'Not now',
   sent: 'Release requested.',
   problems: {
+    'github-account': 'This account has no GitHub yet.',
+    'no-access': 'Your GitHub account has no access to the repository.',
     'not-configured': 'The Control Room is not connected to GitHub.',
     github: 'GitHub did not answer, or refused the token. Try again in a few minutes.',
     'in-progress': 'A release is already running.',
@@ -139,13 +161,31 @@ const en: typeof vi = {
     unavailable: 'Cannot reach the server. Try again.',
   },
   tryAgain: 'Try again',
-  setupTitle: 'Connect the Control Room to GitHub',
-  setupBody: 'Whoever manages Vercel does these three steps once. Never send the token in a chat.',
-  setupSteps: [
-    'On GitHub, create a fine-grained token for this repository only, with Actions: Read and write.',
-    'On Vercel, add it to the web and API project as GITHUB_RELEASE_TOKEN, then release again.',
-    'For previews, turn on Protection Bypass for Automation in both projects. Store the admin project key in the web and API project as VERCEL_ADMIN_BYPASS_SECRET.',
-  ],
+  openMarketplace: 'Open Luva UI',
+  help: {
+    'github-account': {
+      body: 'This page opens only for people with write access to the GitHub repository, so it needs to know your GitHub account.',
+      steps: [
+        'Open Luva UI, sign out, then sign in again with the GitHub button. GitHub must use the same email as this admin account.',
+        'Come back here and choose Try again.',
+      ],
+    },
+    'no-access': {
+      body: 'You are an admin of Luva UI, but this page also needs write access to the GitHub repository.',
+      steps: [
+        'Ask whoever manages the repository to add your GitHub account with write access.',
+        'Accept the invitation in the email from GitHub, then come back and choose Try again.',
+      ],
+    },
+    'not-configured': {
+      body: 'Whoever manages Vercel does these three steps once. Never send the token in a chat.',
+      steps: [
+        'On GitHub, create a fine-grained token for this repository only, with Actions: Read and write.',
+        'On Vercel, add it to the web and API project as GITHUB_RELEASE_TOKEN, then release again.',
+        'For previews, turn on Protection Bypass for Automation in both projects. Store the admin project key in the web and API project as VERCEL_ADMIN_BYPASS_SECRET.',
+      ],
+    },
+  },
 }
 
 export const controlRoom = { vi, en }

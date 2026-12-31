@@ -58,6 +58,11 @@ const compareSchema = z.object({
   ),
   files: z.array(z.object({ filename: z.string(), status: z.string() })).optional(),
 })
+const userSchema = z.object({ login: z.string() })
+const permissionSchema = z.object({
+  permission: z.string(),
+  user: z.object({ id: z.number() }).nullable(),
+})
 export type GitHubComparison = z.infer<typeof compareSchema>
 
 export type GitHubClient = ReturnType<typeof createGitHubClient>
@@ -68,11 +73,16 @@ export function createGitHubClient(config: {
   fetchImpl?: typeof fetch
 }) {
   const { token, repository, fetchImpl = fetch } = config
+  const repo = `/repos/${repository}`
 
-  async function call(path: string, body?: unknown): Promise<Response> {
+  async function call(
+    path: string,
+    body?: unknown,
+    options: { mayBeMissing?: boolean } = {},
+  ): Promise<Response> {
     let response: Response
     try {
-      response = await fetchImpl(`https://api.github.com/repos/${repository}${path}`, {
+      response = await fetchImpl(`https://api.github.com${path}`, {
         method: body === undefined ? 'GET' : 'POST',
         headers: {
           Accept: 'application/vnd.github+json',
@@ -87,17 +97,26 @@ export function createGitHubClient(config: {
     } catch {
       throw new ApiHttpError(502, 'GITHUB_UNAVAILABLE', 'GitHub did not answer')
     }
-    if (response.ok) return response
+    if (response.ok || (options.mayBeMissing && response.status === 404)) return response
     if (response.status === 401 || response.status === 403) {
       throw new ApiHttpError(502, 'GITHUB_REFUSED', 'GitHub refused the release token')
     }
     throw new ApiHttpError(502, 'GITHUB_UNAVAILABLE', `GitHub answered ${response.status}`)
   }
 
-  async function read<T>(path: string, schema: z.ZodType<T>): Promise<T> {
-    const parsed = schema.safeParse(await (await call(path)).json().catch(() => null))
+  async function parse<T>(response: Response, schema: z.ZodType<T>): Promise<T> {
+    const parsed = schema.safeParse(await response.json().catch(() => null))
     if (parsed.success) return parsed.data
     throw new ApiHttpError(502, 'GITHUB_UNAVAILABLE', 'GitHub sent an unexpected answer')
+  }
+
+  const read = async <T>(path: string, schema: z.ZodType<T>): Promise<T> =>
+    parse(await call(`${repo}${path}`), schema)
+
+  /** Like `read` on any path, but null when GitHub does not know it. */
+  async function find<T>(path: string, schema: z.ZodType<T>): Promise<T | null> {
+    const response = await call(path, undefined, { mayBeMissing: true })
+    return response.status === 404 ? null : parse(response, schema)
   }
 
   return {
@@ -120,8 +139,20 @@ export function createGitHubClient(config: {
     },
     compare: (base: string, head: string) =>
       read(`/compare/${base}...${head}?per_page=100`, compareSchema),
+    /**
+     * Permission on the repository of a GitHub account, by its numeric ID: a login can be
+     * renamed and taken by someone else. Null when GitHub does not know the account.
+     */
+    async permissionOf(accountId: string): Promise<string | null> {
+      if (!/^\d+$/.test(accountId)) return null
+      const user = await find(`/user/${accountId}`, userSchema)
+      if (!user) return null
+      const path = `${repo}/collaborators/${encodeURIComponent(user.login)}/permission`
+      const found = await find(path, permissionSchema)
+      return found && String(found.user?.id) === accountId ? found.permission : null
+    },
     async dispatch(workflow: string, inputs: Record<string, string>): Promise<void> {
-      await call(`/actions/workflows/${workflow}/dispatches`, { ref: 'main', inputs })
+      await call(`${repo}/actions/workflows/${workflow}/dispatches`, { ref: 'main', inputs })
     },
   }
 }

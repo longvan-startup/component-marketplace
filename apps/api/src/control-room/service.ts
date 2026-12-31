@@ -7,6 +7,7 @@ import {
   type StartReleaseRequest,
 } from '@marketplace/shared'
 import { ApiHttpError } from '../errors'
+import { createRepositoryAccess } from './access'
 import type { GitHubClient, GitHubRun } from './github'
 import {
   commitOfRun,
@@ -150,6 +151,7 @@ export function createControlRoom({ github, previewSecrets, now }: ControlRoomOp
   }
 
   return {
+    allows: createRepositoryAccess(github, now),
     overview: async () => (await overview()).response,
 
     /** The staged build with Vercel's bypass, or null when there is nothing to preview. */

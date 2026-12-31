@@ -6,13 +6,12 @@ import { useGsapScope } from '@marketplace/web-kit/lib/gsap'
 import type { ApiMode } from '@marketplace/web-kit/session/auth-source'
 import { Skeleton } from '@marketplace/web-kit/ui/skeleton'
 import { useRef, useState } from 'react'
-import type { ControlRoomProblem } from '../../features/control-room/control-room-source'
 import { timeAgo } from '../../features/control-room/release-state'
 import { useControlRoom } from '../../features/control-room/use-control-room'
 import { useMessages } from '../../i18n/client'
 import { useAdminData } from '../admin-data'
 import { PageHeader, QUIET_BUTTON } from '../page-header'
-import { StudioSurface } from '../studio-surface'
+import { Blocked } from './blocked'
 import { MainStatus } from './main-status'
 import { ReleaseDialog } from './release-dialog'
 import { TargetCard } from './target-card'
@@ -128,32 +127,5 @@ function Reveal({ children }: { children: React.ReactNode }) {
     <div ref={scopeRef} className="flex flex-col gap-3">
       {children}
     </div>
-  )
-}
-
-function Blocked({ problem, onRetry }: { problem: ControlRoomProblem; onRetry: () => void }) {
-  const t = useMessages().controlRoom
-  const setup = problem === 'not-configured'
-  return (
-    <StudioSurface className="flex flex-col gap-4 p-5 sm:p-6">
-      <div className="flex flex-col gap-1">
-        <h2 className="text-base font-semibold text-foreground">
-          {setup ? t.setupTitle : t.problems[problem]}
-        </h2>
-        {setup ? <p className="text-sm text-muted-foreground">{t.setupBody}</p> : null}
-      </div>
-      {setup ? (
-        <ol className="flex max-w-2xl list-decimal flex-col gap-2 pl-5 text-sm text-foreground marker:text-muted-foreground">
-          {t.setupSteps.map((step) => (
-            <li key={step} className="break-words pl-1">
-              {step}
-            </li>
-          ))}
-        </ol>
-      ) : null}
-      <button type="button" onClick={onRetry} className={QUIET_BUTTON}>
-        {t.tryAgain}
-      </button>
-    </StudioSurface>
   )
 }

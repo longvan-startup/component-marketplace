@@ -118,7 +118,13 @@ export async function apiFetchJson<T>(path: string, options: FetchJsonOptions = 
   }
 
   if (!response.ok) {
-    throw new ApiClientError(path, response.status, response.statusText || 'request failed')
+    const detail = (await response.json().catch(() => null)) as { code?: unknown } | null
+    throw new ApiClientError(
+      path,
+      response.status,
+      response.statusText || 'request failed',
+      typeof detail?.code === 'string' ? detail.code : undefined,
+    )
   }
   return (await response.json()) as T
 }

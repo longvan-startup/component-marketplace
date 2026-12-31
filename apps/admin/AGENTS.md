@@ -10,6 +10,8 @@ source, GSAP, both languages) apply here too. Owner: @NguyenTuMinhLong.
   `/login`.
 - Never import from another app (CI-enforced: `bun run boundary`). Shared code
   comes from `@marketplace/web-kit` and `@marketplace/shared`.
+- `/control-room` needs write access to the GitHub repository on top of the admin
+  role; the API checks it with the person's linked GitHub account.
 - `/control-room` only talks to `/api/admin/control-room*`. GitHub and Vercel secrets
   stay in the API, and a release still needs its approval on GitHub
   (`docs/DEPLOYMENT.md`, "Control Room").

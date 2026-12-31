@@ -32,7 +32,13 @@ const release = (sha: string, conclusion: string | null, day: number, extra = {}
   run(`Production release - vercel-services - ${sha}`, conclusion, day, extra)
 
 /** What the fake GitHub holds. Each test changes only what it is about. */
-let world: { releases: GitHubRun[]; artifacts: string[]; compare: object; status: number }
+let world: {
+  releases: GitHubRun[]
+  artifacts: string[]
+  compare: object
+  status: number
+  permission: string
+}
 let dispatched: unknown[]
 let calls: string[]
 
@@ -40,6 +46,10 @@ const fakeFetch = (async (input: string, init?: RequestInit) => {
   const path = String(input).replace('https://api.github.com/repos/o/r', '')
   calls.push(path)
   if (world.status !== 200) return new Response(TOKEN, { status: world.status })
+  if (path.endsWith('/user/7')) return Response.json({ login: 'dev' })
+  if (path.endsWith('/collaborators/dev/permission')) {
+    return Response.json({ permission: world.permission, user: { id: 7 } })
+  }
   if (init?.method === 'POST') {
     dispatched.push(JSON.parse(String(init.body)))
     return new Response(null, { status: 204 })
@@ -72,6 +82,7 @@ beforeEach(() => {
   calls = []
   world = {
     status: 200,
+    permission: 'write',
     releases: [release(OLD, 'success', 1)],
     artifacts: [`staged.vercel-services.${NEW}.dpl_New1.web-abc.vercel.app`],
     compare: {
@@ -212,13 +223,20 @@ describe('routes', () => {
     log.mockRestore()
   })
 
-  function serve(options: { allowed?: boolean; configured?: boolean } = {}) {
-    const { allowed = true, configured = true } = options
+  function serve(options: { allowed?: boolean; configured?: boolean; github?: string[] } = {}) {
+    const { allowed = true, configured = true, github = ['7'] } = options
     const app = express()
     const api = express.Router()
     app.use(express.json(), api)
     registerControlRoomRoutes(api, {
-      adminGuard: [(_req, res, next) => (allowed ? next() : void res.status(403).end())],
+      adminGuard: [
+        (req, res, next) => {
+          if (!allowed) return void res.status(403).end()
+          req.authSession = { user: { id: 'admin-1' } } as typeof req.authSession
+          next()
+        },
+      ],
+      githubAccounts: async (userId) => (userId === 'admin-1' ? github : []),
       controlRoom: configured ? room() : null,
     })
     app.use(((error, _req, res, _next) => {
@@ -249,6 +267,49 @@ describe('routes', () => {
     expect(calls).toEqual([])
   })
 
+  const post = (base: string, body: object = { target: 'vercel-services', sha: NEW }) =>
+    fetch(`${base}/releases`, {
+      method: 'POST',
+      headers: { 'content-type': 'application/json' },
+      body: JSON.stringify(body),
+    })
+  const refusal = async (response: Response) => [
+    response.status,
+    apiErrorSchema.parse(await response.json()).code,
+  ]
+
+  test('an admin who can only read the public repository is refused everywhere', async () => {
+    world.permission = 'read'
+    const base = serve()
+    const refused = [403, 'REPOSITORY_ACCESS_REQUIRED']
+    expect(await refusal(await fetch(base))).toEqual(refused)
+    expect(await refusal(await fetch(`${base}/preview/vercel-services`))).toEqual(refused)
+    expect(await refusal(await post(base))).toEqual(refused)
+    expect(dispatched).toEqual([])
+  })
+
+  test('an admin without a GitHub account is told to link one', async () => {
+    const response = await fetch(serve({ github: [] }))
+    expect(await refusal(response)).toEqual([403, 'GITHUB_ACCOUNT_REQUIRED'])
+    expect(calls).toEqual([])
+  })
+
+  test('an account GitHub does not know, or an ID that is not a number, gets nothing', async () => {
+    const response = await fetch(serve({ github: ['99', '../orgs/o'] }))
+    expect(await refusal(response)).toEqual([403, 'REPOSITORY_ACCESS_REQUIRED'])
+    expect(calls).toHaveLength(1)
+  })
+
+  test('reads keep the permission for a while, a release asks GitHub again', async () => {
+    const base = serve()
+    expect((await fetch(base)).status).toBe(200)
+    world.permission = 'read'
+    expect((await fetch(base)).status).toBe(200)
+    expect((await post(base)).status).toBe(403)
+    expect((await fetch(base)).status).toBe(403)
+    expect(dispatched).toEqual([])
+  })
+
   test('says so when the token is not set', async () => {
     const response = await fetch(serve({ configured: false }))
     expect(response.status).toBe(503)
@@ -274,16 +335,10 @@ describe('routes', () => {
   })
 
   test('starts a release, and rejects a body with a deployment ID of its own', async () => {
-    const url = `${serve()}/releases`
-    const post = (body: object) =>
-      fetch(url, {
-        method: 'POST',
-        headers: { 'content-type': 'application/json' },
-        body: JSON.stringify(body),
-      })
+    const base = serve()
     const body = { target: 'vercel-services', sha: NEW }
-    expect((await post({ ...body, deploymentId: 'dpl_other' })).status).toBe(422)
-    expect((await post(body)).status).toBe(202)
+    expect((await post(base, { ...body, deploymentId: 'dpl_other' })).status).toBe(422)
+    expect((await post(base, body)).status).toBe(202)
     expect(dispatched).toHaveLength(1)
   })
 })

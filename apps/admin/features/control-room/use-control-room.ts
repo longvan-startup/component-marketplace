@@ -7,6 +7,7 @@ import {
   ControlRoomError,
   type ControlRoomProblem,
   getControlRoomSource,
+  isClosed,
 } from './control-room-source'
 import { isMoving, REQUEST_SHOWN_MS } from './release-state'
 
@@ -45,7 +46,10 @@ export function useControlRoom(apiMode: ApiMode) {
         return (run?.id ?? null) === current.previousRunId ? current : null
       })
     } catch (error) {
-      if (turn === latest.current) setProblem(problemOf(error))
+      if (turn !== latest.current) return
+      const found = problemOf(error)
+      setProblem(found)
+      if (isClosed(found)) setData(null)
     } finally {
       if (turn === latest.current) setRefreshing(false)
     }
