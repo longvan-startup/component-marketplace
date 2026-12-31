@@ -1,0 +1,86 @@
+/* Light and dark WCAG AA design tokens for sculpted buttons and specimen sheet. */
+
+.sb-sheet,
+.sb-grid,
+.sb-btn {
+  --sb-sheet-bg: #ffffff;
+  --sb-cell-bg: #ffffff;
+  --sb-ink: #141413;
+  --sb-text: #141413;
+  --sb-text-inverse: #ffffff;
+  --sb-muted: #52504a;
+  --sb-shadow: #141413;
+  --sb-face: #ffffff;
+  --sb-face-hover: #f4f1ea;
+  --sb-cobalt: #2563eb;
+  --sb-cobalt-hover: #1d4ed8;
+  --sb-cobalt-ink: #2563eb;
+  --sb-cobalt-fg: #ffffff;
+  --sb-vermilion: #ea580c;
+  --sb-vermilion-fg: #141413;
+  --sb-emerald: #16a34a;
+  --sb-emerald-fg: #141413;
+  --sb-focus: #2563eb;
+  --sb-spot-surface: #141413;
+  --sb-spot-fg: #ffffff;
+  --sb-spot-rest: rgba(20, 20, 19, 0.28);
+  --sb-spot-beam: #2563eb;
+  --sb-font: var(--font-sans, ui-sans-serif, system-ui, sans-serif);
+}
+
+[data-theme="dark"] .sb-sheet,
+[data-theme="dark"] .sb-grid,
+[data-theme="dark"] .sb-btn,
+.sb-sheet[data-sb-theme="dark"],
+.sb-grid[data-sb-theme="dark"],
+.sb-btn[data-sb-theme="dark"] {
+  --sb-sheet-bg: #1c1c1a;
+  --sb-cell-bg: #20201d;
+  --sb-ink: #ece8de;
+  --sb-text: #f5f2eb;
+  --sb-text-inverse: #141413;
+  --sb-muted: #c8c3b8;
+  --sb-shadow: #090908;
+  --sb-face: #282824;
+  --sb-face-hover: #31312c;
+  --sb-cobalt: #2563eb;
+  --sb-cobalt-hover: #1d4ed8;
+  --sb-cobalt-ink: #93b4ff;
+  --sb-cobalt-fg: #ffffff;
+  --sb-vermilion: #ea580c;
+  --sb-vermilion-fg: #141413;
+  --sb-emerald: #22c55e;
+  --sb-emerald-fg: #141413;
+  --sb-focus: #93b4ff;
+  --sb-spot-surface: #141413;
+  --sb-spot-fg: #f5f2eb;
+  --sb-spot-rest: rgba(236, 232, 222, 0.45);
+  --sb-spot-beam: #93b4ff;
+}
+
+.sb-sheet[data-sb-theme="light"],
+.sb-grid[data-sb-theme="light"],
+.sb-btn[data-sb-theme="light"] {
+  --sb-sheet-bg: #ffffff;
+  --sb-cell-bg: #ffffff;
+  --sb-ink: #141413;
+  --sb-text: #141413;
+  --sb-text-inverse: #ffffff;
+  --sb-muted: #52504a;
+  --sb-shadow: #141413;
+  --sb-face: #ffffff;
+  --sb-face-hover: #f4f1ea;
+  --sb-cobalt: #2563eb;
+  --sb-cobalt-hover: #1d4ed8;
+  --sb-cobalt-ink: #2563eb;
+  --sb-cobalt-fg: #ffffff;
+  --sb-vermilion: #ea580c;
+  --sb-vermilion-fg: #141413;
+  --sb-emerald: #16a34a;
+  --sb-emerald-fg: #141413;
+  --sb-focus: #2563eb;
+  --sb-spot-surface: #141413;
+  --sb-spot-fg: #ffffff;
+  --sb-spot-rest: rgba(20, 20, 19, 0.28);
+  --sb-spot-beam: #2563eb;
+}

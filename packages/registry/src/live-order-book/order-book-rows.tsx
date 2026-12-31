@@ -1,8 +1,13 @@
 'use client'
 
-/** Ask and Bid liquidity depth rows with proportional background bars and fill flashes. */
+import './order-book-rows.css'
 import type { ReactElement } from 'react'
-import { type BookLevel, formatBookPrice, type MarketPair } from './order-book-engine'
+import {
+  type BookLevel,
+  formatBookPrice,
+  formatBookSize,
+  type MarketPair,
+} from './order-book-engine'
 
 export interface SelectedQuote {
   side: 'bid' | 'ask'
@@ -16,6 +21,8 @@ export function OrderBookSide({
   theme = 'dark',
   rows,
   selectedPrice,
+  sideLabel,
+  priceDecimals,
   onSelect,
 }: {
   pair: MarketPair
@@ -23,66 +30,44 @@ export function OrderBookSide({
   theme?: 'dark' | 'light'
   rows: BookLevel[]
   selectedPrice: number | null
+  sideLabel?: string
+  priceDecimals?: number
   onSelect: (quote: SelectedQuote) => void
 }): ReactElement {
   const isAsk = side === 'ask'
-  const isLight = theme === 'light'
+  const bestIndex = isAsk ? rows.length - 1 : 0
+  const fallbackSide = isAsk ? 'Ask' : 'Bid'
+
   return (
-    <div className="flex flex-col gap-0.5">
-      {rows.map((row) => {
-        const isSelected = selectedPrice !== null && Math.abs(selectedPrice - row.price) < 0.0001
+    <div className="lob-side" data-side={side} data-theme={theme}>
+      {rows.map((row, idx) => {
+        const isSelected = selectedPrice !== null && Math.abs(selectedPrice - row.price) < 1e-9
+        const isBest = idx === bestIndex
         return (
           <button
             key={row.id}
             type="button"
+            aria-pressed={isSelected}
             data-book-row={side}
+            data-side={side}
+            data-best={isBest ? 'true' : 'false'}
+            data-selected={isSelected ? 'true' : 'false'}
+            data-flash={row.flash ? 'true' : 'false'}
             onClick={() => onSelect({ side, price: row.price, size: row.size })}
-            className={`relative grid h-7 w-full cursor-pointer grid-cols-3 items-center overflow-hidden rounded-[6px] px-2.5 text-right font-mono text-[11.5px] tabular-nums transition-colors duration-150 ${
-              isSelected
-                ? isLight
-                  ? 'bg-black/[0.07] ring-1 ring-black/20'
-                  : 'bg-white/[0.1] ring-1 ring-white/25'
-                : row.flash
-                  ? isAsk
-                    ? 'bg-rose-500/20'
-                    : 'bg-emerald-500/20'
-                  : isLight
-                    ? 'hover:bg-black/[0.04]'
-                    : 'hover:bg-white/[0.05]'
-            }`}
+            className="lob-row"
           >
             <span
               aria-hidden="true"
+              data-side={side}
+              className="lob-depth-bar"
               style={{ width: `${row.depthPct}%` }}
-              className={`pointer-events-none absolute inset-y-0 right-0 transition-[width] duration-300 ease-out ${
-                isAsk
-                  ? isLight
-                    ? 'bg-rose-500/12'
-                    : 'bg-rose-500/14'
-                  : isLight
-                    ? 'bg-emerald-500/12'
-                    : 'bg-emerald-500/14'
-              }`}
             />
-            <span
-              className={`relative z-10 text-left font-medium ${
-                isAsk
-                  ? isLight
-                    ? 'text-rose-600'
-                    : 'text-rose-400'
-                  : isLight
-                    ? 'text-emerald-600'
-                    : 'text-emerald-400'
-              }`}
-            >
-              {formatBookPrice(pair, row.price)}
+            <span className="lob-sr-only">{sideLabel ?? fallbackSide} </span>
+            <span data-side={side} className="lob-cell-price">
+              {formatBookPrice(pair, row.price, priceDecimals)}
             </span>
-            <span className={`relative z-10 ${isLight ? 'text-[#27272a]' : 'text-[#d4d7e2]'}`}>
-              {row.size.toFixed(2)}
-            </span>
-            <span className={`relative z-10 ${isLight ? 'text-[#71717a]' : 'text-[#868c9e]'}`}>
-              {row.total.toFixed(2)}
-            </span>
+            <span className="lob-cell-size">{formatBookSize(row.size)}</span>
+            <span className="lob-cell-total">{formatBookSize(row.total)}</span>
           </button>
         )
       })}

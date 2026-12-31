@@ -1,0 +1,191 @@
+/* Ink ripple, async status morph, and dual-layer shutter roll styles. */
+
+/* 4. Origin Ink Ripple */
+.sb-ink {
+  overflow: hidden;
+  background: var(--sb-face);
+  color: var(--sb-text);
+  transition:
+    color 180ms ease,
+    transform 120ms ease,
+    box-shadow 120ms ease;
+}
+
+.sb-ink[data-sb-variant="vermilion"] {
+  background: var(--sb-face);
+  color: var(--sb-text);
+  box-shadow: 4px 4px 0 var(--sb-vermilion);
+}
+
+.sb-ink[data-sb-variant="cobalt"] {
+  background: var(--sb-face);
+  color: var(--sb-text);
+  box-shadow: 4px 4px 0 var(--sb-cobalt);
+}
+
+.sb-ink-fill {
+  position: absolute;
+  width: 240%;
+  aspect-ratio: 1;
+  border-radius: 9999px;
+  background: var(--sb-ink);
+  transform: translate(-50%, -50%) scale(0);
+  transition: transform 380ms cubic-bezier(0.22, 1, 0.36, 1);
+  pointer-events: none;
+}
+
+.sb-ink[data-sb-variant="vermilion"] .sb-ink-fill {
+  background: var(--sb-vermilion);
+}
+
+.sb-ink[data-sb-variant="cobalt"] .sb-ink-fill {
+  background: var(--sb-cobalt);
+}
+
+.sb-ink[data-sb-variant="emerald"] .sb-ink-fill {
+  background: var(--sb-emerald);
+}
+
+.sb-ink[data-sb-ink-on="true"] .sb-ink-fill {
+  transform: translate(-50%, -50%) scale(1);
+}
+
+.sb-ink[data-sb-ink-on="true"] {
+  color: var(--sb-text-inverse);
+}
+
+.sb-ink[data-sb-variant="vermilion"][data-sb-ink-on="true"] {
+  color: var(--sb-vermilion-fg);
+}
+
+.sb-ink[data-sb-variant="cobalt"][data-sb-ink-on="true"] {
+  color: var(--sb-cobalt-fg);
+}
+
+.sb-ink[data-sb-variant="emerald"][data-sb-ink-on="true"] {
+  color: var(--sb-emerald-fg);
+}
+
+.sb-ink-label {
+  position: relative;
+  z-index: 1;
+}
+
+.sb-ink:not(:disabled):active {
+  transform: translate(2px, 2px);
+  box-shadow: 2px 2px 0 var(--sb-shadow);
+}
+
+/* 5. Async Status Morph */
+.sb-async {
+  transition:
+    background-color 180ms ease,
+    color 180ms ease,
+    transform 120ms ease,
+    box-shadow 120ms ease;
+}
+
+.sb-async[data-sb-status="busy"] {
+  background: var(--sb-cobalt);
+  color: var(--sb-cobalt-fg);
+  transform: translate(2px, 2px);
+  box-shadow: 2px 2px 0 var(--sb-shadow);
+  cursor: progress;
+}
+
+.sb-async[data-sb-status="done"] {
+  background: var(--sb-emerald);
+  color: var(--sb-emerald-fg);
+}
+
+.sb-async-spinner {
+  width: 13px;
+  height: 13px;
+  flex-shrink: 0;
+  border: 2px solid rgba(255, 255, 255, 0.35);
+  border-top-color: #ffffff;
+  border-radius: 9999px;
+  animation: sb-spin 700ms linear infinite;
+}
+
+.sb-async-check {
+  width: 14px;
+  height: 14px;
+  flex-shrink: 0;
+}
+
+@keyframes sb-spin {
+  to {
+    transform: rotate(360deg);
+  }
+}
+
+/* 6. Roll Label Shutter */
+.sb-roll {
+  transition:
+    background-color 150ms ease,
+    transform 120ms ease,
+    box-shadow 120ms ease;
+}
+
+.sb-roll-window {
+  position: relative;
+  display: block;
+  height: 1.15em;
+  overflow: hidden;
+  line-height: 1.15em;
+}
+
+.sb-roll-primary,
+.sb-roll-alt {
+  display: block;
+  transition: transform 280ms cubic-bezier(0.22, 1, 0.36, 1);
+}
+
+.sb-roll-alt {
+  position: absolute;
+  inset-inline: 0;
+  top: 100%;
+  color: var(--sb-cobalt-ink);
+}
+
+.sb-roll[data-sb-variant="cobalt"] .sb-roll-alt {
+  color: var(--sb-cobalt-fg);
+}
+
+.sb-roll[data-sb-variant="vermilion"] .sb-roll-alt {
+  color: var(--sb-vermilion-fg);
+}
+
+.sb-roll[data-sb-variant="emerald"] .sb-roll-alt {
+  color: var(--sb-emerald-fg);
+}
+
+.sb-roll:not(:disabled):hover .sb-roll-primary,
+.sb-roll:not(:disabled):hover .sb-roll-alt,
+.sb-roll:not(:disabled):focus-visible .sb-roll-primary,
+.sb-roll:not(:disabled):focus-visible .sb-roll-alt,
+.sb-roll[data-sb-rolled="true"]:not(:disabled) .sb-roll-primary,
+.sb-roll[data-sb-rolled="true"]:not(:disabled) .sb-roll-alt {
+  transform: translateY(-100%);
+}
+
+.sb-roll:not(:disabled):active {
+  transform: translate(2px, 2px);
+  box-shadow: 2px 2px 0 var(--sb-shadow);
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .sb-ink,
+  .sb-ink-fill,
+  .sb-async,
+  .sb-roll,
+  .sb-roll-primary,
+  .sb-roll-alt {
+    transition: none;
+  }
+
+  .sb-async-spinner {
+    animation: none;
+  }
+}

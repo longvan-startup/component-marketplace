@@ -1,11 +1,23 @@
 {
   "summary": {
-    "vi": "Mặt hồ nước tĩnh chân thực mô phỏng phương trình sóng 2D, khúc xạ đáy sỏi và ánh sáng.",
-    "en": "Realistic still pond water surface with 2D wave-equation refraction and Fresnel glints."
+    "vi": "Mặt hồ đá Nhật tràn viền với sóng nước giao thoa, khúc xạ đáy sỏi và nút bật mưa nổi.",
+    "en": "Full-bleed Japanese reflection pool with optical caustic ripples over wet river pebbles and a floating rain toggle."
   },
   "description": {
-    "vi": "Mô phỏng vật lý chiều cao mặt nước thời gian thực trên nền đáy sỏi tối giản. Chạm hoặc vuốt tay tạo giọt nước và sóng giao thoa khúc xạ ánh sáng chân thực, tự ngủ về 0% CPU khi mặt hồ phẳng lặng.",
-    "en": "Real-time 2D height-field water physics over a dark pebbled riverbed. Tap or drag to cast refracted ripples and specular caustics with 0% idle CPU when calm."
+    "vi": "Bề mặt nước mô phỏng phương trình sóng 2D tràn viền trên nền đá sỏi sông ướt. Chạm hoặc vuốt để tạo vòng sóng khúc xạ cùng ánh sáng giao thoa, tự nghỉ về mức tối ưu khi mặt hồ phẳng lặng.",
+    "en": "Edge-to-edge 2D height-field water over wet dark river pebbles. Tap or drag to cast refracted ripples and specular caustics, settling to idle when calm."
+  },
+  "design": {
+    "archetype": "optical-glass",
+    "anchor": "Full-bleed Japanese stone-garden reflection pool over wet dark river pebbles with optical caustic ripples and subtle rain toggle",
+    "previewTheme": "dark",
+    "previewBg": "#0d1417",
+    "previewBare": true,
+    "previewFullBleed": true,
+    "palette": ["#0d1417", "#67e8f9", "#1e3a44", "#cbd5e1", "#142228"],
+    "surface": "edge-to-edge submerged river-pebble pool canvas with optical specular caustic shimmer and translucent floating corner pill",
+    "typography": "quiet host-inherited sans-serif micro-label for floating rain and pulse controls",
+    "signatureDetail": "full-bleed interactive water height-field refraction with subtle floating translucent rain toggle"
   },
   "knobs": [
     {
@@ -31,20 +43,20 @@
   "frame": { "maxWidth": "2xl" },
   "labels": {
     "vi": {
-      "stageLabel": "Mặt hồ nước tĩnh lặng mô phỏng sóng giao thoa khi thả giọt nước",
-      "dropBtn": "Thả giọt nước",
-      "rainOn": "Mưa phùn: Bật",
-      "rainOff": "Mưa phùn: Tắt",
+      "stageLabel": "Mặt hồ đá Nhật với sóng nước khúc xạ tương tác",
+      "dropBtn": "Thả giọt",
+      "rainOn": "Đang mưa",
+      "rainOff": "Mưa nhẹ",
       "clearBtn": "Làm phẳng mặt hồ",
-      "hint": "Chạm hoặc kéo trên mặt hồ để tạo sóng khúc xạ và ánh sáng giao thoa"
+      "hint": "Chạm hoặc kéo trên mặt hồ để tạo sóng khúc xạ"
     },
     "en": {
-      "stageLabel": "Realistic still pond water surface with physical wave refraction",
-      "dropBtn": "Drop water",
-      "rainOn": "Light rain: On",
-      "rainOff": "Light rain: Off",
+      "stageLabel": "Japanese stone-garden reflection pool with interactive water ripples",
+      "dropBtn": "Drop",
+      "rainOn": "Raining",
+      "rainOff": "Rain",
       "clearBtn": "Calm surface",
-      "hint": "Tap or drag across the pond to cast refracted ripples and specular caustics"
+      "hint": "Tap or drag across the pond to cast refracted ripples"
     }
   }
 }

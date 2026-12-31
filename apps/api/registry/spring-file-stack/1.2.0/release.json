@@ -1,0 +1,50 @@
+{
+  "slug": "spring-file-stack",
+  "version": "1.2.0",
+  "dependencies": [],
+  "registryDependencies": [
+    "@luva/tactile-click"
+  ],
+  "files": [
+    {
+      "path": "file-stack-card.tsx",
+      "checksumSha256": "ef19dbe315a1cafa78b750f5c0aa6c25027fdc4372a2eaa83121ac1fc0d4b2c7"
+    },
+    {
+      "path": "file-stack-controls.tsx",
+      "checksumSha256": "fd916b401e54e6692189b3f74aea5067fa8ec7327843fda02f08de7455a0b525"
+    },
+    {
+      "path": "file-stack-items.ts",
+      "checksumSha256": "9bc810d92f3f68e601eb2c120170b7b4a24c7f6784bd1631f2b09e118d6a9ee3"
+    },
+    {
+      "path": "file-stack-math.ts",
+      "checksumSha256": "78683a72bd138b7a582879e12b0f52afdef72638ab0fc1e197510a35eed6d491"
+    },
+    {
+      "path": "spring-file-stack-folder.css",
+      "checksumSha256": "fae69fbb3cc8ea2cad6b080208a40b11dd070fa25036d43e1d9496c8562b0ff6"
+    },
+    {
+      "path": "spring-file-stack-tab.css",
+      "checksumSha256": "f9106b3f55d5b9efe3557e18e4c5015e05dd8742cec13b1d17f3dd421966e23a"
+    },
+    {
+      "path": "spring-file-stack-theme.css",
+      "checksumSha256": "1a6568b439f086be2da8af6ed4118094a3dde99ef47c67a6268aec0a5fd94778"
+    },
+    {
+      "path": "spring-file-stack.css",
+      "checksumSha256": "d79436357ed70915b54900de85c6069067e3d7a887578973bfb7919346e4c61b"
+    },
+    {
+      "path": "spring-file-stack.tsx",
+      "checksumSha256": "03e6f0f5db7863af503b708f7a81c858e046fc96f1fb309e33aa7a3d477f4cb3"
+    },
+    {
+      "path": "spring-stack-labels.ts",
+      "checksumSha256": "cecfcae0e5f37e7d2b2b50059de6973a64c92de4e7509e75a6fcae83ea469ba1"
+    }
+  ]
+}

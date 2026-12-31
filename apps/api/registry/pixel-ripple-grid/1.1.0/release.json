@@ -1,0 +1,38 @@
+{
+  "slug": "pixel-ripple-grid",
+  "version": "1.1.0",
+  "dependencies": [],
+  "registryDependencies": [
+    "@luva/frame-loop"
+  ],
+  "files": [
+    {
+      "path": "pixel-matrix-palettes.ts",
+      "checksumSha256": "0a28a4acbda11db8b18f864fb2bbf1f3ca66fb5b82ed19b02fcfd9a7c010ff16"
+    },
+    {
+      "path": "pixel-matrix-renderer.ts",
+      "checksumSha256": "3ab9784aede9e84305fd551b95f858eef5c1936db407b06eeab57ec56671177e"
+    },
+    {
+      "path": "pixel-ripple-dock.css",
+      "checksumSha256": "3db8f3318fb49a9ee9eecbf5ef177c028b896280be51d5f3efda663f4b9c1e53"
+    },
+    {
+      "path": "pixel-ripple-grid.css",
+      "checksumSha256": "7d577585d78fd931fe8a932fad46fba345340aeb37317917f38f4b88a94270fa"
+    },
+    {
+      "path": "pixel-ripple-grid.tsx",
+      "checksumSha256": "2b2112d9220cb53d76b734f0222e842d4849445f5509fe529574cd32d847ef21"
+    },
+    {
+      "path": "ripple-grid-math.ts",
+      "checksumSha256": "8de1d357e413cb4cb3ce44fa93062cfcbaa3f68e09ceae292d4fb5bace3fa1c4"
+    },
+    {
+      "path": "use-pixel-ripple-canvas.ts",
+      "checksumSha256": "775ce7c683ddb0d664a4ca64239c9dcdd00bc82b2c9f67ffb54aff9dcb48af6c"
+    }
+  ]
+}

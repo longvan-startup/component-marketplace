@@ -2,6 +2,12 @@
  * Real-world simplified continental polygons (lon, lat in degrees) sampled onto
  * a Fibonacci 3D sphere so SandEarthGlobe renders unmistakable Earth landmasses.
  */
+export interface GlobeMarker {
+  lat: number
+  lon: number
+  label?: string
+}
+
 export interface SandEarthGrain {
   ox: number
   oy: number
@@ -16,6 +22,7 @@ export interface SandEarthGrain {
   beacon: boolean
   lat: number
   tone: number
+  label?: string
 }
 
 type Ring = readonly (readonly [number, number])[]
@@ -53,13 +60,13 @@ const CONTINENTS: readonly Ring[] = CONTINENT_STRINGS.map((str) =>
   }),
 )
 
-const BEACONS: readonly (readonly [number, number])[] = [
-  [106.7, 10.8],
-  [105.8, 21.0],
-  [139.7, 35.7],
-  [-0.1, 51.5],
-  [-74.0, 40.7],
-  [151.2, -33.9],
+export const DEFAULT_GLOBE_MARKERS: readonly GlobeMarker[] = [
+  { lat: 10.8, lon: 106.7 },
+  { lat: 21.0, lon: 105.8 },
+  { lat: 35.7, lon: 139.7 },
+  { lat: 51.5, lon: -0.1 },
+  { lat: 40.7, lon: -74.0 },
+  { lat: -33.9, lon: 151.2 },
 ]
 
 function pointInRing(lon: number, lat: number, ring: Ring): boolean {
@@ -91,8 +98,64 @@ export function geoToUnit3D(lonDeg: number, latDeg: number): [number, number, nu
   return [cosLat * Math.sin(lon), -Math.sin(lat), cosLat * Math.cos(lon)]
 }
 
+function createGrain(
+  x: number,
+  y: number,
+  z: number,
+  land: boolean,
+  beacon: boolean,
+  lat: number,
+  tone: number,
+  label?: string,
+): SandEarthGrain {
+  return {
+    ox: x,
+    oy: y,
+    oz: z,
+    x,
+    y,
+    z,
+    vx: 0,
+    vy: 0,
+    vz: 0,
+    land,
+    beacon,
+    lat,
+    tone,
+    ...(label ? { label } : {}),
+  }
+}
+
+function makeBeaconGrain(marker: GlobeMarker): SandEarthGrain {
+  const [x, y, z] = geoToUnit3D(marker.lon, marker.lat)
+  return createGrain(x, y, z, true, true, marker.lat, 1, marker.label?.trim())
+}
+
+/** Stable serialization key for comparing marker arrays across re-renders. */
+export function buildMarkerKey(markers?: readonly GlobeMarker[]): string {
+  return markers
+    ? JSON.stringify(markers.map((m) => [m.lat, m.lon, m.label?.trim() ?? '']))
+    : '__default__'
+}
+
+/** Replaces beacon grains in place while preserving live land/ocean particle state. */
+export function replaceBeaconGrains(
+  grains: SandEarthGrain[],
+  markers?: readonly GlobeMarker[],
+): void {
+  let write = 0
+  for (const g of grains) {
+    if (!g.beacon) {
+      grains[write] = g
+      write += 1
+    }
+  }
+  grains.length = write
+  for (const m of markers ?? DEFAULT_GLOBE_MARKERS) grains.push(makeBeaconGrain(m))
+}
+
 /** Builds ~2,600 3D grains weighted tightly onto real Earth continents + subtle ocean lattice. */
-export function buildEarthSandParticles(): SandEarthGrain[] {
+export function buildEarthSandParticles(markers?: readonly GlobeMarker[]): SandEarthGrain[] {
   const grains: SandEarthGrain[] = []
   const golden = Math.PI * (3 - Math.sqrt(5))
   const totalSamples = 8800
@@ -106,40 +169,9 @@ export function buildEarthSandParticles(): SandEarthGrain[] {
     const latDeg = Math.asin(-y) * (180 / Math.PI)
     const land = isEarthLand(lonDeg, latDeg)
     if (!land && i % 16 !== 0) continue
-    grains.push({
-      ox: x,
-      oy: y,
-      oz: z,
-      x,
-      y,
-      z,
-      vx: 0,
-      vy: 0,
-      vz: 0,
-      land,
-      beacon: false,
-      lat: latDeg,
-      tone: ((i * 37) % 100) / 100,
-    })
+    grains.push(createGrain(x, y, z, land, false, latDeg, ((i * 37) % 100) / 100))
   }
-  for (const [lon, lat] of BEACONS) {
-    const [x, y, z] = geoToUnit3D(lon, lat)
-    grains.push({
-      ox: x,
-      oy: y,
-      oz: z,
-      x,
-      y,
-      z,
-      vx: 0,
-      vy: 0,
-      vz: 0,
-      land: true,
-      beacon: true,
-      lat,
-      tone: 1,
-    })
-  }
+  for (const m of markers ?? DEFAULT_GLOBE_MARKERS) grains.push(makeBeaconGrain(m))
   return grains
 }
 

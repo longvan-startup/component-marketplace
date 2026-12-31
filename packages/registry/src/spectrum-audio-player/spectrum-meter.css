@@ -1,0 +1,132 @@
+/* Recessed smoked-glass meter window and segmented phosphor columns. */
+
+.sap-glass {
+  position: relative;
+  display: grid;
+  grid-template-columns: 24px minmax(0, 1fr);
+  grid-template-rows: minmax(0, 1fr) 16px;
+  column-gap: 8px;
+  row-gap: 6px;
+  height: 162px;
+  padding: 14px 14px 9px 10px;
+  border-radius: 8px;
+  border: 1px solid var(--sap-glass-lip);
+  background: linear-gradient(180deg, var(--sap-glass-bg-top) 0%, var(--sap-glass-bg-bot) 100%);
+  box-shadow:
+    inset 0 2px 10px rgba(0, 0, 0, 0.85),
+    inset 0 0 0 1px rgba(0, 0, 0, 0.45),
+    0 1px 0 var(--sap-seam-light);
+  overflow: hidden;
+}
+
+.sap-deck[data-bare="true"] .sap-glass {
+  height: 186px;
+}
+
+.sap-glass-sheen {
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+  background: linear-gradient(118deg, var(--sap-glass-sheen) 0%, transparent 34%, transparent 100%);
+}
+
+.sap-db-axis {
+  grid-column: 1;
+  grid-row: 1;
+  display: flex;
+  flex-direction: column;
+  justify-content: space-between;
+  align-items: flex-end;
+  padding-bottom: 1px;
+  font-size: 9px;
+  line-height: 1;
+  letter-spacing: 0.02em;
+  color: var(--sap-scale-ink);
+  pointer-events: none;
+}
+
+.sap-stage {
+  position: relative;
+  grid-column: 2;
+  grid-row: 1;
+  display: flex;
+  align-items: flex-end;
+  gap: 3px;
+  min-width: 0;
+}
+
+.sap-stage[data-dense="true"] {
+  gap: 2px;
+}
+
+.sap-gridlines {
+  position: absolute;
+  inset: 0;
+  display: flex;
+  flex-direction: column;
+  justify-content: space-between;
+  pointer-events: none;
+}
+
+.sap-gridline {
+  width: 100%;
+  height: 1px;
+  background: var(--sap-grid-line);
+}
+
+.sap-col {
+  position: relative;
+  display: flex;
+  align-items: flex-end;
+  flex: 1 1 0;
+  height: 100%;
+  min-width: 0;
+}
+
+.sap-col-bed {
+  position: absolute;
+  inset: 0;
+  background: var(--sap-bed-cell);
+  border-radius: 1px;
+  -webkit-mask-image: repeating-linear-gradient(to top, #000 0 3px, transparent 3px 5px);
+  mask-image: repeating-linear-gradient(to top, #000 0 3px, transparent 3px 5px);
+}
+
+.sap-bar {
+  position: relative;
+  width: 100%;
+  border-radius: 1px;
+  background: linear-gradient(
+    to top,
+    var(--sap-bar-low) 0%,
+    var(--sap-bar-mid) 56%,
+    var(--sap-bar-high) 100%
+  );
+  -webkit-mask-image: repeating-linear-gradient(to top, #000 0 3px, transparent 3px 5px);
+  mask-image: repeating-linear-gradient(to top, #000 0 3px, transparent 3px 5px);
+  box-shadow: 0 0 10px -2px var(--sap-glow);
+}
+
+.sap-peak {
+  position: absolute;
+  left: 0;
+  right: 0;
+  height: 2px;
+  border-radius: 1px;
+  background: var(--sap-cap);
+  box-shadow: 0 0 6px var(--sap-glow);
+  pointer-events: none;
+}
+
+.sap-freq-axis {
+  grid-column: 2;
+  grid-row: 2;
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  font-size: 9px;
+  line-height: 1;
+  letter-spacing: 0.02em;
+  color: var(--sap-scale-ink);
+  pointer-events: none;
+}

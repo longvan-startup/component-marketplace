@@ -5,10 +5,16 @@ const vi: DemoGuide = {
   install: 'Chạy `npx luva-ui add manga-spread-reader` rồi import `<MangaSpreadReader />`.',
   usage: `import { MangaSpreadReader } from '@/components/luva/manga-spread-reader'
 
+const pages = [
+  { id: 'p1', pageNumber: 1, imageUrl: '/chapters/ch42/01.webp', alt: 'Page 1' },
+  { id: 'p2', pageNumber: 2, imageUrl: '/chapters/ch42/02.webp', alt: 'Page 2' },
+]
+
 export function ChapterViewer() {
   return (
     <MangaSpreadReader
-      chapterTitle="Kẻ Săn Sao · Chương 42"
+      pages={pages}
+      chapterTitle="Star Hunter — Chapter 42"
       paperTone="sepia"
       onSpreadChange={(idx) => console.log('Spread:', idx)}
     />
@@ -46,10 +52,16 @@ const en: DemoGuide = {
   install: 'Run `npx luva-ui add manga-spread-reader` and import `<MangaSpreadReader />`.',
   usage: `import { MangaSpreadReader } from '@/components/luva/manga-spread-reader'
 
+const pages = [
+  { id: 'p1', pageNumber: 1, imageUrl: '/chapters/ch42/01.webp', alt: 'Page 1' },
+  { id: 'p2', pageNumber: 2, imageUrl: '/chapters/ch42/02.webp', alt: 'Page 2' },
+]
+
 export function ChapterViewer() {
   return (
     <MangaSpreadReader
-      chapterTitle="Star Hunter · Chapter 42"
+      pages={pages}
+      chapterTitle="Star Hunter — Chapter 42"
       paperTone="sepia"
       onSpreadChange={(idx) => console.log('Spread:', idx)}
     />

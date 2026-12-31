@@ -1,0 +1,35 @@
+{
+  "slug": "pixel-dissolve-reveal",
+  "version": "1.1.0",
+  "dependencies": [],
+  "registryDependencies": [
+    "@luva/frame-loop",
+    "@luva/tactile-click"
+  ],
+  "files": [
+    {
+      "path": "dissolve-canvas-draw.ts",
+      "checksumSha256": "f047b935a4e3ad313d931b7735c376f594ff58b682ab589881e7a694eb7da03e"
+    },
+    {
+      "path": "dissolve-logic.ts",
+      "checksumSha256": "642f3b92522a30b2bec18d938a701a0442052c466ad7e4df2ba08d180a8b721f"
+    },
+    {
+      "path": "pixel-dissolve-controls.css",
+      "checksumSha256": "27a832307cd2b512a5377f7ca8f82184f64926cc4e89755768035c5f97cd6209"
+    },
+    {
+      "path": "pixel-dissolve-reveal.css",
+      "checksumSha256": "948ccc0f8fb0ff245904c0412b8f282f2bac16e85e26ed0206174dd4a858f5cd"
+    },
+    {
+      "path": "pixel-dissolve-reveal.tsx",
+      "checksumSha256": "51235c77fc0b215de29c079486c617f38e96d039e498978aafc1c9e0401b02b7"
+    },
+    {
+      "path": "use-pixel-dissolve-canvas.ts",
+      "checksumSha256": "ab61c328ac1e81b3d75fbb50d356c0240833909e83895181ea6c52cadae52e86"
+    }
+  ]
+}

@@ -1,7 +1,19 @@
 {
   "summary": {
-    "vi": "Thanh tăng giảm âm lượng cảm ứng với 24 cột đo cường độ dB, icon loa biến đổi theo mức âm, khấc cơ học và âm thử Web Audio.",
-    "en": "Tactile acoustic volume controller with 24 graduated LED meter bars, dynamic speaker icon, dB readout, and live Web Audio monitor."
+    "vi": "Bộ giảm âm kiểm âm bằng nhôm phay xước tông bạc ấm với dải LED dB chia vạch xanh lục sang đỏ thẫm, phím tắt tiếng/tối đa và âm tham chiếu tùy chọn.",
+    "en": "Matte warm-silver aluminum studio monitor attenuator with a graduated dB LED ladder, tactile mute and max keys, tabular readout, and optional reference tone."
+  },
+  "design": {
+    "archetype": "industrial-hardware",
+    "anchor": "Dieter Rams / Teenage Engineering matte warm-silver aluminum studio monitor attenuator with recessed charcoal dB LED ladder and machined mute/max keys",
+    "previewTheme": "light",
+    "previewBg": "#e8e6e1",
+    "previewBare": false,
+    "previewFullBleed": false,
+    "palette": ["#f4f2ed", "#1b1c1e", "#16a34a", "#d97706", "#dc2626"],
+    "surface": "warm matte silver anodized aluminum face plate with recessed dark acoustic LED ladder and crisp machined buttons",
+    "typography": "host-inherited sans-serif paired with lining tabular percentage and dB readouts",
+    "signatureDetail": "graduated emerald-to-amber-to-crimson dB LED meter track with elastic edge stretch and tactile mute/max keys"
   },
   "knobs": [
     {
@@ -27,28 +39,26 @@
   "frame": { "maxWidth": "xl" },
   "labels": {
     "vi": {
-      "stageLabel": "Thanh tăng giảm âm lượng cảm ứng vật lý",
-      "heading": "ÂM LƯỢNG ĐẦU RA",
+      "stageLabel": "Bộ điều chỉnh âm lượng kiểm âm",
       "muteToggle": "Tắt tiếng",
       "unmuteToggle": "Bật lại tiếng",
       "maxButton": "Đặt âm lượng 100%",
-      "monitorOn": "Âm thử: Đang bật",
-      "monitorOff": "Âm thử: Tắt",
-      "mutedBadge": "ĐÃ TẮT TIẾNG",
+      "monitorOn": "Tắt âm tham chiếu",
+      "monitorOff": "Bật âm tham chiếu",
+      "mutedBadge": "Đã tắt tiếng",
       "sliderAria": "Thanh điều chỉnh âm lượng chính",
-      "hint": "Kéo ngang trên thanh cột, cuộn chuột hoặc dùng phím mũi tên trái phải"
+      "presetAria": "Đặt âm lượng {value}%"
     },
     "en": {
-      "stageLabel": "Tactile volume slider with live acoustic metering",
-      "heading": "OUTPUT VOLUME",
+      "stageLabel": "Studio monitor volume attenuator",
       "muteToggle": "Mute audio",
       "unmuteToggle": "Unmute audio",
       "maxButton": "Set volume to 100%",
-      "monitorOn": "Test tone: On",
-      "monitorOff": "Test tone: Off",
-      "mutedBadge": "MUTED",
+      "monitorOn": "Stop reference tone",
+      "monitorOff": "Play reference tone",
+      "mutedBadge": "Muted",
       "sliderAria": "Master output volume",
-      "hint": "Drag the bar, scroll wheel, or press Left and Right arrow keys"
+      "presetAria": "Set volume to {value}%"
     }
   }
 }

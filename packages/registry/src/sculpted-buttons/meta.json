@@ -1,7 +1,19 @@
 {
+  "design": {
+    "archetype": "neo-brutalist",
+    "anchor": "Crisp architectural print specimen sheet on warm archival white displaying six individually reusable tactile studio buttons",
+    "previewTheme": "light",
+    "previewBg": "#f4f1ea",
+    "previewBare": false,
+    "previewFullBleed": false,
+    "palette": ["#ffffff", "#141413", "#2563eb", "#ea580c", "#16a34a"],
+    "surface": "warm archival white specimen sheet with sharp 2px ink borders and flat offset contact shadows",
+    "typography": "crisp host-inherited sans-serif labels with tabular micro-captions",
+    "signatureDetail": "six individually importable tactile buttons arranged in a crisp 2x3 specimen grid with zero decorative chrome"
+  },
   "summary": {
-    "vi": "Bộ sưu tập 6 kiểu nút bấm chế tác: phím cơ CNC, hút từ tính, viền sáng, mực loang, async morph và cuộn chữ.",
-    "en": "Specimen tray of six crafted interactive button styles with CNC press depth, magnetic pull, and tactile clicks."
+    "vi": "Bảng mẫu 6 nút bấm tương tác có thể import riêng lẻ: phím lún cơ, hút từ tính, viền sáng, mực loang, trạng thái bất đồng bộ và cuộn chữ.",
+    "en": "Architectural specimen sheet of six individually importable tactile buttons: CNC press, magnetic pull, spotlight rim, ink ripple, async status, and shutter roll."
   },
   "knobs": [
     {
@@ -27,50 +39,40 @@
   "frame": { "maxWidth": "2xl" },
   "labels": {
     "vi": {
-      "stageLabel": "Bộ sưu tập 6 kiểu nút bấm chế tác tương tác vật lý",
-      "heading": "MẪU NÚT BẤM CHẾ TÁC · 6 KIỂU",
-      "finishDark": "Nền tối",
-      "finishLight": "Giấy sáng",
-      "soundOn": "Âm bấm: Bật",
-      "soundOff": "Âm bấm: Tắt",
-      "cncLabel": "Phím CNC lún sâu",
-      "cncSub": "Độ lún 3D thật",
+      "stageLabel": "Bảng mẫu 6 nút bấm tương tác có thể tái sử dụng",
+      "cncLabel": "Phím CNC",
+      "cncSub": "Độ lún phím vật lý",
       "magLabel": "Hút từ tính",
-      "magSub": "Kéo nhẹ theo trỏ",
+      "magSub": "Kéo nhẹ theo con trỏ",
       "beamLabel": "Viền bắt sáng",
-      "beamSub": "Ánh sáng chạy cạnh",
-      "inkLabel": "Mực loang điểm chạm",
-      "inkSub": "Tràn từ góc bấm",
+      "beamSub": "Ánh sáng chạy quanh cạnh",
+      "inkLabel": "Mực loang",
+      "inkSub": "Tràn từ điểm chạm",
       "asyncIdle": "Xuất bản bản mới",
       "asyncBusy": "Đang đồng bộ…",
       "asyncDone": "Đã xuất bản",
-      "asyncSub": "Chuyển trạng thái mượt",
-      "rollLabel": "Cuộn chữ biên tập",
-      "rollSub": "Lật chữ 2 tầng",
-      "hint": "Rê chuột, bấm hoặc dùng phím Tab để thử từng kiểu nút bấm ở cả nền tối và nền sáng"
+      "asyncSub": "Chuyển trạng thái bất đồng bộ",
+      "rollLabel": "Cuộn chữ",
+      "rollHover": "Mở bản nháp",
+      "rollSub": "Lật chữ hai tầng"
     },
     "en": {
-      "stageLabel": "Specimen tray of six sculpted interactive button styles",
-      "heading": "SCULPTED BUTTONS · 6 VARIANTS",
-      "finishDark": "Obsidian",
-      "finishLight": "Paper light",
-      "soundOn": "Sound: On",
-      "soundOff": "Sound: Off",
-      "cncLabel": "CNC 3D Keycap",
-      "cncSub": "Physical press travel",
+      "stageLabel": "Six reusable tactile button primitives in a 2x3 specimen sheet",
+      "cncLabel": "CNC Press",
+      "cncSub": "Mechanical press travel",
       "magLabel": "Magnetic Pull",
       "magSub": "Spring cursor pull",
-      "beamLabel": "Specular Border",
+      "beamLabel": "Spotlight Rim",
       "beamSub": "Edge light tracking",
-      "inkLabel": "Origin Ink Fill",
+      "inkLabel": "Ink Ripple",
       "inkSub": "Floods from cursor",
       "asyncIdle": "Publish release",
       "asyncBusy": "Syncing…",
       "asyncDone": "Published",
-      "asyncSub": "Morphing async state",
-      "rollLabel": "Shutter Roll",
-      "rollSub": "Dual-layer text roll",
-      "hint": "Hover, click, or Tab through all six button styles across dark and light finishes"
+      "asyncSub": "Async status morph",
+      "rollLabel": "Roll Label",
+      "rollHover": "Open draft",
+      "rollSub": "Dual-layer shutter roll"
     }
   }
 }

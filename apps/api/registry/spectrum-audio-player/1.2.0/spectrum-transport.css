@@ -1,0 +1,91 @@
+/* Machined transport key cluster and icon sizing. */
+
+.sap-transport {
+  display: flex;
+  align-items: center;
+  flex: 0 0 auto;
+  gap: 8px;
+}
+
+.sap-step-btn {
+  display: grid;
+  place-items: center;
+  width: 38px;
+  height: 38px;
+  padding: 0;
+  border-radius: 999px;
+  border: 1px solid var(--sap-btn-border);
+  background: linear-gradient(180deg, var(--sap-btn-top) 0%, var(--sap-btn-bot) 100%);
+  color: var(--sap-btn-ink);
+  box-shadow:
+    inset 0 1px 0 var(--sap-bevel-top),
+    0 2px 6px rgba(0, 0, 0, 0.28);
+  cursor: pointer;
+  transition:
+    background 140ms ease,
+    transform 120ms ease;
+}
+
+.sap-step-btn:hover {
+  background: linear-gradient(180deg, var(--sap-btn-hover-top) 0%, var(--sap-btn-hover-bot) 100%);
+}
+
+.sap-step-btn:active {
+  transform: translateY(1px) scale(0.97);
+}
+
+.sap-step-btn:focus-visible {
+  outline: 2px solid var(--sap-accent);
+  outline-offset: 2px;
+}
+
+.sap-play-btn {
+  display: grid;
+  place-items: center;
+  width: 46px;
+  height: 46px;
+  padding: 0;
+  border-radius: 999px;
+  border: 1px solid rgba(0, 0, 0, 0.24);
+  background: linear-gradient(180deg, var(--sap-accent-hover) 0%, var(--sap-accent) 100%);
+  color: var(--sap-accent-ink);
+  box-shadow:
+    inset 0 1px 0 rgba(255, 255, 255, 0.42),
+    0 6px 16px -4px var(--sap-glow),
+    0 2px 4px rgba(0, 0, 0, 0.35);
+  cursor: pointer;
+  transition:
+    filter 140ms ease,
+    transform 120ms ease,
+    box-shadow 160ms ease;
+}
+
+.sap-play-btn:hover {
+  filter: brightness(1.06);
+}
+
+.sap-play-btn:active {
+  transform: translateY(1px) scale(0.96);
+}
+
+.sap-play-btn:focus-visible {
+  outline: 2px solid var(--sap-ink);
+  outline-offset: 2px;
+}
+
+.sap-icon {
+  width: 14px;
+  height: 14px;
+  display: block;
+}
+
+.sap-icon-play {
+  width: 16px;
+  height: 16px;
+  transform: translateX(1px);
+}
+
+.sap-icon-pause {
+  width: 15px;
+  height: 15px;
+}

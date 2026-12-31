@@ -1,0 +1,30 @@
+/* Async confirming button state and spinner physics for HoldToConfirm. */
+
+.htc-btn[data-confirming="true"] {
+  border-color: var(--htc-btn-fill);
+  background-color: var(--htc-btn-fill);
+  cursor: progress;
+  transform: scale(1);
+}
+
+.htc-btn[data-confirming="true"]:hover {
+  border-color: var(--htc-btn-fill);
+  background-color: var(--htc-btn-fill);
+}
+
+.htc-spinner {
+  transform-origin: 12px 12px;
+  animation: htc-spin 720ms linear infinite;
+}
+
+@keyframes htc-spin {
+  to {
+    transform: rotate(360deg);
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .htc-spinner {
+    animation: none;
+  }
+}

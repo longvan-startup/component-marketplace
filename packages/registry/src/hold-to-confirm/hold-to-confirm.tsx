@@ -1,90 +1,62 @@
 'use client'
 
 /**
- * Hold-to-Confirm Detent — High-stakes safety-interlock actuator with rising
- * ratchet audio ticks, clip-path sweep, early-release recoil feedback, and reset.
+ * HoldToConfirm — Daylight-minimal confirmation card with precision fill sweep,
+ * circular progress ring, early-release recoil, and emerald confirmed state.
  */
-import { useState } from 'react'
-import { type HoldScenario, useHoldInterlock } from './hold-confirm-audio'
-import { HoldConfirmButton } from './hold-confirm-button'
+import './hold-to-confirm-tokens.css'
+import './hold-to-confirm.css'
+import './hold-confirm-button.css'
+import './hold-confirm-async.css'
+import './hold-confirm-status.css'
+import { type KeyboardEvent, useState } from 'react'
+import { type HoldScenario, stepHoldProgress } from './hold-confirm-audio'
+import { HoldConfirmButton, type HoldTone } from './hold-confirm-button'
+import { HoldStatusRow } from './hold-confirm-status'
+import {
+  DEFAULT_HOLD_LABELS,
+  type HoldToConfirmLabels,
+  resolveHoldView,
+} from './hold-to-confirm-labels'
+import { useHoldInterlock } from './use-hold-interlock'
 
-export interface HoldToConfirmLabels {
-  stageLabel: string
-  heading: string
-  soundOn: string
-  soundOff: string
-  tabDelete: string
-  tabDeploy: string
-  tabTransfer: string
-  delTitle: string
-  delDesc: string
-  delIdle: string
-  delDone: string
-  depTitle: string
-  depDesc: string
-  depIdle: string
-  depDone: string
-  payTitle: string
-  payDesc: string
-  payIdle: string
-  payDone: string
-  holding: string
-  holdCue: string
-  lockedCue: string
-  statusReady: string
-  statusEarly: string
-  statusConfirmed: string
-  reset: string
-  hint: string
-}
+export type { HoldScenario, HoldToConfirmLabels, HoldTone }
+export { HoldConfirmButton, stepHoldProgress, useHoldInterlock }
 
-const DEFAULT_LABELS: HoldToConfirmLabels = {
-  stageLabel: 'Hold-to-confirm safety interlock button',
-  heading: 'SAFETY LOCK · HOLD TO CONFIRM',
-  soundOn: 'Haptic sfx: On',
-  soundOff: 'Haptic sfx: Off',
-  tabDelete: 'Delete app',
-  tabDeploy: 'Deploy prod',
-  tabTransfer: 'Wire funds',
-  delTitle: 'Permanently delete workspace',
-  delDesc: 'Removes all published builds and active API keys tied to this space.',
-  delIdle: 'Hold to delete workspace',
-  delDone: 'Workspace deleted',
-  depTitle: 'Promote release to Production',
-  depDesc: 'Routes live customer traffic to verified build v2.8 right away.',
-  depIdle: 'Hold to deploy release',
-  depDone: 'Release v2.8 live',
-  payTitle: 'Authorize $1,250.00 transfer',
-  payDesc: 'Signs an immediate payout to the verified studio vendor account.',
-  payIdle: 'Hold to authorize wire',
-  payDone: 'Transfer authorized',
-  holding: 'Arming latch...',
-  holdCue: 'HOLD',
-  lockedCue: 'LOCKED',
-  statusReady: 'Press and hold pointer or Space until the ring locks.',
-  statusEarly: 'Released early. Keep holding slightly longer to lock.',
-  statusConfirmed: 'Action confirmed safely with receipt (#LV-842).',
-  reset: 'Reset',
-  hint: 'Hold pointer, touch, or Space key; early release recoils to 0',
-}
+const SCENARIOS: readonly HoldScenario[] = ['delete', 'deploy', 'transfer']
 
-export function HoldToConfirm({
-  holdDuration = 1200,
-  autoplayPhase,
-  autoplayTick,
-  theme = 'dark',
-  bare = false,
-  labels,
-}: {
+export interface HoldToConfirmProps {
   holdDuration?: number
   autoplayPhase?: 'idle' | 'charge' | 'reset'
   autoplayTick?: number
   theme?: 'dark' | 'light'
   bare?: boolean
   labels?: Partial<HoldToConfirmLabels>
-}) {
-  const m: HoldToConfirmLabels = { ...DEFAULT_LABELS, ...labels }
-  const isLight = theme === 'light'
+  onConfirm?: () => void | Promise<void>
+  title?: string
+  description?: string
+  hideScenarios?: boolean
+  label?: string
+  tone?: HoldTone
+  sound?: boolean
+}
+
+export function HoldToConfirm({
+  holdDuration = 1200,
+  autoplayPhase,
+  autoplayTick,
+  theme = 'light',
+  bare = false,
+  labels,
+  onConfirm,
+  title,
+  description,
+  hideScenarios = false,
+  label,
+  tone,
+  sound = false,
+}: HoldToConfirmProps) {
+  const m: HoldToConfirmLabels = { ...DEFAULT_HOLD_LABELS, ...labels }
   const derivedPhase =
     autoplayTick !== undefined
       ? autoplayTick === 0
@@ -95,151 +67,129 @@ export function HoldToConfirm({
       : autoplayPhase
 
   const [scenario, setScenario] = useState<HoldScenario>('delete')
-  const [soundOn, setSoundOn] = useState(true)
-  const { pct, holding, locked, earlyRelease, recoilFlash, onStart, onEnd, reset } =
-    useHoldInterlock(holdDuration, soundOn, derivedPhase)
+  const h = useHoldInterlock(holdDuration, sound, derivedPhase, onConfirm)
 
   const selectScenario = (next: HoldScenario) => {
     setScenario(next)
-    reset()
+    h.reset()
   }
 
-  const meta =
-    scenario === 'delete'
-      ? { title: m.delTitle, desc: m.delDesc, idle: m.delIdle, done: m.delDone }
-      : scenario === 'deploy'
-        ? { title: m.depTitle, desc: m.depDesc, idle: m.depIdle, done: m.depDone }
-        : { title: m.payTitle, desc: m.payDesc, idle: m.payIdle, done: m.payDone }
+  const onTabKeyDown = (e: KeyboardEvent<HTMLDivElement>) => {
+    if (e.key !== 'ArrowRight' && e.key !== 'ArrowLeft') return
+    e.preventDefault()
+    const idx = SCENARIOS.indexOf(scenario)
+    const step = e.key === 'ArrowRight' ? 1 : -1
+    const next = SCENARIOS[(idx + step + SCENARIOS.length) % SCENARIOS.length]
+    if (next) selectScenario(next)
+  }
 
-  const remainingSec = Math.max(0, ((1 - pct) * holdDuration) / 1000).toFixed(1)
+  const activeTone: HoldTone = tone ?? (scenario === 'delete' ? 'danger' : 'neutral')
+  const view = resolveHoldView({
+    scenario,
+    labels,
+    m,
+    title,
+    description,
+    hideScenarios,
+    label,
+    locked: h.locked,
+    confirming: h.confirming,
+    error: h.error,
+    earlyRelease: h.earlyRelease,
+  })
+  const safeDuration = Math.max(300, holdDuration)
+  const durationSec = (safeDuration / 1000).toFixed(1)
+  const remainingSec = Math.max(0, ((1 - h.pct) * safeDuration) / 1000).toFixed(1)
+  const idleMeta = labels?.holdCue ?? `${durationSec}s`
 
-  const pill = (active: boolean) =>
-    `cursor-pointer whitespace-nowrap rounded-full border px-2.5 py-1 font-mono text-[11px] font-medium transition-colors ${
-      active
-        ? isLight
-          ? 'border-[#18181b] bg-[#18181b] text-white'
-          : 'border-white bg-white text-[#101116]'
-        : isLight
-          ? 'border-black/12 bg-black/[0.04] text-[#525663] hover:bg-black/[0.08] hover:text-[#18181b]'
-          : 'border-white/14 bg-white/[0.04] text-[#b4b9c8] hover:bg-white/[0.1] hover:text-white'
-    }`
+  const button = (
+    <HoldConfirmButton
+      tone={activeTone}
+      pct={h.pct}
+      holding={h.holding}
+      confirming={h.confirming}
+      locked={h.locked}
+      recoilFlash={h.recoilFlash}
+      remainingSec={remainingSec}
+      idleLabel={view.idleLabel}
+      holdingLabel={m.holding}
+      confirmingLabel={m.confirming}
+      doneLabel={view.doneLabel}
+      idleMeta={idleMeta}
+      confirmingCue={m.confirmingCue}
+      lockedCue={m.lockedCue}
+      onStart={h.onStart}
+      onEnd={h.onEnd}
+    />
+  )
+
+  const statusContent = (
+    <HoldStatusRow
+      state={view.statusState}
+      text={view.statusText}
+      showReset={h.locked}
+      resetLabel={m.reset}
+      onReset={h.reset}
+    />
+  )
 
   return (
-    <section
-      aria-label={m.stageLabel}
-      className={
-        bare
-          ? 'flex w-full select-none flex-col gap-4'
-          : `flex w-full select-none flex-col gap-4 rounded-[22px] border px-3.5 py-5 transition-colors duration-200 sm:px-6 sm:py-6 ${
-              isLight
-                ? 'border-black/10 bg-[#ffffff] text-[#18181b] shadow-[0_20px_48px_rgba(24,24,27,0.09)]'
-                : 'border-white/10 bg-[#111218] text-[#f4f4f6] shadow-[0_20px_48px_rgba(0,0,0,0.48)]'
-            }`
-      }
-    >
-      {!bare ? (
-        <>
-          <div className="flex flex-wrap items-center justify-between gap-2">
-            <p
-              className={`font-mono text-[10.5px] tracking-[0.14em] ${
-                isLight ? 'text-[#6c707e]' : 'text-[#848a9c]'
-              }`}
-            >
-              {m.heading}
-            </p>
-            <button
-              type="button"
-              aria-pressed={soundOn}
-              onClick={() => setSoundOn((s) => !s)}
-              className={pill(false)}
-            >
-              {soundOn ? m.soundOn : m.soundOff}
-            </button>
-          </div>
-
-          <div className="flex flex-wrap items-center gap-1.5">
-            {(
-              [
-                ['delete', m.tabDelete],
-                ['deploy', m.tabDeploy],
-                ['transfer', m.tabTransfer],
-              ] as const
-            ).map(([id, label]) => (
-              <button
-                key={id}
-                type="button"
-                data-hold-scenario={id}
-                onClick={() => selectScenario(id)}
-                className={pill(scenario === id)}
+    <section aria-label={title ?? m.stageLabel} data-theme={theme} className="htc-root">
+      {bare ? (
+        <div className="htc-bare">
+          {button}
+          <div className="htc-status-row">{statusContent}</div>
+        </div>
+      ) : (
+        <div className="htc-card">
+          <div className="htc-body">
+            {view.showTabs ? (
+              <div
+                role="tablist"
+                aria-label={m.stageLabel}
+                onKeyDown={onTabKeyDown}
+                className="htc-tabs"
               >
-                {label}
-              </button>
-            ))}
+                {SCENARIOS.map((id) => {
+                  const tabLabel =
+                    id === 'delete' ? m.tabDelete : id === 'deploy' ? m.tabDeploy : m.tabTransfer
+                  return (
+                    <button
+                      key={id}
+                      type="button"
+                      role="tab"
+                      aria-selected={scenario === id}
+                      tabIndex={scenario === id ? 0 : -1}
+                      data-hold-scenario={id}
+                      onClick={() => selectScenario(id)}
+                      className="htc-tab"
+                    >
+                      {tabLabel}
+                    </button>
+                  )
+                })}
+              </div>
+            ) : null}
+
+            <div className="htc-header">
+              <div className="htc-title-row">
+                <span
+                  aria-hidden="true"
+                  className="htc-dot"
+                  data-tone={activeTone}
+                  data-locked={h.locked ? 'true' : 'false'}
+                />
+                <h3 className="htc-title">{view.displayTitle}</h3>
+              </div>
+              {view.displayDesc ? <p className="htc-desc">{view.displayDesc}</p> : null}
+            </div>
+
+            {button}
           </div>
-        </>
-      ) : null}
 
-      <div
-        className={`flex flex-col gap-3.5 rounded-2xl border p-4 ${
-          isLight ? 'border-black/8 bg-[#f5f4f0]' : 'border-white/8 bg-[#171923]/75'
-        }`}
-      >
-        <div className="flex flex-col gap-1">
-          <p className={`text-sm font-semibold ${isLight ? 'text-[#18181b]' : 'text-white'}`}>
-            {meta.title}
-          </p>
-          <p className={`text-xs leading-relaxed ${isLight ? 'text-[#525663]' : 'text-[#9ca2b4]'}`}>
-            {meta.desc}
-          </p>
+          <div className="htc-footer">{statusContent}</div>
         </div>
-
-        <HoldConfirmButton
-          scenario={scenario}
-          theme={theme}
-          pct={pct}
-          holding={holding}
-          locked={locked}
-          recoilFlash={recoilFlash}
-          remainingSec={remainingSec}
-          idleLabel={meta.idle}
-          holdingLabel={m.holding}
-          doneLabel={meta.done}
-          holdCue={m.holdCue}
-          lockedCue={m.lockedCue}
-          onStart={onStart}
-          onEnd={onEnd}
-        />
-
-        <div className="flex min-h-[28px] flex-wrap items-center justify-between gap-2">
-          <p className={`font-mono text-[11px] ${isLight ? 'text-[#5c606e]' : 'text-[#989eb0]'}`}>
-            {locked ? m.statusConfirmed : earlyRelease ? m.statusEarly : m.statusReady}
-          </p>
-          {locked ? (
-            <button
-              type="button"
-              data-hold-reset=""
-              onClick={reset}
-              className={`cursor-pointer rounded-full border px-3 py-1 font-mono text-[11px] transition-colors ${
-                isLight
-                  ? 'border-black/14 bg-white text-[#18181b] hover:bg-black/[0.05]'
-                  : 'border-white/18 bg-white/[0.06] text-white hover:bg-white/[0.14]'
-              }`}
-            >
-              {m.reset}
-            </button>
-          ) : null}
-        </div>
-      </div>
-
-      {!bare ? (
-        <p
-          className={`text-center font-mono text-[11px] ${
-            isLight ? 'text-[#6c707e]' : 'text-[#7c8192]'
-          }`}
-        >
-          {m.hint}
-        </p>
-      ) : null}
+      )}
     </section>
   )
 }

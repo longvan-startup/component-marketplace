@@ -1,0 +1,46 @@
+{
+  "slug": "tactile-volume-slider",
+  "version": "1.2.0",
+  "dependencies": [],
+  "registryDependencies": [
+    "@luva/tactile-click"
+  ],
+  "files": [
+    {
+      "path": "tactile-volume-keys.css",
+      "checksumSha256": "73c106a2b9435f2d685b87a4fb3d396be1fcc1ae08b0415023343420e5a94ea4"
+    },
+    {
+      "path": "tactile-volume-meter.css",
+      "checksumSha256": "6c125a94600005e1e5f8bcce0aa6e98274691482696d3db291e6eb60b8dd30d6"
+    },
+    {
+      "path": "tactile-volume-slider.css",
+      "checksumSha256": "f4af210cdcb7e0f773814c66adc4206012fab21e43278799534eaa59c82f6b4d"
+    },
+    {
+      "path": "tactile-volume-slider.tsx",
+      "checksumSha256": "9470d8b77a1591168248dfc8831d0a902bb4ab30b87f704643b09cfdd75b1e77"
+    },
+    {
+      "path": "use-tone-monitor.ts",
+      "checksumSha256": "9112b49a910d85c61264a9651b3ed015adef39051233c7317001667a0bddd0a4"
+    },
+    {
+      "path": "volume-labels.ts",
+      "checksumSha256": "0c821740c0fe9796cde82f07b7c3b0c37f00eebdf76ffa4d77688c70af113209"
+    },
+    {
+      "path": "volume-math.ts",
+      "checksumSha256": "a81d458877ef384aa1853bedd05cb670c87f368db539cb0ff63e1fc1bd59c763"
+    },
+    {
+      "path": "volume-meter-deck.tsx",
+      "checksumSha256": "0da19062bc25f954dfca297a34f040febf5d0db1785d99f513bba7c89934e35c"
+    },
+    {
+      "path": "volume-speaker-icon.tsx",
+      "checksumSha256": "4e6fdd2cdfbaa35579a1a71429e23c3fa8ca43092465ffe8731f3e5008bf53d5"
+    }
+  ]
+}

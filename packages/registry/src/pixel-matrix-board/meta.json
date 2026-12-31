@@ -1,7 +1,19 @@
 {
   "summary": {
-    "vi": "Bảng hiển thị ma trận điểm ảnh LED 5x7 cổ điển hỗ trợ chạy chữ mượt, đổi 4 bảng màu phần cứng và gõ nội dung trực tiếp.",
-    "en": "Authentic 5x7 LED dot-pixel matrix ticker with smooth pixel-column scrolling, 4 retro hardware palettes, and live custom text."
+    "vi": "Bảng LED ma trận điểm ảnh 5x7 vỏ nhôm đúc kiểu ga tàu Nhật Bản, chữ chạy mượt, 4 màu đèn báo và thanh nhập thông điệp trực tiếp.",
+    "en": "Extruded aluminum 5x7 LED dot-matrix station departure sign with smooth pixel-column scrolling, 4 phosphor colors, and a compact live message bar."
+  },
+  "design": {
+    "archetype": "industrial-hardware",
+    "anchor": "Japanese train-station extruded dark-aluminum 5x7 amber LED dot-matrix departure sign with compact live message bar",
+    "previewTheme": "dark",
+    "previewBg": "#18191b",
+    "previewBare": false,
+    "previewFullBleed": false,
+    "palette": ["#202226", "#f59e0b", "#22c55e", "#ef4444", "#111214"],
+    "surface": "extruded dark anodized aluminum transit enclosure framing a recessed tinted acrylic LED lens with subtle pitch grid",
+    "typography": "crisp 5x7 dot-matrix LED bitmap display paired with clean host-inherited sans input controls",
+    "signatureDetail": "recessed station departure sign lens with warm amber default LEDs, smooth pixel-column scrolling, and tactile palette pips"
   },
   "knobs": [
     {
@@ -18,51 +30,55 @@
   "frame": { "maxWidth": "2xl" },
   "labels": {
     "vi": {
-      "stageLabel": "Bảng ma trận điểm ảnh LED 5x7",
-      "heading": "BẢNG MA TRẬN PIXEL · LED 5x7",
-      "inputPlaceholder": "Gõ dòng chữ hiển thị lên bảng…",
-      "applyBtn": "Hiển thị",
-      "scrollOn": "Chạy chữ: Bật",
-      "scrollOff": "Chạy chữ: Tắt",
-      "hint": "Đổi màu LED hoặc nhập chữ bất kỳ để thắp sáng ma trận điểm ảnh 5x7"
+      "stageLabel": "Bảng LED ma trận điểm ảnh 5x7 kiểu ga tàu",
+      "heading": "Bảng thông báo tuyến",
+      "inputPlaceholder": "Nhập thông điệp hiển thị…",
+      "applyBtn": "Cập nhật",
+      "scrollOn": "Chạy chữ",
+      "scrollOff": "Đứng yên",
+      "hint": "Nhập nội dung hoặc đổi màu LED để cập nhật bảng hiển thị"
     },
     "en": {
-      "stageLabel": "Retro 5x7 LED pixel matrix ticker board",
-      "heading": "PIXEL MATRIX · 5x7 LED",
-      "inputPlaceholder": "Type board message…",
+      "stageLabel": "Station 5x7 LED dot-matrix departure sign",
+      "heading": "Platform ticker",
+      "inputPlaceholder": "Type departure message…",
       "applyBtn": "Display",
-      "scrollOn": "Scroll: On",
-      "scrollOff": "Scroll: Off",
-      "hint": "Switch LED palettes or type your own message to light up the 5x7 matrix"
+      "scrollOn": "Scroll",
+      "scrollOff": "Hold",
+      "hint": "Enter a message or switch LED phosphor color to update the display"
     }
   },
   "showcase": {
     "layout": "dev-docs-landing",
-    "brand": "Kuro Ops",
-    "mockDomain": "status.kuroops.io",
+    "brand": "Eki Signal",
+    "mockDomain": "status.ekisignal.jp",
     "accent": "#f59e0b",
     "copy": {
       "vi": {
-        "kicker": "KURO OPS · TRẠNG THÁI HỆ THỐNG",
-        "title": "Bảng giám sát cụm máy chủ theo thời gian thực",
-        "subtitle": "Hiển thị tình trạng vận hành các vùng biên bằng bảng LED ma trận độ tương phản cao.",
-        "nav": ["Trạng thái", "Sự cố", "Lịch sử"],
+        "kicker": "Trạng thái tuyến tàu",
+        "title": "Bảng LED báo giờ tàu và tình trạng vận hành",
+        "subtitle": "Hiển thị thông báo trực tiếp trên bảng ma trận điểm ảnh vỏ nhôm tương phản cao.",
+        "nav": ["Bảng giờ", "Sự cố", "Lịch sử"],
         "ctaPrimary": "Đăng ký nhận tin",
-        "ctaSecondary": "Xem API trạng thái",
+        "ctaSecondary": "Xem API",
         "highlights": [
-          "Độ trễ trung bình 14ms",
-          "Bảng LED không dùng ảnh ngoài",
+          "Hiển thị tức thời không cần ảnh ngoài",
+          "Bốn màu bóng LED tiêu chuẩn",
           "Hỗ trợ tiếng Việt không dấu"
         ]
       },
       "en": {
-        "kicker": "KURO OPS · SYSTEM STATUS",
-        "title": "Real-time edge cluster health ticker",
-        "subtitle": "Broadcast live uptime telemetry on a crisp high-contrast pixel matrix sign.",
-        "nav": ["Status", "Incidents", "History"],
+        "kicker": "Transit line status",
+        "title": "Live platform departure and status ticker",
+        "subtitle": "Broadcast live schedule updates on a high-contrast extruded aluminum dot-matrix sign.",
+        "nav": ["Departures", "Incidents", "History"],
         "ctaPrimary": "Subscribe updates",
         "ctaSecondary": "Status API",
-        "highlights": ["14ms median latency", "Zero raster assets", "Instant live text updates"]
+        "highlights": [
+          "Crisp 5x7 vector-free bitmap font",
+          "Four transit LED phosphor colors",
+          "Instant live message updates"
+        ]
       }
     }
   }

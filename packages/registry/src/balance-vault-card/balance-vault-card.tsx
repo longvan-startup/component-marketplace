@@ -1,11 +1,16 @@
 'use client'
 
 /**
- * Balance Vault Card — Multi-account digital banking overview with scramble
- * privacy masking, interactive spending breakdown, and live category filtering.
+ * Balance Vault Card — Swiss private-bank ledger sheet with scramble privacy
+ * masking, flat category spending allocation, and live row filtering.
  */
+import './balance-vault-card.css'
+import './balance-vault-header.css'
+import './balance-vault-allocation.css'
+import './balance-vault-ledger.css'
 import { useEffect, useMemo, useState } from 'react'
 import { createFrameLoop, prefersReducedMotion } from '../_shared/frame-loop'
+import { VaultHeader } from './vault-header'
 import { type BalanceVaultLabels, DEFAULT_VAULT_LABELS } from './vault-labels'
 import {
   DEFAULT_VAULT_ACCOUNTS,
@@ -24,7 +29,7 @@ export function BalanceVaultCard({
   defaultHidden = false,
   scrambleMs = 280,
   autoplayTick,
-  theme = 'dark',
+  theme = 'light',
   bare = false,
   labels,
   onSelectAccount,
@@ -41,7 +46,6 @@ export function BalanceVaultCard({
   onSelectCategory?: (categoryId: string | null) => void
 }) {
   const m: BalanceVaultLabels = { ...DEFAULT_VAULT_LABELS, ...labels }
-  const isLight = theme === 'light'
   const isVi = m.tabChecking !== DEFAULT_VAULT_LABELS.tabChecking
   const list =
     accounts && accounts.length > 0
@@ -105,93 +109,44 @@ export function BalanceVaultCard({
   return (
     <section
       aria-label={m.stageLabel}
-      className={
-        bare
-          ? `flex w-full select-none flex-col gap-4 rounded-2xl border p-4 transition-colors duration-200 sm:p-5 ${
-              isLight
-                ? 'border-zinc-200 bg-white text-[#18181b]'
-                : 'border-zinc-800 bg-[#111218] text-[#f4f4f6]'
-            }`
-          : `mx-auto flex w-full max-w-[460px] select-none flex-col gap-4 rounded-[22px] border p-4 transition-colors duration-200 sm:p-5 ${
-              isLight
-                ? 'border-black/10 bg-white text-[#18181b] shadow-[0_20px_48px_rgba(24,24,27,0.1)]'
-                : 'border-white/10 bg-[#111218] text-[#f4f4f6] shadow-[0_20px_48px_rgba(0,0,0,0.48)]'
-            }`
-      }
+      data-theme={theme}
+      className={bare ? 'bvc-sheet bvc-sheet--bare' : 'bvc-sheet'}
     >
-      <div className="flex flex-wrap items-center justify-between gap-2">
-        <div
-          className={`inline-flex rounded-full border p-0.5 ${
-            isLight ? 'border-black/10 bg-[#f4f4f6]' : 'border-white/10 bg-[#181922]'
-          }`}
-        >
-          {list.map((acc, idx) => {
-            const active = idx === accountIndex
-            return (
-              <button
-                key={acc.id}
-                type="button"
-                aria-pressed={active}
-                onClick={() => {
-                  setAccountIndex(idx)
-                  setActiveCategory(null)
-                  onSelectAccount?.(acc.id)
-                }}
-                className={`cursor-pointer rounded-full px-3 py-1 text-xs font-bold transition-colors ${
-                  active
-                    ? isLight
-                      ? 'bg-white text-[#18181b] shadow-xs'
-                      : 'bg-[#7c3aed] text-white'
-                    : isLight
-                      ? 'text-[#52525b] hover:text-[#18181b]'
-                      : 'text-[#a1a1aa] hover:text-white'
-                }`}
-              >
-                {tabLabelFor(acc)}
-              </button>
-            )
-          })}
-        </div>
-
-        <button
-          type="button"
-          aria-pressed={hidden}
-          onClick={() => setHidden((h) => !h)}
-          className={`inline-flex cursor-pointer items-center gap-1.5 rounded-xl border px-3 py-1.5 text-xs font-semibold transition-colors ${
-            isLight
-              ? 'border-black/12 bg-[#f7f7f5] text-[#18181b] hover:bg-[#ededf2]'
-              : 'border-white/12 bg-[#181922] text-[#e4e4e7] hover:bg-[#232532]'
-          }`}
-        >
-          <svg
-            viewBox="0 0 20 20"
-            className="size-3.5 shrink-0"
-            fill="none"
-            stroke="currentColor"
-            strokeWidth="1.8"
-            aria-hidden="true"
-          >
-            <path d="M2.5 10s3-5 7.5-5 7.5 5 7.5 5-3 5-7.5 5-7.5-5-7.5-5Z" />
-            <circle cx="10" cy="10" r="2.2" />
-          </svg>
-          <span>{hidden ? m.showBalance : m.hideBalance}</span>
-        </button>
+      <div className="bvc-tabs">
+        {list.map((acc, idx) => {
+          const active = idx === accountIndex
+          return (
+            <button
+              key={acc.id}
+              type="button"
+              aria-pressed={active}
+              onClick={() => {
+                setAccountIndex(idx)
+                setActiveCategory(null)
+                onSelectAccount?.(acc.id)
+              }}
+              className="bvc-tab"
+            >
+              {tabLabelFor(acc)}
+            </button>
+          )
+        })}
       </div>
 
-      <div className="space-y-0.5">
-        <p className={`font-mono text-[11px] ${isLight ? 'text-[#71717a]' : 'text-[#8b90a0]'}`}>
-          {current.subtitle}
-        </p>
-        <p className="font-mono text-2xl font-extrabold tracking-tight tabular-nums sm:text-3xl">
-          {renderedBalance}
-        </p>
-      </div>
+      <VaultHeader
+        subtitle={current.subtitle}
+        renderedBalance={renderedBalance}
+        hidden={hidden}
+        hideLabel={m.hideBalance}
+        showLabel={m.showBalance}
+        onToggleHidden={() => setHidden((prev) => !prev)}
+      />
 
       <VaultSpendingBar
         slices={current.slices}
         transactions={filteredTx}
+        totalCount={current.transactions.length}
         activeCategory={activeCategory}
-        isLight={isLight}
         allLabel={m.allCategories}
         recentLabel={m.recentActivity}
         emptyLabel={m.emptyTransactions}

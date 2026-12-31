@@ -1,0 +1,47 @@
+{
+  "slug": "pixel-slide-stream",
+  "version": "1.1.0",
+  "dependencies": [],
+  "registryDependencies": [
+    "@luva/frame-loop",
+    "@luva/tactile-click"
+  ],
+  "files": [
+    {
+      "path": "pixel-slide-stream-controls.css",
+      "checksumSha256": "a6e9b115fa66df545ae692ed7a78827d3b05001185e74f224cec2e43877809a2"
+    },
+    {
+      "path": "pixel-slide-stream.css",
+      "checksumSha256": "05aaf3c8870bf7137a3a3ab95bba2c5f56bb48daf60a185db4201088fd2535f6"
+    },
+    {
+      "path": "pixel-slide-stream.tsx",
+      "checksumSha256": "b4f8ac9e52f5df17b9e883090e45d6ff6502cfa7cf35ff2b164e9f34f50a205a"
+    },
+    {
+      "path": "slide-stream-dissolve.ts",
+      "checksumSha256": "e49da72813cfa46e69eecdefcc68b0c4efa33931e207a65e83f70b22816c505f"
+    },
+    {
+      "path": "slide-stream-labels.ts",
+      "checksumSha256": "03c8a3c2bcf80c6c01b5f0e64cf9ca0d020fc0750cd12f837b7a464e658bbb20"
+    },
+    {
+      "path": "slide-stream-math.ts",
+      "checksumSha256": "96988434c349d0325b26fc385ef0d699ae06f70c041828dcb12fc4ab62415949"
+    },
+    {
+      "path": "slide-stream-palette.ts",
+      "checksumSha256": "5c66cd404fcab79eb6ada849289dfb28c364a3c4a5679abc1c0145967addea6b"
+    },
+    {
+      "path": "slide-stream-renderer.ts",
+      "checksumSha256": "6206629364efc884dd1b00b6e761eef08684bfdb0d76e13f2fb05ccfff59f2f8"
+    },
+    {
+      "path": "use-slide-stream.ts",
+      "checksumSha256": "bd4976c5dbc1b6a9523fb982dbb21441d674def080c850ff7fcaf95a8c08ac5c"
+    }
+  ]
+}

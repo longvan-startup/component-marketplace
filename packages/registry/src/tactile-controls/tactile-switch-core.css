@@ -1,0 +1,173 @@
+.tc-sw {
+  position: relative;
+  flex-shrink: 0;
+  appearance: none;
+  border-style: solid;
+  border-width: 1px;
+  cursor: pointer;
+  padding: 4px;
+  font-family: var(--font-sans, ui-sans-serif, system-ui, sans-serif);
+  font-variant-numeric: lining-nums tabular-nums;
+  -webkit-tap-highlight-color: transparent;
+  transition:
+    background-color 200ms ease,
+    border-color 200ms ease,
+    opacity 160ms ease;
+}
+
+.tc-sw-braun {
+  width: 84px;
+  height: 44px;
+  border-radius: 999px;
+  border-color: var(--tc-sw-well-edge);
+  background-color: var(--tc-sw-well);
+  box-shadow:
+    inset 0 2px 5px rgba(28, 27, 25, 0.22),
+    0 1px 0 rgba(255, 255, 255, 0.55);
+}
+
+.tc-sw-braun[aria-checked="true"] {
+  border-color: var(--tc-sw-well-on-edge);
+  background-color: var(--tc-sw-well-on);
+}
+
+.tc-sw-braun-slot {
+  position: absolute;
+  left: 14px;
+  top: 50%;
+  width: 24px;
+  height: 3px;
+  border-radius: 999px;
+  transform: translateY(-50%);
+  background-color: var(--tc-sw-slot-on);
+  opacity: 0;
+  pointer-events: none;
+  transition: opacity 180ms ease;
+}
+
+.tc-sw-braun[aria-checked="true"] .tc-sw-braun-slot {
+  opacity: 0.9;
+}
+
+.tc-sw-braun-cap {
+  position: relative;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 3px;
+  width: 34px;
+  height: 34px;
+  border-radius: 999px;
+  background: linear-gradient(180deg, var(--tc-sw-cap-top), var(--tc-sw-cap-bot));
+  box-shadow:
+    0 2px 5px rgba(28, 27, 25, 0.28),
+    0 0 0 1px var(--tc-sw-cap-edge),
+    inset 0 1px 0 rgba(255, 255, 255, 0.9);
+  transform: translateX(0);
+  transition: transform 280ms var(--tc-sw-ease);
+}
+
+.tc-sw-braun[aria-checked="true"] .tc-sw-braun-cap {
+  transform: translateX(40px);
+}
+
+.tc-sw-braun-rib {
+  width: 1.5px;
+  height: 12px;
+  border-radius: 999px;
+  background-color: var(--tc-sw-rib);
+}
+
+.tc-sw-braun-dot {
+  position: absolute;
+  top: 5px;
+  right: 5px;
+  width: 4px;
+  height: 4px;
+  border-radius: 999px;
+  background-color: var(--tc-sw-cap-dot);
+  transition: background-color 180ms ease;
+}
+
+.tc-sw-braun[aria-checked="true"] .tc-sw-braun-dot {
+  background-color: var(--tc-sw-cap-dot-on);
+}
+
+.tc-sw-rocker {
+  width: 92px;
+  height: 44px;
+  border-radius: 7px;
+  border-color: var(--tc-sw-rocker-edge);
+  background-color: var(--tc-sw-rocker-well);
+  box-shadow:
+    inset 0 2px 5px rgba(28, 27, 25, 0.28),
+    0 1px 0 rgba(255, 255, 255, 0.5);
+  perspective: 360px;
+}
+
+.tc-sw-rocker-paddle {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  align-items: center;
+  width: 100%;
+  height: 100%;
+  border-radius: 4px;
+  border: 1px solid var(--tc-sw-rocker-edge);
+  background: var(--tc-sw-rocker-face);
+  box-shadow:
+    0 3px 6px rgba(28, 27, 25, 0.24),
+    inset 0 1px 0 rgba(255, 255, 255, 0.5);
+  font-size: 12px;
+  font-weight: 700;
+  line-height: 1;
+  transform: rotateY(-11deg);
+  transition:
+    transform 250ms var(--tc-sw-ease),
+    background 180ms ease;
+  -webkit-backface-visibility: hidden;
+  backface-visibility: hidden;
+}
+
+.tc-sw-rocker[aria-checked="true"] .tc-sw-rocker-paddle {
+  background: var(--tc-sw-rocker-face-on);
+  transform: rotateY(11deg);
+}
+
+.tc-sw-rocker-glyph {
+  display: grid;
+  place-items: center;
+  color: var(--tc-sw-rocker-muted);
+  transition: color 180ms ease;
+}
+
+.tc-sw-rocker[aria-checked="false"] .tc-sw-rocker-o,
+.tc-sw-rocker[aria-checked="true"] .tc-sw-rocker-i {
+  color: var(--tc-sw-rocker-ink);
+}
+
+.tc-sw-rocker-bar {
+  position: absolute;
+  right: 9px;
+  top: 50%;
+  width: 3px;
+  height: 16px;
+  border-radius: 999px;
+  transform: translateY(-50%);
+  background-color: var(--tc-sw-rocker-mark-idle);
+  pointer-events: none;
+  transition: background-color 180ms ease;
+}
+
+.tc-sw-rocker[aria-checked="true"] .tc-sw-rocker-bar {
+  background-color: var(--tc-sw-rocker-mark);
+}
+
+.tc-sw:focus-visible {
+  outline: 2px solid var(--tc-sw-focus);
+  outline-offset: 2px;
+}
+
+.tc-sw:disabled {
+  opacity: 0.48;
+  cursor: not-allowed;
+}

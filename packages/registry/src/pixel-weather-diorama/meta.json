@@ -1,7 +1,19 @@
 {
   "summary": {
-    "vi": "Thẻ thời tiết hoạt cảnh pixel 16-bit độ phân giải 160x90 với bầu trời phủ hạt Bayer, mây viền sáng, cực quang và nhà gỗ phát sáng.",
-    "en": "16-bit Bayer-dithered 160x90 pixel-art weather diorama card with rim-lit clouds, aurora skies, ringed planet, and lantern cabin."
+    "vi": "Khung thời tiết để bàn bằng sứ trắng đặt hoạt cảnh pixel 16-bit 160x90 phủ hạt Bayer, số đo nhiệt độ rõ nét và 4 phím chuyển bầu trời.",
+    "en": "Porcelain-white desk weather frame showcasing a crisp 160x90 Bayer-dithered 16-bit sky diorama with clean sans temperature readout and four tactile sky tabs."
+  },
+  "design": {
+    "archetype": "tactile-toy",
+    "anchor": "Porcelain-white desk weather frame showcasing a crisp 160x90 Bayer-dithered 16-bit sky diorama with clean sans temperature readout and 4 compact sky tabs",
+    "previewTheme": "light",
+    "previewBg": "#e9eef2",
+    "previewBare": false,
+    "previewFullBleed": false,
+    "palette": ["#ffffff", "#182026", "#0284c7", "#f59e0b", "#d8e0e6"],
+    "surface": "porcelain-white sculpted desk weather station frame with soft matte bevel, recessed pixel viewport, and tactile condition keys",
+    "typography": "clean host-inherited sans-serif city and weather labels with lining tabular temperature readout",
+    "signatureDetail": "crisp nearest-neighbor 160x90 Bayer-dithered animated diorama framed inside a clean daylight porcelain desk shell"
   },
   "knobs": [
     {

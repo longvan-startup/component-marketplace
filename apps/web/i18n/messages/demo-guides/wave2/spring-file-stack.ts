@@ -3,23 +3,26 @@ import type { DemoGuide } from '../../../../features/demo/demo-manifest'
 const vi: DemoGuide = {
   requirements: ['React 19', 'Tailwind CSS v4'],
   install: 'Sao chép thư mục spring-file-stack và import <SpringFileStack /> vào trang showcase.',
-  usage: `import { SpringFileStack } from './spring-file-stack'
+  usage: `import { SpringFileStack, type FileStackItem } from '@/components/luva/spring-file-stack'
+
+const docs: FileStackItem[] = [
+  { id: 'q1', tabLabel: 'Q1 Report', title: 'Revenue Summary', summary: 'Recurring SaaS growth.', meta: 'Apr 2026', tone: 'ivory' },
+  { id: 'spec', tabLabel: 'Specs', title: 'Design Guidelines', summary: 'Color and typography.', meta: 'May 2026', tone: 'kraft' },
+]
 
 export function DocumentDeck() {
-  return <SpringFileStack spread={13} lift={20} />
+  return <SpringFileStack items={docs} onSelectCard={(id) => console.log('Opened:', id)} />
 }`,
   props: [
     {
-      name: 'spread',
-      type: 'number',
-      defaultValue: '13',
-      description: 'Độ mở góc xòe quạt của các tầng hồ sơ khi rê chuột hoặc bấm bung.',
+      name: 'items',
+      type: 'readonly FileStackItem[]',
+      description: 'Danh sách tài liệu, case study hoặc hóa đơn thật (1–6 mục).',
     },
     {
-      name: 'lift',
-      type: 'number',
-      defaultValue: '20',
-      description: 'Khoảng nâng theo trục dọc (px) giữa từng lớp thẻ trong chồng.',
+      name: 'onSelectCard',
+      type: '(id: string) => void',
+      description: 'Callback khi người dùng chọn hoặc kéo lật sang một hồ sơ.',
     },
   ],
   behavior: [
@@ -33,23 +36,26 @@ export function DocumentDeck() {
 const en: DemoGuide = {
   requirements: ['React 19', 'Tailwind CSS v4'],
   install: 'Copy the spring-file-stack folder and import <SpringFileStack /> into your showcase.',
-  usage: `import { SpringFileStack } from './spring-file-stack'
+  usage: `import { SpringFileStack, type FileStackItem } from '@/components/luva/spring-file-stack'
+
+const docs: FileStackItem[] = [
+  { id: 'q1', tabLabel: 'Q1 Report', title: 'Revenue Summary', summary: 'Recurring SaaS growth.', meta: 'Apr 2026', tone: 'ivory' },
+  { id: 'spec', tabLabel: 'Specs', title: 'Design Guidelines', summary: 'Color and typography.', meta: 'May 2026', tone: 'kraft' },
+]
 
 export function DocumentDeck() {
-  return <SpringFileStack spread={13} lift={20} />
+  return <SpringFileStack items={docs} onSelectCard={(id) => console.log('Opened:', id)} />
 }`,
   props: [
     {
-      name: 'spread',
-      type: 'number',
-      defaultValue: '13',
-      description: 'Angular spread applied to underlying dossier cards when fanned open.',
+      name: 'items',
+      type: 'readonly FileStackItem[]',
+      description: 'Real documents, case studies, or invoices (1–6 tabbed folders).',
     },
     {
-      name: 'lift',
-      type: 'number',
-      defaultValue: '20',
-      description: 'Vertical separation in pixels between stacked document layers.',
+      name: 'onSelectCard',
+      type: '(id: string) => void',
+      description: 'Callback invoked with the active item id on click or drag cycle.',
     },
   ],
   behavior: [

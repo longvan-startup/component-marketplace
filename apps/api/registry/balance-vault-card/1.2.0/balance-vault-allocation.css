@@ -1,0 +1,127 @@
+/* Swiss private-bank ledger sheet: flat category allocation bar and filter chips. */
+
+.bvc-body {
+  display: flex;
+  flex-direction: column;
+}
+
+.bvc-allocation {
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+  padding: 16px 20px;
+  border-bottom: 1px solid var(--bvc-rule);
+}
+
+.bvc-bar {
+  display: flex;
+  gap: 2px;
+  width: 100%;
+  height: 12px;
+}
+
+.bvc-bar-seg {
+  position: relative;
+  height: 100%;
+  min-width: 6px;
+  margin: 0;
+  padding: 0;
+  border: 0;
+  border-radius: 1px;
+  cursor: pointer;
+  transition:
+    opacity 160ms ease,
+    transform 160ms ease;
+}
+
+.bvc-bar-seg::before {
+  content: "";
+  position: absolute;
+  inset: -6px 0;
+}
+
+.bvc-bar-seg:hover {
+  filter: brightness(1.06);
+}
+
+.bvc-bar-seg[data-dimmed="true"] {
+  opacity: 0.22;
+}
+
+.bvc-bar-seg:focus-visible {
+  z-index: 1;
+  outline: 2px solid var(--bvc-accent);
+  outline-offset: 2px;
+}
+
+.bvc-chips {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px;
+}
+
+.bvc-chip {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  min-height: 30px;
+  margin: 0;
+  padding: 0 9px;
+  border: 1px solid var(--bvc-rule);
+  border-radius: 2px;
+  background-color: var(--bvc-paper);
+  color: var(--bvc-ink-muted);
+  font-family: inherit;
+  font-size: 0.75rem;
+  font-weight: 500;
+  line-height: 1;
+  white-space: nowrap;
+  cursor: pointer;
+  transition:
+    background-color 150ms ease,
+    border-color 150ms ease,
+    color 150ms ease;
+}
+
+.bvc-chip:hover {
+  background-color: var(--bvc-row-hover);
+  border-color: var(--bvc-rule-strong);
+  color: var(--bvc-ink);
+}
+
+.bvc-chip[aria-pressed="true"] {
+  border-color: var(--bvc-accent);
+  background-color: var(--bvc-accent-tint);
+  color: var(--bvc-ink);
+  font-weight: 600;
+}
+
+.bvc-chip:focus-visible {
+  outline: 2px solid var(--bvc-accent);
+  outline-offset: 1px;
+}
+
+.bvc-swatch {
+  width: 8px;
+  height: 8px;
+  flex-shrink: 0;
+  border-radius: 1px;
+}
+
+.bvc-chip-pct {
+  color: var(--bvc-ink-soft);
+  font-variant-numeric: lining-nums tabular-nums;
+}
+
+@media (max-width: 400px) {
+  .bvc-allocation {
+    padding: 14px 16px;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .bvc-bar-seg,
+  .bvc-chip {
+    transition: none;
+  }
+}

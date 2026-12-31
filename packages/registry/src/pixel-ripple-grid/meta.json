@@ -3,6 +3,18 @@
     "vi": "Lưới nền pixel phát sáng theo sóng ô vuông Manhattan 8-bit khi rê và bấm chuột, tự ngủ 0% CPU lúc đứng yên.",
     "en": "Interactive full-bleed 8-bit Manhattan square-wave pixel grid with quantized brightness steps and 0% idle CPU."
   },
+  "design": {
+    "archetype": "generative-canvas",
+    "anchor": "Full-bleed 8-bit phosphor interactive pixel matrix canvas with minimal corner palette swatches and zero heavy card wrapper",
+    "previewTheme": "dark",
+    "previewBg": "#0d1117",
+    "previewBare": true,
+    "previewFullBleed": true,
+    "palette": ["#0d1117", "#22c55e", "#f59e0b", "#38bdf8", "#1f2937"],
+    "surface": "edge-to-edge dark obsidian phosphor canvas with stepped Manhattan-distance square pixel ripples and quiet floating corner swatches",
+    "typography": "quiet host-inherited sans-serif micro-labels inside floating translucent swatch pill",
+    "signatureDetail": "full-bleed interactive square pixel wave grid sleeping at 0% CPU when idle with minimal floating palette dots"
+  },
   "knobs": [
     {
       "key": "cellSize",

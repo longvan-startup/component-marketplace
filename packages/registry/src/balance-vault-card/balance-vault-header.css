@@ -1,0 +1,105 @@
+/* Swiss private-bank ledger sheet: account header, privacy toggle, balance figure. */
+
+.bvc-header {
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+  padding: 20px 20px 18px;
+  border-bottom: 1px solid var(--bvc-rule);
+}
+
+.bvc-header-top {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px;
+}
+
+.bvc-subtitle {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 6px;
+  min-width: 0;
+  margin: 0;
+  color: var(--bvc-ink-muted);
+  font-size: 0.78125rem;
+  font-weight: 500;
+  line-height: 1.35;
+}
+
+.bvc-subtitle-sep {
+  color: var(--bvc-rule-strong);
+  font-weight: 400;
+}
+
+.bvc-subtitle-detail {
+  color: var(--bvc-ink-soft);
+}
+
+.bvc-privacy-btn {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  min-height: 32px;
+  padding: 0 10px;
+  border: 1px solid var(--bvc-rule-strong);
+  border-radius: 2px;
+  background-color: var(--bvc-paper);
+  color: var(--bvc-ink);
+  font-family: inherit;
+  font-size: 0.75rem;
+  font-weight: 500;
+  line-height: 1;
+  white-space: nowrap;
+  cursor: pointer;
+  transition:
+    background-color 150ms ease,
+    border-color 150ms ease;
+}
+
+.bvc-privacy-btn:hover {
+  background-color: var(--bvc-row-hover);
+  border-color: var(--bvc-ink-muted);
+}
+
+.bvc-privacy-btn[aria-pressed="true"] {
+  border-color: var(--bvc-accent);
+  background-color: var(--bvc-accent-tint);
+}
+
+.bvc-privacy-btn:focus-visible {
+  outline: 2px solid var(--bvc-accent);
+  outline-offset: 2px;
+}
+
+.bvc-balance {
+  margin: 0;
+  min-height: 1.15em;
+  color: var(--bvc-ink);
+  font-size: clamp(1.75rem, 5vw, 2.25rem);
+  font-weight: 600;
+  letter-spacing: -0.028em;
+  line-height: 1.1;
+  white-space: nowrap;
+}
+
+.bvc-balance-unit {
+  color: var(--bvc-ink-muted);
+  font-size: 0.875rem;
+  font-weight: 500;
+  letter-spacing: 0.02em;
+}
+
+@media (max-width: 400px) {
+  .bvc-header {
+    padding: 16px 16px 14px;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .bvc-privacy-btn {
+    transition: none;
+  }
+}

@@ -109,7 +109,7 @@ export function sampleDitheredRamp(stops: readonly Rgb[], t: number, x: number, 
   return frac > bayerThreshold(x, y) ? (stops[i1] ?? fallback) : (stops[i0] ?? fallback)
 }
 
-/** Lightweight RGBA pixel surface backed by Uint8ClampedArray for 60fps canvas blits. */
+/** Lightweight RGBA pixel surface backed by Uint8ClampedArray for fast canvas blits. */
 export class PixelSurface {
   readonly width: number
   readonly height: number

@@ -1,4 +1,4 @@
-/** Subtle tactile Web Audio synthesis for Kinetic OTP Vault (key tick, unlock triad, reject thud). */
+/** Synthesized tactile cues and motion choreography for Kinetic OTP Vault. */
 import type { RefObject } from 'react'
 
 function getCtx(ref: RefObject<AudioContext | null>): AudioContext | null {
@@ -26,7 +26,7 @@ export function playOtpKeyTick(ref: RefObject<AudioContext | null>, slotIndex: n
   const gain = ctx.createGain()
   osc.type = 'triangle'
   osc.frequency.setValueAtTime(520 + slotIndex * 48, now)
-  gain.gain.setValueAtTime(0.06, now)
+  gain.gain.setValueAtTime(0.055, now)
   gain.gain.exponentialRampToValueAtTime(0.0001, now + 0.045)
   osc.connect(gain)
   gain.connect(ctx.destination)
@@ -45,7 +45,7 @@ export function playOtpUnlockChime(ref: RefObject<AudioContext | null>): void {
     osc.type = 'sine'
     osc.frequency.setValueAtTime(hz, t)
     gain.gain.setValueAtTime(0.0001, t)
-    gain.gain.linearRampToValueAtTime(0.08, t + 0.015)
+    gain.gain.linearRampToValueAtTime(0.075, t + 0.015)
     gain.gain.exponentialRampToValueAtTime(0.0001, t + 0.34)
     osc.connect(gain)
     gain.connect(ctx.destination)
@@ -64,7 +64,7 @@ export function playOtpRejectThud(ref: RefObject<AudioContext | null>): void {
     osc.type = 'sawtooth'
     osc.frequency.setValueAtTime(165, t)
     osc.frequency.exponentialRampToValueAtTime(72, t + 0.09)
-    gain.gain.setValueAtTime(0.075, t)
+    gain.gain.setValueAtTime(0.07, t)
     gain.gain.exponentialRampToValueAtTime(0.0001, t + 0.095)
     osc.connect(gain)
     gain.connect(ctx.destination)
@@ -78,7 +78,7 @@ export function sanitizeOtpPaste(raw: string, length = 6): string[] {
   return Array.from({ length }, (_, idx) => digits[idx] ?? '')
 }
 
-/** Staggered domino lift + emerald light-beam sweep for valid OTP unlock. */
+/** Staggered wave-lift animation and teal light sweep for verified code entry. */
 export function playOtpSuccessMotion(
   inputs: (HTMLInputElement | null)[],
   beam: HTMLDivElement | null,
@@ -88,23 +88,31 @@ export function playOtpSuccessMotion(
     el?.animate(
       [
         { transform: 'translateY(0px) scale(1)' },
-        { transform: 'translateY(-10px) scale(1.09)' },
+        { transform: 'translateY(-6px) scale(1.04)' },
         { transform: 'translateY(0px) scale(1)' },
       ],
-      { duration: scaleMs(380), delay: scaleMs(idx * 55), easing: 'cubic-bezier(0.22,1,0.36,1)' },
+      { duration: scaleMs(340), delay: scaleMs(idx * 50), easing: 'cubic-bezier(0.22,1,0.36,1)' },
     )
   })
   beam?.animate(
     [
       { transform: 'translateX(-110%)', opacity: 0 },
-      { transform: 'translateX(0%)', opacity: 0.95, offset: 0.45 },
-      { transform: 'translateX(120%)', opacity: 0 },
+      { transform: 'translateX(35%)', opacity: 0.9, offset: 0.45 },
+      { transform: 'translateX(190%)', opacity: 0 },
     ],
-    { duration: scaleMs(540), delay: scaleMs(90), easing: 'ease-out' },
+    { duration: scaleMs(520), delay: scaleMs(80), easing: 'ease-out' },
   )
 }
 
-/** Damped horizontal spring recoil + crimson laser sweep for invalid OTP. */
+/** Short tactile pop animation when entering a single digit. */
+export function playOtpSlotPulse(input: HTMLInputElement | null): void {
+  input?.animate(
+    [{ transform: 'scale(0.92)' }, { transform: 'scale(1.04)' }, { transform: 'scale(1)' }],
+    { duration: 150, easing: 'ease-out' },
+  )
+}
+
+/** Damped horizontal recoil and crimson inline clear sweep for mismatched code entry. */
 export function playOtpErrorMotion(
   rail: HTMLDivElement | null,
   beam: HTMLDivElement | null,
@@ -113,20 +121,20 @@ export function playOtpErrorMotion(
   rail?.animate(
     [
       { transform: 'translateX(0px)' },
-      { transform: 'translateX(-11px)' },
-      { transform: 'translateX(9px)' },
-      { transform: 'translateX(-6px)' },
-      { transform: 'translateX(3px)' },
+      { transform: 'translateX(-8px)' },
+      { transform: 'translateX(7px)' },
+      { transform: 'translateX(-4px)' },
+      { transform: 'translateX(2px)' },
       { transform: 'translateX(0px)' },
     ],
-    { duration: scaleMs(380), easing: 'ease-out' },
+    { duration: scaleMs(340), easing: 'ease-out' },
   )
   beam?.animate(
     [
-      { transform: 'translateX(115%)', opacity: 0 },
-      { transform: 'translateX(0%)', opacity: 0.95, offset: 0.45 },
-      { transform: 'translateX(-115%)', opacity: 0 },
+      { transform: 'translateX(190%)', opacity: 0 },
+      { transform: 'translateX(40%)', opacity: 0.9, offset: 0.45 },
+      { transform: 'translateX(-110%)', opacity: 0 },
     ],
-    { duration: scaleMs(440), easing: 'ease-in-out' },
+    { duration: scaleMs(420), easing: 'ease-in-out' },
   )
 }

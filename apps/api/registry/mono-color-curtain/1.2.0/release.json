@@ -1,0 +1,38 @@
+{
+  "slug": "mono-color-curtain",
+  "version": "1.2.0",
+  "dependencies": [],
+  "registryDependencies": [
+    "@luva/frame-loop"
+  ],
+  "files": [
+    {
+      "path": "mono-color-curtain-bar.css",
+      "checksumSha256": "65c0c551e8fcdef3aa3ee83d16be9e5f894b51d86fb19ef5956f2242c285b419"
+    },
+    {
+      "path": "mono-color-curtain.css",
+      "checksumSha256": "9cb0c2044afacbcab0b58bd4a410f469e835e26644b102c7baf8ca088fe78f4b"
+    },
+    {
+      "path": "mono-color-curtain.tsx",
+      "checksumSha256": "f5cee9a42fceec8d698168df633819af8acf8163665c3b16351b1a832334b0cb"
+    },
+    {
+      "path": "mono-curtain-art.tsx",
+      "checksumSha256": "95c0fd593756094ca1a1a932f275106580a8f6f84a66c97b21dbc8f06f6619d9"
+    },
+    {
+      "path": "mono-curtain-bar.tsx",
+      "checksumSha256": "ff0c294d64f4544de7f556ba2bbc09fffc69a09336e010d6aae23a6d15c40219"
+    },
+    {
+      "path": "mono-curtain-stage.tsx",
+      "checksumSha256": "1b191c87cb2702323c4bcef3fbf4050cb75a20ab700fd79d4981363b066a748e"
+    },
+    {
+      "path": "use-mono-curtain.ts",
+      "checksumSha256": "b5b9bf5da0e31cdc03912f08bef351ae2a38f58bff230dd93949d39913b3e972"
+    }
+  ]
+}

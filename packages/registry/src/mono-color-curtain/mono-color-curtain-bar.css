@@ -1,0 +1,191 @@
+.mcc-divider {
+  position: absolute;
+  top: 0;
+  bottom: 0;
+  z-index: 10;
+  width: 2px;
+  transform: translateX(-50%);
+  background-image: var(--mcc-brass-line);
+  box-shadow:
+    0 0 0 1px rgba(24, 24, 27, 0.24),
+    0 0 12px rgba(24, 24, 27, 0.28);
+  pointer-events: none;
+}
+
+.mcc-handle {
+  position: absolute;
+  top: 50%;
+  left: 50%;
+  display: grid;
+  place-items: center;
+  width: 36px;
+  height: 36px;
+  padding: 2px;
+  border-radius: 9999px;
+  background-image: var(--mcc-brass-grad);
+  transform: translate(-50%, -50%);
+  box-shadow:
+    0 2px 6px rgba(24, 24, 27, 0.34),
+    0 8px 20px rgba(24, 24, 27, 0.28);
+  transition:
+    transform 160ms cubic-bezier(0.22, 1, 0.36, 1),
+    filter 160ms ease;
+}
+
+.mcc-handle-core {
+  display: grid;
+  place-items: center;
+  width: 100%;
+  height: 100%;
+  border-radius: 9999px;
+  background-color: rgba(24, 23, 21, 0.92);
+  color: #fcfbf8;
+  box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.16);
+}
+
+.mcc-stage:hover .mcc-handle {
+  transform: translate(-50%, -50%) scale(1.06);
+  filter: brightness(1.05);
+}
+
+.mcc-stage[data-dragging="true"] .mcc-handle {
+  transform: translate(-50%, -50%) scale(0.97);
+}
+
+.mcc-stage:focus-visible {
+  outline: 2px solid var(--mcc-focus);
+  outline-offset: 4px;
+}
+
+.mcc-ruler {
+  position: relative;
+  width: 100%;
+  height: 14px;
+  margin-top: 10px;
+}
+
+.mcc-ruler-line {
+  position: absolute;
+  top: 6px;
+  right: 0;
+  left: 0;
+  height: 1px;
+  background-color: var(--mcc-rule);
+}
+
+.mcc-ruler-tick {
+  position: absolute;
+  top: 3px;
+  width: 1px;
+  height: 7px;
+  transform: translateX(-50%);
+  background-color: var(--mcc-tick);
+}
+
+.mcc-ruler-needle {
+  position: absolute;
+  top: 1px;
+  width: 2px;
+  height: 11px;
+  border-radius: 1px;
+  transform: translateX(-50%);
+  background-color: var(--mcc-accent);
+  box-shadow: 0 0 0 1px var(--mcc-surface);
+  pointer-events: none;
+}
+
+.mcc-footer {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px 14px;
+  margin-top: 10px;
+  min-width: 0;
+}
+
+.mcc-snaps {
+  display: inline-flex;
+  flex-wrap: nowrap;
+  align-items: stretch;
+  max-width: 100%;
+  border: 1px solid var(--mcc-border-strong);
+  border-radius: 2px;
+  overflow: hidden;
+  background-color: transparent;
+}
+
+.mcc-snap {
+  position: relative;
+  min-height: 32px;
+  padding: 0 12px;
+  border: 0;
+  border-right: 1px solid var(--mcc-border);
+  background-color: transparent;
+  color: var(--mcc-muted);
+  font-family: var(--mcc-font);
+  font-size: 12px;
+  font-weight: 500;
+  font-variant-numeric: lining-nums tabular-nums;
+  white-space: nowrap;
+  cursor: pointer;
+  transition:
+    background-color 150ms ease,
+    color 150ms ease;
+}
+
+.mcc-snap:last-child {
+  border-right: 0;
+}
+
+.mcc-snap:hover {
+  background-color: var(--mcc-snap-hover);
+  color: var(--mcc-ink);
+}
+
+.mcc-snap[aria-pressed="true"] {
+  background-color: var(--mcc-snap-active-bg);
+  color: var(--mcc-snap-active-fg);
+  box-shadow: inset 0 -2px 0 var(--mcc-snap-active-bar);
+}
+
+.mcc-snap:focus-visible {
+  z-index: 1;
+  outline: 2px solid var(--mcc-focus);
+  outline-offset: -2px;
+}
+
+.mcc-readout {
+  display: inline-flex;
+  align-items: center;
+  min-height: 32px;
+  padding: 0 10px;
+  border: 1px solid var(--mcc-border);
+  border-radius: 2px;
+  background-color: var(--mcc-readout-bg);
+  color: var(--mcc-accent-text);
+  font-family: var(--mcc-font);
+  font-size: 12px;
+  font-weight: 600;
+  font-variant-numeric: lining-nums tabular-nums;
+  letter-spacing: 0.01em;
+}
+
+@media (max-width: 460px) {
+  .mcc-handle {
+    width: 32px;
+    height: 32px;
+  }
+
+  .mcc-snap {
+    padding: 0 9px;
+    font-size: 11.5px;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .mcc-handle,
+  .mcc-snap {
+    transition: none;
+  }
+}

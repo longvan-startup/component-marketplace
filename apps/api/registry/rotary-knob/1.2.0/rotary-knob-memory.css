@@ -1,0 +1,105 @@
+.rka-memory {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 5px;
+  min-width: 0;
+  margin: 0;
+  padding: 5px;
+  border-radius: 9px;
+  border: 1px solid var(--rka-well-border);
+  background: var(--rka-well-bg);
+  box-shadow: var(--rka-well-shadow);
+}
+
+.rka-mem-key {
+  position: relative;
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  gap: 4px;
+  min-width: 0;
+  padding: 8px 7px;
+  border-radius: 6px;
+  border: 1px solid var(--rka-key-border);
+  background: var(--rka-key-bg);
+  box-shadow: var(--rka-key-shadow);
+  color: var(--rka-muted);
+  font-family: var(--rka-font);
+  text-align: left;
+  cursor: pointer;
+  transition:
+    background 140ms ease,
+    color 140ms ease,
+    transform 90ms ease;
+}
+
+.rka-mem-head {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  width: 100%;
+  font-size: 11px;
+  font-weight: 500;
+  line-height: 1.1;
+}
+
+.rka-mem-led {
+  width: 5px;
+  height: 5px;
+  flex-shrink: 0;
+  border-radius: 999px;
+  background: var(--rka-led-off);
+  transition:
+    background-color 140ms ease,
+    box-shadow 140ms ease;
+}
+
+.rka-mem-val {
+  max-width: 100%;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  color: var(--rka-muted);
+  font-size: 11px;
+  font-weight: 500;
+  line-height: 1.1;
+  font-variant-numeric: lining-nums tabular-nums;
+  white-space: nowrap;
+}
+
+.rka-mem-key:hover {
+  background: var(--rka-key-hover);
+  color: var(--rka-ink);
+}
+
+.rka-mem-key:active {
+  transform: translateY(1px);
+  box-shadow: var(--rka-key-active-shadow);
+}
+
+.rka-mem-key[data-active="true"] {
+  background: var(--rka-key-active-bg);
+  box-shadow: var(--rka-key-active-shadow);
+  color: var(--rka-ink);
+  transform: translateY(1px);
+}
+
+.rka-mem-key[data-active="true"] .rka-mem-led {
+  background: var(--rka-accent);
+  box-shadow: 0 0 6px var(--rka-accent-glow);
+}
+
+.rka-mem-key[data-active="true"] .rka-mem-val {
+  color: var(--rka-ink);
+}
+
+.rka-mem-key:focus-visible {
+  outline: 2px solid var(--rka-accent);
+  outline-offset: 2px;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .rka-mem-key,
+  .rka-mem-led {
+    transition: none;
+  }
+}

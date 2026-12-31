@@ -4,10 +4,26 @@ const vi: DemoGuide = {
   requirements: ['React 19', 'Tailwind CSS v4', 'Web Audio API (tùy chọn, tự fallback im lặng)'],
   install:
     'Sao chép thư mục sculpted-buttons (sculpted-buttons.tsx và sculpted-button-items.tsx) vào dự án.',
-  usage: `import { SculptedButtons } from './sculpted-buttons'
+  usage: `import {
+  AsyncStatusButton,
+  CncPressButton,
+  InkRippleButton,
+  MagneticButton,
+  RollLabelButton,
+  SpotlightButton,
+} from '@/components/luva/sculpted-buttons'
 
 export function ButtonShowcase() {
-  return <SculptedButtons magnetic={10} travel={4} />
+  return (
+    <div className="flex flex-wrap gap-3">
+      <CncPressButton variant="primary">Confirm</CncPressButton>
+      <MagneticButton>Explore</MagneticButton>
+      <SpotlightButton>Launch</SpotlightButton>
+      <InkRippleButton>Save</InkRippleButton>
+      <AsyncStatusButton busyLabel="Saving..." doneLabel="Saved">Submit</AsyncStatusButton>
+      <RollLabelButton hoverLabel="Go now">Open</RollLabelButton>
+    </div>
+  )
 }`,
   props: [
     {
@@ -35,10 +51,26 @@ const en: DemoGuide = {
   requirements: ['React 19', 'Tailwind CSS v4', 'Optional Web Audio API (silent fallback)'],
   install:
     'Copy the sculpted-buttons folder (sculpted-buttons.tsx and sculpted-button-items.tsx) into your app.',
-  usage: `import { SculptedButtons } from './sculpted-buttons'
+  usage: `import {
+  AsyncStatusButton,
+  CncPressButton,
+  InkRippleButton,
+  MagneticButton,
+  RollLabelButton,
+  SpotlightButton,
+} from '@/components/luva/sculpted-buttons'
 
 export function ButtonShowcase() {
-  return <SculptedButtons magnetic={10} travel={4} />
+  return (
+    <div className="flex flex-wrap gap-3">
+      <CncPressButton variant="primary">Confirm</CncPressButton>
+      <MagneticButton>Explore</MagneticButton>
+      <SpotlightButton>Launch</SpotlightButton>
+      <InkRippleButton>Save</InkRippleButton>
+      <AsyncStatusButton busyLabel="Saving..." doneLabel="Saved">Submit</AsyncStatusButton>
+      <RollLabelButton hoverLabel="Go now">Open</RollLabelButton>
+    </div>
+  )
 }`,
   props: [
     {

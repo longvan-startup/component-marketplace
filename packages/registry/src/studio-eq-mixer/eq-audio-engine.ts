@@ -1,4 +1,4 @@
-/** Full-spectrum 5-band Web Audio drum+synth groove wired through live BiquadFilterNodes & AnalyserNode. */
+/** Full-spectrum 5-band drum and synth groove wired through live BiquadFilterNodes and AnalyserNode. */
 
 import { EQ_BANDS } from './eq-logic'
 

@@ -1,140 +1,176 @@
 'use client'
 
-/** Last three sculpted button variants: Origin Ink Fill, Async Morph, Shutter Roll. */
-import { type PointerEvent, useEffect, useRef, useState } from 'react'
-import type { ButtonFinish } from './sculpted-button-items'
+/** Standalone tactile button primitives: ink ripple, async status morph, roll label. */
+import './sculpted-buttons-tokens.css'
+import './sculpted-buttons-base.css'
+import './sculpted-buttons-motion.css'
+import { type PointerEvent, type ReactNode, useEffect, useRef, useState } from 'react'
+import {
+  type AsyncButtonStatus,
+  cx,
+  type SculptedButtonBaseProps,
+  useOptionalSfx,
+} from './sculpted-button-shared'
 
-export function OriginInkButton({
-  label,
-  finish,
+export { RollLabelButton, type RollLabelButtonProps } from './sculpted-button-roll'
+
+export type InkRippleButtonProps = SculptedButtonBaseProps
+
+export function InkRippleButton({
+  variant = 'neutral',
+  size = 'md',
+  theme,
+  sfx = false,
+  type = 'button',
+  disabled,
+  className,
+  children,
   onClick,
-}: {
-  label: string
-  finish: ButtonFinish
-  onClick: () => void
-}) {
-  const [spot, setSpot] = useState({ x: 50, y: 50, on: false })
-  const track = (e: PointerEvent<HTMLButtonElement>, on: boolean) => {
+  onPointerEnter,
+  onPointerDown,
+  onPointerLeave,
+  onPointerCancel,
+  ...rest
+}: InkRippleButtonProps) {
+  const [spot, setSpot] = useState({ x: 50, y: 50, active: false })
+  const playSfx = useOptionalSfx(sfx)
+
+  const track = (e: PointerEvent<HTMLButtonElement>, active: boolean) => {
     const r = e.currentTarget.getBoundingClientRect()
     setSpot({
       x: Math.round(((e.clientX - r.left) / Math.max(1, r.width)) * 100),
       y: Math.round(((e.clientY - r.top) / Math.max(1, r.height)) * 100),
-      on,
+      active,
     })
   }
-  const dark = finish === 'dark'
+
   return (
     <button
-      type="button"
-      onPointerEnter={(e) => track(e, true)}
-      onPointerDown={(e) => track(e, true)}
-      onPointerLeave={(e) => track(e, false)}
-      onClick={onClick}
-      className={`relative h-11 w-full cursor-pointer overflow-hidden rounded-xl border px-3.5 text-xs font-semibold transition-colors duration-200 active:scale-[0.97] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-violet-400 ${
-        dark
-          ? spot.on
-            ? 'border-white text-[#101116]'
-            : 'border-white/18 bg-[#15161f] text-white'
-          : spot.on
-            ? 'border-[#161513] text-[#faf9f5]'
-            : 'border-black/18 bg-[#fbfaf6] text-[#161513]'
-      }`}
+      {...rest}
+      type={type}
+      disabled={disabled}
+      data-sb-variant={variant}
+      data-sb-size={size}
+      data-sb-theme={theme}
+      data-sb-ink-on={!disabled && spot.active ? 'true' : undefined}
+      onPointerEnter={(e) => {
+        if (!disabled) track(e, true)
+        onPointerEnter?.(e)
+      }}
+      onPointerDown={(e) => {
+        if (!disabled) track(e, true)
+        onPointerDown?.(e)
+      }}
+      onPointerLeave={(e) => {
+        track(e, false)
+        onPointerLeave?.(e)
+      }}
+      onPointerCancel={(e) => {
+        track(e, false)
+        onPointerCancel?.(e)
+      }}
+      onClick={(e) => {
+        if (disabled) return
+        playSfx('on')
+        onClick?.(e)
+      }}
+      className={cx('sb-btn sb-ink', className)}
     >
       <span
         aria-hidden="true"
-        className={`pointer-events-none absolute size-64 -translate-x-1/2 -translate-y-1/2 rounded-full transition-transform duration-400 ease-[cubic-bezier(0.22,1,0.36,1)] ${
-          dark ? 'bg-[#f4f4f6]' : 'bg-[#161513]'
-        }`}
-        style={{
-          left: `${spot.x}%`,
-          top: `${spot.y}%`,
-          transform: `translate(-50%,-50%) scale(${spot.on ? 1.2 : 0})`,
-        }}
+        className="sb-ink-fill"
+        style={{ left: `${spot.x}%`, top: `${spot.y}%` }}
       />
-      <span className="relative z-10">{label}</span>
+      <span className="sb-ink-label">{children}</span>
     </button>
   )
 }
 
-export function AsyncMorphButton({
-  labels,
-  finish,
+export interface AsyncStatusButtonProps extends SculptedButtonBaseProps {
+  /** Controlled status override. When omitted, internal state is used. */
+  status?: AsyncButtonStatus
+  defaultStatus?: AsyncButtonStatus
+  onStatusChange?: (status: AsyncButtonStatus) => void
+  busyLabel?: ReactNode
+  doneLabel?: ReactNode
+  busyDurationMs?: number
+  resetDelayMs?: number
+  autoCycle?: boolean
+}
+
+export function AsyncStatusButton({
+  status,
+  defaultStatus = 'idle',
+  onStatusChange,
+  busyLabel = 'Working…',
+  doneLabel = 'Done',
+  busyDurationMs = 850,
+  resetDelayMs = 1450,
+  autoCycle = true,
+  variant = 'emerald',
+  size = 'md',
+  theme,
+  sfx = false,
+  type = 'button',
+  disabled,
+  className,
+  children,
   onClick,
-}: {
-  labels: { idle: string; busy: string; done: string }
-  finish: ButtonFinish
-  onClick: () => void
-}) {
-  const [phase, setPhase] = useState<'idle' | 'busy' | 'done'>('idle')
+  ...rest
+}: AsyncStatusButtonProps) {
+  const [innerStatus, setInnerStatus] = useState<AsyncButtonStatus>(defaultStatus)
   const timers = useRef<ReturnType<typeof setTimeout>[]>([])
+  const playSfx = useOptionalSfx(sfx)
+  const controlled = status !== undefined
+  const activeStatus = controlled ? status : innerStatus
+
   useEffect(() => () => timers.current.forEach(clearTimeout), [])
 
-  const run = () => {
-    if (phase === 'busy') return
-    onClick()
-    timers.current.forEach(clearTimeout)
-    setPhase('busy')
-    timers.current = [
-      setTimeout(() => setPhase('done'), 850),
-      setTimeout(() => setPhase('idle'), 2300),
-    ]
+  const updateUncontrolled = (next: AsyncButtonStatus) => {
+    setInnerStatus(next)
+    onStatusChange?.(next)
   }
-  const dark = finish === 'dark'
-  return (
-    <button
-      type="button"
-      data-sculpt-async=""
-      onClick={run}
-      aria-busy={phase === 'busy'}
-      className={`inline-flex h-11 w-full cursor-pointer items-center justify-center gap-2 rounded-xl border px-3.5 text-xs font-semibold transition-[background-color,border-color,color,transform] duration-200 active:scale-[0.97] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-violet-400 ${
-        phase === 'done'
-          ? 'border-emerald-400/60 bg-emerald-500/18 text-emerald-300'
-          : dark
-            ? 'border-violet-400/45 bg-violet-600/85 text-white hover:bg-violet-500'
-            : 'border-violet-600 bg-violet-600 text-white hover:bg-violet-700'
-      }`}
-    >
-      {phase === 'busy' ? (
-        <span
-          aria-hidden="true"
-          className="size-3.5 animate-spin rounded-full border-2 border-white/30 border-t-white"
-        />
-      ) : null}
-      <span>{phase === 'busy' ? labels.busy : phase === 'done' ? labels.done : labels.idle}</span>
-    </button>
-  )
-}
 
-export function ShutterRollButton({
-  label,
-  finish,
-  onClick,
-}: {
-  label: string
-  finish: ButtonFinish
-  onClick: () => void
-}) {
-  const dark = finish === 'dark'
   return (
     <button
-      type="button"
-      onClick={onClick}
-      className={`group relative h-11 w-full cursor-pointer overflow-hidden rounded-xl border px-3.5 text-xs font-semibold transition-[border-color,transform] duration-150 active:scale-[0.97] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-violet-400 ${
-        dark
-          ? 'border-white/18 bg-[#181922] text-white hover:border-white/40'
-          : 'border-black/18 bg-[#fbfaf6] text-[#161513] hover:border-black/45'
-      }`}
+      {...rest}
+      type={type}
+      disabled={disabled}
+      aria-busy={activeStatus === 'busy'}
+      data-sb-variant={variant}
+      data-sb-size={size}
+      data-sb-theme={theme}
+      data-sb-status={activeStatus}
+      onClick={(e) => {
+        if (disabled || activeStatus === 'busy') return
+        playSfx('latch')
+        onClick?.(e)
+        if (!controlled && autoCycle) {
+          timers.current.forEach(clearTimeout)
+          updateUncontrolled('busy')
+          timers.current = [
+            setTimeout(() => updateUncontrolled('done'), busyDurationMs),
+            setTimeout(() => updateUncontrolled('idle'), busyDurationMs + resetDelayMs),
+          ]
+        }
+      }}
+      className={cx('sb-btn sb-async', className)}
     >
-      <span className="relative block h-4 overflow-hidden leading-4">
-        <span className="block transition-transform duration-300 ease-[cubic-bezier(0.22,1,0.36,1)] group-hover:-translate-y-full">
-          {label}
-        </span>
-        <span
-          aria-hidden="true"
-          className="absolute inset-x-0 top-full block transition-transform duration-300 ease-[cubic-bezier(0.22,1,0.36,1)] group-hover:-translate-y-full"
-        >
-          {label}
-        </span>
+      {activeStatus === 'busy' ? (
+        <span aria-hidden="true" className="sb-async-spinner" />
+      ) : activeStatus === 'done' ? (
+        <svg viewBox="0 0 16 16" fill="none" aria-hidden="true" className="sb-async-check">
+          <path
+            d="M3.2 8.4 6.5 11.7 12.8 4.8"
+            stroke="currentColor"
+            strokeWidth="2.4"
+            strokeLinecap="square"
+            strokeLinejoin="miter"
+          />
+        </svg>
+      ) : null}
+      <span aria-live="polite">
+        {activeStatus === 'busy' ? busyLabel : activeStatus === 'done' ? doneLabel : children}
       </span>
     </button>
   )

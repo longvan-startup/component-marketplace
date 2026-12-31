@@ -3,10 +3,22 @@ import type { DemoGuide } from '../../../../features/demo/demo-manifest'
 const vi: DemoGuide = {
   requirements: ['React 19', 'Tailwind CSS v4'],
   install: 'Sao chép thư mục tactile-controls và import <TactileControls /> hoặc từng công tắc lẻ.',
-  usage: `import { TactileControls } from './tactile-controls'
+  usage: `import {
+  BraunSlideSwitch,
+  DayNightSwitch,
+  RockerSwitch,
+  SafetyBreakerSwitch,
+} from '@/components/luva/tactile-controls'
 
 export function SettingsSwitches() {
-  return <TactileControls switchBounce={16} />
+  return (
+    <div className="flex flex-col gap-3">
+      <BraunSlideSwitch defaultChecked label="Notifications" />
+      <RockerSwitch defaultChecked label="Main power" />
+      <DayNightSwitch label="Theme" />
+      <SafetyBreakerSwitch label="Deploy lock" />
+    </div>
+  )
 }`,
   props: [
     {
@@ -28,10 +40,22 @@ const en: DemoGuide = {
   requirements: ['React 19', 'Tailwind CSS v4'],
   install:
     'Copy the tactile-controls folder and import <TactileControls /> or individual switch primitives.',
-  usage: `import { TactileControls } from './tactile-controls'
+  usage: `import {
+  BraunSlideSwitch,
+  DayNightSwitch,
+  RockerSwitch,
+  SafetyBreakerSwitch,
+} from '@/components/luva/tactile-controls'
 
 export function SettingsSwitches() {
-  return <TactileControls switchBounce={16} />
+  return (
+    <div className="flex flex-col gap-3">
+      <BraunSlideSwitch defaultChecked label="Notifications" />
+      <RockerSwitch defaultChecked label="Main power" />
+      <DayNightSwitch label="Theme" />
+      <SafetyBreakerSwitch label="Deploy lock" />
+    </div>
+  )
 }`,
   props: [
     {

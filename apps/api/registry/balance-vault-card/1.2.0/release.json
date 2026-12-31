@@ -1,0 +1,58 @@
+{
+  "slug": "balance-vault-card",
+  "version": "1.2.0",
+  "dependencies": [],
+  "registryDependencies": [
+    "@luva/frame-loop"
+  ],
+  "files": [
+    {
+      "path": "balance-vault-allocation.css",
+      "checksumSha256": "973f3ff1e20c2e97fdfbcb82830a6b1f9edb5ba888daf605be48b2e97c6b04fd"
+    },
+    {
+      "path": "balance-vault-card.css",
+      "checksumSha256": "a8a8d4c4b5306565c4b515d17dd72a28c1521e4db1457cbca1997223964ada94"
+    },
+    {
+      "path": "balance-vault-card.tsx",
+      "checksumSha256": "357a5d087a2a7addbb9cde175d20a98d9217eb09f340776e13c624b894cedc09"
+    },
+    {
+      "path": "balance-vault-header.css",
+      "checksumSha256": "6533058865ffefee93951bd2494181d82f1aa05f93ac1d4b93747b37c80bfe1f"
+    },
+    {
+      "path": "balance-vault-ledger.css",
+      "checksumSha256": "1d2515e1feeabc2f749e7f04441d9f4cd57a8892f555f31086776a24886ba18b"
+    },
+    {
+      "path": "vault-accounts-vi.ts",
+      "checksumSha256": "e94caa2736cc758661e9980b17436cbee604d1015610aa8eb4533b346f459d6e"
+    },
+    {
+      "path": "vault-accounts.ts",
+      "checksumSha256": "23284d0346b4d3e7bde4f8dd45face1e53c2d8d83d8bb2b50636d8e299640395"
+    },
+    {
+      "path": "vault-header.tsx",
+      "checksumSha256": "95ffe1cc4ea17b1d03bc3f9c436666501b23f3753790c237f34c5f9fe91c9ffa"
+    },
+    {
+      "path": "vault-labels.ts",
+      "checksumSha256": "a161bc820d80ea1c40565fd984a5f464dc88ac974aa39b7df5391bda636439a9"
+    },
+    {
+      "path": "vault-logic.ts",
+      "checksumSha256": "f10baa05deed6464876b3d6e52a68367df4d5ae9de05d15f99f202d4097fa216"
+    },
+    {
+      "path": "vault-spending-bar.tsx",
+      "checksumSha256": "2d76cfc6f542707773ab82c95abd15f3e1275464ee229a33b8afbfff7af80957"
+    },
+    {
+      "path": "vault-types.ts",
+      "checksumSha256": "24b625b61d7c943c97decfb773451a8fe76953f8b9cf832ac33b7361e54a6485"
+    }
+  ]
+}

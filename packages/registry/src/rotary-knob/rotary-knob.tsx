@@ -1,11 +1,12 @@
 'use client'
 
 /**
- * Rotary Detent Knob — Hi-fi studio rotary encoder with discrete mechanical
- * detents, damped spring needle settle, multi-channel memory, and Web Audio ticks.
+ * Rotary Detent Knob — Machined anodized aluminum preamp attenuator dial
+ * with knurled outer ring, radial tick scale, vermilion needle, and 3 channel memory keys.
  */
 import { useEffect, useRef, useState } from 'react'
-import { createFrameLoop, prefersReducedMotion } from '../_shared/frame-loop'
+import './rotary-knob.css'
+import './rotary-knob-light.css'
 import { RotaryKnobDial } from './rotary-knob-dial'
 import { DEFAULT_ROTARY_LABELS, type RotaryKnobLabels } from './rotary-knob-labels'
 import {
@@ -15,6 +16,7 @@ import {
   snapToDetent,
 } from './rotary-knob-math'
 import { RotaryReadoutPanel } from './rotary-knob-panel'
+import { useRotarySpring } from './use-rotary-spring'
 
 const INITIAL_VALUES: Record<KnobChannel, number> = {
   gain: 0.67,
@@ -24,29 +26,35 @@ const INITIAL_VALUES: Record<KnobChannel, number> = {
 
 const AUTOPLAY_STOPS = [0.25, 0.75, 0.5, 0.92, 0.33] as const
 
-export function RotaryDetentKnob({
-  detents = 24,
-  stiffness,
-  knobSpring = 16,
-  defaultChannel = 'gain',
-  autoplayPreset,
-  autoplayTick,
-  theme = 'dark',
-  bare = false,
-  labels,
-}: {
+export interface RotaryDetentKnobProps {
   detents?: number
   stiffness?: number
   knobSpring?: number
   defaultChannel?: KnobChannel
+  value?: number
+  onChange?: (value: number, channel: string) => void
   autoplayPreset?: number | null
   autoplayTick?: number
   theme?: 'dark' | 'light'
   bare?: boolean
   labels?: Partial<RotaryKnobLabels>
-}) {
+}
+
+export function RotaryDetentKnob({
+  detents = 24,
+  stiffness,
+  knobSpring = 16,
+  defaultChannel = 'gain',
+  value,
+  onChange,
+  autoplayPreset,
+  autoplayTick,
+  theme = 'dark',
+  bare = false,
+  labels,
+}: RotaryDetentKnobProps) {
   const m: RotaryKnobLabels = { ...DEFAULT_ROTARY_LABELS, ...labels }
-  const isLight = theme === 'light'
+  const isControlled = value !== undefined
   const effectiveStiffness = stiffness ?? knobSpring
   const derivedPreset =
     autoplayTick && autoplayTick > 0
@@ -55,180 +63,114 @@ export function RotaryDetentKnob({
 
   const [channel, setChannel] = useState<KnobChannel>(defaultChannel)
   const [values, setValues] = useState<Record<KnobChannel, number>>(INITIAL_VALUES)
-  const [soundOn, setSoundOn] = useState(true)
-  const initialSnap = snapToDetent(INITIAL_VALUES[defaultChannel], detents)
-  const [displayAngle, setDisplayAngle] = useState(initialSnap.angleDeg)
+
+  const rawNorm = isControlled ? Math.max(0, Math.min(1, value)) : values[channel]
+  const snapped = snapToDetent(rawNorm, detents)
+  const { displayAngle, setTarget } = useRotarySpring(snapped.angleDeg, effectiveStiffness)
 
   const audioRef = useRef<AudioContext | null>(null)
-  const soundRef = useRef(soundOn)
-  soundRef.current = soundOn
-  const lastStepRef = useRef(initialSnap.step)
-  const springRef = useRef({ angle: initialSnap.angleDeg, target: initialSnap.angleDeg, vel: 0 })
-  const stiffRef = useRef(effectiveStiffness)
-  stiffRef.current = effectiveStiffness
-  const loopRef = useRef<{ wake: () => void; sleep: () => void } | null>(null)
+  const lastStepRef = useRef(snapped.step)
+  const channelRef = useRef(channel)
+  channelRef.current = channel
+  const lastPresetKeyRef = useRef<string | null>(null)
 
-  const currentNorm = values[channel]
-  const snapped = snapToDetent(currentNorm, detents)
+  const presetKey =
+    derivedPreset !== undefined && derivedPreset !== null
+      ? `${autoplayTick ?? 'p'}:${derivedPreset}`
+      : null
 
   useEffect(() => {
-    const loop = createFrameLoop((dt) => {
-      const s = springRef.current
-      const clamped = Math.min(dt, 0.05)
-      const k = Math.max(6, stiffRef.current) * 18
-      const d = Math.sqrt(k) * 1.55
-      const acc = (s.target - s.angle) * k - s.vel * d
-      s.vel += acc * clamped
-      s.angle += s.vel * clamped
-      if (Math.abs(s.target - s.angle) < 0.08 && Math.abs(s.vel) < 0.2) {
-        s.angle = s.target
-        s.vel = 0
-        setDisplayAngle(s.target)
-        loop.sleep()
-        return
-      }
-      setDisplayAngle(s.angle)
-    })
-    loopRef.current = loop
-    return () => loop.sleep()
-  }, [])
+    if (
+      isControlled ||
+      derivedPreset === undefined ||
+      derivedPreset === null ||
+      presetKey === null ||
+      presetKey === lastPresetKeyRef.current
+    ) {
+      return
+    }
+    lastPresetKeyRef.current = presetKey
+    const next = snapToDetent(derivedPreset, detents)
+    setValues((prev) => ({ ...prev, [channelRef.current]: next.norm }))
+    lastStepRef.current = next.step
+  }, [isControlled, derivedPreset, presetKey, detents])
 
   const applyNorm = (nextNorm: number, playSound: boolean) => {
     const next = snapToDetent(nextNorm, detents)
-    setValues((prev) => ({ ...prev, [channel]: next.norm }))
-    springRef.current.target = next.angleDeg
-    if (prefersReducedMotion()) {
-      springRef.current.angle = next.angleDeg
-      setDisplayAngle(next.angleDeg)
-    } else {
-      loopRef.current?.wake()
-    }
-    if (playSound && next.step !== lastStepRef.current) {
-      const isEndStop = next.step === 0 || next.step === Math.round(detents)
-      if (soundRef.current) playDetentAudio(audioRef, next.step, detents, isEndStop)
-    }
+    const stepChanged = next.step !== lastStepRef.current
     lastStepRef.current = next.step
+    if (!isControlled) {
+      setValues((prev) => ({ ...prev, [channel]: next.norm }))
+    }
+    if (stepChanged || Math.abs(next.norm - snapped.norm) > 0.0001) {
+      onChange?.(next.norm, channel)
+    }
+    setTarget(next.angleDeg)
+    if (playSound && stepChanged) {
+      const isEndStop = next.step === 0 || next.step === Math.round(Math.max(4, detents))
+      playDetentAudio(audioRef, next.step, detents, isEndStop)
+    }
   }
 
   const switchChannel = (nextChannel: KnobChannel) => {
+    if (nextChannel === channel) return
     setChannel(nextChannel)
-    const next = snapToDetent(values[nextChannel], detents)
+    const targetNorm = isControlled ? rawNorm : values[nextChannel]
+    const next = snapToDetent(targetNorm, detents)
     lastStepRef.current = next.step
-    springRef.current.target = next.angleDeg
-    if (prefersReducedMotion()) {
-      springRef.current.angle = next.angleDeg
-      setDisplayAngle(next.angleDeg)
-    } else {
-      loopRef.current?.wake()
+    if (!isControlled) {
+      onChange?.(next.norm, nextChannel)
     }
   }
 
-  useEffect(() => {
-    if (derivedPreset === undefined || derivedPreset === null) return
-    const next = snapToDetent(derivedPreset, detents)
-    setValues((prev) => ({ ...prev, [channel]: next.norm }))
-    lastStepRef.current = next.step
-    springRef.current.target = next.angleDeg
-    loopRef.current?.wake()
-  }, [derivedPreset, channel, detents])
-
   const readout = formatChannelReadout(channel, snapped.norm)
-
-  const pill = (active: boolean) =>
-    `cursor-pointer whitespace-nowrap rounded-full border px-2.5 py-1 font-mono text-[11px] font-medium transition-colors ${
-      active
-        ? isLight
-          ? 'border-amber-500 bg-amber-500 text-white'
-          : 'border-amber-400/75 bg-amber-400 text-[#111216]'
-        : isLight
-          ? 'border-black/12 bg-black/[0.04] text-[#525663] hover:bg-black/[0.08] hover:text-[#18181b]'
-          : 'border-white/14 bg-white/[0.04] text-[#b4b9c8] hover:bg-white/[0.1] hover:text-white'
-    }`
+  const displayValues: Record<KnobChannel, number> = isControlled
+    ? { ...values, [channel]: snapped.norm }
+    : values
+  const channels = [
+    { id: 'gain' as const, label: m.chGain },
+    { id: 'filter' as const, label: m.chFilter },
+    { id: 'tempo' as const, label: m.chTempo },
+  ]
 
   return (
-    <section
-      aria-label={m.stageLabel}
-      className={
-        bare
-          ? 'flex w-full select-none flex-col gap-5'
-          : `flex w-full select-none flex-col gap-5 rounded-[22px] border px-3.5 py-5 transition-colors duration-200 sm:px-6 sm:py-6 ${
-              isLight
-                ? 'border-black/10 bg-[#f6f5f0] text-[#18181b] shadow-[0_20px_48px_rgba(24,24,27,0.1)]'
-                : 'border-white/10 bg-[#121319] text-[#f4f4f6] shadow-[0_20px_48px_rgba(0,0,0,0.48)]'
-            }`
-      }
-    >
-      {!bare ? (
-        <div className="flex flex-wrap items-center justify-between gap-2">
-          <p
-            className={`font-mono text-[10.5px] tracking-[0.14em] ${
-              isLight ? 'text-[#6c707e]' : 'text-[#848a9c]'
-            }`}
-          >
-            {m.heading}
-          </p>
-          <button
-            type="button"
-            aria-pressed={soundOn}
-            onClick={() => setSoundOn((s) => !s)}
-            className={pill(false)}
-          >
-            {soundOn ? m.soundOn : m.soundOff}
-          </button>
-        </div>
-      ) : null}
+    <section aria-label={m.stageLabel} data-theme={theme} className="rka-root">
+      <div className="rka-chassis" data-bare={bare ? 'true' : 'false'}>
+        {!bare ? (
+          <>
+            <span className="rka-screw rka-screw-tl" aria-hidden="true" />
+            <span className="rka-screw rka-screw-tr" aria-hidden="true" />
+            <span className="rka-screw rka-screw-bl" aria-hidden="true" />
+            <span className="rka-screw rka-screw-br" aria-hidden="true" />
+          </>
+        ) : null}
 
-      <div className="flex flex-wrap items-center justify-center gap-1.5">
-        {(
-          [
-            ['gain', m.chGain],
-            ['filter', m.chFilter],
-            ['tempo', m.chTempo],
-          ] as const
-        ).map(([id, label]) => (
-          <button
-            key={id}
-            type="button"
-            data-knob-channel={id}
-            onClick={() => switchChannel(id)}
-            className={pill(channel === id)}
-          >
-            {label}
-          </button>
-        ))}
-      </div>
-
-      <div className="flex flex-col items-center justify-center gap-5 sm:flex-row sm:gap-8">
         <RotaryKnobDial
           angleDeg={displayAngle}
           norm={snapped.norm}
           detents={detents}
-          theme={theme}
           label={m.dialLabel}
           valueText={readout}
           onChangeNorm={(n) => applyNorm(n, true)}
         />
 
+        <span className="rka-seam" aria-hidden="true" />
+
         <RotaryReadoutPanel
+          channel={channel}
+          channelValues={displayValues}
+          channels={channels}
           step={snapped.step}
           detents={detents}
           norm={snapped.norm}
-          theme={theme}
           readout={readout}
           stepLabel={m.stepLabel}
+          stopsLabel={m.stopsLabel}
+          memoryLabel={m.memoryLabel}
           onSnap={(stop) => applyNorm(stop, true)}
+          onSelectChannel={switchChannel}
         />
       </div>
-
-      {!bare ? (
-        <p
-          className={`text-center font-mono text-[11px] ${
-            isLight ? 'text-[#6c707e]' : 'text-[#7c8192]'
-          }`}
-        >
-          {m.hint}
-        </p>
-      ) : null}
     </section>
   )
 }

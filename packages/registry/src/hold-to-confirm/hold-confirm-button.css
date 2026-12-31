@@ -1,0 +1,184 @@
+/* Precision hold-sweep actuator, progress ring, and tactile keyframe physics. */
+
+.htc-btn {
+  --htc-btn-fill: var(--htc-danger);
+  --htc-btn-fill-ink: #ffffff;
+  --htc-btn-ring: var(--htc-danger);
+  --htc-btn-border: var(--htc-danger-border);
+  --htc-btn-border-hover: var(--htc-danger-border-hover);
+  --htc-btn-text: var(--htc-danger-ink);
+  --htc-btn-hover-bg: var(--htc-danger-soft);
+  --htc-btn-track: var(--htc-danger-track);
+  --htc-btn-focus: var(--htc-danger-focus);
+
+  position: relative;
+  display: flex;
+  width: 100%;
+  height: 50px;
+  align-items: center;
+  padding: 0;
+  overflow: hidden;
+  border: 1px solid var(--htc-btn-border);
+  border-radius: 10px;
+  background-color: var(--htc-bg-btn);
+  color: var(--htc-btn-text);
+  font-family: inherit;
+  cursor: pointer;
+  user-select: none;
+  touch-action: none;
+  outline: none;
+  box-shadow: var(--htc-shadow-btn);
+  transform: scale(1);
+  transition:
+    transform 120ms cubic-bezier(0.2, 0, 0, 1),
+    background-color 140ms ease,
+    border-color 140ms ease,
+    box-shadow 140ms ease;
+}
+
+.htc-btn[data-tone="neutral"] {
+  --htc-btn-fill: var(--htc-neutral-fill);
+  --htc-btn-fill-ink: var(--htc-neutral-fill-ink);
+  --htc-btn-ring: var(--htc-neutral-fill);
+  --htc-btn-border: var(--htc-neutral-border);
+  --htc-btn-border-hover: var(--htc-neutral-border-hover);
+  --htc-btn-text: var(--htc-neutral-text);
+  --htc-btn-hover-bg: var(--htc-neutral-soft);
+  --htc-btn-track: var(--htc-neutral-track);
+  --htc-btn-focus: var(--htc-neutral-focus);
+}
+
+.htc-btn:hover {
+  background-color: var(--htc-btn-hover-bg);
+  border-color: var(--htc-btn-border-hover);
+}
+
+.htc-btn[data-holding="true"] {
+  transform: scale(0.99);
+  border-color: var(--htc-btn-fill);
+}
+
+.htc-btn[data-locked="true"] {
+  --htc-btn-fill: var(--htc-success-fill);
+  --htc-btn-fill-ink: #ffffff;
+  --htc-btn-ring: var(--htc-success);
+  --htc-btn-border: var(--htc-success);
+  --htc-btn-border-hover: var(--htc-success);
+  background-color: var(--htc-success-fill);
+  cursor: default;
+  transform: scale(1);
+}
+
+.htc-btn[data-recoil="true"] {
+  animation: htc-recoil 200ms cubic-bezier(0.36, 0.07, 0.19, 0.97);
+}
+
+.htc-btn:focus-visible {
+  box-shadow: 0 0 0 3px var(--htc-btn-focus);
+}
+
+.htc-btn-layer {
+  position: relative;
+  z-index: 1;
+  display: flex;
+  width: 100%;
+  height: 100%;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  padding: 0 16px;
+}
+
+.htc-btn-sweep {
+  position: absolute;
+  inset: 0;
+  z-index: 2;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  padding: 0 16px;
+  background-color: var(--htc-btn-fill);
+  color: var(--htc-btn-fill-ink);
+  pointer-events: none;
+  transition: background-color 180ms ease;
+}
+
+.htc-btn-main {
+  display: flex;
+  min-width: 0;
+  align-items: center;
+  gap: 11px;
+}
+
+.htc-ring {
+  width: 20px;
+  height: 20px;
+  flex-shrink: 0;
+}
+
+.htc-check {
+  stroke-dasharray: 16;
+  stroke-dashoffset: 0;
+  animation: htc-check-draw 220ms cubic-bezier(0.16, 1, 0.3, 1);
+}
+
+.htc-btn-label {
+  overflow: hidden;
+  font-size: 14px;
+  font-weight: 600;
+  line-height: 1;
+  letter-spacing: -0.01em;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.htc-btn-meta {
+  flex-shrink: 0;
+  font-size: 12.5px;
+  font-weight: 500;
+  line-height: 1;
+  font-variant-numeric: lining-nums tabular-nums;
+  opacity: 0.9;
+}
+
+@keyframes htc-recoil {
+  0% {
+    transform: translateX(0);
+  }
+  30% {
+    transform: translateX(-3px);
+  }
+  65% {
+    transform: translateX(2px);
+  }
+  100% {
+    transform: translateX(0);
+  }
+}
+
+@keyframes htc-check-draw {
+  from {
+    stroke-dashoffset: 16;
+  }
+  to {
+    stroke-dashoffset: 0;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .htc-btn,
+  .htc-btn-sweep {
+    transition: none;
+  }
+
+  .htc-btn[data-holding="true"],
+  .htc-btn[data-recoil="true"] {
+    transform: none;
+    animation: none;
+  }
+
+  .htc-check {
+    animation: none;
+  }
+}

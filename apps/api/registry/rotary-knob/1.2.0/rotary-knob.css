@@ -1,0 +1,163 @@
+.rka-root {
+  --rka-font: var(--font-sans, ui-sans-serif, system-ui, sans-serif);
+  --rka-accent: #e85d2a;
+  --rka-accent-ink: #ff8255;
+  --rka-accent-glow: rgba(232, 93, 42, 0.5);
+  --rka-chassis-bg: linear-gradient(168deg, #272a31 0%, #1e2024 46%, #181a1e 100%);
+  --rka-grain: repeating-linear-gradient(
+    0deg,
+    rgba(255, 255, 255, 0.018) 0px 1px,
+    rgba(0, 0, 0, 0.03) 1px 2px
+  );
+  --rka-chassis-border: rgba(255, 255, 255, 0.11);
+  --rka-chassis-bevel: inset 0 1px 0 rgba(255, 255, 255, 0.14), inset 0 -1px 0 rgba(0, 0, 0, 0.62);
+  --rka-chassis-shadow:
+    0 2px 4px rgba(0, 0, 0, 0.52), 0 12px 24px -8px rgba(0, 0, 0, 0.58),
+    0 28px 52px -14px rgba(0, 0, 0, 0.7);
+  --rka-seam-dark: rgba(0, 0, 0, 0.58);
+  --rka-seam-light: rgba(255, 255, 255, 0.07);
+  --rka-screw-bg: radial-gradient(circle at 32% 30%, #444954, #202328 65%, #121417);
+  --rka-screw-slot: rgba(6, 7, 9, 0.85);
+  --rka-ink: #f3f4f6;
+  --rka-muted: #98a0ac;
+  --rka-window-bg: linear-gradient(180deg, #111316 0%, #16181c 100%);
+  --rka-window-border: rgba(255, 255, 255, 0.08);
+  --rka-window-shadow: inset 0 2px 8px rgba(0, 0, 0, 0.78), 0 1px 0 rgba(255, 255, 255, 0.08);
+  --rka-meter-off: #2d3138;
+  --rka-meter-on: #f3f4f6;
+  --rka-key-bg: linear-gradient(180deg, #2b2f37 0%, #202328 100%);
+  --rka-key-hover: linear-gradient(180deg, #343942 0%, #262a31 100%);
+  --rka-key-active-bg: linear-gradient(180deg, #191b1f 0%, #1e2024 100%);
+  --rka-key-border: rgba(255, 255, 255, 0.09);
+  --rka-key-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.12), 0 2px 4px rgba(0, 0, 0, 0.44);
+  --rka-key-active-shadow: inset 0 2px 5px rgba(0, 0, 0, 0.68), 0 1px 0 rgba(255, 255, 255, 0.06);
+  --rka-well-bg: #15171b;
+  --rka-well-border: rgba(255, 255, 255, 0.06);
+  --rka-well-shadow: inset 0 2px 6px rgba(0, 0, 0, 0.62);
+  --rka-led-off: #2f333c;
+  --rka-tick-off: #484e5a;
+  --rka-tick-on: #f3f4f6;
+  --rka-track: #2d3138;
+  --rka-dial-well: radial-gradient(circle, #0e1013 0%, #14161a 78%, #1d2025 100%);
+  --rka-dial-well-shadow: inset 0 4px 16px rgba(0, 0, 0, 0.88), 0 1px 0 rgba(255, 255, 255, 0.09);
+  --rka-knurl-a: rgba(255, 255, 255, 0.24);
+  --rka-knurl-b: rgba(11, 13, 16, 0.94);
+  --rka-knurl-c: rgba(132, 140, 154, 0.42);
+  --rka-spec-hi: rgba(255, 255, 255, 0.24);
+  --rka-spec-lo: rgba(0, 0, 0, 0.34);
+  --rka-cap-base: #1e2024;
+  --rka-cap-sheen: conic-gradient(
+    from 215deg,
+    #353a44,
+    #1c1e23 48deg,
+    #454b57 108deg,
+    #191b1f 168deg,
+    #3b404b 232deg,
+    #1a1c20 296deg,
+    #353a44
+  );
+  --rka-cap-ring: rgba(255, 255, 255, 0.16);
+  --rka-cap-shadow:
+    0 10px 22px rgba(0, 0, 0, 0.68), 0 2px 5px rgba(0, 0, 0, 0.72),
+    inset 0 1px 1px rgba(255, 255, 255, 0.2);
+  --rka-dish-bg: linear-gradient(155deg, #272b32 0%, #181a1e 100%);
+  --rka-dish-border: rgba(0, 0, 0, 0.56);
+  --rka-dish-shadow: inset 0 3px 9px rgba(0, 0, 0, 0.72), inset 0 -1px 0 rgba(255, 255, 255, 0.07);
+  --rka-lathe-light: rgba(255, 255, 255, 0.036);
+  --rka-needle-shadow: 0 0 0 0.5px rgba(0, 0, 0, 0.5), 0 0 7px rgba(232, 93, 42, 0.34);
+
+  position: relative;
+  width: 100%;
+  max-width: 580px;
+  margin-inline: auto;
+  color: var(--rka-ink);
+  font-family: var(--rka-font);
+  font-variant-numeric: lining-nums tabular-nums;
+  user-select: none;
+  container-type: inline-size;
+}
+
+.rka-chassis {
+  position: relative;
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  align-items: center;
+  gap: 20px;
+  padding: 22px 18px;
+  border-radius: 14px;
+  border: 1px solid var(--rka-chassis-border);
+  background-image: var(--rka-grain), var(--rka-chassis-bg);
+  box-shadow: var(--rka-chassis-bevel), var(--rka-chassis-shadow);
+  transition:
+    background 200ms ease,
+    border-color 200ms ease,
+    color 200ms ease;
+}
+
+.rka-chassis[data-bare="true"] {
+  padding: 0;
+  border: 0;
+  border-radius: 0;
+  background-image: none;
+  box-shadow: none;
+}
+
+.rka-screw {
+  position: absolute;
+  width: 7px;
+  height: 7px;
+  border-radius: 999px;
+  background: var(--rka-screw-bg);
+  box-shadow:
+    inset 0 1px 1px rgba(255, 255, 255, 0.14),
+    0 1px 1px rgba(0, 0, 0, 0.35);
+  pointer-events: none;
+}
+
+.rka-screw::after {
+  content: "";
+  position: absolute;
+  inset: 3px 1px;
+  border-radius: 1px;
+  background: var(--rka-screw-slot);
+}
+
+.rka-screw-tl {
+  top: 10px;
+  left: 10px;
+  transform: rotate(22deg);
+}
+.rka-screw-tr {
+  top: 10px;
+  right: 10px;
+  transform: rotate(-38deg);
+}
+.rka-screw-bl {
+  bottom: 10px;
+  left: 10px;
+  transform: rotate(-14deg);
+}
+.rka-screw-br {
+  bottom: 10px;
+  right: 10px;
+  transform: rotate(46deg);
+}
+
+@container (min-width: 500px) {
+  .rka-chassis {
+    grid-template-columns: auto 1px minmax(0, 1fr);
+    gap: 24px;
+    padding: 24px 26px;
+  }
+
+  .rka-chassis[data-bare="true"] {
+    padding: 0;
+    gap: 24px;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .rka-chassis {
+    transition: none;
+  }
+}

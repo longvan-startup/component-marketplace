@@ -1,0 +1,183 @@
+.eqm-scope-wrap {
+  padding: 0 16px 14px;
+}
+
+.eqm-bare .eqm-scope-wrap {
+  padding: 0 0 12px;
+}
+
+.eqm-scope {
+  display: grid;
+  grid-template-columns: 28px minmax(0, 1fr);
+  height: 136px;
+  border-radius: 6px;
+  border: 1px solid var(--eqm-well-border);
+  background: var(--eqm-well-bg);
+  box-shadow:
+    inset 0 2px 8px rgba(0, 0, 0, 0.34),
+    0 1px 0 var(--eqm-bevel-hi);
+  overflow: hidden;
+}
+
+.eqm-scope-axis {
+  position: relative;
+  border-inline-end: 1px solid var(--eqm-seam-soft);
+}
+
+.eqm-axis-tick {
+  position: absolute;
+  right: 5px;
+  transform: translateY(-50%);
+  font-family: var(--eqm-mono);
+  font-size: 9px;
+  font-weight: 500;
+  line-height: 1;
+  color: var(--eqm-ink-scale);
+}
+
+.eqm-axis-tick--zero {
+  color: var(--eqm-ink-muted);
+  font-weight: 700;
+}
+
+.eqm-scope-canvas {
+  position: relative;
+  min-width: 0;
+  height: 100%;
+}
+
+.eqm-spectrum {
+  position: absolute;
+  inset: 0;
+  display: grid;
+  grid-template-columns: repeat(5, minmax(0, 1fr));
+  align-items: end;
+  padding-top: 6px;
+  pointer-events: none;
+}
+
+.eqm-spectrum-col {
+  display: flex;
+  align-items: flex-end;
+  justify-content: center;
+  height: 100%;
+}
+
+.eqm-spectrum-bar {
+  width: 28px;
+  border-radius: 2px 2px 0 0;
+  background: linear-gradient(180deg, var(--eqm-emerald-bar), transparent);
+  border-top: 1px solid var(--eqm-emerald);
+  transition:
+    height 75ms linear,
+    opacity 140ms ease;
+}
+
+.eqm-spectrum-bar--peak {
+  border-top-color: var(--eqm-amber);
+}
+
+.eqm-scope-svg {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  pointer-events: none;
+}
+
+.eqm-grid-line {
+  stroke: var(--eqm-grid);
+  stroke-width: 1;
+  vector-effect: non-scaling-stroke;
+}
+
+.eqm-grid-zero {
+  stroke: var(--eqm-grid-zero);
+  stroke-width: 1;
+  vector-effect: non-scaling-stroke;
+}
+
+.eqm-curve-glow {
+  fill: none;
+  stroke: var(--eqm-emerald);
+  stroke-width: 5;
+  opacity: 0.16;
+  stroke-linejoin: round;
+  stroke-linecap: round;
+}
+
+.eqm-curve-line {
+  fill: none;
+  stroke: var(--eqm-emerald);
+  stroke-width: 2;
+  stroke-linejoin: round;
+  stroke-linecap: round;
+}
+
+.eqm-node-hit {
+  position: absolute;
+  width: 24px;
+  height: 24px;
+  transform: translate(-50%, -50%);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  cursor: ns-resize;
+  touch-action: none;
+  z-index: 3;
+}
+
+.eqm-node-dot {
+  width: 9px;
+  height: 9px;
+  border-radius: 9999px;
+  background: var(--eqm-well-bg);
+  border: 2px solid var(--eqm-ink-muted);
+  transition:
+    transform 120ms ease,
+    border-color 120ms ease;
+}
+
+.eqm-node-dot--boost {
+  border-color: var(--eqm-emerald);
+}
+
+.eqm-node-dot--cut {
+  border-color: var(--eqm-amber);
+}
+
+.eqm-node-hit:hover .eqm-node-dot {
+  transform: scale(1.22);
+}
+
+.eqm-scope-freq-bar {
+  position: absolute;
+  inset-inline: 0;
+  bottom: 3px;
+  height: 12px;
+  pointer-events: none;
+}
+
+.eqm-freq-tick {
+  position: absolute;
+  transform: translateX(-50%);
+  font-family: var(--eqm-mono);
+  font-size: 9px;
+  line-height: 1;
+  color: var(--eqm-ink-scale);
+  background: var(--eqm-well-bg);
+  padding: 0 3px;
+}
+
+@media (max-width: 480px) {
+  .eqm-scope-wrap {
+    padding: 0 12px 12px;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .eqm-spectrum-bar,
+  .eqm-node-dot {
+    transition: none;
+  }
+}

@@ -1,7 +1,19 @@
 {
   "summary": {
-    "vi": "Màn kéo quang học chuyển mượt giữa ảnh Trắng-Đen film và ảnh Màu thật có lực quán tính.",
-    "en": "Inertial optical divider transitioning smoothly between high-contrast B&W film grading and true color."
+    "vi": "Khung mat bảo tàng so sánh mượt giữa bản in đơn sắc tương phản cao và ảnh màu gốc qua thanh chia đồng.",
+    "en": "Archival gallery mat with a brass-trimmed scrub divider comparing monochrome and color proofs smoothly."
+  },
+  "design": {
+    "archetype": "photo-editorial",
+    "anchor": "Fine-art darkroom print comparison mat on warm gallery board with brass-trimmed scrub handle splitting monochrome and color proofs",
+    "previewTheme": "light",
+    "previewBg": "#f5f2eb",
+    "previewBare": false,
+    "previewFullBleed": false,
+    "palette": ["#fcfbf8", "#18181b", "#b45309", "#e2ddd3", "#71717a"],
+    "surface": "warm archival museum mat frame with 1px hairline bevel and crisp brass vertical scrub divider",
+    "typography": "clean host-inherited sans-serif proof labels with lining tabular percentage readout",
+    "signatureDetail": "slim warm-brass hairline comparison curtain handle splitting high-contrast monochrome and color proofs with 15/50/85% snap stops"
   },
   "knobs": [
     {
@@ -27,24 +39,24 @@
   "frame": { "maxWidth": "2xl" },
   "labels": {
     "vi": {
-      "stageLabel": "Màn kéo chuyển đổi giữa ảnh Trắng-Đen và ảnh Màu",
-      "badgeBw": "TRẮNG ĐEN · FILM",
-      "badgeColor": "MÀU THẬT · PRO",
-      "handleLabel": "Kéo ngang để chuyển giữa ảnh trắng đen và ảnh màu",
-      "snapBw": "15% Đen trắng",
+      "stageLabel": "Khung so sánh ảnh đơn sắc và ảnh màu",
+      "badgeBw": "Đơn sắc",
+      "badgeColor": "Màu gốc",
+      "handleLabel": "Kéo ngang để so sánh bản in đơn sắc và bản màu",
+      "snapBw": "15% Đơn sắc",
       "snapMid": "50% Chia đôi",
-      "snapColor": "85% Màu thật",
-      "hint": "Kéo thanh chia hoặc dùng phím mũi tên trái / phải để so sánh sắc độ"
+      "snapColor": "85% Màu gốc",
+      "hint": "Kéo thanh chia đồng hoặc dùng phím mũi tên trái / phải để so sánh sắc độ"
     },
     "en": {
-      "stageLabel": "Monochrome to color editorial reveal curtain",
-      "badgeBw": "B&W · SILVER",
-      "badgeColor": "TRUE COLOR · PRO",
-      "handleLabel": "Drag horizontally to transition between monochrome and color",
-      "snapBw": "15% B&W",
+      "stageLabel": "Monochrome and color darkroom print comparison mat",
+      "badgeBw": "Monochrome",
+      "badgeColor": "Color",
+      "handleLabel": "Drag horizontally to compare monochrome and color proofs",
+      "snapBw": "15% Mono",
       "snapMid": "50% Split",
       "snapColor": "85% Color",
-      "hint": "Drag the optical divider or press left / right arrow keys to compare grades"
+      "hint": "Drag the brass divider or use left and right arrow keys to compare proofs"
     }
   }
 }

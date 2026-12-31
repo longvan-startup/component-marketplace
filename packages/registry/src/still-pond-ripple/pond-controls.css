@@ -1,0 +1,116 @@
+/* Floating translucent corner control pill for still-pond-ripple */
+
+.spr-pill {
+  position: absolute;
+  right: 14px;
+  bottom: 14px;
+  z-index: 2;
+  display: inline-flex;
+  align-items: center;
+  gap: 2px;
+  max-width: calc(100% - 28px);
+  padding: 4px;
+  border-radius: 9999px;
+  border: 1px solid var(--spr-pill-border);
+  background: var(--spr-pill-bg);
+  box-shadow:
+    inset 0 1px 0 var(--spr-pill-highlight),
+    var(--spr-pill-shadow);
+  backdrop-filter: blur(14px) saturate(145%);
+  -webkit-backdrop-filter: blur(14px) saturate(145%);
+}
+
+.spr-divider {
+  width: 1px;
+  height: 16px;
+  margin-inline: 2px;
+  background: var(--spr-divider);
+}
+
+.spr-btn {
+  position: relative;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 6px;
+  height: 30px;
+  padding: 0 11px;
+  border: 1px solid transparent;
+  border-radius: 9999px;
+  background: transparent;
+  color: var(--spr-ink-muted);
+  font-family: inherit;
+  font-size: 12px;
+  font-weight: 500;
+  line-height: 1;
+  letter-spacing: 0.01em;
+  white-space: nowrap;
+  cursor: pointer;
+  transition:
+    background-color 160ms ease,
+    border-color 160ms ease,
+    color 160ms ease,
+    transform 120ms ease;
+}
+
+.spr-btn-icon {
+  width: 30px;
+  padding: 0;
+}
+
+.spr-btn:hover {
+  background: var(--spr-btn-hover);
+  color: var(--spr-ink);
+}
+
+.spr-btn:active {
+  transform: scale(0.95);
+}
+
+.spr-btn[aria-pressed="true"],
+.spr-btn.spr-btn-active {
+  border-color: var(--spr-btn-active-ring);
+  background: var(--spr-btn-active-bg);
+  color: var(--spr-btn-active-ink);
+  box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.14);
+}
+
+.spr-btn:focus-visible {
+  outline: 2px solid var(--spr-focus);
+  outline-offset: 2px;
+}
+
+.spr-dot {
+  width: 6px;
+  height: 6px;
+  border-radius: 9999px;
+  background: var(--spr-accent);
+  box-shadow: 0 0 8px rgba(103, 232, 249, 0.72);
+  animation: spr-pulse 1.6s ease-in-out infinite;
+}
+
+@keyframes spr-pulse {
+  0%,
+  100% {
+    opacity: 1;
+    transform: scale(1);
+  }
+  50% {
+    opacity: 0.55;
+    transform: scale(0.84);
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .spr-btn {
+    transition: none;
+  }
+
+  .spr-btn:active {
+    transform: none;
+  }
+
+  .spr-dot {
+    animation: none;
+  }
+}

@@ -1,0 +1,67 @@
+{
+  "slug": "studio-eq-mixer",
+  "version": "1.2.0",
+  "dependencies": [],
+  "registryDependencies": [
+    "@luva/frame-loop",
+    "@luva/tactile-click"
+  ],
+  "files": [
+    {
+      "path": "eq-audio-engine.ts",
+      "checksumSha256": "8317087579d08b0d8ad122dab170fe5eee5510179ae0852d51c974fe5a1e763c"
+    },
+    {
+      "path": "eq-cap-meter.css",
+      "checksumSha256": "8fcf5dbabc1d3c63228e879091290c94e435700c1cfe78895e8a2bd5fcf9f8ab"
+    },
+    {
+      "path": "eq-console-header.tsx",
+      "checksumSha256": "86e08d97cc329665831f85b0cc026e75b7dfd8c61a57e06d8bd0ce21a3d87c12"
+    },
+    {
+      "path": "eq-fader-column.tsx",
+      "checksumSha256": "6082e2bd40f4bdf60ae8d15f76b91326308be5fab320798dfef760581a27c727"
+    },
+    {
+      "path": "eq-faders.css",
+      "checksumSha256": "a4174dbd53e255005c47a46c7f17516743483aa1f7bc3dd957d99921b2be43ff"
+    },
+    {
+      "path": "eq-labels.ts",
+      "checksumSha256": "df5867f41503446a51356a78d1633b372c3e53e3f306f4318c86bce19c688cca"
+    },
+    {
+      "path": "eq-logic.ts",
+      "checksumSha256": "5e5dd512cbc3988f850737ade060ae8cec63408f461fa17b5ee47f8e61e864fe"
+    },
+    {
+      "path": "eq-presets.css",
+      "checksumSha256": "3592809c104b0723703794e3e32e6ac56cc7f0b460f7d16946f7c528905942df"
+    },
+    {
+      "path": "eq-response.ts",
+      "checksumSha256": "0f6f0914b4aa7f0c75c104029ce7b0ca2fbcc85b58ea5da9e889959261367082"
+    },
+    {
+      "path": "eq-scope-display.tsx",
+      "checksumSha256": "b0d76a282c5c4e3a9997dcfa3247ae36da4b4f87e86e3e5a26af27b34de58827"
+    },
+    {
+      "path": "eq-scope.css",
+      "checksumSha256": "e248cc576f51a19626fa5e4d13c673a0118a2b792a74fe70dc654389629e8aae"
+    },
+    {
+      "path": "eq-tokens.css",
+      "checksumSha256": "008a50361b0bcfdaeb54d2cc9a9a79709e0f05c0bb2dc8fe7b8cc041a6ad0c78"
+    },
+    {
+      "path": "studio-eq-mixer.css",
+      "checksumSha256": "38e9d88aaaf53595aa7408669c8bbbcf1c69dfc6bd3bc5d67a552c5dd6f5d60f"
+    },
+    {
+      "path": "studio-eq-mixer.tsx",
+      "checksumSha256": "42e0eb848209a14c7af5013d21cd7960c81693a7acffe45a7e491b78a12efc4b"
+    }
+  ]
+}

@@ -1,0 +1,42 @@
+{
+  "slug": "tactile-controls",
+  "version": "1.2.0",
+  "dependencies": [],
+  "registryDependencies": [
+    "@luva/tactile-click"
+  ],
+  "files": [
+    {
+      "path": "switch-utils.ts",
+      "checksumSha256": "ab1f0fff595e1c1684a1ddff88294c80d37cbeff632d5043dbfadc4ea85170d1"
+    },
+    {
+      "path": "tactile-controls-tokens.css",
+      "checksumSha256": "872b24ae1f1b39854cb5311950b539427fa55c853c42533cd9d7eba1f90f5b12"
+    },
+    {
+      "path": "tactile-controls.css",
+      "checksumSha256": "5e5ed5fbad962ef14df144205d24b5b251dd84e504e449fa129715538d52e4fc"
+    },
+    {
+      "path": "tactile-controls.tsx",
+      "checksumSha256": "4a6f3888ca50f358d6f84f8964b174d54376bbb7ba44796d140877bc848cd8ec"
+    },
+    {
+      "path": "tactile-switch-core.css",
+      "checksumSha256": "54eb41446ef52229dc0918fdcfb269c43eaac1c1d3237746bc5bd3a837410a94"
+    },
+    {
+      "path": "tactile-switch-specialty.css",
+      "checksumSha256": "4d6213c72e17cc571c3d8a66fef6d15f460a6df81198bae3ff238f726f696021"
+    },
+    {
+      "path": "tactile-switch-tokens.css",
+      "checksumSha256": "49b37b2c60ebe36870d82fb8214c241115066adb1739058f6029af5f3f76c38e"
+    },
+    {
+      "path": "tactile-switch.tsx",
+      "checksumSha256": "6ded05b8fc3b9c547523af3233c6eb33e0b047a342a078aa3a4fddd0b9dfaeef"
+    }
+  ]
+}

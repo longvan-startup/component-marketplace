@@ -1,0 +1,195 @@
+.mvs-root {
+  --mvs-bg: #faf7f1;
+  --mvs-surface: #f2ece1;
+  --mvs-ink: #1a1816;
+  --mvs-muted: #645e55;
+  --mvs-border: #dfd8cc;
+  --mvs-ledge: #d5cbb9;
+  --mvs-accent: #c8372d;
+  --mvs-cta-bg: #1a1816;
+  --mvs-cta-ink: #faf7f1;
+  --mvs-page-edge: #ece6da;
+  --mvs-page-edge-2: #d6cebe;
+  --mvs-shadow: rgba(42, 34, 24, 0.14);
+  font-family: var(--font-sans, ui-sans-serif, system-ui, sans-serif);
+  font-variant-numeric: tabular-nums;
+  color: var(--mvs-ink);
+}
+
+.mvs-root[data-theme="dark"] {
+  --mvs-bg: #171614;
+  --mvs-surface: #201e1b;
+  --mvs-ink: #f3efe7;
+  --mvs-muted: #a8a095;
+  --mvs-border: #2e2b26;
+  --mvs-ledge: #38332c;
+  --mvs-accent: #e04f44;
+  --mvs-cta-bg: #f3efe7;
+  --mvs-cta-ink: #171614;
+  --mvs-page-edge: #d8d1c4;
+  --mvs-page-edge-2: #9b9283;
+  --mvs-shadow: rgba(0, 0, 0, 0.48);
+}
+
+.mvs-sheet {
+  width: 100%;
+  max-width: 720px;
+  margin-inline: auto;
+  padding: 20px;
+  border-radius: 14px;
+  border: 1px solid var(--mvs-border);
+  background-color: var(--mvs-bg);
+  box-shadow:
+    0 1px 2px var(--mvs-shadow),
+    0 16px 36px -14px var(--mvs-shadow);
+}
+
+.mvs-sheet[data-bare="true"] {
+  max-width: none;
+  padding: 0;
+  border: 0;
+  border-radius: 0;
+  background-color: transparent;
+  box-shadow: none;
+}
+
+.mvs-tabs {
+  display: inline-flex;
+  align-items: center;
+  gap: 2px;
+  padding: 3px;
+  border-radius: 9px;
+  background-color: var(--mvs-surface);
+  border: 1px solid var(--mvs-border);
+}
+
+.mvs-tab {
+  border: 0;
+  border-radius: 6px;
+  padding: 5px 11px;
+  font-size: 12px;
+  font-weight: 600;
+  color: var(--mvs-muted);
+  background-color: transparent;
+  cursor: pointer;
+  transition:
+    background-color 140ms ease,
+    color 140ms ease;
+}
+
+.mvs-tab[data-active="true"] {
+  background-color: var(--mvs-bg);
+  color: var(--mvs-ink);
+  box-shadow: 0 1px 2px var(--mvs-shadow);
+}
+
+.mvs-ledge {
+  height: 6px;
+  border-radius: 999px;
+  background: linear-gradient(180deg, var(--mvs-border) 0%, var(--mvs-ledge) 100%);
+}
+
+.mvs-book {
+  position: relative;
+  display: flex;
+  flex-direction: column;
+  justify-content: space-between;
+  aspect-ratio: 2 / 3;
+  overflow: hidden;
+  border-radius: 3px 9px 9px 3px;
+  border: 1px solid rgba(255, 255, 255, 0.16);
+  color: #fff;
+  box-shadow:
+    3px 0 0 var(--mvs-page-edge),
+    5px 1px 0 var(--mvs-page-edge-2),
+    -4px 12px 22px -6px var(--mvs-shadow);
+  transition:
+    transform 160ms ease-out,
+    box-shadow 160ms ease-out;
+}
+
+.mvs-book[data-selected="true"] {
+  box-shadow:
+    0 0 0 2px var(--mvs-accent),
+    3px 0 0 var(--mvs-page-edge),
+    5px 1px 0 var(--mvs-page-edge-2),
+    -4px 14px 26px -6px var(--mvs-shadow);
+}
+
+.mvs-spine {
+  position: absolute;
+  inset-block: 0;
+  left: 0;
+  width: 11px;
+  pointer-events: none;
+  background: linear-gradient(
+    90deg,
+    rgba(0, 0, 0, 0.5) 0%,
+    rgba(255, 255, 255, 0.24) 38%,
+    rgba(0, 0, 0, 0.24) 70%,
+    transparent 100%
+  );
+}
+
+.mvs-bookmark {
+  display: grid;
+  place-items: center;
+  width: 28px;
+  height: 28px;
+  border-radius: 7px;
+  border: 1px solid rgba(255, 255, 255, 0.28);
+  background-color: rgba(20, 18, 16, 0.68);
+  color: rgba(255, 255, 255, 0.9);
+  cursor: pointer;
+  transition:
+    transform 120ms ease,
+    background-color 140ms ease;
+}
+
+.mvs-bookmark[data-saved="true"] {
+  background-color: var(--mvs-accent);
+  border-color: var(--mvs-accent);
+  color: #fff;
+}
+
+.mvs-bookmark:active {
+  transform: scale(0.92);
+}
+
+.mvs-footer {
+  border-top: 1px solid var(--mvs-border);
+  padding-top: 14px;
+}
+
+.mvs-cta {
+  border: 0;
+  border-radius: 8px;
+  padding: 9px 16px;
+  font-size: 13px;
+  font-weight: 600;
+  background-color: var(--mvs-cta-bg);
+  color: var(--mvs-cta-ink);
+  cursor: pointer;
+  transition: opacity 140ms ease;
+}
+
+.mvs-cta:hover {
+  opacity: 0.88;
+}
+
+.mvs-tab:focus-visible,
+.mvs-cta:focus-visible,
+.mvs-bookmark:focus-visible,
+.mvs-book-hit:focus-visible {
+  outline: 2px solid var(--mvs-accent);
+  outline-offset: 2px;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .mvs-book,
+  .mvs-tab,
+  .mvs-bookmark,
+  .mvs-cta {
+    transition: none;
+  }
+}

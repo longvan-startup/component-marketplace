@@ -1,0 +1,50 @@
+{
+  "slug": "sculpted-buttons",
+  "version": "1.2.0",
+  "dependencies": [],
+  "registryDependencies": [
+    "@luva/tactile-click"
+  ],
+  "files": [
+    {
+      "path": "sculpted-button-items.tsx",
+      "checksumSha256": "b3234b66e3b7ebbf91abb4eb6963291a7dc74291c472ca79d628ec82be34afab"
+    },
+    {
+      "path": "sculpted-button-motion.tsx",
+      "checksumSha256": "1e8abb145b597c1a1a0b0af4917364492e3fb2e1c4dab81dc394d4395ec8a904"
+    },
+    {
+      "path": "sculpted-button-roll.tsx",
+      "checksumSha256": "5d959b562396a99a1ba9f3e3b8d77751c8a4dd7d2e5821055171d892791e8a67"
+    },
+    {
+      "path": "sculpted-button-shared.ts",
+      "checksumSha256": "601d92e0973b5e5769dd85787bfa8937b59dadfbeaf2525ad1a55d1954654e8e"
+    },
+    {
+      "path": "sculpted-button-spotlight.tsx",
+      "checksumSha256": "a5401f9a26c39fe4e42a3d180fb2b8f19ec0c2f5fcbf81f72a458ca93da39c29"
+    },
+    {
+      "path": "sculpted-buttons-base.css",
+      "checksumSha256": "c8cab6fec86f423b00c0782fa47f227db63838d7bf12549d1bc97bee6f7fb3c4"
+    },
+    {
+      "path": "sculpted-buttons-fx.css",
+      "checksumSha256": "b18a5b35c1f8ccf335ed79abd0d2bff6093d7a14a9941084ba694735480467a1"
+    },
+    {
+      "path": "sculpted-buttons-motion.css",
+      "checksumSha256": "44f8797709a3e67d34a48007a7fc6e6eec8fbc868de97db0e422b43fafc0096c"
+    },
+    {
+      "path": "sculpted-buttons-tokens.css",
+      "checksumSha256": "437b9937496a08e05dcd6cbcb34f2a3e24ba50d9c3e14295865dd6879d24e8e3"
+    },
+    {
+      "path": "sculpted-buttons.tsx",
+      "checksumSha256": "9cb20bae8b19a3ac5779165b40b694346d1c0e0facc63d9f44f00ac91baf94b7"
+    }
+  ]
+}

@@ -1,0 +1,47 @@
+{
+  "slug": "pixel-matrix-board",
+  "version": "1.1.0",
+  "dependencies": [],
+  "registryDependencies": [
+    "@luva/frame-loop",
+    "@luva/tactile-click"
+  ],
+  "files": [
+    {
+      "path": "matrix-config.ts",
+      "checksumSha256": "8c3e3b5605dafff4c0edd56073c376dd2e3f9aac2d7bf32532e5cf4d64efd1e9"
+    },
+    {
+      "path": "matrix-font.ts",
+      "checksumSha256": "5beafa5cf2631cdd365f86dfba73b0562ba191fdef93c95c13f8f218e6cae475"
+    },
+    {
+      "path": "matrix-message-bar.tsx",
+      "checksumSha256": "13f146748ce7202cc9183e489bee346e1698f86a81d0da06eca5cfde9844506e"
+    },
+    {
+      "path": "pixel-matrix-board.css",
+      "checksumSha256": "d27b92b6d25869b2365cf38b41f9f4046751e0d117fb24553331eed9f173d828"
+    },
+    {
+      "path": "pixel-matrix-board.tsx",
+      "checksumSha256": "32abc4eadf661901c7f0161eb0a34a8057cfe6c2666c6fce11f9c43c8d24606b"
+    },
+    {
+      "path": "pixel-matrix-controls.css",
+      "checksumSha256": "9f6c35af3e0a8286a388fe9a80a09ecf3488695140441bb69e9c7cd1e7ece696"
+    },
+    {
+      "path": "pixel-matrix-lens.css",
+      "checksumSha256": "21d612130196d1b2fb4d97b1478fed9edb73c5d57034581f2f73d7ca8dbf90c7"
+    },
+    {
+      "path": "pixel-matrix-pips.css",
+      "checksumSha256": "c5626d63d608944a6919b47ae026f185e0762f06b6a532c0d49cecbacd1c8bae"
+    },
+    {
+      "path": "use-matrix-board.ts",
+      "checksumSha256": "a60d97c79df4e8e80a652e0a2d053011b96a2cfd07cf7ca5b6e08ff30bc75de4"
+    }
+  ]
+}

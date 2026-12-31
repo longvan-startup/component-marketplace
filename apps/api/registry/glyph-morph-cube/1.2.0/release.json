@@ -1,0 +1,46 @@
+{
+  "slug": "glyph-morph-cube",
+  "version": "1.2.0",
+  "dependencies": [],
+  "registryDependencies": [
+    "@luva/frame-loop"
+  ],
+  "files": [
+    {
+      "path": "glyph-cube-bar.tsx",
+      "checksumSha256": "b2370ee8e1e7b45ff9d6c850872836afa0fa06b9327f8b55db797fd3cb1edd93"
+    },
+    {
+      "path": "glyph-cube-draw-guides.ts",
+      "checksumSha256": "91d045d3053e4ee7e5ef168b42cff6ee76030c5a1b0f4e0d37792a154779f1af"
+    },
+    {
+      "path": "glyph-cube-draw.ts",
+      "checksumSha256": "04394af1eb247c255012d8ee28250b2a8f2c0988ca170d6e0dfbe8d635eea4cb"
+    },
+    {
+      "path": "glyph-cube-geometry.ts",
+      "checksumSha256": "458ef081e3cb684bdb1cd579a3b7f4bf5767329cd6e25d5c070e404952f25dd8"
+    },
+    {
+      "path": "glyph-cube-labels.ts",
+      "checksumSha256": "389690cc3e39a16a73ec7ee9b784b65334c7da59220a4bd4201bac347a712e4e"
+    },
+    {
+      "path": "glyph-morph-cube-bar.css",
+      "checksumSha256": "ec4db5905fb8052f0b1076b4daf8d89d14dcacf56d0ac55720f88a155110bce5"
+    },
+    {
+      "path": "glyph-morph-cube.css",
+      "checksumSha256": "7b4680a2125b531c44ee281e9e65fb958d59cee561da3c4fe9bd09fc49f7226c"
+    },
+    {
+      "path": "glyph-morph-cube.tsx",
+      "checksumSha256": "651aa89d7efdafa54d87fa69382823a91587183c6bc019c367bfc7e4c276178f"
+    },
+    {
+      "path": "use-glyph-cube-engine.ts",
+      "checksumSha256": "18754a551a84599ba1d8172eff3a41f156b28ad86cc8412f008c43ea3e2c0763"
+    }
+  ]
+}

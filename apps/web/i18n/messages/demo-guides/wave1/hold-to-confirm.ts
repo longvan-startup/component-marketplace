@@ -3,17 +3,24 @@ import type { DemoGuide } from '../../../../features/demo/demo-manifest'
 const vi: DemoGuide = {
   requirements: ['React 19', 'Tailwind CSS v4'],
   install: 'Sao chép thư mục hold-to-confirm và import <HoldToConfirm /> vào luồng xác nhận.',
-  usage: `import { HoldToConfirm } from './hold-to-confirm'
+  usage: `import { HoldToConfirm, HoldConfirmButton } from '@/components/luva/hold-to-confirm'
 
-export function DangerAction() {
-  return <HoldToConfirm holdDuration={1200} />
+export function DangerZone({ onDeleteWorkspace }: { onDeleteWorkspace: () => Promise<void> }) {
+  return (
+    <HoldToConfirm
+      title="Delete workspace"
+      description="Permanently removes builds and API keys."
+      label="Hold to delete"
+      onConfirm={onDeleteWorkspace}
+    />
+  )
 }`,
   props: [
     {
-      name: 'holdDuration',
-      type: 'number',
-      defaultValue: '1200',
-      description: 'Thời gian cần giữ liên tục (ms) để xác nhận thao tác an toàn.',
+      name: 'onConfirm',
+      type: '() => void | Promise<void>',
+      description:
+        'Callback thực thi khi giữ đủ thời gian; hỗ trợ Promise với trạng thái confirming.',
     },
   ],
   behavior: [
@@ -27,17 +34,23 @@ export function DangerAction() {
 const en: DemoGuide = {
   requirements: ['React 19', 'Tailwind CSS v4'],
   install: 'Copy the hold-to-confirm folder and import <HoldToConfirm /> into confirmation flows.',
-  usage: `import { HoldToConfirm } from './hold-to-confirm'
+  usage: `import { HoldToConfirm, HoldConfirmButton } from '@/components/luva/hold-to-confirm'
 
-export function DangerAction() {
-  return <HoldToConfirm holdDuration={1200} />
+export function DangerZone({ onDeleteWorkspace }: { onDeleteWorkspace: () => Promise<void> }) {
+  return (
+    <HoldToConfirm
+      title="Delete workspace"
+      description="Permanently removes builds and API keys."
+      label="Hold to delete"
+      onConfirm={onDeleteWorkspace}
+    />
+  )
 }`,
   props: [
     {
-      name: 'holdDuration',
-      type: 'number',
-      defaultValue: '1200',
-      description: 'Continuous press duration in milliseconds required to arm and latch.',
+      name: 'onConfirm',
+      type: '() => void | Promise<void>',
+      description: 'Async-safe handler run after hold completion with automatic confirming state.',
     },
   ],
   behavior: [

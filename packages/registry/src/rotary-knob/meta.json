@@ -1,12 +1,27 @@
 {
   "summary": {
-    "vi": "Núm vặn cơ học có khấc dừng, lò xo đàn hồi mượt, lưu 3 kênh và âm thanh khấc.",
-    "en": "Studio mechanical rotary encoder with discrete detents, spring settle, multi-channel memory, and Web Audio ticks."
+    "vi": "Núm suy giảm tiền khuếch đại bằng nhôm anodized gia công chính xác với vòng khía, vạch chia góc, kim chỉ đỏ son và 3 phím nhớ kênh.",
+    "en": "Machined anodized aluminum preamp attenuator dial with knurled outer ring, calibrated radial tick scale, hairline vermilion pointer, and 3 channel memory keys."
+  },
+  "design": {
+    "archetype": "horology-metal",
+    "anchor": "Machined Leica/B&O anodized aluminum preamp attenuator dial with knurled outer ring, calibrated radial tick marks, hairline vermilion pointer needle, and 3",
+    "previewTheme": "dark",
+    "previewBg": "#161719",
+    "previewBare": false,
+    "previewFullBleed": false,
+    "palette": ["#1e2024", "#f3f4f6", "#e85d2a", "#8c939e", "#2d3138"],
+    "surface": "brushed dark anodized aluminum chassis with concentric radial lathe sheen and recessed dial bezel",
+    "typography": "clean host-inherited sans labels with lining tabular numerals for detent readout",
+    "signatureDetail": "knurled metallic outer bezel ring with hairline vermilion indicator needle and 3 tactile channel memory buttons"
   },
   "knobs": [
     {
       "key": "detents",
-      "label": { "vi": "Số khấc dừng cơ học", "en": "Mechanical detents" },
+      "label": {
+        "vi": "Số khấc dừng cơ học",
+        "en": "Mechanical detents"
+      },
       "type": "range",
       "min": 12,
       "max": 36,
@@ -15,7 +30,10 @@
     },
     {
       "key": "knobSpring",
-      "label": { "vi": "Độ nảy lò xo núm", "en": "Knob spring stiffness" },
+      "label": {
+        "vi": "Độ nảy lò xo núm",
+        "en": "Knob spring stiffness"
+      },
       "type": "range",
       "min": 8,
       "max": 24,
@@ -23,32 +41,32 @@
       "default": 16
     }
   ],
-  "autoplay": { "everyMs": 1850 },
-  "frame": { "maxWidth": "2xl" },
+  "autoplay": {
+    "everyMs": 1850
+  },
+  "frame": {
+    "maxWidth": "2xl"
+  },
   "labels": {
     "vi": {
-      "stageLabel": "Núm vặn cơ học có khấc dừng",
-      "heading": "LV-01 · NÚM VẶN KHẤC CƠ HỌC",
-      "dialLabel": "Núm xoay điều chỉnh thông số",
-      "soundOn": "Tiếng khấc: Bật",
-      "soundOff": "Tiếng khấc: Tắt",
-      "chGain": "Gain (dB)",
-      "chFilter": "Filter (Hz)",
-      "chTempo": "Tempo (BPM)",
-      "stepLabel": "KHẤC DỪNG",
-      "hint": "Xoay vòng quanh núm, lăn chuột hoặc dùng phím mũi tên"
+      "stageLabel": "Núm suy giảm tiền khuếch đại",
+      "dialLabel": "Núm xoay suy giảm theo khấc",
+      "chGain": "Gain",
+      "chFilter": "Filter",
+      "chTempo": "Tempo",
+      "stepLabel": "Khấc",
+      "stopsLabel": "Mốc đặt nhanh",
+      "memoryLabel": "Bộ nhớ kênh"
     },
     "en": {
-      "stageLabel": "Mechanical rotary detent knob",
-      "heading": "LV-01 · ROTARY DETENT KNOB",
-      "dialLabel": "Rotary parameter dial",
-      "soundOn": "Detent tick: On",
-      "soundOff": "Detent tick: Off",
-      "chGain": "Gain (dB)",
-      "chFilter": "Filter (Hz)",
-      "chTempo": "Tempo (BPM)",
-      "stepLabel": "DETENT STEP",
-      "hint": "Twist around the dial, scroll wheel, or press arrow keys"
+      "stageLabel": "Preamp rotary attenuator",
+      "dialLabel": "Detented rotary attenuator dial",
+      "chGain": "Gain",
+      "chFilter": "Filter",
+      "chTempo": "Tempo",
+      "stepLabel": "Detent",
+      "stopsLabel": "Quick detent stops",
+      "memoryLabel": "Channel memory"
     }
   }
 }
