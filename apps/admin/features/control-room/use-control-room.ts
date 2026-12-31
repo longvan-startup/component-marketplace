@@ -92,6 +92,6 @@ export function useControlRoom(apiMode: ApiMode) {
     requested: requested?.target ?? null,
     refresh,
     start,
-    previewHref: source.previewHref,
+    source,
   }
 }

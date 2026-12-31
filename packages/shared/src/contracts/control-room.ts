@@ -80,3 +80,46 @@ export const startReleaseRequestSchema = z.strictObject({
 export type StartReleaseRequest = z.infer<typeof startReleaseRequestSchema>
 
 export const startReleaseResponseSchema = z.object({ status: z.literal('requested') })
+
+/** The workflows an admin follows: checks, building a version, the database and releases. */
+export const actionKindSchema = z.enum(['check', 'build', 'database', 'release'])
+export type ActionKind = z.infer<typeof actionKindSchema>
+
+export const controlRoomActionSchema = z.object({
+  id: z.number().int().positive(),
+  kind: actionKindSchema,
+  state: pipelineStateSchema,
+  /** First line of the commit it ran on. */
+  title: z.string(),
+  branch: z.string().nullable(),
+  /** GitHub login of who started it. */
+  author: z.string().nullable(),
+  /** What a release run ships; null for the other kinds. */
+  release: z.object({ target: releaseTargetSchema, sha: commitShaSchema }).nullable(),
+  startedAt: z.iso.datetime(),
+  url: z.url(),
+  /** Failed checks and builds only. A failed release or migration needs a person to look first. */
+  canRerun: z.boolean(),
+})
+export type ControlRoomAction = z.infer<typeof controlRoomActionSchema>
+
+export const controlRoomActionsResponseSchema = z.object({
+  /** Runs waiting for approval first, then newest first. */
+  actions: z.array(controlRoomActionSchema),
+  checkedAt: z.iso.datetime(),
+})
+export type ControlRoomActionsResponse = z.infer<typeof controlRoomActionsResponseSchema>
+
+export const controlRoomJobsResponseSchema = z.object({
+  jobs: z.array(
+    z.object({
+      name: z.string(),
+      state: pipelineStateSchema,
+      url: z.url().nullable(),
+      steps: z.array(z.object({ name: z.string(), state: pipelineStateSchema })),
+    }),
+  ),
+})
+export type ControlRoomJobs = z.infer<typeof controlRoomJobsResponseSchema>['jobs']
+
+export const rerunActionResponseSchema = z.object({ status: z.literal('requested') })

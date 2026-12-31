@@ -26,12 +26,23 @@ const runSchema = z.object({
 })
 export type GitHubRun = z.infer<typeof runSchema>
 
+const actionRunSchema = runSchema.extend({
+  path: z.string(),
+  head_branch: z.string().nullable(),
+  actor: z.object({ login: z.string() }).nullable(),
+})
+export type GitHubActionRun = z.infer<typeof actionRunSchema>
+
 const artifactsSchema = z.object({
   artifacts: z.array(z.object({ name: z.string(), expired: z.boolean() })),
 })
 const jobsSchema = z.object({
   jobs: z.array(
     z.object({
+      name: z.string(),
+      status: z.string(),
+      conclusion: z.string().nullable(),
+      html_url: z.string().nullable(),
       steps: z
         .array(
           z.object({
@@ -126,6 +137,15 @@ export function createGitHubClient(config: {
       const schema = z.object({ workflow_runs: z.array(runSchema) })
       return (await read(`/actions/workflows/${workflow}/runs?${query}`, schema)).workflow_runs
     },
+    /** Runs of every workflow and branch, newest first. */
+    async recentRuns(): Promise<GitHubActionRun[]> {
+      const schema = z.object({ workflow_runs: z.array(actionRunSchema) })
+      return (await read('/actions/runs?per_page=60', schema)).workflow_runs
+    },
+    run: (runId: number) => find(`${repo}/actions/runs/${runId}`, actionRunSchema),
+    async rerunFailed(runId: number): Promise<void> {
+      await call(`${repo}/actions/runs/${runId}/rerun-failed-jobs`, {})
+    },
     async artifactNames(runId: number): Promise<string[]> {
       const { artifacts } = await read(
         `/actions/runs/${runId}/artifacts?per_page=30`,
@@ -133,10 +153,7 @@ export function createGitHubClient(config: {
       )
       return artifacts.filter((artifact) => !artifact.expired).map((artifact) => artifact.name)
     },
-    async steps(runId: number) {
-      const { jobs } = await read(`/actions/runs/${runId}/jobs`, jobsSchema)
-      return jobs.flatMap((job) => job.steps ?? [])
-    },
+    jobs: async (runId: number) => (await read(`/actions/runs/${runId}/jobs`, jobsSchema)).jobs,
     compare: (base: string, head: string) =>
       read(`/compare/${base}...${head}?per_page=100`, compareSchema),
     /**

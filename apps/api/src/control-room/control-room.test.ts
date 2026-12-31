@@ -63,7 +63,11 @@ const fakeFetch = (async (input: string, init?: RequestInit) => {
   }
   if (path.includes('/jobs')) {
     const steps = [{ name: 'Promote', status: 'completed', conclusion: 'success' }]
-    return Response.json({ jobs: [{ steps }] })
+    return Response.json({
+      jobs: [
+        { name: 'Release', status: 'completed', conclusion: 'success', html_url: null, steps },
+      ],
+    })
   }
   if (path.includes('/compare/')) return Response.json(world.compare)
   return new Response(null, { status: 404 })
@@ -264,6 +268,9 @@ describe('routes', () => {
     expect((await fetch(base)).status).toBe(403)
     expect((await fetch(`${base}/preview/vercel-services`)).status).toBe(403)
     expect((await fetch(`${base}/releases`, { method: 'POST' })).status).toBe(403)
+    expect((await fetch(`${base}/actions`)).status).toBe(403)
+    expect((await fetch(`${base}/actions/1/jobs`)).status).toBe(403)
+    expect((await fetch(`${base}/actions/1/rerun`, { method: 'POST' })).status).toBe(403)
     expect(calls).toEqual([])
   })
 
@@ -285,6 +292,9 @@ describe('routes', () => {
     expect(await refusal(await fetch(base))).toEqual(refused)
     expect(await refusal(await fetch(`${base}/preview/vercel-services`))).toEqual(refused)
     expect(await refusal(await post(base))).toEqual(refused)
+    expect(await refusal(await fetch(`${base}/actions`))).toEqual(refused)
+    const rerun = await fetch(`${base}/actions/1/rerun`, { method: 'POST' })
+    expect(await refusal(rerun)).toEqual(refused)
     expect(dispatched).toEqual([])
   })
 

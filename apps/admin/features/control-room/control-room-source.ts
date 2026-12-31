@@ -1,6 +1,10 @@
 /** The only module that knows how the Control Room reaches the API (#572). */
 import {
+  type ControlRoomActionsResponse,
+  type ControlRoomJobs,
   type ControlRoomResponse,
+  controlRoomActionsResponseSchema,
+  controlRoomJobsResponseSchema,
   controlRoomResponseSchema,
   type ReleaseTarget,
   type StartReleaseRequest,
@@ -27,6 +31,7 @@ export type ControlRoomProblem =
   | 'up-to-date'
   | 'retry'
   | 'unavailable'
+  | 'not-rerunnable'
 
 export class ControlRoomError extends Error {
   readonly problem: ControlRoomProblem
@@ -40,6 +45,11 @@ export class ControlRoomError extends Error {
 export interface ControlRoomSource {
   read(): Promise<ControlRoomResponse>
   start(request: StartReleaseRequest): Promise<void>
+  /** Recent GitHub Actions runs. */
+  actions(): Promise<ControlRoomActionsResponse>
+  jobs(actionId: number): Promise<ControlRoomJobs>
+  /** Runs the failed jobs of a check or a build again. */
+  rerun(actionId: number): Promise<void>
   /** Address that opens the build waiting to go live. */
   previewHref(target: ReleaseTarget): string
 }
@@ -55,6 +65,7 @@ const PROBLEM_BY_CODE: Record<string, ControlRoomProblem> = {
   RELEASE_CANDIDATE_CHANGED: 'changed',
   RELEASE_UP_TO_DATE: 'up-to-date',
   RELEASE_RETRY_REQUIRED: 'retry',
+  ACTION_NOT_RERUNNABLE: 'not-rerunnable',
 }
 
 function toProblem(error: unknown): ControlRoomError {
@@ -78,22 +89,27 @@ export function createHttpControlRoomSource(deps: HttpDeps = {}): ControlRoomSou
     credentials: 'include' as const,
     timeoutMs: TIMEOUT_MS,
   }
+  const get = async <T>(path: string, parse: (payload: unknown) => T): Promise<T> => {
+    try {
+      return parse(await apiFetchJson<unknown>(`/admin/control-room${path}`, options))
+    } catch (error) {
+      throw toProblem(error)
+    }
+  }
+  const send = async (path: string, body?: unknown): Promise<void> => {
+    try {
+      await apiMutateJson(`/admin/control-room${path}`, body, options)
+    } catch (error) {
+      throw toProblem(error)
+    }
+  }
   return {
-    read: async () => {
-      try {
-        const payload = await apiFetchJson<unknown>('/admin/control-room', options)
-        return controlRoomResponseSchema.parse(payload)
-      } catch (error) {
-        throw toProblem(error)
-      }
-    },
-    start: async (request) => {
-      try {
-        await apiMutateJson('/admin/control-room/releases', request, options)
-      } catch (error) {
-        throw toProblem(error)
-      }
-    },
+    read: () => get('', (payload) => controlRoomResponseSchema.parse(payload)),
+    start: (request) => send('/releases', request),
+    actions: () => get('/actions', (payload) => controlRoomActionsResponseSchema.parse(payload)),
+    jobs: (id) =>
+      get(`/actions/${id}/jobs`, (payload) => controlRoomJobsResponseSchema.parse(payload).jobs),
+    rerun: (id) => send(`/actions/${id}/rerun`),
     previewHref: (target) => {
       const base = deps.publicApiUrl ?? resolveApiBaseUrl('browser')
       return `${base.replace(/\/$/, '')}/admin/control-room/preview/${target}`

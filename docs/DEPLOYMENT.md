@@ -46,6 +46,7 @@ The release input is the oldest `READY` deployment for the latest CI-verified SH
 - Only admins with write access to this repository get in. The API takes the GitHub account they signed in with, by its numeric ID, and asks GitHub for its permission; `read` does not count, because the repository is public. A read keeps the answer for 60 seconds, a release always asks again. An admin without a GitHub account signs in to the marketplace once with GitHub, using the same email: Better Auth then links it. The admin site cannot link it, because GitHub returns to the marketplace domain.
 - The dispatch runs as the owner of `GITHUB_RELEASE_TOKEN`, so GitHub shows that person as the actor. The API logs the ID of the admin who asked.
 - The `production` environment still waits for a reviewer. The token cannot approve.
+- The GitHub Actions block lists the recent runs of `ci.yml`, `cd.yml`, `db-migrate.yml` and `release.yml`, with their steps. Runs that wait for approval come first and link to GitHub. A failed check or build can be run again from there; a failed migration or release cannot, because someone must read its log first.
 - Preview opens the staged build through Vercel's Protection Bypass for Automation. That build uses production data. The bypass key becomes part of the address the admin's browser opens, so rotate it if an admin leaves.
 
 Setup, once, by the Vercel owner:

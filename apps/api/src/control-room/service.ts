@@ -8,6 +8,7 @@ import {
 } from '@marketplace/shared'
 import { ApiHttpError } from '../errors'
 import { createRepositoryAccess } from './access'
+import { createActions } from './actions'
 import type { GitHubClient, GitHubRun } from './github'
 import {
   commitOfRun,
@@ -63,9 +64,9 @@ export function createControlRoom({ github, previewSecrets, now }: ControlRoomOp
     const latest = runs[0]
     const latestSha = latest && releaseOf(latest)?.sha
     const comparing = liveSha && build && build.sha !== liveSha
-    const [comparison, steps] = await Promise.all([
+    const [comparison, jobs] = await Promise.all([
       comparing ? github.compare(liveSha, build.sha) : null,
-      latest ? github.steps(latest.id) : [],
+      latest ? github.jobs(latest.id) : [],
     ])
     const state = latest ? pipelineState(latest) : 'none'
     const newer = build && (comparison ? comparison.status === 'ahead' : !liveSha)
@@ -99,7 +100,9 @@ export function createControlRoom({ github, previewSecrets, now }: ControlRoomOp
               state,
               url: latest.html_url,
               startedAt: new Date(latest.created_at).toISOString(),
-              steps: steps.map((step) => ({ name: step.name, state: pipelineState(step) })),
+              steps: jobs
+                .flatMap((job) => job.steps ?? [])
+                .map((step) => ({ name: step.name, state: pipelineState(step) })),
             }
           : null,
       retryRunId: failed && latest ? latest.id : null,
@@ -152,6 +155,7 @@ export function createControlRoom({ github, previewSecrets, now }: ControlRoomOp
 
   return {
     allows: createRepositoryAccess(github, now),
+    actions: createActions(github, now),
     overview: async () => (await overview()).response,
 
     /** The staged build with Vercel's bypass, or null when there is nothing to preview. */

@@ -11,6 +11,7 @@ import { useControlRoom } from '../../features/control-room/use-control-room'
 import { useMessages } from '../../i18n/client'
 import { useAdminData } from '../admin-data'
 import { PageHeader, QUIET_BUTTON } from '../page-header'
+import { ActionsPanel } from './actions/actions-panel'
 import { Blocked } from './blocked'
 import { MainStatus } from './main-status'
 import { ReleaseDialog } from './release-dialog'
@@ -39,16 +40,6 @@ export function ControlRoomView({ apiMode }: { apiMode: ApiMode }) {
               {t.checked(timeAgo(data.checkedAt, locale, t.justNow))}
             </span>
           ) : null}
-          {data ? (
-            <a
-              href={`${data.repositoryUrl}/actions`}
-              target="_blank"
-              rel="noreferrer"
-              className={QUIET_BUTTON}
-            >
-              {t.openGitHub}
-            </a>
-          ) : null}
           <button
             type="button"
             onClick={() => void room.refresh()}
@@ -75,11 +66,16 @@ export function ControlRoomView({ apiMode }: { apiMode: ApiMode }) {
                 data={target}
                 repositoryUrl={data.repositoryUrl}
                 requested={room.requested === target.target}
-                previewHref={room.previewHref(target.target)}
+                previewHref={room.source.previewHref(target.target)}
                 onRelease={() => setConfirming(target.target)}
               />
             ))}
           </div>
+          <ActionsPanel
+            source={room.source}
+            version={data.checkedAt}
+            repositoryUrl={data.repositoryUrl}
+          />
         </Reveal>
       ) : problem ? (
         <Blocked problem={problem} onRetry={() => void room.refresh()} />

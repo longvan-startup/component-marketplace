@@ -34,6 +34,11 @@ describe('control room source', () => {
     expect(await refused('REPOSITORY_ACCESS_REQUIRED')).toBe('no-access')
   })
 
+  test('says when a run can no longer run again', async () => {
+    const source = answering(409, { code: 'ACTION_NOT_RERUNNABLE', message: 'x' })
+    expect(await problem(source.rerun(5))).toBe('not-rerunnable')
+  })
+
   test('preview goes through the API, which holds the secret', () => {
     expect(answering(200, {}).previewHref('vercel-admin')).toBe(
       'https://api.test/admin/control-room/preview/vercel-admin',

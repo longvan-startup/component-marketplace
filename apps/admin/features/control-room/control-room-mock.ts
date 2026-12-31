@@ -8,6 +8,7 @@ import type {
   PipelineState,
   StartReleaseRequest,
 } from '@marketplace/shared'
+import { createMockActions } from './actions-mock'
 import type { ControlRoomSource } from './control-room-source'
 
 const DELAY_MS = 320
@@ -104,6 +105,7 @@ export function createMockControlRoomSource(): ControlRoomSource {
   }
 
   return {
+    ...createMockActions(pause),
     read: async (): Promise<ControlRoomResponse> => {
       await pause()
       const [newest] = pendingCommits()

@@ -1,6 +1,9 @@
 import {
+  controlRoomActionsResponseSchema,
+  controlRoomJobsResponseSchema,
   controlRoomResponseSchema,
   releaseTargetSchema,
+  rerunActionResponseSchema,
   startReleaseRequestSchema,
   startReleaseResponseSchema,
 } from '@marketplace/shared'
@@ -25,6 +28,12 @@ export function controlRoomFromEnv(env: ApiEnv, now: () => Date): ControlRoom | 
     },
     now,
   })
+}
+
+function runId(raw: unknown): number {
+  const id = typeof raw === 'string' && /^\d{1,15}$/.test(raw) ? Number(raw) : 0
+  if (id > 0) return id
+  throw new ApiHttpError(404, 'NOT_FOUND', 'There is no such run')
 }
 
 /** Registers `/admin/control-room*`, for admins who can also write to the repository. */
@@ -59,6 +68,26 @@ export function registerControlRoomRoutes(
     const url = target.success ? await requireRoom().previewUrl(target.data) : null
     if (!url) throw new ApiHttpError(404, 'NOT_FOUND', 'There is no build to preview')
     res.set({ 'Cache-Control': 'no-store', 'Referrer-Policy': 'no-referrer' }).redirect(302, url)
+  })
+
+  apiRouter.get('/admin/control-room/actions', ...guard, async (_req, res) => {
+    const response = await requireRoom().actions.list()
+    res.set('Cache-Control', 'no-store').json(controlRoomActionsResponseSchema.parse(response))
+  })
+
+  apiRouter.get('/admin/control-room/actions/:id/jobs', ...guard, async (req, res) => {
+    const jobs = await requireRoom().actions.jobs(runId(req.params.id))
+    res.set('Cache-Control', 'no-store').json(controlRoomJobsResponseSchema.parse({ jobs }))
+  })
+
+  apiRouter.post('/admin/control-room/actions/:id/rerun', ...guard, async (req, res) => {
+    const id = runId(req.params.id)
+    await requireRoom().actions.rerun(id)
+    console.log('[control-room] rerun requested', {
+      adminId: req.authSession?.user.id,
+      runId: id,
+    })
+    res.status(202).json(rerunActionResponseSchema.parse({ status: 'requested' }))
   })
 
   apiRouter.post('/admin/control-room/releases', ...guard, async (req, res) => {

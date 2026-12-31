@@ -130,6 +130,14 @@ export function IconTable({ className }: IconProps) {
   )
 }
 
+export function IconChevron({ className }: IconProps) {
+  return (
+    <Icon className={className}>
+      <path d="m8 5.5 4.5 4.5L8 14.5" {...STROKE} />
+    </Icon>
+  )
+}
+
 export function IconPlay({ className }: IconProps) {
   return (
     <Icon className={className}>

@@ -67,12 +67,17 @@ export function parseStagedArtifact(name: string): StagedBuild | null {
 }
 
 const firstLine = (message: string) => message.split('\n', 1)[0] ?? ''
+/** The first line, or for a merged pull request its title, which GitHub puts below. */
+export function commitTitle(message: string): string {
+  const lines = message.split('\n').filter((line) => line.trim() !== '')
+  return (message.startsWith('Merge pull request ') && lines[1]) || firstLine(message)
+}
 const toIso = (date: string) => new Date(date).toISOString()
 
 export function commitOfRun(run: GitHubRun): ControlRoomCommit {
   return {
     sha: run.head_sha,
-    title: firstLine(run.head_commit?.message ?? ''),
+    title: commitTitle(run.head_commit?.message ?? ''),
     author: run.head_commit?.author?.name ?? null,
     committedAt: run.head_commit ? toIso(run.head_commit.timestamp) : null,
   }
