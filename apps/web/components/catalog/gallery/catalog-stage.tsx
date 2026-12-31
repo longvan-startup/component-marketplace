@@ -1,7 +1,7 @@
 'use client'
 
 /**
- * Full-bleed preview stage for /components and AuthShowcase cards. Renders
+ * Full-bleed preview stage for /components, Home and AuthShowcase cards. Renders
  * pixel-accurate 2x WebP captures taken directly from each live /runtime/[slug]
  * page so card thumbnails stay 100% faithful to the actual component inside,
  * with fallback to vector stage art for uncaptured/custom slugs.
@@ -15,10 +15,7 @@ import {
 import Image from 'next/image'
 import { useEffect, useRef, useState } from 'react'
 import type { CatalogItem } from '../../../features/catalog/catalog-source'
-import {
-  GENERATED_REGISTRY_SLUGS,
-  GENERATED_WEB_META,
-} from '../../../features/craft/generated/registry-index'
+import { type CapturedPreview, capturedPreview } from './previews/captured-previews'
 
 export {
   isWave1Stage,
@@ -26,31 +23,18 @@ export {
   type StageKind,
 } from '@marketplace/web-kit/catalog/stage/stage-art'
 
-const CAPTURED_SLUGS = new Set<string>(GENERATED_REGISTRY_SLUGS)
-
-const FULL_BLEED_SLUGS = new Set<string>([
-  'fluid-ink-ribbon',
-  'still-pond-ripple',
-  'mono-color-curtain',
-  'image-accordion',
-  'glass-bubble',
-  'stone-skip',
-  'sand-earth-globe',
-])
-
 function CapturedStageImage({
   slug,
+  preview,
   inset,
   onError,
 }: {
   slug: string
+  preview: CapturedPreview
   inset: 'overlay' | 'flush'
   onError: () => void
 }) {
-  const design = GENERATED_WEB_META[slug]?.design
-  const fullBleed = design?.previewFullBleed ?? FULL_BLEED_SLUGS.has(slug)
-  const isLightStage = design?.previewTheme === 'light'
-  const stageBg = design?.previewBg ?? (isLightStage ? '#f5f4f0' : '#09090b')
+  const { light: isLightStage, fullBleed, background: stageBg } = preview
   if (fullBleed) {
     return (
       <div
@@ -110,10 +94,8 @@ export function CatalogStage({
   const [mounted, setMounted] = useState(!lazy)
   const [imgFailed, setImgFailed] = useState(false)
   const kind: StageKind = resolveStageKind(item.slug)
-  const useCapture = !imgFailed && CAPTURED_SLUGS.has(item.slug)
-  const design = GENERATED_WEB_META[item.slug]?.design
-  const isLightStage = design?.previewTheme === 'light'
-  const isFullBleed = design?.previewFullBleed ?? FULL_BLEED_SLUGS.has(item.slug)
+  const preview = capturedPreview(item.slug)
+  const capture = imgFailed ? null : preview
 
   useEffect(() => {
     if (mounted) return
@@ -138,8 +120,13 @@ export function CatalogStage({
   return (
     <div ref={scopeRef} aria-hidden="true" className="absolute inset-0 overflow-hidden bg-zinc-950">
       {mounted ? (
-        useCapture ? (
-          <CapturedStageImage slug={item.slug} inset={inset} onError={() => setImgFailed(true)} />
+        capture ? (
+          <CapturedStageImage
+            slug={item.slug}
+            preview={capture}
+            inset={inset}
+            onError={() => setImgFailed(true)}
+          />
         ) : (
           <div className="absolute inset-0 transition-transform duration-300 ease-out group-hover:scale-[1.04]">
             {kind === 'generic' ? <GenericStagePreview item={item} /> : renderStageArt(kind, inset)}
@@ -150,7 +137,7 @@ export function CatalogStage({
       )}
       <div
         className={`pointer-events-none absolute inset-x-0 top-0 h-16 bg-linear-to-b to-transparent ${
-          isLightStage && !isFullBleed ? 'from-black/20' : 'from-black/60'
+          preview?.light && !preview.fullBleed ? 'from-black/20' : 'from-black/60'
         }`}
       />
     </div>

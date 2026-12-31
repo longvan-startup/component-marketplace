@@ -129,7 +129,6 @@ export function FeaturedShowcase({
           <FeaturedStageCard
             key={item.id}
             item={item}
-            demo={demos[idx] ?? null}
             isCenter={idx === activeIndex}
             cardRef={(el) => {
               cardRefs.current[idx] = el
@@ -146,7 +145,6 @@ export function FeaturedShowcase({
 
       <FeaturedDock
         items={showcaseItems}
-        demos={demos}
         activeIndex={activeIndex}
         onSelect={orbitTo}
         onStep={step}

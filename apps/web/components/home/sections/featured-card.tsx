@@ -10,7 +10,7 @@ import { lazy, Suspense, useRef, useState } from 'react'
 import type { ApiMode, CatalogItem } from '../../../features/catalog/catalog-source'
 import type { DemoManifest } from '../../../features/demo/demo-manifest'
 import { useMessages } from '../../../i18n/client'
-import { FeaturedCardStage } from './featured-card-stage'
+import { CatalogStage } from '../../catalog/gallery/catalog-stage'
 
 const DemoBench = lazy(() =>
   import('../../catalog/demo/demo-bench').then((mod) => ({ default: mod.DemoBench })),
@@ -48,7 +48,7 @@ export function FeaturedCard({
             : 'border-white/12 shadow-lg hover:border-violet-400/60'
         }`}
       >
-        <FeaturedCardStage item={item} demo={demo} />
+        <CatalogStage item={item} inset="overlay" />
 
         <div className="relative z-10 flex items-center justify-between gap-2 p-3.5">
           <span className="truncate rounded-badge border border-white/15 bg-zinc-950/75 px-2.5 py-1 font-mono text-[11px] font-medium text-zinc-200">
