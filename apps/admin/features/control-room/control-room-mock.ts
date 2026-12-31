@@ -13,6 +13,7 @@ import type { ControlRoomSource } from './control-room-source'
 
 const DELAY_MS = 320
 const RUN_ID = 501
+const DEPLOYMENT_ID = 'dpl_SampleDataNotARealBuild'
 const STEP_MS = 4_000
 const REPOSITORY_URL = 'https://github.com/longvan-startup/component-marketplace'
 const RUN_URL = `${REPOSITORY_URL}/actions`
@@ -97,7 +98,7 @@ export function createMockControlRoomSource(): ControlRoomSource {
         releasedAt: released ? ago(0) : ago(2_900),
         url: RUN_URL,
       },
-      candidate: { sha: NEXT, canPreview: !released },
+      candidate: { sha: NEXT, deploymentId: DEPLOYMENT_ID, canPreview: !released },
       pending: released
         ? { commits: [], total: 0, migrations: [] }
         : { commits: pendingCommits(), total: 4, migrations: ['0025_install_counts.sql'] },
@@ -120,7 +121,7 @@ export function createMockControlRoomSource(): ControlRoomSource {
           {
             target: 'vercel-admin',
             live: { sha: NEXT, releasedAt: ago(30), url: RUN_URL },
-            candidate: { sha: NEXT, canPreview: false },
+            candidate: { sha: NEXT, deploymentId: DEPLOYMENT_ID, canPreview: false },
             pending: { commits: [], total: 0, migrations: [] },
             run: null,
             retryRunId: null,

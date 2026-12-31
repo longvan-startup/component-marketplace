@@ -2,11 +2,11 @@
 
 import type { ControlRoomTarget } from '@marketplace/shared'
 import { useRef, useState } from 'react'
-import type { ControlRoomProblem } from '../../features/control-room/control-room-source'
-import { shortSha } from '../../features/control-room/release-state'
-import { useMessages } from '../../i18n/client'
-import { INK_BUTTON, QUIET_BUTTON } from '../page-header'
-import { DialogShell } from './dialog-shell'
+import type { ControlRoomProblem } from '../../../features/control-room/control-room-source'
+import { shortSha } from '../../../features/control-room/release-state'
+import { useMessages } from '../../../i18n/client'
+import { INK_BUTTON, QUIET_BUTTON } from '../../page-header'
+import { DialogShell } from '../dialog-shell'
 
 /* The last look before production: what goes up, its database changes, and that
    a person still has to approve it. */

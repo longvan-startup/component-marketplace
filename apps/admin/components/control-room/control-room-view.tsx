@@ -15,7 +15,7 @@ import { ActionsPanel } from './actions/actions-panel'
 import { ApprovalDialog, type WaitingRun } from './approval-dialog'
 import { Blocked } from './blocked'
 import { MainStatus } from './main-status'
-import { ReleaseDialog } from './release-dialog'
+import { ReleaseDialog } from './release/release-dialog'
 import { TargetCard } from './target-card'
 
 /* What is live, what waits and the button that ships it, one card per target. */

@@ -9,7 +9,8 @@ import { QUIET_BUTTON } from '../page-header'
 import { StudioSurface } from '../studio-surface'
 import type { WaitingRun } from './approval-dialog'
 import { PendingChanges, TEXT_LINK } from './pending-changes'
-import { ReleaseActions, ReleaseSteps } from './release-steps'
+import { ReleaseForm } from './release/release-form'
+import { ReleaseActions, ReleaseSteps } from './release/release-steps'
 import { StateIcon } from './state-icon'
 
 /* One site, read top to bottom: is anything waiting, what to press, what is new. */
@@ -129,6 +130,7 @@ export function TargetCard({
         />
       ) : null}
       {newer ? null : <PendingChanges pending={pending} repositoryUrl={repositoryUrl} />}
+      {open && !moving ? <ReleaseForm data={data} repositoryUrl={repositoryUrl} /> : null}
     </StudioSurface>
   )
 }

@@ -44,7 +44,14 @@ export const controlRoomTargetSchema = z.object({
   target: releaseTargetSchema,
   live: z.object({ sha: commitShaSchema, releasedAt: z.iso.datetime(), url: z.url() }).nullable(),
   /** The newest build of `main` that is ready to go live. */
-  candidate: z.object({ sha: commitShaSchema, canPreview: z.boolean() }).nullable(),
+  candidate: z
+    .object({
+      sha: commitShaSchema,
+      /** Vercel's ID of that build. Only shown: a release request never carries it back. */
+      deploymentId: z.string().regex(/^dpl_[A-Za-z0-9_-]+$/),
+      canPreview: z.boolean(),
+    })
+    .nullable(),
   /** What the candidate adds to the live version, newest first. */
   pending: z.object({
     commits: z.array(controlRoomCommitSchema),

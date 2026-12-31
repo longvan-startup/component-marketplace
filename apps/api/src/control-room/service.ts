@@ -74,6 +74,8 @@ export function createControlRoom({ github, previewSecrets, now }: ControlRoomOp
     const newer = build && (comparison ? comparison.status === 'ahead' : !liveSha)
     const failed = newer && latestSha === build.sha && !isActive(state) && state !== 'success'
 
+    const canPreview = Boolean(newer && previewSecrets[target])
+
     let action: ControlRoomTarget['action'] = 'no-build'
     if (isActive(state)) action = 'in-progress'
     else if (failed) action = 'retry'
@@ -90,9 +92,7 @@ export function createControlRoom({ github, previewSecrets, now }: ControlRoomOp
               url: live.html_url,
             }
           : null,
-      candidate: build
-        ? { sha: build.sha, canPreview: Boolean(newer && previewSecrets[target]) }
-        : null,
+      candidate: build ? { sha: build.sha, deploymentId: build.deploymentId, canPreview } : null,
       pending: comparison && newer ? pendingOf(comparison) : NOTHING_PENDING,
       run: latest && latestSha ? releaseRun(latest, latestSha, jobs) : null,
       retryRunId: failed && latest ? latest.id : null,

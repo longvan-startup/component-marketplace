@@ -1,11 +1,11 @@
 'use client'
 
 import type { ControlRoomRun, ControlRoomTarget } from '@marketplace/shared'
-import { runProgress } from '../../features/control-room/release-state'
-import { useMessages } from '../../i18n/client'
-import { IconCheck } from '../admin-icons'
-import { INK_BUTTON, QUIET_BUTTON } from '../page-header'
-import { StateIcon } from './state-icon'
+import { runProgress } from '../../../features/control-room/release-state'
+import { useMessages } from '../../../i18n/client'
+import { IconCheck } from '../../admin-icons'
+import { INK_BUTTON, QUIET_BUTTON } from '../../page-header'
+import { StateIcon } from '../state-icon'
 
 type StepState = 'done' | 'now' | 'later' | 'running'
 

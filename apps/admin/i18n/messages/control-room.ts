@@ -66,6 +66,17 @@ const vi = {
   cancel: 'Để sau',
   sent: 'Đã gửi yêu cầu release.',
   tryAgain: 'Thử lại',
+  form: {
+    title: '4 ô của form release',
+    note: 'Nút Release tự điền sẵn. Chỉ cần copy khi muốn release tay trên GitHub.',
+    openForm: 'Mở form trên GitHub',
+    empty: 'Để trống',
+    copy: 'Copy',
+    copied: 'Đã copy',
+    copyName: (name: string) => `Copy ${name}`,
+    copiedName: (name: string) => `Đã copy ${name}.`,
+    copyFailed: 'Trình duyệt chặn copy. Hãy chọn chữ rồi copy tay.',
+  },
   ...controlRoomProblems.vi,
 }
 
@@ -139,6 +150,17 @@ const en: typeof vi = {
   cancel: 'Not now',
   sent: 'Release requested.',
   tryAgain: 'Try again',
+  form: {
+    title: 'The 4 boxes of the release form',
+    note: 'The release button fills them in. Copy them only to release by hand on GitHub.',
+    openForm: 'Open the form on GitHub',
+    empty: 'Leave empty',
+    copy: 'Copy',
+    copied: 'Copied',
+    copyName: (name) => `Copy ${name}`,
+    copiedName: (name) => `Copied ${name}.`,
+    copyFailed: 'The browser blocked copying. Select the text and copy it by hand.',
+  },
   ...controlRoomProblems.en,
 }
 

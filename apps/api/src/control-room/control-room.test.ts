@@ -137,7 +137,11 @@ describe('overview', () => {
   test('shows what the ready build adds to the live version, newest first', async () => {
     const target = await services()
     expect(target?.live?.sha).toBe(OLD)
-    expect(target?.candidate).toEqual({ sha: NEW, canPreview: true })
+    expect(target?.candidate).toEqual({
+      sha: NEW,
+      deploymentId: 'dpl_New1',
+      canPreview: true,
+    })
     expect(target?.pending.commits.map((commit) => commit.title)).toEqual(['second', 'first'])
     expect(target?.pending.total).toBe(2)
     expect(target?.pending.migrations).toEqual(['0025_installs.sql'])

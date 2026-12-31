@@ -41,7 +41,7 @@ The release input is the oldest `READY` deployment for the latest CI-verified SH
 
 `/control-room` in the admin app shows what is live, what waits, and starts `Production release` for you. It replaces copying the SHA and the deployment ID by hand; the workflow and its approval stay the same.
 
-- `CD preparation` records each staged build as an artifact named `staged.<target>.<sha>.<deployment id>.<host>`, kept for 30 days. The API reads the ID from that name and never accepts one from the browser.
+- `CD preparation` records each staged build as an artifact named `staged.<target>.<sha>.<deployment id>.<host>`, kept for 30 days. The API reads the ID from that name and never accepts one from the browser. The page shows the four values of the release form, ready to copy, for a release by hand.
 - Before it dispatches, the API reads GitHub again and answers `409` when a newer build exists, a release of that target is running, the version is live, or the last release of that build failed and the request does not name the failed run.
 - Only admins with write access to this repository get in. The API takes the GitHub account they signed in with, by its numeric ID, and asks GitHub for its permission; `read` does not count, because the repository is public. A read keeps the answer for 60 seconds, a release always asks again. An admin without a GitHub account signs in to the marketplace once with GitHub, using the same email: Better Auth then links it. The admin site cannot link it, because GitHub returns to the marketplace domain.
 - The dispatch runs as the owner of `GITHUB_RELEASE_TOKEN`, so GitHub shows that person as the actor. The API logs the ID of the admin who asked.
