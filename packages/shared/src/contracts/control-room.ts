@@ -74,6 +74,8 @@ export const controlRoomResponseSchema = z.object({
     .extend({ ci: pipelineStateSchema, build: pipelineStateSchema, url: z.url() })
     .nullable(),
   targets: z.array(controlRoomTargetSchema),
+  /** The GitHub account this admin connected. Releases and approvals run in its name. */
+  viewer: z.object({ login: z.string() }),
   checkedAt: z.iso.datetime(),
 })
 export type ControlRoomResponse = z.infer<typeof controlRoomResponseSchema>
@@ -139,3 +141,5 @@ export type ApprovalResponse = z.infer<typeof approvalResponseSchema>
 
 export const approveActionResponseSchema = z.object({ status: z.literal('approved') })
 export const rerunActionResponseSchema = z.object({ status: z.literal('requested') })
+
+export const disconnectGitHubResponseSchema = z.object({ status: z.literal('disconnected') })

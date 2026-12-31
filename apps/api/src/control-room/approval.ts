@@ -4,24 +4,17 @@
  */
 import type { ApprovalResponse, ControlRoomAction } from '@marketplace/shared'
 import { ApiHttpError } from '../errors'
-import type { GitHubClient, GitHubPendingDeployment } from './github'
+import type { GitHubClient } from './github'
+import type { GitHubPendingDeployment } from './github-schemas'
 
-/** The login of the person when every waiting environment lists them, or null. */
-export function reviewerLogin(
-  pending: GitHubPendingDeployment[],
-  accountIds: readonly string[],
-): string | null {
-  const logins = pending.map(
-    ({ reviewers }) =>
-      reviewers.find(
-        ({ type, reviewer }) => type === 'User' && accountIds.includes(String(reviewer.id)),
-      )?.reviewer.login,
+/** Whether every waiting environment lists this person. */
+const isReviewer = (pending: GitHubPendingDeployment[], accountId: string): boolean =>
+  pending.every(({ reviewers }) =>
+    reviewers.some(({ type, reviewer }) => type === 'User' && String(reviewer.id) === accountId),
   )
-  return logins.every(Boolean) ? (logins[0] ?? null) : null
-}
 
 const notSetUp = () =>
-  new ApiHttpError(409, 'APPROVAL_NOT_SET_UP', 'The release token may not approve')
+  new ApiHttpError(409, 'APPROVAL_NOT_SET_UP', 'The GitHub App may not approve')
 
 export function createApproval(
   github: GitHubClient,
@@ -36,10 +29,10 @@ export function createApproval(
   }
 
   return {
-    async read(id: number, accountIds: readonly string[]): Promise<ApprovalResponse> {
+    async read(id: number, accountId: string): Promise<ApprovalResponse> {
       const pending = await waitingOf(id)
       let status: ApprovalResponse['status'] = 'allowed'
-      if (!reviewerLogin(pending, accountIds)) status = 'not-reviewer'
+      if (!isReviewer(pending, accountId)) status = 'not-reviewer'
       else if (!pending.every((entry) => entry.current_user_can_approve)) status = 'not-set-up'
       const names = pending.flatMap(({ reviewers }) =>
         reviewers.map(({ reviewer }) => reviewer.login ?? reviewer.name ?? ''),
@@ -47,20 +40,21 @@ export function createApproval(
       return { status, reviewers: [...new Set(names.filter(Boolean))] }
     },
 
-    /** GitHub records the token's owner, so the comment names who pressed the button. */
-    async approve(id: number, accountIds: readonly string[]): Promise<void> {
+    /** GitHub records the person themselves as the reviewer. */
+    async approve(id: number, accountId: string): Promise<void> {
       const pending = await waitingOf(id)
-      const login = reviewerLogin(pending, accountIds)
-      if (!login) throw new ApiHttpError(403, 'APPROVER_REQUIRED', 'Not a required reviewer')
+      if (!isReviewer(pending, accountId)) {
+        throw new ApiHttpError(403, 'APPROVER_REQUIRED', 'Not a required reviewer')
+      }
       if (!pending.every((entry) => entry.current_user_can_approve)) throw notSetUp()
       try {
         await github.approve(
           id,
           pending.map(({ environment }) => environment.id),
-          `Approved by ${login} in the Control Room`,
+          'Approved in the Control Room',
         )
       } catch (error) {
-        const refused = error instanceof ApiHttpError && error.code === 'GITHUB_REFUSED'
+        const refused = error instanceof ApiHttpError && error.code === 'GITHUB_APP_NOT_ALLOWED'
         throw refused ? notSetUp() : error
       }
     },

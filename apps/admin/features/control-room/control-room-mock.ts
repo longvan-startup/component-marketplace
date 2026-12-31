@@ -9,7 +9,7 @@ import type {
   StartReleaseRequest,
 } from '@marketplace/shared'
 import { createMockActions } from './actions-mock'
-import type { ControlRoomSource } from './control-room-source'
+import { ControlRoomError, type ControlRoomSource } from './control-room-source'
 
 const DELAY_MS = 320
 const RUN_ID = 501
@@ -83,6 +83,7 @@ function runAt(elapsed: number | null, startedAt: number): ControlRoomRun {
 export function createMockControlRoomSource(): ControlRoomSource {
   const startedAt = new Map<string, number>()
   const approvedAt = new Map<number, number>()
+  let connected = true
   const pause = () => new Promise((resolve) => setTimeout(resolve, DELAY_MS))
 
   function services(): ControlRoomTarget {
@@ -112,6 +113,7 @@ export function createMockControlRoomSource(): ControlRoomSource {
     ...createMockActions(pause, approvedAt),
     read: async (): Promise<ControlRoomResponse> => {
       await pause()
+      if (!connected) throw new ControlRoomError('connect')
       const [newest] = pendingCommits()
       return {
         repositoryUrl: REPOSITORY_URL,
@@ -128,12 +130,19 @@ export function createMockControlRoomSource(): ControlRoomSource {
             action: 'up-to-date',
           },
         ],
+        viewer: { login: 'DaoDungVan' },
         checkedAt: new Date().toISOString(),
       }
     },
     start: async ({ target }: StartReleaseRequest) => {
       await pause()
       startedAt.set(target, Date.now())
+    },
+    // Reloading the page starts the sample data again, connected.
+    connectHref: () => '',
+    disconnect: async () => {
+      await pause()
+      connected = false
     },
     previewHref: () => '/',
   }

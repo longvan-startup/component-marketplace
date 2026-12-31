@@ -24,9 +24,10 @@ import { createMockControlRoomSource } from './control-room-mock'
 const TIMEOUT_MS = 30_000
 
 export type ControlRoomProblem =
-  | 'github-account'
+  | 'connect'
   | 'no-access'
   | 'not-configured'
+  | 'app-access'
   | 'github'
   | 'in-progress'
   | 'changed'
@@ -58,16 +59,20 @@ export interface ControlRoomSource {
   approve(actionId: number): Promise<void>
   /** Runs the failed jobs of a check or a build again. */
   rerun(actionId: number): Promise<void>
+  /** Address that sends this person to GitHub to connect, or to pick another account. */
+  connectHref(switchAccount?: boolean): string
+  disconnect(): Promise<void>
   /** Address that opens the build waiting to go live. */
   previewHref(target: ReleaseTarget): string
 }
 
 /** Problems that close the page: what was read before must not stay on screen. */
 export const isClosed = (problem: ControlRoomProblem | null) =>
-  problem === 'github-account' || problem === 'no-access'
+  problem === 'connect' || problem === 'no-access'
 
 const PROBLEM_BY_CODE: Record<string, ControlRoomProblem> = {
-  GITHUB_ACCOUNT_REQUIRED: 'github-account',
+  GITHUB_CONNECTION_REQUIRED: 'connect',
+  GITHUB_APP_NOT_ALLOWED: 'app-access',
   REPOSITORY_ACCESS_REQUIRED: 'no-access',
   RELEASE_IN_PROGRESS: 'in-progress',
   RELEASE_CANDIDATE_CHANGED: 'changed',
@@ -83,7 +88,7 @@ function toProblem(error: unknown): ControlRoomError {
   if (!(error instanceof ApiClientError)) return new ControlRoomError('unavailable')
   const known = error.code ? PROBLEM_BY_CODE[error.code] : undefined
   if (known) return new ControlRoomError(known)
-  // The admin area is already open, so a 503 here can only be the missing token.
+  // The admin area is already open, so a 503 here can only be the missing GitHub App.
   if (error.status === 503) return new ControlRoomError('not-configured')
   return new ControlRoomError(error.status === 502 ? 'github' : 'unavailable')
 }
@@ -114,6 +119,7 @@ export function createHttpControlRoomSource(deps: HttpDeps = {}): ControlRoomSou
       throw toProblem(error)
     }
   }
+  const base = () => (deps.publicApiUrl ?? resolveApiBaseUrl('browser')).replace(/\/$/, '')
   return {
     read: () => get('', (payload) => controlRoomResponseSchema.parse(payload)),
     start: (request) => send('/releases', request),
@@ -124,10 +130,10 @@ export function createHttpControlRoomSource(deps: HttpDeps = {}): ControlRoomSou
       get(`/actions/${id}/approval`, (payload) => approvalResponseSchema.parse(payload)),
     approve: (id) => send(`/actions/${id}/approve`),
     rerun: (id) => send(`/actions/${id}/rerun`),
-    previewHref: (target) => {
-      const base = deps.publicApiUrl ?? resolveApiBaseUrl('browser')
-      return `${base.replace(/\/$/, '')}/admin/control-room/preview/${target}`
-    },
+    connectHref: (switchAccount) =>
+      `${base()}/admin/control-room/github/connect${switchAccount ? '?switch=1' : ''}`,
+    disconnect: () => send('/github/disconnect'),
+    previewHref: (target) => `${base()}/admin/control-room/preview/${target}`,
   }
 }
 

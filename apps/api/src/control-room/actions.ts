@@ -6,7 +6,8 @@ import type {
   ControlRoomJobs,
 } from '@marketplace/shared'
 import { ApiHttpError } from '../errors'
-import type { GitHubActionRun, GitHubClient } from './github'
+import type { GitHubClient } from './github'
+import type { GitHubActionRun } from './github-schemas'
 import { commitTitle, pipelineState, releaseOf } from './runs'
 
 const CACHE_MS = 10_000

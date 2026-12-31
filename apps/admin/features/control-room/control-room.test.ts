@@ -16,7 +16,7 @@ const problem = (promise: Promise<unknown>) =>
   )
 
 describe('control room source', () => {
-  test('tells a missing token, a GitHub failure and an outage apart', async () => {
+  test('tells a missing GitHub App, a GitHub failure and an outage apart', async () => {
     expect(await problem(answering(503, {}).read())).toBe('not-configured')
     expect(await problem(answering(502, {}).read())).toBe('github')
     expect(await problem(answering(500, {}).read())).toBe('unavailable')
@@ -28,10 +28,19 @@ describe('control room source', () => {
     expect(await problem(source.start({ target: 'vercel-admin', sha: SHA }))).toBe('changed')
   })
 
-  test('tells an admin without GitHub apart from one without access to the repository', async () => {
-    const refused = (code: string) => problem(answering(403, { code, message: 'x' }).read())
-    expect(await refused('GITHUB_ACCOUNT_REQUIRED')).toBe('github-account')
-    expect(await refused('REPOSITORY_ACCESS_REQUIRED')).toBe('no-access')
+  test('tells a missing connection apart from an account or an app without access', async () => {
+    const refused = (status: number, code: string) =>
+      problem(answering(status, { code, message: 'x' }).read())
+    expect(await refused(403, 'GITHUB_CONNECTION_REQUIRED')).toBe('connect')
+    expect(await refused(403, 'REPOSITORY_ACCESS_REQUIRED')).toBe('no-access')
+    expect(await refused(502, 'GITHUB_APP_NOT_ALLOWED')).toBe('app-access')
+  })
+
+  test('connecting goes through the API, which keeps the token away from the page', () => {
+    const source = answering(200, {})
+    const connect = 'https://api.test/admin/control-room/github/connect'
+    expect(source.connectHref()).toBe(connect)
+    expect(source.connectHref(true)).toBe(`${connect}?switch=1`)
   })
 
   test('tells why an approval was refused', async () => {

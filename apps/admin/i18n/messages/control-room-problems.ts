@@ -1,10 +1,11 @@
 /** Why the Control Room refuses something, and what to do about it. */
 const vi = {
   problems: {
-    'github-account': 'Tài khoản này chưa có GitHub.',
+    connect: 'Kết nối GitHub để dùng Control Room.',
     'no-access': 'GitHub của bạn chưa có quyền trên repo.',
     'not-configured': 'Control Room chưa được nối với GitHub.',
-    github: 'GitHub không trả lời hoặc từ chối token. Thử lại sau ít phút.',
+    'app-access': 'GitHub App chưa đủ quyền trên repo.',
+    github: 'GitHub không trả lời hoặc từ chối yêu cầu. Thử lại sau ít phút.',
     'in-progress': 'Đang có một lần release chạy rồi.',
     changed: 'Vừa có bản dựng mới hơn. Xem lại danh sách rồi release.',
     'up-to-date': 'Bản này đã chạy trên production.',
@@ -12,30 +13,37 @@ const vi = {
     'not-rerunnable': 'Việc này không chạy lại từ đây được.',
     'not-waiting': 'Việc này không còn chờ duyệt. Bấm Làm mới để xem trạng thái.',
     'not-approver': 'Bạn không nằm trong danh sách người duyệt trên GitHub.',
-    'approval-setup': 'Máy chủ chưa được phép duyệt thay. Bấm Mở GitHub để duyệt ở đó.',
+    'approval-setup': 'GitHub App chưa được phép duyệt. Bấm Mở GitHub để duyệt ở đó.',
     unavailable: 'Chưa kết nối được máy chủ. Thử lại.',
   },
-  openMarketplace: 'Mở Luva UI',
+  connect: 'Kết nối GitHub',
+  connectFailed: 'Kết nối chưa xong. Bấm Kết nối GitHub để làm lại.',
+  switchAccount: 'Dùng tài khoản GitHub khác',
   help: {
-    'github-account': {
-      body: 'Trang này chỉ mở cho người có quyền Write trên repo GitHub, nên cần biết GitHub của bạn.',
+    connect: {
+      body: 'Release và duyệt sẽ mang tên bạn trên GitHub. Kết nối này chỉ dùng cho repo của Luva UI và hết hạn sau 8 tiếng, lúc đó bấm kết nối lại.',
+      steps: [] as string[],
+    },
+    'no-access': {
+      body: 'Bạn là admin của Luva UI, nhưng trang này còn cần tài khoản GitHub có quyền Write trên repo.',
       steps: [
-        'Mở Luva UI, đăng xuất rồi đăng nhập lại bằng nút GitHub. GitHub phải dùng cùng email với tài khoản admin này.',
+        'Nếu bạn có tài khoản GitHub khác đã ở trong repo, bấm Dùng tài khoản GitHub khác.',
+        'Nếu chưa có, nhờ người quản lý repo thêm GitHub của bạn với quyền Write, nhận lời mời trong email rồi bấm Thử lại.',
+      ],
+    },
+    'app-access': {
+      body: 'Người quản lý tổ chức trên GitHub sửa một lần là xong.',
+      steps: [
+        'Mở phần cài đặt của GitHub App, đặt quyền Actions và Deployments thành Read and write.',
+        'Cài app vào repo này, hoặc chấp nhận quyền mới nếu app đã cài.',
         'Quay lại đây và bấm Thử lại.',
       ],
     },
-    'no-access': {
-      body: 'Bạn là admin của Luva UI, nhưng trang này còn cần quyền Write trên repo GitHub.',
-      steps: [
-        'Nhờ người quản lý repo thêm GitHub của bạn vào repo với quyền Write.',
-        'Nhận lời mời trong email của GitHub, rồi quay lại đây bấm Thử lại.',
-      ],
-    },
     'not-configured': {
-      body: 'Người quản lý Vercel làm ba bước này một lần. Đừng gửi token qua chat.',
+      body: 'Làm ba bước này một lần. Đừng gửi khóa qua chat.',
       steps: [
-        'Trên GitHub, tạo fine-grained token chỉ cho repo này, quyền Actions và Deployments: Read and write. Chủ token phải là người duyệt của production.',
-        'Trên Vercel, thêm token vào dự án web và API với tên GITHUB_RELEASE_TOKEN, rồi release lại.',
+        'Trên GitHub, tạo GitHub App chỉ cài vào repo này, quyền Actions và Deployments: Read and write. Các bước chi tiết nằm ở mục Control Room trong docs/DEPLOYMENT.md.',
+        'Trên Vercel, thêm GITHUB_APP_CLIENT_ID và GITHUB_APP_CLIENT_SECRET của app vào dự án web và API, rồi release lại.',
         'Để xem trước được, bật Protection Bypass for Automation ở cả hai dự án. Khóa của dự án admin lưu ở dự án web và API với tên VERCEL_ADMIN_BYPASS_SECRET.',
       ],
     },
@@ -44,10 +52,11 @@ const vi = {
 
 const en: typeof vi = {
   problems: {
-    'github-account': 'This account has no GitHub yet.',
+    connect: 'Connect GitHub to use the Control Room.',
     'no-access': 'Your GitHub account has no access to the repository.',
     'not-configured': 'The Control Room is not connected to GitHub.',
-    github: 'GitHub did not answer, or refused the token. Try again in a few minutes.',
+    'app-access': 'The GitHub App has too few permissions on the repository.',
+    github: 'GitHub did not answer, or refused the request. Try again in a few minutes.',
     'in-progress': 'A release is already running.',
     changed: 'A newer build just arrived. Check the list, then release.',
     'up-to-date': 'This version is already live.',
@@ -55,30 +64,37 @@ const en: typeof vi = {
     'not-rerunnable': 'This cannot be run again from here.',
     'not-waiting': 'This no longer waits for approval. Refresh to see its state.',
     'not-approver': 'You are not on the list of reviewers on GitHub.',
-    'approval-setup': 'The server may not approve yet. Open GitHub to approve it there.',
+    'approval-setup': 'The GitHub App may not approve yet. Open GitHub to approve it there.',
     unavailable: 'Cannot reach the server. Try again.',
   },
-  openMarketplace: 'Open Luva UI',
+  connect: 'Connect GitHub',
+  connectFailed: 'The connection did not finish. Choose Connect GitHub to try again.',
+  switchAccount: 'Use another GitHub account',
   help: {
-    'github-account': {
-      body: 'This page opens only for people with write access to the GitHub repository, so it needs to know your GitHub account.',
+    connect: {
+      body: 'Releases and approvals carry your name on GitHub. The connection covers only the Luva UI repository and ends after 8 hours, then you connect again.',
+      steps: [],
+    },
+    'no-access': {
+      body: 'You are an admin of Luva UI, but this page also needs a GitHub account with write access to the repository.',
       steps: [
-        'Open Luva UI, sign out, then sign in again with the GitHub button. GitHub must use the same email as this admin account.',
+        'If another GitHub account of yours is already in the repository, choose Use another GitHub account.',
+        'If not, ask whoever manages the repository to add you with write access, accept the invitation in the email, then choose Try again.',
+      ],
+    },
+    'app-access': {
+      body: 'Whoever manages the organization on GitHub fixes this once.',
+      steps: [
+        'Open the settings of the GitHub App and set Actions and Deployments to Read and write.',
+        'Install the app on this repository, or accept the new permissions if it is installed.',
         'Come back here and choose Try again.',
       ],
     },
-    'no-access': {
-      body: 'You are an admin of Luva UI, but this page also needs write access to the GitHub repository.',
-      steps: [
-        'Ask whoever manages the repository to add your GitHub account with write access.',
-        'Accept the invitation in the email from GitHub, then come back and choose Try again.',
-      ],
-    },
     'not-configured': {
-      body: 'Whoever manages Vercel does these three steps once. Never send the token in a chat.',
+      body: 'Do these three steps once. Never send a key in a chat.',
       steps: [
-        'On GitHub, create a fine-grained token for this repository only, with Actions and Deployments: Read and write. Its owner must be a reviewer of production.',
-        'On Vercel, add it to the web and API project as GITHUB_RELEASE_TOKEN, then release again.',
+        'On GitHub, create a GitHub App installed on this repository only, with Actions and Deployments: Read and write. The Control Room section of docs/DEPLOYMENT.md has every step.',
+        'On Vercel, add GITHUB_APP_CLIENT_ID and GITHUB_APP_CLIENT_SECRET of the app to the web and API project, then release again.',
         'For previews, turn on Protection Bypass for Automation in both projects. Store the admin project key in the web and API project as VERCEL_ADMIN_BYPASS_SECRET.',
       ],
     },

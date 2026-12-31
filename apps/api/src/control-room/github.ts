@@ -4,98 +4,33 @@
  */
 import { z } from 'zod'
 import { ApiHttpError } from '../errors'
+import {
+  actionRunSchema,
+  artifactsSchema,
+  compareSchema,
+  type GitHubActionRun,
+  type GitHubRun,
+  jobsSchema,
+  pendingDeploymentsSchema,
+  permissionSchema,
+  runSchema,
+  userSchema,
+} from './github-schemas'
 
 const REQUEST_TIMEOUT_MS = 10_000
 
-const runSchema = z.object({
-  id: z.number(),
-  head_sha: z.string(),
-  display_title: z.string(),
-  status: z.string().nullable(),
-  conclusion: z.string().nullable(),
-  html_url: z.string(),
-  created_at: z.string(),
-  updated_at: z.string(),
-  head_commit: z
-    .object({
-      message: z.string(),
-      timestamp: z.string(),
-      author: z.object({ name: z.string() }).nullable(),
-    })
-    .nullable(),
-})
-export type GitHubRun = z.infer<typeof runSchema>
-
-const actionRunSchema = runSchema.extend({
-  path: z.string(),
-  head_branch: z.string().nullable(),
-  actor: z.object({ login: z.string() }).nullable(),
-})
-export type GitHubActionRun = z.infer<typeof actionRunSchema>
-
-const artifactsSchema = z.object({
-  artifacts: z.array(z.object({ name: z.string(), expired: z.boolean() })),
-})
-const jobsSchema = z.object({
-  jobs: z.array(
-    z.object({
-      name: z.string(),
-      status: z.string(),
-      conclusion: z.string().nullable(),
-      html_url: z.string().nullable(),
-      steps: z
-        .array(
-          z.object({
-            name: z.string(),
-            status: z.string(),
-            conclusion: z.string().nullable(),
-          }),
-        )
-        .optional(),
-    }),
-  ),
-})
-export type GitHubJob = z.infer<typeof jobsSchema>['jobs'][number]
-const compareSchema = z.object({
-  status: z.enum(['identical', 'ahead', 'behind', 'diverged']),
-  total_commits: z.number(),
-  commits: z.array(
-    z.object({
-      sha: z.string(),
-      commit: z.object({
-        message: z.string(),
-        author: z.object({ name: z.string(), date: z.string() }).nullable(),
-      }),
-    }),
-  ),
-  files: z.array(z.object({ filename: z.string(), status: z.string() })).optional(),
-})
-const pendingDeploymentsSchema = z.array(
-  z.object({
-    environment: z.object({ id: z.number() }),
-    current_user_can_approve: z.boolean(),
-    reviewers: z.array(
-      z.object({
-        type: z.string(),
-        /** A team has a name instead of a login. */
-        reviewer: z.object({
-          id: z.number(),
-          login: z.string().optional(),
-          name: z.string().nullish(),
-        }),
-      }),
-    ),
-  }),
-)
-export type GitHubPendingDeployment = z.infer<typeof pendingDeploymentsSchema>[number]
-const userSchema = z.object({ login: z.string() })
-const permissionSchema = z.object({
-  permission: z.string(),
-  user: z.object({ id: z.number() }).nullable(),
-})
-export type GitHubComparison = z.infer<typeof compareSchema>
-
 export type GitHubClient = ReturnType<typeof createGitHubClient>
+
+/** Tells the three meanings of GitHub's 403 apart, without repeating its text. */
+function refusal(body: string): ApiHttpError {
+  if (/not accessible by integration/i.test(body)) {
+    return new ApiHttpError(502, 'GITHUB_APP_NOT_ALLOWED', 'The GitHub App may not do this')
+  }
+  if (/must have push access/i.test(body)) {
+    return new ApiHttpError(403, 'REPOSITORY_ACCESS_REQUIRED', 'No write access to the repository')
+  }
+  return new ApiHttpError(502, 'GITHUB_REFUSED', 'GitHub refused the request')
+}
 
 export function createGitHubClient(config: {
   token: string
@@ -128,9 +63,10 @@ export function createGitHubClient(config: {
       throw new ApiHttpError(502, 'GITHUB_UNAVAILABLE', 'GitHub did not answer')
     }
     if (response.ok || (options.mayBeMissing && response.status === 404)) return response
-    if (response.status === 401 || response.status === 403) {
-      throw new ApiHttpError(502, 'GITHUB_REFUSED', 'GitHub refused the release token')
+    if (response.status === 401) {
+      throw new ApiHttpError(403, 'GITHUB_CONNECTION_REQUIRED', 'GitHub ended this connection')
     }
+    if (response.status === 403) throw refusal(await response.text().catch(() => ''))
     throw new ApiHttpError(502, 'GITHUB_UNAVAILABLE', `GitHub answered ${response.status}`)
   }
 
