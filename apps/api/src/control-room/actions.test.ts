@@ -36,7 +36,10 @@ const fakeFetch = (async (input: string, init?: RequestInit) => {
   if (init?.method === 'POST') {
     posted.push(path)
     bodies.push(JSON.parse(String(init.body)))
-    if (path.endsWith('/pending_deployments')) return Response.json([], { status: approveStatus })
+    if (path.endsWith('/pending_deployments')) {
+      const message = 'Resource not accessible by integration'
+      return Response.json(approveStatus === 200 ? [] : { message }, { status: approveStatus })
+    }
     return new Response('{}', { status: 201 })
   }
   if (path.startsWith('/actions/runs?')) return Response.json({ workflow_runs: runs })
@@ -155,34 +158,33 @@ describe('approval', () => {
     return found.id
   }
 
-  test('a required reviewer approves, and GitHub gets their name', async () => {
+  test('a required reviewer approves every waiting environment', async () => {
     const id = waiting()
-    expect(await approval().read(id, ['7'])).toEqual({
+    expect(await approval().read(id, '7')).toEqual({
       status: 'allowed',
       reviewers: ['dev', 'long'],
     })
-    await approval().approve(id, ['7'])
+    await approval().approve(id, '7')
     expect(posted).toEqual([`/actions/runs/${id}/pending_deployments`])
     expect(bodies).toEqual([
       {
         environment_ids: [5],
         state: 'approved',
-        comment: 'Approved by dev in the Control Room',
+        comment: 'Approved in the Control Room',
       },
     ])
   })
 
   test('write access alone is not enough, nor is being on the list of only one environment', async () => {
     const id = waiting('db-migrate.yml')
-    expect((await approval().read(id, ['9'])).status).toBe('not-reviewer')
-    expect(await codeOf(approval().approve(id, ['9']))).toBe('APPROVER_REQUIRED')
-    expect(await codeOf(approval().approve(id, []))).toBe('APPROVER_REQUIRED')
+    expect((await approval().read(id, '9')).status).toBe('not-reviewer')
+    expect(await codeOf(approval().approve(id, '9'))).toBe('APPROVER_REQUIRED')
     pending.push({
       environment: { id: 6 },
       current_user_can_approve: true,
       reviewers: [reviewer(8, 'long')],
     })
-    expect(await codeOf(approval().approve(id, ['7']))).toBe('APPROVER_REQUIRED')
+    expect(await codeOf(approval().approve(id, '7'))).toBe('APPROVER_REQUIRED')
     expect(posted).toEqual([])
   })
 
@@ -195,30 +197,30 @@ describe('approval', () => {
         reviewers: [{ type: 'Team', reviewer: { id: 7, name: 'Core' } }],
       },
     ]
-    expect(await approval().read(id, ['7'])).toEqual({
+    expect(await approval().read(id, '7')).toEqual({
       status: 'not-reviewer',
       reviewers: ['Core'],
     })
   })
 
-  test('says so when the token may not approve', async () => {
+  test('says so when the GitHub App may not approve', async () => {
     const id = waiting()
     approveStatus = 403
-    expect(await codeOf(approval().approve(id, ['7']))).toBe('APPROVAL_NOT_SET_UP')
+    expect(await codeOf(approval().approve(id, '7'))).toBe('APPROVAL_NOT_SET_UP')
     pending = [{ ...pending[0], current_user_can_approve: false }]
-    expect((await approval().read(id, ['7'])).status).toBe('not-set-up')
-    expect(await codeOf(approval().approve(id, ['7']))).toBe('APPROVAL_NOT_SET_UP')
+    expect((await approval().read(id, '7')).status).toBe('not-set-up')
+    expect(await codeOf(approval().approve(id, '7'))).toBe('APPROVAL_NOT_SET_UP')
     expect(posted).toHaveLength(1)
   })
 
   test('only a waiting release or database update can be approved', async () => {
     runs = [run('release.yml', 'success'), run('ci.yml', null, { status: 'waiting' })]
     for (const { id } of runs) {
-      expect(await codeOf(approval().approve(id, ['7']))).toBe('APPROVAL_NOT_WAITING')
+      expect(await codeOf(approval().approve(id, '7'))).toBe('APPROVAL_NOT_WAITING')
     }
     const id = waiting()
     pending = []
-    expect(await codeOf(approval().approve(id, ['7']))).toBe('APPROVAL_NOT_WAITING')
+    expect(await codeOf(approval().approve(id, '7'))).toBe('APPROVAL_NOT_WAITING')
     expect(posted).toEqual([])
   })
 })

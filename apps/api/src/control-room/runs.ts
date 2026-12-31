@@ -6,7 +6,7 @@ import {
   type ReleaseTarget,
   releaseTargetSchema,
 } from '@marketplace/shared'
-import type { GitHubComparison, GitHubJob, GitHubRun } from './github'
+import type { GitHubComparison, GitHubJob, GitHubRun } from './github-schemas'
 
 export function pipelineState(run: { status: string | null; conclusion: string | null }) {
   const { status, conclusion } = run

@@ -93,11 +93,18 @@ export function useControlRoom(apiMode: ApiMode) {
     try {
       await source.approve(actionId)
     } catch (error) {
-      return problemOf(error)
+      const found = problemOf(error)
+      if (isClosed(found)) void refresh()
+      return found
     }
     await new Promise((resolve) => setTimeout(resolve, APPROVED_MS))
     await refresh()
     return null
+  }
+
+  const disconnect = async (): Promise<void> => {
+    await source.disconnect().catch(() => undefined)
+    await refresh()
   }
 
   return {
@@ -108,6 +115,7 @@ export function useControlRoom(apiMode: ApiMode) {
     refresh,
     start,
     approve,
+    disconnect,
     source,
   }
 }

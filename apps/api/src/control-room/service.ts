@@ -10,7 +10,8 @@ import { ApiHttpError } from '../errors'
 import { createRepositoryAccess } from './access'
 import { createActions } from './actions'
 import { createApproval } from './approval'
-import type { GitHubClient, GitHubRun } from './github'
+import type { GitHubClient } from './github'
+import type { GitHubRun } from './github-schemas'
 import {
   commitOfRun,
   isActive,
@@ -29,7 +30,10 @@ const CACHE_MS = 10_000
 const BUILDS_READ = 4
 const NOTHING_PENDING = { commits: [], total: 0, migrations: [] }
 
-type Overview = { response: ControlRoomResponse; builds: Map<ReleaseTarget, StagedBuild> }
+type Overview = {
+  response: Omit<ControlRoomResponse, 'viewer'>
+  builds: Map<ReleaseTarget, StagedBuild>
+}
 
 export interface ControlRoomOptions {
   github: GitHubClient

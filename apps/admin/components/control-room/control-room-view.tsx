@@ -31,7 +31,7 @@ export function ControlRoomView({ apiMode }: { apiMode: ApiMode }) {
   const repository = data?.repositoryUrl.replace('https://github.com/', '')
   let intro = t.intro
   if (apiMode === 'mock') intro = t.sampleData
-  else if (repository && !problem) intro = t.connected(repository)
+  else if (data && repository && !problem) intro = t.connected(data.viewer.login, repository)
   // With one card to act on, the quiet card and GitHub Actions share the other column.
   const busy = data?.targets.filter(
     ({ action }) => action !== 'up-to-date' && action !== 'no-build',
@@ -47,6 +47,11 @@ export function ControlRoomView({ apiMode }: { apiMode: ApiMode }) {
             <span className="text-xs text-muted-foreground">
               {t.checked(timeAgo(data.checkedAt, locale, t.justNow))}
             </span>
+          ) : null}
+          {data ? (
+            <button type="button" onClick={() => void room.disconnect()} className={QUIET_BUTTON}>
+              {t.disconnect}
+            </button>
           ) : null}
           <button
             type="button"
@@ -99,7 +104,11 @@ export function ControlRoomView({ apiMode }: { apiMode: ApiMode }) {
           </div>
         </Reveal>
       ) : problem ? (
-        <Blocked problem={problem} onRetry={() => void room.refresh()} />
+        <Blocked
+          problem={problem}
+          connectHref={room.source.connectHref}
+          onRetry={() => void room.refresh()}
+        />
       ) : (
         <div aria-busy="true" className="grid gap-3 lg:grid-cols-2">
           <Skeleton className="h-96 rounded-2xl" />

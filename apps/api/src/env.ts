@@ -63,8 +63,8 @@ function requirePair(
   ctx: z.RefinementCtx,
   left: string | undefined,
   right: string | undefined,
-  idName: 'GOOGLE_CLIENT_ID' | 'GITHUB_CLIENT_ID',
-  secretName: 'GOOGLE_CLIENT_SECRET' | 'GITHUB_CLIENT_SECRET',
+  idName: 'GOOGLE_CLIENT_ID' | 'GITHUB_CLIENT_ID' | 'GITHUB_APP_CLIENT_ID',
+  secretName: 'GOOGLE_CLIENT_SECRET' | 'GITHUB_CLIENT_SECRET' | 'GITHUB_APP_CLIENT_SECRET',
 ) {
   if (Boolean(left) !== Boolean(right)) {
     ctx.addIssue({
@@ -177,8 +177,11 @@ const envConfigSchema = z
     GOOGLE_CLIENT_SECRET: optionalConfigValue,
     GITHUB_CLIENT_ID: optionalConfigValue,
     GITHUB_CLIENT_SECRET: optionalConfigValue,
-    /** Fine-grained token of the admin Control Room: this repository, Actions read and write. */
-    GITHUB_RELEASE_TOKEN: optionalConfigValue,
+    /** GitHub App of the admin Control Room. Each admin connects their own account with it. */
+    GITHUB_APP_CLIENT_ID: optionalConfigValue,
+    GITHUB_APP_CLIENT_SECRET: optionalConfigValue,
+    /** Address of the admin site, where GitHub sends an admin back to. */
+    ADMIN_URL: optionalConfigValue.transform((url) => url?.replace(/\/+$/, '')),
     GITHUB_RELEASE_REPOSITORY: z
       .string()
       .regex(/^[\w.-]+\/[\w.-]+$/)
@@ -255,6 +258,13 @@ const envConfigSchema = z
       env.GITHUB_CLIENT_SECRET,
       'GITHUB_CLIENT_ID',
       'GITHUB_CLIENT_SECRET',
+    )
+    requirePair(
+      ctx,
+      env.GITHUB_APP_CLIENT_ID,
+      env.GITHUB_APP_CLIENT_SECRET,
+      'GITHUB_APP_CLIENT_ID',
+      'GITHUB_APP_CLIENT_SECRET',
     )
 
     if (env.STORAGE_MODE === 's3') {

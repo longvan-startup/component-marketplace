@@ -2,7 +2,9 @@ import { afterAll, beforeEach, describe, expect, spyOn, test } from 'bun:test'
 import { apiErrorSchema, controlRoomResponseSchema } from '@marketplace/shared'
 import express from 'express'
 import { ApiHttpError } from '../errors'
-import { createGitHubClient, type GitHubRun } from './github'
+import type { GitHubConnection } from './connection/connection'
+import { createGitHubClient } from './github'
+import type { GitHubRun } from './github-schemas'
 import { registerControlRoomRoutes } from './routes'
 import { liveRelease, parseStagedArtifact, releaseOf } from './runs'
 import { createControlRoom } from './service'
@@ -37,6 +39,7 @@ let world: {
   artifacts: string[]
   compare: object
   status: number
+  refusal: string
   permission: string
 }
 let dispatched: unknown[]
@@ -45,7 +48,7 @@ let calls: string[]
 const fakeFetch = (async (input: string, init?: RequestInit) => {
   const path = String(input).replace('https://api.github.com/repos/o/r', '')
   calls.push(path)
-  if (world.status !== 200) return new Response(TOKEN, { status: world.status })
+  if (world.status !== 200) return new Response(world.refusal, { status: world.status })
   if (path.endsWith('/user/7')) return Response.json({ login: 'dev' })
   if (path.endsWith('/collaborators/dev/permission')) {
     return Response.json({ permission: world.permission, user: { id: 7 } })
@@ -86,6 +89,7 @@ beforeEach(() => {
   calls = []
   world = {
     status: 200,
+    refusal: '',
     permission: 'write',
     releases: [release(OLD, 'success', 1)],
     artifacts: [`staged.vercel-services.${NEW}.dpl_New1.web-abc.vercel.app`],
@@ -231,8 +235,10 @@ describe('routes', () => {
     log.mockRestore()
   })
 
-  function serve(options: { allowed?: boolean; configured?: boolean; github?: string[] } = {}) {
-    const { allowed = true, configured = true, github = ['7'] } = options
+  function serve(options: { allowed?: boolean; configured?: boolean; account?: string } = {}) {
+    const { allowed = true, configured = true, account = '7' } = options
+    const connection = { accountId: account, login: 'dev', token: TOKEN } as GitHubConnection
+    const shared = room()
     const app = express()
     const api = express.Router()
     app.use(express.json(), api)
@@ -244,8 +250,13 @@ describe('routes', () => {
           next()
         },
       ],
-      githubAccounts: async (userId) => (userId === 'admin-1' ? github : []),
-      controlRoom: configured ? room() : null,
+      setup: configured
+        ? {
+            pageUrl: 'https://admin.test/control-room',
+            connections: { current: () => (account ? connection : null) } as never,
+            roomOf: () => shared,
+          }
+        : null,
     })
     app.use(((error, _req, res, _next) => {
       const status = error.status ?? 500
@@ -263,6 +274,7 @@ describe('routes', () => {
     const body = controlRoomResponseSchema.parse(JSON.parse(text))
     expect(body.targets).toHaveLength(2)
     expect(body.repositoryUrl).toBe('https://github.com/o/r')
+    expect(body.viewer).toEqual({ login: 'dev' })
     expect(text).not.toContain(SECRET)
     expect(text).not.toContain(TOKEN)
   })
@@ -306,15 +318,17 @@ describe('routes', () => {
     expect(dispatched).toEqual([])
   })
 
-  test('an admin without a GitHub account is told to link one', async () => {
-    const response = await fetch(serve({ github: [] }))
-    expect(await refusal(response)).toEqual([403, 'GITHUB_ACCOUNT_REQUIRED'])
+  test('an admin who has not connected GitHub is told to', async () => {
+    const response = await fetch(serve({ account: '' }))
+    expect(await refusal(response)).toEqual([403, 'GITHUB_CONNECTION_REQUIRED'])
     expect(calls).toEqual([])
   })
 
   test('an account GitHub does not know, or an ID that is not a number, gets nothing', async () => {
-    const response = await fetch(serve({ github: ['99', '../orgs/o'] }))
-    expect(await refusal(response)).toEqual([403, 'REPOSITORY_ACCESS_REQUIRED'])
+    for (const account of ['99', '../orgs/o']) {
+      const response = await fetch(serve({ account }))
+      expect(await refusal(response)).toEqual([403, 'REPOSITORY_ACCESS_REQUIRED'])
+    }
     expect(calls).toHaveLength(1)
   })
 
@@ -328,7 +342,7 @@ describe('routes', () => {
     expect(dispatched).toEqual([])
   })
 
-  test('says so when the token is not set', async () => {
+  test('says so when the GitHub App is not set', async () => {
     const response = await fetch(serve({ configured: false }))
     expect(response.status).toBe(503)
     expect(apiErrorSchema.parse(await response.json()).code).toBe('CONTROL_ROOM_NOT_CONFIGURED')
@@ -345,11 +359,20 @@ describe('routes', () => {
     expect((await fetch(`${base}/preview/else`)).status).toBe(404)
   })
 
-  test('a refused token becomes a 502 that does not repeat what GitHub said', async () => {
-    world.status = 401
-    const response = await fetch(serve())
-    expect(response.status).toBe(502)
-    expect(await response.text()).not.toContain(TOKEN)
+  test('a refusal by GitHub keeps its reason, but not its text', async () => {
+    const reasons: [number, string, number, string][] = [
+      [401, TOKEN, 403, 'GITHUB_CONNECTION_REQUIRED'],
+      [403, 'Resource not accessible by integration', 502, 'GITHUB_APP_NOT_ALLOWED'],
+      [403, 'Must have push access to view it', 403, 'REPOSITORY_ACCESS_REQUIRED'],
+      [403, `API rate limit exceeded ${TOKEN}`, 502, 'GITHUB_REFUSED'],
+    ]
+    for (const [githubStatus, text, status, code] of reasons) {
+      world.status = githubStatus
+      world.refusal = text
+      const answer = await (await fetch(serve())).text()
+      expect(apiErrorSchema.parse(JSON.parse(answer))).toMatchObject({ status, code })
+      expect(answer).not.toContain(text)
+    }
   })
 
   test('starts a release, and rejects a body with a deployment ID of its own', async () => {
