@@ -412,7 +412,7 @@
         "Kéo chuột xoay 360° theo quán tính, bấm tâm Đông Nam Á hoặc thổi tan hạt cát trong không gian 3D rồi gom lại.",
         "Tự dừng vòng lặp khi cuộn khuất màn hình hoặc ẩn tab và tôn trọng prefers-reduced-motion."
       ],
-      "license": "MIT"
+      "license": "Luva Pro License"
     },
     "glyph-morph-cube": {
       "requirements": ["React 19", "Tailwind CSS v4", "Canvas 2D Retina"],
@@ -437,7 +437,7 @@
         "Rê chuột biến các chấm lân cận thành ký tự đặc biệt (#@%*), chữ số (0-9) hoặc nhị phân (01).",
         "Hỗ trợ nút xung quét năng lượng qua khối và tự ngủ hoàn toàn khi chuột rời đi."
       ],
-      "license": "MIT"
+      "license": "Luva Pro License"
     },
     "still-pond-ripple": {
       "requirements": ["React 19", "Tailwind CSS v4", "Canvas 2D ImageData"],
@@ -462,7 +462,7 @@
         "Chạm để nhỏ giọt nước, vuốt để tạo vệt sóng kéo dài, hoặc bật chế độ mưa phùn nhẹ nhàng.",
         "Tự động ngủ về 0% CPU ngay khi toàn bộ gợn sóng lắng phẳng."
       ],
-      "license": "MIT"
+      "license": "Luva Pro License"
     },
     "fluid-ink-ribbon": {
       "requirements": ["React 19", "Tailwind CSS v4", "WebGL / WebGL2 (tự fallback Canvas2D)"],
@@ -614,7 +614,7 @@
         "Tự phát âm click nhẹ theo từng nấc xoay và âm dừng êm ở 2 đầu 0% / 100%.",
         "Chuyển giữa 3 kênh Gain, Filter, Tempo để lưu riêng góc xoay từng thông số."
       ],
-      "license": "Luva Pro"
+      "license": "Luva Pro License"
     },
     "hold-to-confirm": {
       "requirements": ["React 19", "Tailwind CSS v4"],
@@ -658,7 +658,7 @@
         "Hỗ trợ đổi cặp LUVA/USD, BTC/USD, ETH/USD, gộp bước giá 1x/5x/10x và bấm dòng để chọn giá đặt lệnh.",
         "Tự động tạm dừng bộ đếm khi cuộn ra khỏi khung hình hoặc chuyển tab để tiết kiệm CPU."
       ],
-      "license": "Luva Pro"
+      "license": "Luva Pro License"
     },
     "spring-file-stack": {
       "requirements": ["React 19", "Tailwind CSS v4"],
@@ -1095,7 +1095,7 @@
         "Drag to orbit 360° with inertia, snap to SE Asia, or disperse particles in 3D and watch Earth reform.",
         "Pauses automatically when off-screen or hidden and respects prefers-reduced-motion."
       ],
-      "license": "MIT"
+      "license": "Luva Pro License"
     },
     "glyph-morph-cube": {
       "requirements": ["React 19", "Tailwind CSS v4", "Retina Canvas 2D"],
@@ -1120,7 +1120,7 @@
         "Hover anywhere on the cube to morph dots into symbols (#@%*), digits (0-9), or binary (01).",
         "Includes a radial sweep pulse trigger and sleeps to 0% CPU once settled."
       ],
-      "license": "MIT"
+      "license": "Luva Pro License"
     },
     "still-pond-ripple": {
       "requirements": ["React 19", "Tailwind CSS v4", "Canvas 2D ImageData"],
@@ -1145,7 +1145,7 @@
         "Tap to drop droplets, drag for wake trails, or toggle gentle intermittent rain.",
         "Sleeps to 0% CPU automatically once wave energy dissipates."
       ],
-      "license": "MIT"
+      "license": "Luva Pro License"
     },
     "fluid-ink-ribbon": {
       "requirements": ["React 19", "Tailwind CSS v4", "WebGL / WebGL2 (with Canvas2D fallback)"],
@@ -1289,7 +1289,7 @@
         "Synthesizes crisp mechanical detent ticks per step plus heavy end-stop clunks.",
         "Switches between Gain, Filter, and Tempo channels while preserving each dial position."
       ],
-      "license": "Luva Pro"
+      "license": "Luva Pro License"
     },
     "hold-to-confirm": {
       "requirements": ["React 19", "Tailwind CSS v4"],
@@ -1333,7 +1333,7 @@
         "Supports switching LUVA/USD, BTC/USD, ETH/USD pairs, 1x/5x/10x tick grouping, and click-to-pick quotes.",
         "Pauses feed timers automatically whenever scrolled off-screen or the browser tab is hidden."
       ],
-      "license": "Luva Pro"
+      "license": "Luva Pro License"
     },
     "spring-file-stack": {
       "requirements": ["React 19", "Tailwind CSS v4"],

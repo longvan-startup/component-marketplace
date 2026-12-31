@@ -12,7 +12,11 @@ import {
 
 describe('per-component showcase scenes & real preview sync', () => {
   test('every catalog component has its own independent-brand scene and VI/EN copy', () => {
-    expect(SHOWCASE_SLUGS.length).toBe(MOCK_COMPONENTS.length)
+    // Components from luva-pro are in the mocks, but not in this repository's registry.
+    const isHere = (slug: string) => GENERATED_REGISTRY_SLUGS.some((entry) => entry === slug)
+    const mockSlugs = MOCK_COMPONENTS.map((item) => item.slug)
+    expect(mockSlugs.filter((slug) => isHere(slug) && !SHOWCASE_SLUGS.includes(slug))).toEqual([])
+    expect(SHOWCASE_SLUGS.filter((slug) => !mockSlugs.includes(slug))).toEqual([])
 
     for (const item of MOCK_COMPONENTS) {
       const scene = getComponentScene(item.slug)
@@ -22,6 +26,8 @@ describe('per-component showcase scenes & real preview sync', () => {
         scene.brand.toLowerCase().startsWith('luva'),
         `Showcase brand for "${item.slug}" should be an independent product brand, not "${scene.brand}"`,
       ).toBe(false)
+      // The copy of a component from luva-pro ships in its private meta.json.
+      if (!isHere(item.slug)) continue
       expect(
         getGeneratedSceneCopy(item.slug, 'vi') ?? showcase.vi.scenes[item.slug],
         `Missing VI scene copy for ${item.slug}`,

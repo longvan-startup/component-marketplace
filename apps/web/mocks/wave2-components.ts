@@ -12,7 +12,7 @@ export const WAVE2_COMPONENTS: CatalogItem[] = [
       'Bảng độ sâu thị trường chuẩn sàn giao dịch cho các cặp LUVA/USD, BTC/USD, ETH/USD: thanh thanh khoản Bid/Ask tự giãn mượt, đo tỷ lệ mua bán, đổi bước giá 1x/5x/10x và tự ngủ khi ẩn tab.',
     category: 'react-component',
     tags: ['stocks', 'orderbook', 'finance', 'trading'],
-    latestVersion: '1.2.0',
+    latestVersion: '1.3.0',
     author: 'van',
     isPublished: true,
     accessTier: 'pro',

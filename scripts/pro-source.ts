@@ -26,12 +26,19 @@ export const PUBLIC_PRO_SLUGS: ReadonlySet<string> = new Set([
   'split-flap',
   'market-candle-chart',
   'metallic-card',
+  'fluid-ink-ribbon',
+])
+
+/**
+ * Pro components that were public first and now live in luva-pro. People have
+ * installed their old versions, so a build without them is refused.
+ */
+export const MOVED_PRO_SLUGS: ReadonlySet<string> = new Set([
   'rotary-knob',
   'live-order-book',
   'sand-earth-globe',
   'glyph-morph-cube',
   'still-pond-ripple',
-  'fluid-ink-ribbon',
   'studio-eq-mixer',
   'pixel-dissolve-reveal',
   'pixel-weather-diorama',
@@ -65,12 +72,18 @@ function assertProItem(item: RegistryManifestItem, proDir: string, taken: Set<st
  * database sync read them like any other component. All checks run before the
  * first write into `root`.
  */
-export async function mergeProSource(proDir: string, root = ROOT_DIR): Promise<string[]> {
+export async function mergeProSource(
+  proDir: string,
+  root = ROOT_DIR,
+  required: ReadonlySet<string> = MOVED_PRO_SLUGS,
+): Promise<string[]> {
   const manifestPath = resolve(root, PUBLIC_MANIFEST)
   const publicItems: unknown[] = JSON.parse(await readFile(manifestPath, 'utf8'))
   const proItems = await readManifest(resolve(proDir, 'registry.json'))
   const taken = new Set((await readManifest(manifestPath)).map((item) => item.slug))
   for (const item of proItems) assertProItem(item, proDir, taken)
+  const missing = [...required].filter((slug) => !proItems.some((item) => item.slug === slug))
+  if (missing.length > 0) throw new Error(`luva-pro no longer has: ${missing.join(', ')}`)
 
   const staging = await mkdtemp(join(tmpdir(), 'luva-pro-'))
   try {

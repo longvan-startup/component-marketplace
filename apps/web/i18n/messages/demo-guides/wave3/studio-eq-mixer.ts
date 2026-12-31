@@ -39,7 +39,7 @@ export function EqualizerPanel() {
     'Đường cong đáp ứng tần số SVG phía trên uốn mượt đồng bộ với vị trí 5 cần gạt.',
     'Chọn nhanh 5 preset chuẩn phòng thu (Flat, Bass Boost, Vocal, Lo-Fi, Club).',
   ],
-  license: 'MIT',
+  license: 'Luva Pro License',
 }
 
 const en: DemoGuide = {
@@ -81,7 +81,7 @@ export function EqualizerPanel() {
     'The cubic SVG frequency curve updates in sync with every fader adjustment.',
     'Switch effortlessly across 5 studio presets (Flat, Bass Boost, Vocal, Lo-Fi, Club).',
   ],
-  license: 'MIT',
+  license: 'Luva Pro License',
 }
 
 export const studioEqMixerGuide = { vi, en }
