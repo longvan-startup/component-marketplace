@@ -97,6 +97,30 @@ physical anchor brief, or post-capture visual self-critique.
     demo-only helper buttons, scenario tabs, or mock simulators when wired for
     production.
 
+## Logic contract (`contract` in `meta.json`)
+
+Every new component declares what it must get right. The schema is
+`packages/registry/src/contract-meta.ts`; `scripts/verify-registry-contracts.ts`
+checks it in `bun run verify:rules`.
+
+- **Rules state outcomes, never looks.** "Success shows only after the app
+  confirms" is a rule. "The button is green" is not. Layout, motion, sound and
+  wording stay free.
+- **`risk` sets the strictness.** `money` and `auth` need every field, `truth:
+  "server"`, a linked standard, and allow no exceptions. `destructive` and
+  `data` need behaviour fields. `visual` needs only `job`, `risk` and `inputs`.
+- **Every rule has a test in the component folder** whose title starts with the
+  rule id: `test('QR-01 rejects an unknown bank', ...)`. The common rules `C-01`
+  to `C-04` that apply to the risk need one too.
+- **Exceptions** (`destructive` and `data` only) lift one common rule:
+  `"exceptions": [{ "rule": "C-03", "reason": "..." }]`. The other owner approves
+  the reason in the PR.
+- **`money` and `auth` rules need a second person.** The gate proves that a test
+  names each rule, not that the rule or the test is right. The reviewer compares
+  the rules with the linked standard.
+- Components in `CONTRACT_PENDING_SLUGS` predate this rule. Never add a slug.
+  Remove a slug in the PR that writes its contract.
+
 ## Automated guard & quality gates
 
 `scripts/verify-registry-diversity.ts` enforces the `design` block, legacy

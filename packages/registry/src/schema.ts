@@ -41,4 +41,5 @@ export const releaseSnapshotSchema = z.object({
 
 export type RegistryManifestItem = z.infer<typeof registryManifestItemSchema>
 export type ReleaseSnapshot = z.infer<typeof releaseSnapshotSchema>
+export * from './contract-meta'
 export * from './web-meta'

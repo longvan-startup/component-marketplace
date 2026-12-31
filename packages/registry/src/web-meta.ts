@@ -1,4 +1,5 @@
 import { z } from 'zod'
+import { componentContractSchema } from './contract-meta'
 
 /** Bilingual copy pair required by apps/web UI. */
 export const localizedTextSchema = z.object({
@@ -136,6 +137,7 @@ export const registryWebMetaSchema = z.object({
     })
     .optional(),
   design: webDesignSchema.optional(),
+  contract: componentContractSchema.optional(),
   showcase: webShowcaseSchema.optional(),
   guide: z
     .object({

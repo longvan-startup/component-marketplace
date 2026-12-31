@@ -46,7 +46,7 @@ export async function generateRegistryLabelsContent(root = process.cwd()): Promi
   )
   const metaObject = Object.fromEntries(
     webEntries.map(({ item, meta }) => {
-      const { labels: _labels, ...restMeta } = meta
+      const { labels: _labels, contract: _contract, ...restMeta } = meta
       return [
         item.slug,
         {
