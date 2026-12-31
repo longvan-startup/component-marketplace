@@ -79,6 +79,13 @@ export const adminInstallStatsByComponentSchema = z.object({
   installs: z.number().int().min(0),
 })
 
+/** Distinct installers per UTC month. A guest counts by network, so it is an estimate. */
+export const adminInstallersSchema = z.object({
+  thisMonth: z.number().int().min(0),
+  /** `null` when nothing was recorded that month. */
+  lastMonth: z.number().int().min(0).nullable(),
+})
+
 export const adminInstallStatsResponseSchema = z.object({
   range: adminInstallStatsRangeSchema,
   granularity: z.enum(['hour', 'day']),
@@ -90,6 +97,8 @@ export const adminInstallStatsResponseSchema = z.object({
   }),
   series: z.array(adminInstallStatsSeriesPointSchema),
   byComponent: z.array(adminInstallStatsByComponentSchema),
+  /** Optional: the admin app deploys apart from the API, so it may meet an older one. */
+  installers: adminInstallersSchema.optional(),
 })
 
 export type AdminComponentDetailResponse = z.infer<typeof adminComponentDetailResponseSchema>
@@ -99,6 +108,7 @@ export type AdminInstallStatsRange = z.infer<typeof adminInstallStatsRangeSchema
 export type AdminInstallStatsQuery = z.output<typeof adminInstallStatsQuerySchema>
 export type AdminInstallStatsSeriesPoint = z.infer<typeof adminInstallStatsSeriesPointSchema>
 export type AdminInstallStatsByComponent = z.infer<typeof adminInstallStatsByComponentSchema>
+export type AdminInstallers = z.infer<typeof adminInstallersSchema>
 export type AdminInstallStatsResponse = z.infer<typeof adminInstallStatsResponseSchema>
 export type AdminUsersListRequest = z.input<typeof adminUsersListRequestSchema>
 export type AdminUsersListQuery = z.output<typeof adminUsersListRequestSchema>

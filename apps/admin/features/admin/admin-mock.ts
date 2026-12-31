@@ -111,6 +111,7 @@ function buildMockInstallStats(range: AdminInstallStatsRange): AdminInstallStats
     bySource: { registry: total - shadcn, shadcn },
     series,
     byComponent,
+    installers: { thisMonth: 18, lastMonth: 11 },
   }
 }
 

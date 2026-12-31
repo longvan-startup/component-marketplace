@@ -125,6 +125,8 @@ describe('http admin source', () => {
     const res = await createHttpAdminSource({ ...deps, fetchImpl }).installStats('30d')
     expect(calls[0]?.url).toBe('https://api.test/admin/stats/installs?range=30d')
     expect(res.total).toBe(12)
+    // An API older than the installer count still parses.
+    expect(res.installers).toBeUndefined()
   })
 
   test('details returns deprecation state alongside description and tags (#485)', async () => {

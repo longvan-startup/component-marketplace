@@ -25,8 +25,7 @@ import { and, arrayContains, asc, count, desc, eq, ilike, or, type SQL, sql } fr
 
 import type { CatalogRow } from './mapper'
 
-const { components, users, componentReleases, componentReleaseFiles, componentInstallHourly } =
-  schema
+const { components, users, componentReleases, componentReleaseFiles } = schema
 
 export interface RegistryReleaseLedger {
   files: Array<{ path: string; checksumSha256: string }>
@@ -133,49 +132,6 @@ export async function getComponentBySlug(
     .where(and(eq(components.slug, slug), eq(components.isPublished, true)))
     .limit(1)) as unknown as CatalogRow[]
   return rows[0] ?? null
-}
-
-/** Truncates a timestamp to the start of its UTC hour for hourly rollups. */
-export function truncateToUtcHour(date: Date): Date {
-  return new Date(
-    Date.UTC(date.getUTCFullYear(), date.getUTCMonth(), date.getUTCDate(), date.getUTCHours()),
-  )
-}
-
-/**
- * Atomically increments `install_count` and upserts the UTC hourly rollup bucket
- * after a verified registry download. Best-effort: telemetry write failures
- * never break `200` responses.
- */
-export async function incrementComponentInstallCount(
-  db: DatabaseHandle,
-  componentId: string,
-  source: 'registry' | 'shadcn' = 'shadcn',
-  now: Date = new Date(),
-): Promise<void> {
-  const bucketHour = truncateToUtcHour(now)
-  try {
-    await db.db.transaction(async (tx) => {
-      await tx
-        .update(components)
-        .set({ installCount: sql`${components.installCount} + 1` })
-        .where(eq(components.id, componentId))
-
-      await tx
-        .insert(componentInstallHourly)
-        .values({ componentId, bucketHour, source, count: 1 })
-        .onConflictDoUpdate({
-          target: [
-            componentInstallHourly.componentId,
-            componentInstallHourly.bucketHour,
-            componentInstallHourly.source,
-          ],
-          set: { count: sql`${componentInstallHourly.count} + 1` },
-        })
-    })
-  } catch {
-    // Best-effort telemetry: ignore transient DB write failures.
-  }
 }
 
 /** Finds the exact recorded release and file ledger for one component version.

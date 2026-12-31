@@ -559,13 +559,16 @@ describeIntegration('catalog endpoints (integration, requires TEST_DATABASE_URL)
     expect(apiErrorSchema.parse(body).code).toBe('UNAUTHENTICATED')
   })
 
-  test('GET /r/hero-section.json increments installCount and GET /components?sort=popular orders by it', async () => {
+  test('GET /r/hero-section.json counts one install per person and day, and GET /components?sort=popular orders by it', async () => {
     const before = await get('/components/hero-section')
     expect(before.status).toBe(200)
     const beforeCount = (before.body as { item: { installCount?: number } }).item.installCount ?? 0
 
-    const dl = await get('/r/hero-section.json')
-    expect(dl.status).toBe(200)
+    // `shadcn add` fetches the item twice, and the web Code tab reads /registry/:slug.
+    await dbHandle.db.delete(schema.componentInstallers)
+    expect((await get('/registry/hero-section')).status).toBe(200)
+    expect((await get('/r/hero-section.json')).status).toBe(200)
+    expect((await get('/r/hero-section.json')).status).toBe(200)
 
     // Increment is awaited before 200 so the subsequent read is deterministic
     const after = await get('/components/hero-section')

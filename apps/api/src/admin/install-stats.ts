@@ -8,6 +8,8 @@ import type {
 } from '@marketplace/shared'
 import { and, desc, eq, gte, lt, sql } from 'drizzle-orm'
 
+import { getMonthlyInstallers } from '../installs/monthly-installers'
+
 const { componentInstallHourly, components } = schema
 
 const HOUR_MS = 60 * 60 * 1000
@@ -87,7 +89,7 @@ export async function getAdminInstallStats(
     lt(componentInstallHourly.bucketHour, window.end),
   )
 
-  const [seriesRows, sourceRows, componentRows] = await Promise.all([
+  const [seriesRows, sourceRows, componentRows, installers] = await Promise.all([
     db.db
       .select({
         bucket: bucketExpr,
@@ -115,6 +117,7 @@ export async function getAdminInstallStats(
       .where(where)
       .groupBy(components.id, components.slug, components.name)
       .orderBy(desc(sql`sum(${componentInstallHourly.count})`), components.slug),
+    getMonthlyInstallers(db, now),
   ])
 
   const { series, total } = buildInstallStatsSeries(window.buckets, seriesRows)
@@ -137,5 +140,6 @@ export async function getAdminInstallStats(
     bySource,
     series,
     byComponent,
+    installers,
   }
 }
