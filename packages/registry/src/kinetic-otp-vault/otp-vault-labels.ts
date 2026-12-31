@@ -21,14 +21,14 @@ export interface KineticOtpVaultLabels {
 
 export const DEFAULT_OTP_LABELS: KineticOtpVaultLabels = {
   stageLabel: 'Six-digit two-factor verification code input',
-  kicker: 'Two-factor verification',
-  title: 'Enter your security code',
+  kicker: 'Enter the 6-digit code from your authenticator app.',
+  title: 'Two-factor verification',
   digitPrefix: 'Digit',
-  statusIdle: 'Enter 123456 to verify, or any other code to preview error feedback.',
-  statusPrompt: 'Enter the 6-digit code to verify.',
+  statusIdle: 'Enter the 6-digit code from your authenticator app.',
+  statusPrompt: 'Enter the 6-digit code from your authenticator app.',
   statusVerifying: 'Verifying code…',
-  statusOk: 'Code verified. Identity confirmed.',
-  statusErr: "Code didn't match. Digits cleared to try again.",
+  statusOk: 'Identity verified.',
+  statusErr: "That code didn't match. Try again.",
   demoOk: 'Use valid code',
   demoErr: 'Test mismatch',
   resendBtn: 'Resend code',
@@ -40,12 +40,11 @@ export const DEFAULT_OTP_LABELS: KineticOtpVaultLabels = {
 export function resolveOtpStatusText(
   phase: OtpPhase,
   merged: KineticOtpVaultLabels,
-  demoActionsVisible: boolean,
+  _demoActionsVisible: boolean,
   overrides?: Partial<KineticOtpVaultLabels>,
 ): string {
   if (phase === 'ok') return merged.statusOk
   if (phase === 'err') return merged.statusErr
   if (phase === 'verifying') return merged.statusVerifying ?? 'Verifying code…'
-  if (demoActionsVisible) return overrides?.statusIdle ?? DEFAULT_OTP_LABELS.statusIdle
   return overrides?.statusIdle ?? overrides?.statusPrompt ?? DEFAULT_OTP_LABELS.statusPrompt ?? ''
 }

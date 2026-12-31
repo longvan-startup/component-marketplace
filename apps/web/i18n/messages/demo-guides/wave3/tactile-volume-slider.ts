@@ -34,7 +34,7 @@ export function VolumeBar() {
     },
   ],
   behavior: [
-    'Kéo ngang trên 24 cột đo hoặc lăn chuột để tăng giảm âm lượng kèm âm khấc nhẹ mỗi 10%.',
+    'Kéo ngang trên 24 cột đo hoặc lăn chuột để tăng giảm âm lượng kèm âm nấc nhẹ mỗi 10%.',
     'Biểu tượng loa bên trái tự chuyển đổi số vòng sóng âm và hỗ trợ tắt/bật tiếng nhanh.',
     'Bật nút Âm thử để nghe trực tiếp sự thay đổi cường độ Web Audio theo thanh kéo.',
   ],

@@ -25,6 +25,8 @@ const vi = {
   curtainPos: 'Vị trí màn kéo (%)',
   contrast: 'Tương phản trắng đen',
   vaultSpeed: 'Nhịp hiệu ứng mở khóa',
+  previewState: 'Trạng thái mô phỏng',
+  channel: 'Thông số đo',
   holdConfirmMs: 'Thời gian giữ chốt (ms)',
   magnetic: 'Lực hút từ tính (px)',
   travel: 'Độ lún phím CNC (px)',
@@ -52,7 +54,6 @@ const vi = {
   cellSize: 'Cỡ ô lưới pixel (px)',
   waveSpeed: 'Tốc độ sóng lan truyền',
   scrollSpeed: 'Tốc độ chạy chữ (cột/giây)',
-  initialXp: 'Điểm XP khởi đầu',
   speed: 'Tốc độ trượt (px/giây)',
 }
 
@@ -82,6 +83,8 @@ const en: typeof vi = {
   curtainPos: 'Divider position (%)',
   contrast: 'B&W film contrast',
   vaultSpeed: 'Unlock cadence',
+  previewState: 'Preview state',
+  channel: 'Parameter',
   holdConfirmMs: 'Hold lock time (ms)',
   magnetic: 'Magnetic pull (px)',
   travel: 'CNC press travel (px)',
@@ -109,7 +112,6 @@ const en: typeof vi = {
   cellSize: 'Pixel cell size (px)',
   waveSpeed: 'Wave propagation speed',
   scrollSpeed: 'Scroll speed (cols/sec)',
-  initialXp: 'Starting XP',
   speed: 'Slide speed (px/sec)',
 }
 

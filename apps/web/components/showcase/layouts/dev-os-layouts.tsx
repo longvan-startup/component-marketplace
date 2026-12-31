@@ -28,33 +28,28 @@ export function DevOsLayout({ config, copy, theme }: LayoutProps) {
   const isCli = config.slug === 'command-vault'
   const isSettings = config.slug === 'tactile-controls'
   const isMatrix = config.slug === 'pixel-matrix-board'
-  const isRetro = config.slug === 'pixel-retro-controls'
   const sidebarItems = isCli
     ? d.cliSidebar
     : isSettings
       ? d.osSidebar
-      : isMatrix || isRetro
+      : isMatrix
         ? [...copy.nav]
         : d.uiSidebar
-  const activeIdx = isCli || isMatrix || isRetro ? 0 : 1
+  const activeIdx = isCli || isMatrix ? 0 : 1
   const lightBg = isCli
     ? 'bg-[#eff4f8]'
     : isSettings
       ? 'bg-[#edf2f7]'
       : isMatrix
         ? 'bg-[#eef2f6]'
-        : isRetro
-          ? 'bg-[#eef8f2]'
-          : 'bg-[#fdf2f5]'
+        : 'bg-[#fdf2f5]'
   const activeNavClass = isCli
     ? 'bg-slate-900 text-white'
     : isSettings
       ? 'bg-orange-600 text-white'
       : isMatrix
         ? 'bg-amber-600 text-white'
-        : isRetro
-          ? 'bg-emerald-600 text-white'
-          : 'bg-rose-600 text-white'
+        : 'bg-rose-600 text-white'
 
   return (
     <div
@@ -128,9 +123,7 @@ export function DevOsLayout({ config, copy, theme }: LayoutProps) {
                       ? { labels: custom.buttonLabels }
                       : isMatrix
                         ? { defaultPalette: 'amber', initialText: 'API 99.98 OK · 14MS' }
-                        : isRetro
-                          ? { initialLevel: 7, initialXp: 60, accentColor: '#10b981' }
-                          : undefined
+                        : undefined
                 }
               />
             </div>

@@ -33,7 +33,6 @@ import { vietqrTransferPadGuide } from './wave3/vietqr-transfer-pad'
 import {
   pixelDissolveGuide,
   pixelMatrixBoardGuide,
-  pixelRetroControlsGuide,
   pixelRippleGridGuide,
   pixelSlideStreamGuide,
   pixelWeatherGuide,
@@ -74,7 +73,6 @@ const vi: Record<string, DemoGuide> = {
   'pixel-ripple-grid': pixelRippleGridGuide.vi,
   'pixel-matrix-board': pixelMatrixBoardGuide.vi,
   'pixel-weather-diorama': pixelWeatherGuide.vi,
-  'pixel-retro-controls': pixelRetroControlsGuide.vi,
   'pixel-slide-stream': pixelSlideStreamGuide.vi,
 }
 
@@ -113,7 +111,6 @@ const en: Record<string, DemoGuide> = {
   'pixel-ripple-grid': pixelRippleGridGuide.en,
   'pixel-matrix-board': pixelMatrixBoardGuide.en,
   'pixel-weather-diorama': pixelWeatherGuide.en,
-  'pixel-retro-controls': pixelRetroControlsGuide.en,
   'pixel-slide-stream': pixelSlideStreamGuide.en,
 }
 

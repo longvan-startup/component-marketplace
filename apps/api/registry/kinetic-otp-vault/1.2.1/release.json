@@ -1,0 +1,54 @@
+{
+  "slug": "kinetic-otp-vault",
+  "version": "1.2.1",
+  "dependencies": [],
+  "registryDependencies": [
+    "@luva/frame-loop"
+  ],
+  "files": [
+    {
+      "path": "kinetic-otp-vault-dx.css",
+      "checksumSha256": "78bda08c532bfd2b0139cef8fdb4a0904f7b6b5990521fcf194fbe13260c096f"
+    },
+    {
+      "path": "kinetic-otp-vault-motion.css",
+      "checksumSha256": "6a848e8baa9efcc1ccba711ad88b86a97e02a2c3ae8d41b654009d188a21f5bb"
+    },
+    {
+      "path": "kinetic-otp-vault-states.css",
+      "checksumSha256": "19ea65dfae2e33d52ac7a868f0ca2c0d0c5b39a58629b22fd37bea3f89e3523e"
+    },
+    {
+      "path": "kinetic-otp-vault.css",
+      "checksumSha256": "34a8e6c7019a92a7afc06de6a42cdea38534fc407d20a84ccd670b064db6e6b7"
+    },
+    {
+      "path": "kinetic-otp-vault.tsx",
+      "checksumSha256": "4e3383c5f7e53c0d3ac227fbd9f6741a3c063c4609b3ec4490a71eb23adea602"
+    },
+    {
+      "path": "otp-vault-actions.tsx",
+      "checksumSha256": "2038d081ef4a516306eb6eef92f20b590e97c781ece00e5304ffc6eb128606c7"
+    },
+    {
+      "path": "otp-vault-audio.ts",
+      "checksumSha256": "8fc5e1061e831f56ec2a5fe645e96a4f282cdabed0038990bd273cf3b4bfdd5a"
+    },
+    {
+      "path": "otp-vault-labels.ts",
+      "checksumSha256": "e30fb14026e29ba7a96c490998d1abd0413c499160592af75ccf1a29552f4ec8"
+    },
+    {
+      "path": "otp-vault-parts.tsx",
+      "checksumSha256": "61cc048d439df4b56852d5e1b71d2259484a095c45f860742c7d07f27332fd6f"
+    },
+    {
+      "path": "otp-vault-verify.ts",
+      "checksumSha256": "8cf16036f32318ce547ad2759a2779c7004d8c82f0a951cec7c4824c006bd259"
+    },
+    {
+      "path": "use-otp-vault.ts",
+      "checksumSha256": "2d2a31c83ec9dc5074061850ddbb6fc0f72a95ebc700806d14237faf8c7023b2"
+    }
+  ]
+}

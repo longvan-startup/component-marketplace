@@ -1,39 +1,63 @@
 import type { DemoGuide } from '../../../../features/demo/demo-manifest'
 
 const vi: DemoGuide = {
-  requirements: ['React 19', 'Tailwind CSS v4', 'Web Audio API (tùy chọn, tự fallback im lặng)'],
-  install: 'Sao chép thư mục kinetic-otp-vault (kinetic-otp-vault.tsx và otp-vault-audio.ts).',
+  requirements: ['React 19', 'Tailwind CSS v4', 'GSAP tùy chọn (hiệu ứng rung/mở khóa)'],
+  install: 'Sao chép thư mục kinetic-otp-vault và import <KineticOtpVault />.',
   usage: `import { KineticOtpVault } from '@/components/luva/kinetic-otp-vault'
 
-export function TwoFactorModal({ verifyCode, resend }: { verifyCode: (c: string) => Promise<boolean>; resend: () => void }) {
+export function TwoFactorStep({
+  verifyCode,
+  resend,
+}: {
+  verifyCode: (code: string) => Promise<boolean>
+  resend: () => void
+}) {
   return <KineticOtpVault onVerify={verifyCode} onResend={resend} />
 }`,
   props: [
     {
       name: 'onVerify',
       type: '(code: string) => boolean | Promise<boolean>',
-      description: 'Hàm xác thực phía server; tự động ẩn nút demo và hiện trạng thái verifying.',
+      description: 'Hàm xác thực phía server; tự hiển thị trạng thái đang kiểm tra khi async.',
     },
     {
       name: 'onResend',
       type: '() => void',
-      description: 'Tùy chọn hiện nút gửi lại mã ở footer.',
+      description: 'Tùy chọn hiện liên kết gửi lại mã gọn bên dưới hàng ô số.',
+    },
+    {
+      name: 'sound',
+      type: 'boolean',
+      defaultValue: 'true',
+      description: 'Bật hoặc tắt âm chạm nhẹ khi nhập và xác thực mã.',
+    },
+    {
+      name: 'previewState',
+      type: "'interactive' | 'valid' | 'mismatch'",
+      defaultValue: "'interactive'",
+      description: 'Điều khiển trạng thái mẫu từ bảng chỉnh ngoài DemoBench.',
     },
   ],
   behavior: [
-    'Khung focus trượt từ tính giữa 6 ô số, hỗ trợ dán 6 chữ số 1 lần và Backspace lùi mượt.',
-    'Nhập đúng: từng ô nảy theo sóng domino, luồng sáng quét qua hàng ô, khóa chốt mở kèm hợp âm xác nhận.',
-    'Nhập sai: hàng ô bật lò xo giật ngang, tia laser đỏ quét qua xóa tung chữ số rồi tự đưa trỏ về ô đầu.',
+    'Hiển thị thuần không khung hộp card để nhúng trực tiếp vào trang đăng nhập hoặc modal.',
+    'Hỗ trợ dán 6 chữ số một lần, phím mũi tên, Home/End và Backspace lùi mượt.',
+    'Đúng mã: sóng nảy màu xanh lục. Sai mã: rung ngang màu đỏ rồi tự xóa và đưa trỏ về ô đầu.',
   ],
   license: 'MIT',
 }
 
 const en: DemoGuide = {
-  requirements: ['React 19', 'Tailwind CSS v4', 'Optional Web Audio API (silent fallback)'],
-  install: 'Copy the kinetic-otp-vault folder (kinetic-otp-vault.tsx and otp-vault-audio.ts).',
+  requirements: ['React 19', 'Tailwind CSS v4', 'Optional GSAP (spring/error motion)'],
+  install: 'Copy the kinetic-otp-vault folder and import <KineticOtpVault />.',
   usage: `import { KineticOtpVault } from '@/components/luva/kinetic-otp-vault'
 
-export function TwoFactorModal({ verifyCode, resend }: { verifyCode: (c: string) => Promise<boolean>; resend: () => void }) {
+export function TwoFactorStep({
+  verifyCode,
+  resend,
+}: {
+  verifyCode: (code: string) => Promise<boolean>
+  resend: () => void
+}) {
   return <KineticOtpVault onVerify={verifyCode} onResend={resend} />
 }`,
   props: [
@@ -41,18 +65,30 @@ export function TwoFactorModal({ verifyCode, resend }: { verifyCode: (c: string)
       name: 'onVerify',
       type: '(code: string) => boolean | Promise<boolean>',
       description:
-        'Server verification callback; auto-hides demo buttons and shows verifying state.',
+        'Server verification callback; displays inline verifying state for async checks.',
     },
     {
       name: 'onResend',
       type: '() => void',
-      description: 'Optional callback rendering a subtle resend code action.',
+      description: 'Optional callback rendering a quiet inline resend link below the digit cells.',
+    },
+    {
+      name: 'sound',
+      type: 'boolean',
+      defaultValue: 'true',
+      description: 'Toggle subtle acoustic ticks and unlock/reject feedback.',
+    },
+    {
+      name: 'previewState',
+      type: "'interactive' | 'valid' | 'mismatch'",
+      defaultValue: "'interactive'",
+      description: 'External preview-state toggle controlled by DemoBench knobs.',
     },
   ],
   behavior: [
-    'Magnetic focus rail tracks the active digit slot with full 6-digit clipboard paste and arrow keys.',
-    'Valid code: staggered domino tile lift, emerald light beam sweep, vault latch unlock, and harmonic chime.',
-    'Invalid code: damped recoil shake, crimson laser scanner sweep, scatter-clear reset, and tactile thud.',
+    'Frameless layout drops straight into sign-in flows or dialogs with zero nested box chrome.',
+    'Supports full 6-digit clipboard paste, arrow navigation, Home/End, and Backspace rewind.',
+    'Valid code triggers a green domino lift; mismatch triggers a red shake, clear, and focus reset.',
   ],
   license: 'MIT',
 }

@@ -1,7 +1,7 @@
 /** Four distinct musical genres & instruments for VinylSleevePlayer + RPM coupling. */
-import type { VinylAlbum } from './vinyl-sleeve-data'
+import type { VinylArtId } from './vinyl-sleeve-data'
 
-export type VinylArtId = VinylAlbum['art']
+export type { VinylArtId }
 export type VinylTrackStyle = 'koto' | 'synth' | 'jazz' | 'citypop'
 
 export interface VinylTrackSpec {

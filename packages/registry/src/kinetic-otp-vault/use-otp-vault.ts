@@ -1,6 +1,6 @@
 'use client'
 
-/** State, keyboard navigation, paste sanitization, and verification timers for KineticOtpVault. */
+/** State, keyboard navigation, paste sanitization, previewState, and verification timers for KineticOtpVault. */
 import {
   type ClipboardEvent,
   type KeyboardEvent,
@@ -24,21 +24,33 @@ import { dispatchOtpVerification } from './otp-vault-verify'
 
 export { runOtpVerification } from './otp-vault-verify'
 
+export type OtpPreviewState = 'interactive' | 'valid' | 'mismatch'
+
 export interface UseOtpVaultOptions {
   expectedCode: string
   vaultSpeed: number
+  previewState?: OtpPreviewState
   autoplayTick?: number
   disabled?: boolean
+  sound?: boolean
   onComplete?: (code: string) => void
   onVerify?: (code: string) => boolean | Promise<boolean>
 }
 
 export function useOtpVault(opts: UseOtpVaultOptions) {
-  const { expectedCode, vaultSpeed, autoplayTick, disabled = false, onComplete, onVerify } = opts
+  const {
+    expectedCode,
+    vaultSpeed,
+    previewState = 'interactive',
+    autoplayTick,
+    disabled = false,
+    sound = true,
+    onComplete,
+    onVerify,
+  } = opts
   const [digits, setDigits] = useState<string[]>(['', '', '', '', '', ''])
   const [activeSlot, setActiveSlot] = useState(0)
   const [phase, setPhase] = useState<OtpPhase>('idle')
-  const [soundOn, setSoundOn] = useState(true)
   const inputRefs = useRef<(HTMLInputElement | null)[]>([])
   const railRef = useRef<HTMLDivElement>(null)
   const beamRef = useRef<HTMLDivElement>(null)
@@ -47,12 +59,12 @@ export function useOtpVault(opts: UseOtpVaultOptions) {
   const mountedRef = useRef(true)
   const verifySeqRef = useRef(0)
   const verifyingRef = useRef(false)
-  const flagsRef = useRef({ disabled, soundOn })
+  const prevPreviewRef = useRef<OtpPreviewState>(previewState)
+  const flagsRef = useRef({ disabled, sound })
 
   useEffect(() => {
-    flagsRef.current = { disabled, soundOn }
-  }, [disabled, soundOn])
-
+    flagsRef.current = { disabled, sound }
+  }, [disabled, sound])
   const clearTimers = useCallback(() => {
     for (const id of timersRef.current) clearTimeout(id)
     timersRef.current = []
@@ -80,13 +92,13 @@ export function useOtpVault(opts: UseOtpVaultOptions) {
 
   const applyOk = useCallback(() => {
     setPhaseState('ok')
-    if (flagsRef.current.soundOn) playOtpUnlockChime(audioRef)
+    if (flagsRef.current.sound) playOtpUnlockChime(audioRef)
     if (!prefersReducedMotion()) playOtpSuccessMotion(inputRefs.current, beamRef.current, scaleMs)
   }, [scaleMs, setPhaseState])
 
   const applyErr = useCallback(() => {
     setPhaseState('err')
-    if (flagsRef.current.soundOn) playOtpRejectThud(audioRef)
+    if (flagsRef.current.sound) playOtpRejectThud(audioRef)
     if (!prefersReducedMotion()) playOtpErrorMotion(railRef.current, beamRef.current, scaleMs)
     timersRef.current.push(
       setTimeout(() => setDigits(OTP_SLOTS.map((i) => OTP_ERR_GLYPHS[i] ?? '×')), scaleMs(210)),
@@ -133,35 +145,50 @@ export function useOtpVault(opts: UseOtpVaultOptions) {
     [clearTimers, evaluate],
   )
 
+  const reset = useCallback(() => {
+    if (flagsRef.current.disabled || verifyingRef.current) return
+    clearTimers()
+    verifySeqRef.current += 1
+    setDigits(['', '', '', '', '', ''])
+    setPhaseState('idle')
+    focusSlot(0)
+  }, [clearTimers, focusSlot, setPhaseState])
+
   useEffect(() => {
-    if (!autoplayTick || onVerify || flagsRef.current.disabled) return
+    if (prevPreviewRef.current === previewState) return
+    prevPreviewRef.current = previewState
+    if (previewState === 'valid') runPreset(expectedCode, false)
+    else if (previewState === 'mismatch') runPreset('948201', false)
+    else reset()
+  }, [expectedCode, previewState, reset, runPreset])
+
+  useEffect(() => {
+    if (!autoplayTick || onVerify || flagsRef.current.disabled || previewState !== 'interactive')
+      return
     runPreset(autoplayTick % 2 === 1 ? expectedCode : '948201', false)
-  }, [autoplayTick, expectedCode, onVerify, runPreset])
+  }, [autoplayTick, expectedCode, onVerify, previewState, runPreset])
 
   const isLocked = () => flagsRef.current.disabled || verifyingRef.current
-
   const setSlotDigit = (idx: number, raw: string) => {
     if (isLocked()) return
     const ch = raw.replace(/\D/g, '').slice(-1)
     const next = [...digits]
     next[idx] = ch
     setDigits(next)
-    if (ch && flagsRef.current.soundOn) playOtpKeyTick(audioRef, idx)
+    if (ch && flagsRef.current.sound) playOtpKeyTick(audioRef, idx)
     if (ch && !prefersReducedMotion()) playOtpSlotPulse(inputRefs.current[idx] ?? null)
     if (ch && idx < 5) focusSlot(idx + 1)
     evaluate(next, true)
   }
-
   const onKeyDown = (idx: number, e: KeyboardEvent<HTMLInputElement>) => {
     if (isLocked()) return
-    if ((e.key === 'Backspace' && !digits[idx] && idx > 0) || (e.key === 'ArrowLeft' && idx > 0)) {
+    if ((e.key === 'Backspace' && !digits[idx] && idx > 0) || (e.key === 'ArrowLeft' && idx > 0))
       focusSlot(idx - 1)
-    } else if (e.key === 'ArrowRight' && idx < 5) focusSlot(idx + 1)
+    else if (e.key === 'ArrowRight' && idx < 5) focusSlot(idx + 1)
     else if (e.key === 'Home') focusSlot(0)
     else if (e.key === 'End') focusSlot(5)
     else if (e.key === 'Enter' && digits.join('').length === 6) evaluate(digits, true)
   }
-
   const onPaste = (e: ClipboardEvent<HTMLInputElement>) => {
     e.preventDefault()
     if (isLocked()) return
@@ -171,23 +198,13 @@ export function useOtpVault(opts: UseOtpVaultOptions) {
     evaluate(next, true)
   }
 
-  const reset = () => {
-    if (isLocked()) return
-    clearTimers()
-    verifySeqRef.current += 1
-    setDigits(['', '', '', '', '', ''])
-    setPhaseState('idle')
-    focusSlot(0)
-  }
-
   return {
     digits,
+    hasInput: digits.some(Boolean),
     activeSlot,
     setActiveSlot,
     phase,
     isVerifying: phase === 'verifying',
-    soundOn,
-    setSoundOn,
     inputRefs,
     railRef,
     beamRef,

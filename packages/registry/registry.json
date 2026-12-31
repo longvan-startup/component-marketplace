@@ -212,7 +212,7 @@
     "category": "react-component",
     "tags": ["otp", "auth", "passcode", "input"],
     "accessTier": "free",
-    "latestVersion": "1.2.0",
+    "latestVersion": "1.2.1",
     "entry": "kinetic-otp-vault.tsx",
     "exportName": "KineticOtpVault",
     "dependencies": [],
@@ -347,19 +347,6 @@
     "exportName": "PixelMatrixBoard",
     "dependencies": [],
     "registryDependencies": ["@luva/frame-loop", "@luva/tactile-click"]
-  },
-  {
-    "slug": "pixel-retro-controls",
-    "name": "Pixel Retro Controls",
-    "description": "Bộ UI pixel có thể tách rời gồm PixelButton, PixelSwitch, PixelProgress và PixelBadge với props chuẩn controlled/uncontrolled và âm thanh phản hồi tùy chọn.",
-    "category": "react-component",
-    "tags": ["pixel", "button", "switch", "controls"],
-    "accessTier": "free",
-    "latestVersion": "1.1.0",
-    "entry": "pixel-retro-controls.tsx",
-    "exportName": "PixelRetroControls",
-    "dependencies": [],
-    "registryDependencies": []
   },
   {
     "slug": "pixel-slide-stream",

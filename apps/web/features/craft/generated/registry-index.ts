@@ -43,7 +43,6 @@ export const GENERATED_REGISTRY_SLUGS = [
   'pixel-ripple-grid',
   'manga-volume-shelf',
   'pixel-matrix-board',
-  'pixel-retro-controls',
   'pixel-slide-stream',
 ] as const
 
@@ -93,9 +92,9 @@ export const GENERATED_CRAFT_RUNTIME: Record<string, GeneratedRuntimeEntry> = {
       import('@marketplace/registry/components/kinetic-otp-vault/kinetic-otp-vault').then(
         (mod) => mod.KineticOtpVault as ComponentType<Record<string, unknown>>,
       ),
-    defaultProps: { vaultSpeed: 100 },
+    defaultProps: { vaultSpeed: 100, previewState: 'interactive' },
     autoplay: { everyMs: 2200 },
-    frame: { maxWidth: '2xl' },
+    frame: { maxWidth: 'lg' },
     labels: GENERATED_CRAFT_LABELS['kinetic-otp-vault'],
   },
   'tactile-controls': {
@@ -197,16 +196,6 @@ export const GENERATED_CRAFT_RUNTIME: Record<string, GeneratedRuntimeEntry> = {
     autoplay: { everyMs: 3600 },
     frame: { maxWidth: '2xl' },
     labels: GENERATED_CRAFT_LABELS['pixel-matrix-board'],
-  },
-  'pixel-retro-controls': {
-    loader: () =>
-      import('@marketplace/registry/components/pixel-retro-controls/pixel-retro-controls').then(
-        (mod) => mod.PixelRetroControls as ComponentType<Record<string, unknown>>,
-      ),
-    defaultProps: { initialXp: 40 },
-    autoplay: { everyMs: 2600 },
-    frame: { maxWidth: 'xl' },
-    labels: GENERATED_CRAFT_LABELS['pixel-retro-controls'],
   },
   'pixel-slide-stream': {
     loader: () =>

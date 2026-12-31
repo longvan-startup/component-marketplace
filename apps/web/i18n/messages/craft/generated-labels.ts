@@ -170,14 +170,14 @@ export const GENERATED_CRAFT_LABELS: Record<
   'kinetic-otp-vault': {
     vi: {
       stageLabel: 'Ô nhập mã xác thực hai lớp 6 chữ số',
-      kicker: 'Xác thực hai lớp',
-      title: 'Nhập mã bảo mật',
+      kicker: 'Nhập mã 6 chữ số từ ứng dụng xác thực.',
+      title: 'Xác thực đăng nhập',
       digitPrefix: 'Chữ số',
-      statusIdle: 'Nhập 123456 để xác thực, hoặc mã khác để thử báo lỗi.',
-      statusPrompt: 'Nhập mã 6 chữ số để xác thực.',
+      statusIdle: 'Nhập mã 6 chữ số từ ứng dụng xác thực.',
+      statusPrompt: 'Nhập mã 6 chữ số từ ứng dụng xác thực.',
       statusVerifying: 'Đang xác thực mã…',
-      statusOk: 'Đã xác thực mã. Danh tính được xác nhận.',
-      statusErr: 'Mã không khớp. Đã xóa để bạn nhập lại.',
+      statusOk: 'Đã xác thực danh tính.',
+      statusErr: 'Mã không khớp. Vui lòng thử lại.',
       demoOk: 'Dùng mã đúng',
       demoErr: 'Thử mã sai',
       resendBtn: 'Gửi lại mã',
@@ -187,14 +187,14 @@ export const GENERATED_CRAFT_LABELS: Record<
     },
     en: {
       stageLabel: 'Six-digit two-factor verification code input',
-      kicker: 'Two-factor verification',
-      title: 'Enter your security code',
+      kicker: 'Enter the 6-digit code from your authenticator app.',
+      title: 'Two-factor verification',
       digitPrefix: 'Digit',
-      statusIdle: 'Enter 123456 to verify, or any other code to preview error feedback.',
-      statusPrompt: 'Enter the 6-digit code to verify.',
+      statusIdle: 'Enter the 6-digit code from your authenticator app.',
+      statusPrompt: 'Enter the 6-digit code from your authenticator app.',
       statusVerifying: 'Verifying code…',
-      statusOk: 'Code verified. Identity confirmed.',
-      statusErr: "Code didn't match. Digits cleared to try again.",
+      statusOk: 'Identity verified.',
+      statusErr: "That code didn't match. Try again.",
       demoOk: 'Use valid code',
       demoErr: 'Test mismatch',
       resendBtn: 'Resend code',
@@ -505,46 +505,6 @@ export const GENERATED_CRAFT_LABELS: Record<
       hint: 'Enter a message or switch LED phosphor color to update the display',
     },
   },
-  'pixel-retro-controls': {
-    vi: {
-      stageLabel: 'Bộ thành phần giao diện pixel có thể tách rời',
-      heading: 'Pixel UI Kit',
-      levelPrefix: 'LV',
-      claimBtn: '+20 XP',
-      boostBtn: '+35 XP',
-      clearBtn: '-20',
-      resetBtn: 'Đặt lại',
-      switchLabel: 'Âm bấm',
-      switchOn: 'BẬT',
-      switchOff: 'TẮT',
-      compactLabel: 'Nút gọn',
-      compactOn: 'SM',
-      compactOff: 'MD',
-      sfxOn: 'BẬT',
-      sfxOff: 'TẮT',
-      levelUpToast: 'LÊN CẤP!',
-      hint: 'Dùng trực tiếp từng component riêng lẻ',
-    },
-    en: {
-      stageLabel: 'Composable pixel UI primitive kit preview',
-      heading: 'Pixel UI Kit',
-      levelPrefix: 'LV',
-      claimBtn: '+20 XP',
-      boostBtn: '+35 XP',
-      clearBtn: '-20',
-      resetBtn: 'Reset',
-      switchLabel: 'Sound cues',
-      switchOn: 'ON',
-      switchOff: 'OFF',
-      compactLabel: 'Compact size',
-      compactOn: 'SM',
-      compactOff: 'MD',
-      sfxOn: 'ON',
-      sfxOff: 'OFF',
-      levelUpToast: 'LEVEL UP!',
-      hint: 'Import individual primitives directly',
-    },
-  },
   'pixel-slide-stream': {
     vi: {
       stageLabel:
@@ -811,10 +771,10 @@ export const GENERATED_WEB_META: Record<string, GeneratedWebMetaEntry> = {
     category: 'react-component',
     accessTier: 'free',
     tags: ['otp', 'auth', 'passcode', 'input'],
-    latestVersion: '1.2.0',
+    latestVersion: '1.2.1',
     summary: {
-      vi: 'Hộp thoại xác thực hai lớp nền sáng với 6 ô chữ số thẳng hàng, viền focus xanh ngọc, hiệu ứng mở khóa và quét xóa khi sai mã.',
-      en: 'Daylight two-factor verification dialog with six lining tabular digit cells, teal focus ring, wave-lift unlock chime, and inline mismatch clear sweep.',
+      vi: 'Ô nhập mã xác thực 6 chữ số không viền hộp kiểu Apple và Family với focus đen mực đơn sắc, phím tắt mượt và phản hồi lò xo khi đúng hoặc sai mã.',
+      en: 'Frameless 6-digit verification code input inspired by Apple and Family auth flows with monochrome ink focus, paste support, and tactile spring feedback.',
     },
     knobs: [
       {
@@ -829,28 +789,60 @@ export const GENERATED_WEB_META: Record<string, GeneratedWebMetaEntry> = {
         step: 10,
         default: 100,
       },
+      {
+        key: 'previewState',
+        label: {
+          vi: 'Trạng thái mô phỏng',
+          en: 'Preview state',
+        },
+        type: 'enum',
+        options: [
+          {
+            value: 'interactive',
+            label: {
+              vi: 'Nhập tự do',
+              en: 'Interactive',
+            },
+          },
+          {
+            value: 'valid',
+            label: {
+              vi: 'Mã hợp lệ',
+              en: 'Valid code',
+            },
+          },
+          {
+            value: 'mismatch',
+            label: {
+              vi: 'Mã sai',
+              en: 'Mismatch',
+            },
+          },
+        ],
+        default: 'interactive',
+      },
     ],
     autoplay: {
       everyMs: 2200,
     },
     frame: {
-      maxWidth: '2xl',
+      maxWidth: 'lg',
     },
     design: {
       archetype: 'daylight-minimal',
       anchor:
-        'Production two-factor verification dialog on pure white surface with crisp lining tabular 6-digit inputs and clear inline verification feedback',
+        'Frameless precision 6-digit verification input inspired by Apple and Family auth flows with monochrome ink focus and spring wave feedback',
       previewTheme: 'light',
-      previewBg: '#eef1f6',
+      previewBg: '#fafafa',
       previewBare: false,
       previewFullBleed: false,
-      palette: ['#ffffff', '#0f172a', '#0d9488', '#dc2626', '#cbd5e1'],
+      palette: ['#fafafa', '#09090b', '#71717a', '#15803d', '#dc2626'],
       surface:
-        'clean daylight white verification sheet with 1px architectural borders and soft layered elevation',
+        'frameless open canvas with six standalone crisp white digit cells and soft 1px architectural hairline borders',
       typography:
-        'host-inherited sans-serif throughout with lining tabular numerals inside the 6-digit cells',
+        'host-inherited sans-serif with crisp lining tabular numerals inside the 6 individual digit cells',
       signatureDetail:
-        'crisp teal focus ring across six individual digit cells with wave-lift unlock chime and inline clear/error sweep',
+        'high-contrast ink focus lift on standalone digit cells paired with domino wave unlock and horizontal clear shake',
     },
   },
   'tactile-controls': {
@@ -1519,88 +1511,6 @@ export const GENERATED_WEB_META: Record<string, GeneratedWebMetaEntry> = {
             'Crisp 5x7 vector-free bitmap font',
             'Four transit LED phosphor colors',
             'Instant live message updates',
-          ],
-        },
-      },
-    },
-  },
-  'pixel-retro-controls': {
-    name: 'Pixel Retro Controls',
-    category: 'react-component',
-    accessTier: 'free',
-    tags: ['pixel', 'button', 'switch', 'controls'],
-    latestVersion: '1.1.0',
-    summary: {
-      vi: 'Bộ UI pixel có thể tách rời gồm PixelButton, PixelSwitch, PixelProgress và PixelBadge đầy đủ props chuẩn để cài vào app game hoặc gamification.',
-      en: 'Composable 8-bit pixel UI primitive kit exporting PixelButton, PixelSwitch, PixelProgress, and PixelBadge with standard React props.',
-    },
-    knobs: [
-      {
-        key: 'initialXp',
-        label: {
-          vi: 'Điểm XP khởi đầu',
-          en: 'Starting XP',
-        },
-        type: 'range',
-        min: 0,
-        max: 90,
-        step: 10,
-        default: 40,
-      },
-    ],
-    autoplay: {
-      everyMs: 2600,
-    },
-    frame: {
-      maxWidth: 'xl',
-    },
-    design: {
-      archetype: 'retro-lcd-eink',
-      anchor:
-        'Crisp 16-bit HUD UI primitive kit with stepped 2px pixel borders, beveled press states, segmented bars, and tactile switches',
-      previewTheme: 'dark',
-      previewBg: '#14161a',
-      previewBare: false,
-      previewFullBleed: false,
-      palette: ['#1a1d24', '#f4f4f5', '#22c55e', '#f59e0b', '#e11d48'],
-      surface:
-        'matte carbon pixel surface with crisp 2px ink borders, flat 0-blur offset shadows, and beveled press states',
-      typography: 'tabular monospace labels and counters inherited from host theme',
-      signatureDetail:
-        'individually importable button, switch, segmented progress, and badge primitives without any decorative toy shell',
-    },
-    showcase: {
-      layout: 'dev-docs-landing',
-      mockDomain: 'app.questly.dev/daily',
-      brand: 'Questly',
-      accent: '#22c55e',
-      copy: {
-        vi: {
-          kicker: 'QUESTLY / NHIỆM VỤ HẰNG NGÀY',
-          title: 'Hoàn thành chuỗi bài học với bộ nút bấm pixel',
-          subtitle:
-            'Cài đặt và kết hợp trực tiếp PixelButton, PixelSwitch, PixelProgress và PixelBadge vào màn hình của bạn.',
-          nav: ['Nhiệm vụ', 'Lộ trình', 'Bảng xếp hạng'],
-          ctaPrimary: 'Tiếp tục bài học',
-          ctaSecondary: 'Xem huy hiệu',
-          highlights: [
-            'Import riêng từng primitive',
-            'Hỗ trợ controlled & uncontrolled',
-            'Tương thích dark và light mode',
-          ],
-        },
-        en: {
-          kicker: 'QUESTLY / DAILY CODING QUESTS',
-          title: 'Track lesson streaks with composable pixel controls',
-          subtitle:
-            'Import PixelButton, PixelSwitch, PixelProgress, and PixelBadge directly into your own screens.',
-          nav: ['Quests', 'Paths', 'Leaderboard'],
-          ctaPrimary: 'Continue lesson',
-          ctaSecondary: 'View badges',
-          highlights: [
-            'Standalone primitive exports',
-            'Controlled and uncontrolled API',
-            'Dark and light theme tokens',
           ],
         },
       },
