@@ -89,6 +89,17 @@ export function InstallCard() {
                 </div>
               ))}
             </dl>
+            {current.installers ? (
+              <div className="mt-1 border-t border-border pt-2 text-xs text-muted-foreground">
+                <p>{t.installersMonth}</p>
+                <p className="font-mono text-xl font-semibold text-foreground tabular-nums">
+                  {format(current.installers.thisMonth)}
+                </p>
+                {current.installers.lastMonth !== null ? (
+                  <p>{t.installersLastMonth(format(current.installers.lastMonth))}</p>
+                ) : null}
+              </div>
+            ) : null}
           </div>
           <div className="min-w-0">
             <p className="text-xs text-muted-foreground">{t.installsTop}</p>

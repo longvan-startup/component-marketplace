@@ -102,6 +102,11 @@ API/domain contract). Backend owner: @NguyenTuMinhLong.
   `UNIQUE (reply_id, type, user_id)` makes each event notify once, even when an
   accepted answer is toggled. Threads and replies are soft-deleted, so the
   cascade does not run for them: readers must filter `is_deleted` themselves.
+- `component_installers` holds one row per UTC day, component and installer, only
+  for the running month. `installer_key` is an HMAC that changes every month;
+  never store an IP address or account id there. The first install or stats read
+  of a new month writes the count to `installer_monthly_totals` and deletes the
+  old rows.
 - CI runs on a blank volume and does not apply migrations automatically; the
   `/health/db` check only pings `select 1` (see issue #15).
 

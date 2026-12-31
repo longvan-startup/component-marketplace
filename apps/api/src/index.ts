@@ -67,12 +67,7 @@ import { registerFavoriteRoutes } from './catalog/favorites-routes'
 import { toInstallDocs } from './catalog/install-docs'
 import { parseShadcnSlugMdParam, toComponentMarkdown } from './catalog/llms-adapter'
 import { toCatalogComponent } from './catalog/mapper'
-import {
-  getComponentBySlug,
-  getRegistryReleaseByVersion,
-  incrementComponentInstallCount,
-  listComponents,
-} from './catalog/queries'
+import { getComponentBySlug, getRegistryReleaseByVersion, listComponents } from './catalog/queries'
 import { RegistryReleaseIntegrityError, readVerifiedRegistryRelease } from './catalog/registry'
 import { readInstallDependencies } from './catalog/registry-releases/install-dependencies'
 import { resolveRegistryRoot } from './catalog/registry-root'
@@ -87,6 +82,8 @@ import { createCommunityRouter } from './community/routes'
 import { type ApiEnv, applyDotEnvFile, parseApiEnv, resolveRootDotEnvPath } from './env'
 import { ApiHttpError, errorHandler, notFoundHandler, sendError } from './errors'
 import { createRedisHandle, type RedisHandle } from './infra/redis'
+import { requestInstallerKey } from './installs/installer-key'
+import { recordComponentInstall } from './installs/record-install'
 import { registerAvatarRoutes } from './media/avatar-routes'
 import { createMediaStore, type MediaStore } from './media/media-store'
 import { createMembershipEmailSender } from './membership/email'
@@ -371,11 +368,11 @@ export function createServer(options: ServerOptions = {}) {
     if (!row) {
       throw new ApiHttpError(404, 'NOT_FOUND', 'Component not found')
     }
+    let callerUserId: string | null = null
     if (row.accessTier === 'pro') {
       const now = new Date()
       const bearerToken = parseBearerToken(req.headers.authorization)
 
-      let callerUserId: string
       let callerRole: string
       if (bearerToken !== null) {
         const caller = await authenticatePersonalAccessToken(requireDb(), bearerToken, now)
@@ -416,6 +413,7 @@ export function createServer(options: ServerOptions = {}) {
       ])
       return {
         row,
+        callerUserId,
         targetVersion,
         verified,
         installDependencies: releaseDeps,
@@ -447,7 +445,6 @@ export function createServer(options: ServerOptions = {}) {
         checksums: verified.checksums,
       },
     })
-    await incrementComponentInstallCount(requireDb(), row.id, 'registry')
     res.status(200).json(response)
   })
 
@@ -501,7 +498,11 @@ export function createServer(options: ServerOptions = {}) {
     const requestedVersion = parseRegistryVersionQuery(req.query)
     const release = await resolveVerifiedRelease(req, slug, requestedVersion)
     const { row } = release
-    await incrementComponentInstallCount(requireDb(), row.id, 'shadcn')
+    await recordComponentInstall(requireDb(), {
+      componentId: row.id,
+      installerKey: requestInstallerKey(req, release.callerUserId, env.BETTER_AUTH_SECRET, now()),
+      now: now(),
+    })
     res.status(200).json(
       toShadcnRegistryItem({
         slug: row.slug,

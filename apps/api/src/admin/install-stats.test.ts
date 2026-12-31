@@ -1,5 +1,5 @@
 import { describe, expect, test } from 'bun:test'
-import { truncateToUtcHour } from '../catalog/queries'
+import { truncateToUtcHour } from '../installs/record-install'
 import { buildInstallStatsSeries, resolveInstallStatsWindow } from './install-stats'
 
 describe('admin install stats helpers', () => {

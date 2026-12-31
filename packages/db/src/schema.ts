@@ -9,6 +9,7 @@ import {
   bigint,
   boolean,
   check,
+  date,
   foreignKey,
   index,
   integer,
@@ -274,6 +275,31 @@ export const componentInstallHourly = pgTable(
     check('component_install_hourly_count_check', sql`${table.count} >= 1`),
   ],
 )
+
+/**
+ * Who installed what on a UTC day, kept only for the running month. The key is
+ * an HMAC that changes every month; no IP address or account id is stored.
+ */
+export const componentInstallers = pgTable(
+  'component_installers',
+  {
+    day: date('day').notNull(),
+    componentId: uuid('component_id')
+      .notNull()
+      .references(() => components.id, { onDelete: 'cascade' }),
+    installerKey: varchar('installer_key', { length: 64 }).notNull(),
+  },
+  (table) => [
+    primaryKey({ columns: [table.day, table.componentId, table.installerKey] }),
+    check('component_installers_key_check', sql`${table.installerKey} ~ '^[0-9a-f]{64}$'`),
+  ],
+)
+
+/** Distinct installers per closed UTC month, written when its keys are deleted. */
+export const installerMonthlyTotals = pgTable('installer_monthly_totals', {
+  month: date('month').primaryKey(),
+  installers: integer('installers').notNull(),
+})
 
 export const subscriptions = pgTable(
   'subscriptions',
