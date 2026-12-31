@@ -251,7 +251,7 @@
     "category": "react-component",
     "tags": ["banking", "vietqr", "transfer", "fintech"],
     "accessTier": "free",
-    "latestVersion": "1.2.0",
+    "latestVersion": "1.3.0",
     "entry": "vietqr-transfer-pad.tsx",
     "exportName": "VietQrTransferPad",
     "dependencies": [],

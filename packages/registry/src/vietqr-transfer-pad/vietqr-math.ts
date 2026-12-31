@@ -2,12 +2,11 @@
 import { encodeQrMatrix } from './qr-matrix'
 
 export { encodeQrMatrix, type QrMatrix } from './qr-matrix'
+export { BANK_BINS, normalizeAccountNumber, resolveBankBin } from './vietqr-banks'
 export {
-  BANK_BINS,
   buildVietQrPayload,
   CURRENCY_CODES,
   crc16Ccitt,
-  resolveBankBin,
   sanitizeMemo,
   type VietQrPayloadInput,
 } from './vietqr-payload'

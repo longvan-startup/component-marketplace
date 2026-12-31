@@ -1,0 +1,66 @@
+{
+  "slug": "vietqr-transfer-pad",
+  "version": "1.3.0",
+  "dependencies": [],
+  "registryDependencies": [
+    "@luva/tactile-click"
+  ],
+  "files": [
+    {
+      "path": "qr-matrix.ts",
+      "checksumSha256": "7470166f7c0eae8e2f358ae3e3899deeea6decc49f4f00fd3fb18d54e091d256"
+    },
+    {
+      "path": "qr-reed-solomon.ts",
+      "checksumSha256": "44918bb37e15f7e76f46325db580d3e51c0f04457feb47641b1700d48a7ac911"
+    },
+    {
+      "path": "qr-tables.ts",
+      "checksumSha256": "70ef24e150e70c4d5cb019a98ea31e4f6ef17087469bb7170c004efe3cb6c073"
+    },
+    {
+      "path": "use-transfer-request.ts",
+      "checksumSha256": "935b1765d64cb79ad8afe65ffaa859b881ac5496ae4472879f5a07499334c61f"
+    },
+    {
+      "path": "vietqr-banks.ts",
+      "checksumSha256": "2b4adebadea38aff638f29549ee57a745ea4f5c920ac4879a56c01f8e0084623"
+    },
+    {
+      "path": "vietqr-controls.css",
+      "checksumSha256": "e8782279c493328a24c305a7cf6cc6cd8646d84b8e86ea74c12c8c33d54db246"
+    },
+    {
+      "path": "vietqr-keypad.tsx",
+      "checksumSha256": "232ca16c02261059493f2eaf07fb2d19463956dbda7b5cfdc0c7b457bae46298"
+    },
+    {
+      "path": "vietqr-labels.ts",
+      "checksumSha256": "e352360fe39953b7ddb223a0822e32fdced24fb9cc163750ad776c9f6251f04d"
+    },
+    {
+      "path": "vietqr-math.ts",
+      "checksumSha256": "12621f7a96b711b7748c3c823c80b5af82a36710dda247529fb7c68e30288f8b"
+    },
+    {
+      "path": "vietqr-payload.ts",
+      "checksumSha256": "859d627b3271baa7d132f81884f7cef63271c0a786a81195e7bd69c07b20d195"
+    },
+    {
+      "path": "vietqr-qr-panel.tsx",
+      "checksumSha256": "5c7044469fee2b7ca348588edef10fb8b30306bac5859b1534fe29e0fcca24a2"
+    },
+    {
+      "path": "vietqr-receipt.tsx",
+      "checksumSha256": "d8b477f73b32e79d4e495a3372306bb43e9bd8d6e1e5b666ea48c3ccee3873d2"
+    },
+    {
+      "path": "vietqr-transfer-pad.css",
+      "checksumSha256": "0edd7e29fbb35d0f1c99f9a99e17df43382b8ac9706ca7333e186428585330f5"
+    },
+    {
+      "path": "vietqr-transfer-pad.tsx",
+      "checksumSha256": "1a721158b907413b3bebac746aeec71d59d1dab8d82e0e6c49030c547009f606"
+    }
+  ]
+}

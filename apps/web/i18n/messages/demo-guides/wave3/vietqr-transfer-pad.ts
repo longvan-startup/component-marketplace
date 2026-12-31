@@ -30,13 +30,20 @@ export function BankTransfer() {
     {
       name: 'onTransfer',
       type: '(result: TransferResult) => void',
-      description: 'Callback trả về số tiền, người nhận và mã tham chiếu khi xác nhận.',
+      description: 'Gọi khi người dùng bấm Chuyển, kèm số tiền, người nhận và nội dung.',
+    },
+    {
+      name: 'confirmTransfer',
+      type: '(result: TransferResult) => Promise<{ referenceCode?: string }>',
+      description:
+        'Trả về khi app của bạn biết chắc tiền đã chuyển. Biên lai chỉ báo thành công và hiện mã giao dịch từ kết quả này.',
     },
   ],
   behavior: [
     'Bàn phím chuyển khoản số gồm phím 000, xóa, 4 mức tiền nhanh và ô nhập nội dung tùy chọn.',
     'Chuyển sang tab VietQR để tạo mã EMVCo / NAPAS 247 thật (CRC16-CCITT + ISO/IEC 18004 QR), có thể chép STK, chép chuỗi mã QR hoặc tải SVG.',
-    'Bấm Chuyển để hiển thị biên lai xác nhận và gọi callback onTransfer ra ngoài.',
+    'Bấm Chuyển thì hiện "Chờ xác nhận" và gọi onTransfer. Chỉ khi confirmTransfer trả về kết quả mới báo thành công.',
+    'Không nhận ra ngân hàng hoặc số tài khoản sai thì không tạo mã QR mà báo lỗi. Nên truyền bankBin để chắc chắn đúng ngân hàng.',
   ],
   license: 'MIT',
 }
@@ -71,13 +78,20 @@ export function BankTransfer() {
     {
       name: 'onTransfer',
       type: '(result: TransferResult) => void',
-      description: 'Callback receiving amount, recipient, and reference code on confirm.',
+      description: 'Called when the user presses Send, with the amount, recipient and note.',
+    },
+    {
+      name: 'confirmTransfer',
+      type: '(result: TransferResult) => Promise<{ referenceCode?: string }>',
+      description:
+        'Resolve once your app knows the money has moved. The receipt shows success and a reference code only from this result.',
     },
   ],
   behavior: [
     'Numeric keypad with 000, backspace, quick presets, and optional transfer note.',
     'Switch to VietQR to generate a real scannable EMVCo / NAPAS 247 QR (CRC16-CCITT + ISO/IEC 18004) with copy account, copy payload, and SVG download.',
-    'Confirm to show a receipt summary and emit the transfer details via onTransfer.',
+    'Send shows "Waiting for confirmation" and calls onTransfer. Success appears only after confirmTransfer resolves.',
+    'An unknown bank or an invalid account number shows an error instead of a QR code. Pass bankBin to be certain of the bank.',
   ],
   license: 'MIT',
 }
