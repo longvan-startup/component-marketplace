@@ -13,12 +13,14 @@ import type {
   ForumSort,
   ThreadSummary,
 } from '../../../features/community/community-types'
+import type { CommunityProblem } from '../../../features/community/live/community-problem'
 import { useMessages } from '../../../i18n/client'
 import { CommunityAuthBanner } from '../forum/community-auth-banner'
 import { ThreadDetailClient } from '../forum/thread-detail-client'
 import { ThreadRow } from '../forum/thread-row'
 import { animateCardsEntrance, observeFeedLoadMore } from '../server/community-motion'
 import { PlusIcon, SearchIcon } from './community-icons'
+import { FeedLoadFailed, FeedLoadMore } from './feed-load-more'
 import { ForumSortDock, ForumTagBar } from './forum-tag-bar'
 
 interface ForumPaneProps {
@@ -30,7 +32,9 @@ interface ForumPaneProps {
   hasMore: boolean
   remainingCount: number
   loadFailed: boolean
-  authPrompt: boolean
+  /** The next page failed; the threads already shown stay. */
+  moreFailed: boolean
+  problem: CommunityProblem | null
   category: ForumCategorySlug | 'all'
   query: string
   sort: ForumSort
@@ -48,6 +52,7 @@ interface ForumPaneProps {
   onLoadMore: () => void
   onToggleUpvote: (id: string) => void
   onSelectThread: (id: string | null) => void
+  onThreadChange: (thread: ThreadSummary) => void
 }
 
 export function CommunityForumPane(p: ForumPaneProps) {
@@ -79,9 +84,10 @@ export function CommunityForumPane(p: ForumPaneProps) {
   }, [filterKey, p.threads.length])
 
   useEffect(() => {
-    if (!p.hasMore || p.loading || p.loadingMore || p.selectedThreadId) return
+    // After a failure only the button tries again, or scrolling would never stop asking.
+    if (!p.hasMore || p.loading || p.loadingMore || p.moreFailed || p.selectedThreadId) return
     return observeFeedLoadMore(sentinelRef.current, listRef.current, () => loadMoreRef.current())
-  }, [p.hasMore, p.loading, p.loadingMore, p.selectedThreadId])
+  }, [p.hasMore, p.loading, p.loadingMore, p.moreFailed, p.selectedThreadId])
 
   if (p.selectedThreadId) {
     return (
@@ -93,6 +99,7 @@ export function CommunityForumPane(p: ForumPaneProps) {
           onToggleJoin={p.onToggleJoin}
           onOpenCommunity={p.onOpenCommunity}
           onBack={() => p.onSelectThread(null)}
+          onThreadChange={p.onThreadChange}
         />
       </div>
     )
@@ -114,12 +121,12 @@ export function CommunityForumPane(p: ForumPaneProps) {
             />
           </div>
 
-          <div className="flex items-center justify-between gap-2 sm:justify-end">
+          <div className="flex flex-wrap items-center justify-between gap-2 sm:flex-nowrap sm:justify-end">
             <ForumSortDock sort={p.sort} onSort={p.onSort} />
 
             <Link
               href={newHref}
-              className={`${buttonClasses({ variant: 'primary', size: 'sm' })} h-10 shrink-0 gap-1.5 whitespace-nowrap rounded-xl px-3.5 transition-transform active:scale-95`}
+              className={`${buttonClasses({ variant: 'primary', size: 'sm' })} h-10 shrink-0 grow gap-1.5 sm:grow-0 whitespace-nowrap rounded-xl px-3.5 transition-transform active:scale-95`}
             >
               <PlusIcon size={15} />
               <span>{m.newThread}</span>
@@ -146,20 +153,16 @@ export function CommunityForumPane(p: ForumPaneProps) {
           </div>
         ) : null}
 
-        {p.authPrompt ? <CommunityAuthBanner /> : null}
+        {p.problem === 'signin' ? <CommunityAuthBanner /> : null}
+        {p.problem && p.problem !== 'signin' ? (
+          <p role="alert" className="text-sm text-danger">
+            {m.problems[p.problem]}
+          </p>
+        ) : null}
       </div>
 
       {p.loadFailed ? (
-        <div className="mx-auto flex w-full max-w-[780px] flex-col items-center gap-3 rounded-2xl border border-dashed border-border bg-card/50 px-6 py-10 text-center">
-          <p className="text-sm text-muted-foreground">{m.loadError}</p>
-          <button
-            type="button"
-            onClick={p.onReload}
-            className={buttonClasses({ variant: 'secondary', size: 'sm' })}
-          >
-            {m.retryAction}
-          </button>
-        </div>
+        <FeedLoadFailed onRetry={p.onReload} />
       ) : p.loading ? (
         <p className="py-10 text-center text-sm text-muted-foreground">{m.loading}</p>
       ) : p.threads.length === 0 ? (
@@ -182,16 +185,13 @@ export function CommunityForumPane(p: ForumPaneProps) {
             />
           ))}
           {p.hasMore ? (
-            <div ref={sentinelRef} className="flex justify-center pt-2">
-              <button
-                type="button"
-                disabled={p.loadingMore}
-                onClick={p.onLoadMore}
-                className="inline-flex min-h-10 cursor-pointer items-center justify-center rounded-xl border border-border/80 bg-card px-4 text-xs font-medium text-foreground transition-colors hover:border-primary/45 hover:text-primary disabled:opacity-60 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring"
-              >
-                {p.loadingMore ? m.loadingMore : m.loadMoreThreads(p.remainingCount)}
-              </button>
-            </div>
+            <FeedLoadMore
+              ref={sentinelRef}
+              loading={p.loadingMore}
+              failed={p.moreFailed}
+              remaining={p.remainingCount}
+              onLoadMore={p.onLoadMore}
+            />
           ) : null}
         </div>
       )}

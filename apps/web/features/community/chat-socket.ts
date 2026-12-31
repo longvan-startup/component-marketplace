@@ -9,6 +9,8 @@ import { resolveApiBaseUrl } from '@marketplace/web-kit/lib/api-client'
 export type ChatSocketStatus = 'connecting' | 'connected' | 'reconnecting' | 'offline'
 
 const BACKOFF_MS = [1_000, 2_000, 4_000, 8_000, 15_000] as const
+/** A host that never accepted the socket has none, so stop asking. */
+const MAX_FIRST_ATTEMPTS = 3
 
 /** Resolves the browser WebSocket URL for `/ws/chat` from `resolveApiBaseUrl`. */
 export function resolveChatWsUrl(
@@ -98,6 +100,10 @@ export function createChatSocket(options: {
       if (closed) return
       const delay = BACKOFF_MS[Math.min(attempt, BACKOFF_MS.length - 1)] ?? 15_000
       attempt += 1
+      if (!hasConnectedOnce && attempt >= MAX_FIRST_ATTEMPTS) {
+        options.onStatus('offline')
+        return
+      }
       options.onStatus('reconnecting')
       clearTimer()
       reconnectTimer = setTimeout(connect, delay)

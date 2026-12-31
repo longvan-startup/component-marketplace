@@ -7,6 +7,7 @@ import {
   forumCategoriesResponseSchema,
   joinedComponentMutationResponseSchema,
   joinedComponentsResponseSchema,
+  likedThreadsResponseSchema,
   pageNumberSchema,
   pageSizeNumberSchema,
   replyListResponseSchema,
@@ -29,6 +30,7 @@ import {
   listForumCategories,
   listForumReplies,
   listForumThreads,
+  listLikedThreadIds,
   removeThreadReaction,
   softDeleteForumReply,
   softDeleteForumThread,
@@ -301,6 +303,13 @@ export function createCommunityRouter(options: CommunityRouterOptions): express.
     const result = await removeThreadReaction(requireDb(), threadId, session.user.id)
     if (!result) throw new ApiHttpError(404, 'NOT_FOUND', 'Thread not found')
     res.status(200).json(threadReactionResponseSchema.parse(result))
+  })
+
+  router.get('/reactions', ...authGuard, async (req, res) => {
+    const session = req.authSession
+    if (!session) throw new ApiHttpError(401, 'UNAUTHENTICATED', 'Authentication is required')
+    const threadIds = await listLikedThreadIds(requireDb(), session.user.id)
+    res.status(200).json(likedThreadsResponseSchema.parse({ threadIds }))
   })
 
   router.get('/memberships', ...authGuard, async (req, res) => {

@@ -105,7 +105,10 @@ export function CommunityHubClient(props: CommunityHubProps) {
             messages={h.visibleMessages}
             sourceMode={h.sourceMode}
             notice={h.chat.notice}
-            authPrompt={h.chat.authPrompt}
+            problem={h.chat.problem}
+            hasOlder={h.chat.hasOlder}
+            loadingOlder={h.chat.loadingOlder}
+            onLoadOlder={() => void h.chat.loadOlder(h.activeComponent?.slug)}
             loadFailed={h.chat.loadFailed}
             onSend={(body) => h.chat.sendMessage(body, h.activeComponent?.slug)}
             onSwitchToForum={() =>
@@ -122,7 +125,8 @@ export function CommunityHubClient(props: CommunityHubProps) {
             hasMore={h.feed.hasMore}
             remainingCount={h.feed.remainingCount}
             loadFailed={h.feed.loadFailed}
-            authPrompt={h.feed.authPrompt}
+            moreFailed={h.feed.moreFailed}
+            problem={h.feed.problem}
             category={h.feed.category}
             query={h.feed.query}
             sort={h.feed.sort}
@@ -140,6 +144,7 @@ export function CommunityHubClient(props: CommunityHubProps) {
             onLoadMore={() => void h.feed.loadMore()}
             onToggleUpvote={(id) => void h.feed.toggleUpvote(id)}
             onSelectThread={h.setSelectedThreadId}
+            onThreadChange={h.feed.patchThread}
           />
         )}
       </section>

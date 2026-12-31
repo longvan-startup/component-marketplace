@@ -35,8 +35,18 @@ export function useCommunityHub(props: CommunityHubProps) {
   const m = useMessages().community
   const chatM = useMessages().communityChat
   const { joinedSlugs, isJoined, toggleJoin } = useJoinedComponents()
+  const initialComp = props.initialComponent?.trim() || null
+  const [serverSlug, setServerSlug] = useState<string | null>(initialComp)
+  const [exploreOpen, setExploreOpen] = useState(false)
+  const [compChannel, setCompChannel] = useState<ComponentChannelKey>('guide')
+  const [mode, setMode] = useState<'chat' | 'forum'>(props.initialView ?? 'forum')
+  const activeComponent = serverSlug
+    ? (props.catalogItems.find((item) => item.slug === serverSlug) ?? null)
+    : null
+  const chatOpen = !exploreOpen && (activeComponent ? compChannel === 'chat' : mode === 'chat')
   const chat = useChatWorkspace({
     sourceMode,
+    open: chatOpen,
     initialChannels: props.initialChannels,
     initialMessages: props.initialMessages,
     initialChannelSlug: props.initialChannelSlug,
@@ -51,11 +61,6 @@ export function useCommunityHub(props: CommunityHubProps) {
     initialQuery: props.initialQuery ?? '',
   })
 
-  const initialComp = props.initialComponent?.trim() || null
-  const [serverSlug, setServerSlug] = useState<string | null>(initialComp)
-  const [exploreOpen, setExploreOpen] = useState(false)
-  const [compChannel, setCompChannel] = useState<ComponentChannelKey>('guide')
-  const [mode, setMode] = useState<'chat' | 'forum'>(props.initialView ?? 'forum')
   const [selectedThreadId, setSelectedThreadId] = useState<string | null>(null)
   const [drawerOpen, setDrawerOpen] = useState(false)
   const [desktopInfoOpen, setDesktopInfoOpen] = useState(true)
@@ -72,9 +77,6 @@ export function useCommunityHub(props: CommunityHubProps) {
     return () => window.removeEventListener('keydown', onKey)
   }, [drawerOpen, mobileInfoOpen])
 
-  const activeComponent = serverSlug
-    ? (props.catalogItems.find((item) => item.slug === serverSlug) ?? null)
-    : null
   const activeChannel = chat.activeChannel
   const activeSlug = activeChannel?.slug ?? 'general'
   const view: HubView =

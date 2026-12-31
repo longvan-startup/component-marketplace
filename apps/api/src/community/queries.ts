@@ -18,6 +18,9 @@ import { createNotification } from './notifications'
 
 const { components, forumCategories, forumReactions, forumReplies, forumThreads, users } = schema
 
+/** Likes older than this many no longer show as liked. */
+const MAX_LIKED_THREADS = 1000
+
 export interface AuthorRow {
   id: string
   name: string
@@ -682,6 +685,17 @@ export async function softDeleteForumReply(
 }
 
 /** Adds an idempotent upvote reaction for `userId` on a non-deleted thread. */
+/** Threads this user has liked, newest like first. */
+export async function listLikedThreadIds(db: DatabaseHandle, userId: string): Promise<string[]> {
+  const rows = await db.db
+    .select({ threadId: forumReactions.threadId })
+    .from(forumReactions)
+    .where(eq(forumReactions.userId, userId))
+    .orderBy(desc(forumReactions.createdAt))
+    .limit(MAX_LIKED_THREADS)
+  return rows.map((row) => row.threadId)
+}
+
 export async function addThreadReaction(
   db: DatabaseHandle,
   threadId: string,

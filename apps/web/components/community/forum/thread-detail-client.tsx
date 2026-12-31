@@ -3,7 +3,7 @@
 import { buttonClasses } from '@marketplace/web-kit/ui/button'
 /** Thread detail reading UI wired to `useThreadDetail` (Reddit-style inline & standalone). */
 import Link from 'next/link'
-import { type FormEvent, useMemo, useState } from 'react'
+import { type FormEvent, useEffect, useMemo, useRef, useState } from 'react'
 import type { ApiMode } from '../../../features/catalog/catalog-source'
 import type { ForumReply, ThreadDetail } from '../../../features/community/community-types'
 import { useThreadDetail } from '../../../features/community/use-thread-detail'
@@ -22,6 +22,7 @@ export function ThreadDetailClient({
   onToggleJoin,
   onOpenCommunity,
   onBack,
+  onThreadChange,
 }: {
   threadId: string
   sourceMode?: ApiMode
@@ -31,10 +32,13 @@ export function ThreadDetailClient({
   onToggleJoin?: (slug: string) => void
   onOpenCommunity?: (slug: string) => void
   onBack?: () => void
+  /** Newer numbers of this thread, for the list behind it. */
+  onThreadChange?: (thread: ThreadDetail) => void
 }) {
   const m = useMessages().community
   const [replyBody, setReplyBody] = useState('')
   const [replyTarget, setReplyTarget] = useState<ForumReply | null>(null)
+  const [sending, setSending] = useState(false)
   const detail = useThreadDetail({
     threadId,
     sourceMode,
@@ -42,7 +46,13 @@ export function ThreadDetailClient({
     initialReplies,
     guestAuthorName: m.guestAuthor,
     loadErrorLabel: m.loadError,
+    problemLabels: m.problems,
   })
+  const onChangeRef = useRef(onThreadChange)
+  onChangeRef.current = onThreadChange
+  useEffect(() => {
+    if (detail.thread) onChangeRef.current?.(detail.thread)
+  }, [detail.thread])
 
   const rootReplies = useMemo(
     () => detail.replies.filter((r) => !r.parentReplyId),
@@ -78,13 +88,18 @@ export function ThreadDetailClient({
 
   const handleSubmit = async (e: FormEvent) => {
     e.preventDefault()
-    if (await detail.postReply(replyBody, replyTarget?.id ?? null)) {
+    if (sending) return
+    setSending(true)
+    const sent = await detail.postReply(replyBody, replyTarget?.id ?? null)
+    setSending(false)
+    if (sent) {
       setReplyBody('')
       setReplyTarget(null)
     }
   }
 
   const slug = detail.thread.componentSlug
+  const isLocked = detail.thread.isLocked
   const joined = slug && isJoined ? isJoined(slug) : false
 
   return (
@@ -110,13 +125,20 @@ export function ThreadDetailClient({
         onBack={onBack}
       />
 
-      <ReplyComposer
-        value={replyBody}
-        replyTarget={replyTarget}
-        onChange={setReplyBody}
-        onCancelReply={() => setReplyTarget(null)}
-        onSubmit={(e) => void handleSubmit(e)}
-      />
+      {isLocked ? (
+        <p className="rounded-2xl border border-dashed border-border bg-card/50 px-4 py-3 text-sm text-muted-foreground">
+          {m.lockedNotice}
+        </p>
+      ) : (
+        <ReplyComposer
+          value={replyBody}
+          replyTarget={replyTarget}
+          sending={sending}
+          onChange={setReplyBody}
+          onCancelReply={() => setReplyTarget(null)}
+          onSubmit={(e) => void handleSubmit(e)}
+        />
+      )}
 
       <section aria-label={m.repliesCount(detail.replies.length)} className="flex flex-col gap-2">
         <div className="divide-y divide-border/70">
@@ -125,7 +147,8 @@ export function ThreadDetailClient({
               key={reply.id}
               reply={reply}
               allReplies={detail.replies}
-              isQuestion={detail.thread?.threadType === 'question'}
+              canAccept={detail.canAccept}
+              isLocked={isLocked}
               acceptedReplyId={detail.thread?.acceptedReplyId}
               onReply={setReplyTarget}
               onToggleAccepted={(id) => void detail.toggleAccepted(id)}
