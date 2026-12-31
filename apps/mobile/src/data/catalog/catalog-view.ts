@@ -36,7 +36,8 @@ export const CATEGORY_ORDER: readonly CategoryFilter[] = [
   'tool',
 ]
 export const TIER_ORDER: readonly TierFilter[] = ['all', 'free', 'pro']
-export const BATCH_STEP = 6
+/** Same as the web on a phone (`use-catalog-batch.ts`). */
+export const BATCH_STEP = 4
 
 export function resolveAccessTier(item: CatalogComponent): 'free' | 'pro' {
   return item.accessTier === 'pro' ? 'pro' : 'free'
@@ -61,7 +62,7 @@ function freeBeforePro(items: readonly CatalogComponent[]): CatalogComponent[] {
   ]
 }
 
-/** First batch: six cards, and never from Free into Pro on the first look. */
+/** First batch: `BATCH_STEP` cards, and never from Free into Pro on the first look. */
 export function initialLimit(
   visible: readonly CatalogComponent[],
   filter: CatalogFilterState,

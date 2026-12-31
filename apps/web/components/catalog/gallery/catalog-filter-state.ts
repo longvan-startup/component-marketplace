@@ -50,12 +50,12 @@ export function orderFreeBeforePro(items: readonly CatalogItem[]): CatalogItem[]
   return [...free, ...pro]
 }
 
-/** Caps the initial batch (default 6) and never crosses from Free into Pro on first paint. */
+/** Caps the initial batch and never crosses from Free into Pro on first paint. */
 export function initialCatalogLimit(
   visibleItems: readonly CatalogItem[],
   tier: TierFilter,
   query: string,
-  fallback = 6,
+  fallback: number,
 ): number {
   if (tier === 'all' && !query.trim()) {
     const freeCount = visibleItems.filter((item) => item.accessTier !== 'pro').length
