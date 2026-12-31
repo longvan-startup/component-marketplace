@@ -41,7 +41,7 @@ export function Lookbook() {
       'Rê chuột trực tiếp lên ảnh để mở kính pixel hóa cục bộ.',
       'Tôn trọng prefers-reduced-motion và tự ngủ 0% CPU khi đứng yên.',
     ],
-    license: 'Pro',
+    license: 'Luva Pro License',
   },
   en: {
     requirements: ['React 19', 'Tailwind CSS v4', 'Project photography assets (JPG/WebP/PNG)'],
@@ -82,7 +82,7 @@ export function Lookbook() {
       'Hovering at rest opens an interactive square pixel-lens brush.',
       'Honors prefers-reduced-motion and sleeps at 0% idle CPU.',
     ],
-    license: 'Pro',
+    license: 'Luva Pro License',
   },
 }
 
@@ -296,7 +296,7 @@ export function CityWeather({ data }: { data: { city: string; kind: 'sunny' | 'r
       'Vẽ khung cảnh pixel 16-bit độ phân giải 160x90 phủ hạt Bayer sắc nét với imageRendering pixelated.',
       'Chuyển mượt giữa 4 thời tiết Nắng đẹp, Mưa rào, Đêm sao và Tuyết rơi.',
     ],
-    license: 'Pro',
+    license: 'Luva Pro License',
   },
   en: {
     requirements: ['React 19', 'Tailwind CSS v4'],
@@ -339,7 +339,7 @@ export function CityWeather({ data }: { data: { city: string; kind: 'sunny' | 'r
       'Renders a crisp 160x90 Bayer-dithered 16-bit pixel-art scene scaled nearest-neighbor with zero GIF assets.',
       'Switches live between sunny, rain, starry night, and snow skies.',
     ],
-    license: 'Pro',
+    license: 'Luva Pro License',
   },
 }
 

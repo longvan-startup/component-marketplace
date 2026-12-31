@@ -28,13 +28,8 @@ export const GENERATED_REGISTRY_SLUGS = [
   'split-flap',
   'market-candle-chart',
   'metallic-card',
-  'rotary-knob',
   'hold-to-confirm',
-  'live-order-book',
   'spring-file-stack',
-  'sand-earth-globe',
-  'glyph-morph-cube',
-  'still-pond-ripple',
   'fluid-ink-ribbon',
   'mono-color-curtain',
   'kinetic-otp-vault',
@@ -43,28 +38,15 @@ export const GENERATED_REGISTRY_SLUGS = [
   'vietqr-transfer-pad',
   'balance-vault-card',
   'manga-spread-reader',
-  'manga-volume-shelf',
   'tactile-volume-slider',
-  'studio-eq-mixer',
   'spectrum-audio-player',
-  'pixel-dissolve-reveal',
   'pixel-ripple-grid',
+  'manga-volume-shelf',
   'pixel-matrix-board',
-  'pixel-weather-diorama',
   'pixel-slide-stream',
 ] as const
 
 export const GENERATED_CRAFT_RUNTIME: Record<string, GeneratedRuntimeEntry> = {
-  'rotary-knob': {
-    loader: () =>
-      import('@marketplace/registry/components/rotary-knob/rotary-knob').then(
-        (mod) => mod.RotaryDetentKnob as ComponentType<Record<string, unknown>>,
-      ),
-    defaultProps: { channel: 'gain', detents: 24, knobSpring: 16 },
-    autoplay: { everyMs: 2200 },
-    frame: { maxWidth: 'lg' },
-    labels: GENERATED_CRAFT_LABELS['rotary-knob'],
-  },
   'hold-to-confirm': {
     loader: () =>
       import('@marketplace/registry/components/hold-to-confirm/hold-to-confirm').then(
@@ -75,16 +57,6 @@ export const GENERATED_CRAFT_RUNTIME: Record<string, GeneratedRuntimeEntry> = {
     frame: { maxWidth: 'xl' },
     labels: GENERATED_CRAFT_LABELS['hold-to-confirm'],
   },
-  'live-order-book': {
-    loader: () =>
-      import('@marketplace/registry/components/live-order-book/live-order-book').then(
-        (mod) => mod.LiveOrderBook as ComponentType<Record<string, unknown>>,
-      ),
-    defaultProps: { tickMs: 550, levels: 6 },
-    autoplay: { everyMs: 2800 },
-    frame: { maxWidth: 'lg' },
-    labels: GENERATED_CRAFT_LABELS['live-order-book'],
-  },
   'spring-file-stack': {
     loader: () =>
       import('@marketplace/registry/components/spring-file-stack/spring-file-stack').then(
@@ -94,36 +66,6 @@ export const GENERATED_CRAFT_RUNTIME: Record<string, GeneratedRuntimeEntry> = {
     autoplay: { everyMs: 1750 },
     frame: { maxWidth: '2xl' },
     labels: GENERATED_CRAFT_LABELS['spring-file-stack'],
-  },
-  'sand-earth-globe': {
-    loader: () =>
-      import('@marketplace/registry/components/sand-earth-globe/sand-earth-globe').then(
-        (mod) => mod.SandEarthGlobe as ComponentType<Record<string, unknown>>,
-      ),
-    defaultProps: { palette: 'gold', spinSpeed: 18, grainSize: 18 },
-    autoplay: { everyMs: 2600 },
-    frame: { maxWidth: '2xl' },
-    labels: GENERATED_CRAFT_LABELS['sand-earth-globe'],
-  },
-  'glyph-morph-cube': {
-    loader: () =>
-      import('@marketplace/registry/components/glyph-morph-cube/glyph-morph-cube').then(
-        (mod) => mod.GlyphMorphCube as ComponentType<Record<string, unknown>>,
-      ),
-    defaultProps: { morphRadius: 86, density: 11 },
-    autoplay: { everyMs: 110 },
-    frame: { maxWidth: '2xl' },
-    labels: GENERATED_CRAFT_LABELS['glyph-morph-cube'],
-  },
-  'still-pond-ripple': {
-    loader: () =>
-      import('@marketplace/registry/components/still-pond-ripple/still-pond-ripple').then(
-        (mod) => mod.StillPondRipple as ComponentType<Record<string, unknown>>,
-      ),
-    defaultProps: { damping: 97, refraction: 18 },
-    autoplay: { everyMs: 1250 },
-    frame: { maxWidth: '2xl' },
-    labels: GENERATED_CRAFT_LABELS['still-pond-ripple'],
   },
   'fluid-ink-ribbon': {
     loader: () =>
@@ -205,16 +147,6 @@ export const GENERATED_CRAFT_RUNTIME: Record<string, GeneratedRuntimeEntry> = {
     frame: { maxWidth: '2xl' },
     labels: GENERATED_CRAFT_LABELS['manga-spread-reader'],
   },
-  'manga-volume-shelf': {
-    loader: () =>
-      import('@marketplace/registry/components/manga-volume-shelf/manga-volume-shelf').then(
-        (mod) => mod.MangaVolumeShelf as ComponentType<Record<string, unknown>>,
-      ),
-    defaultProps: { tiltStrength: 12 },
-    autoplay: { everyMs: 2400 },
-    frame: { maxWidth: '2xl' },
-    labels: GENERATED_CRAFT_LABELS['manga-volume-shelf'],
-  },
   'tactile-volume-slider': {
     loader: () =>
       import('@marketplace/registry/components/tactile-volume-slider/tactile-volume-slider').then(
@@ -224,16 +156,6 @@ export const GENERATED_CRAFT_RUNTIME: Record<string, GeneratedRuntimeEntry> = {
     autoplay: { everyMs: 2200 },
     frame: { maxWidth: 'xl' },
     labels: GENERATED_CRAFT_LABELS['tactile-volume-slider'],
-  },
-  'studio-eq-mixer': {
-    loader: () =>
-      import('@marketplace/registry/components/studio-eq-mixer/studio-eq-mixer').then(
-        (mod) => mod.StudioEqMixer as ComponentType<Record<string, unknown>>,
-      ),
-    defaultProps: { qFactor: 1.1, defaultPreset: 'flat' },
-    autoplay: { everyMs: 2200 },
-    frame: { maxWidth: '2xl' },
-    labels: GENERATED_CRAFT_LABELS['studio-eq-mixer'],
   },
   'spectrum-audio-player': {
     loader: () =>
@@ -245,16 +167,6 @@ export const GENERATED_CRAFT_RUNTIME: Record<string, GeneratedRuntimeEntry> = {
     frame: { maxWidth: '2xl' },
     labels: GENERATED_CRAFT_LABELS['spectrum-audio-player'],
   },
-  'pixel-dissolve-reveal': {
-    loader: () =>
-      import('@marketplace/registry/components/pixel-dissolve-reveal/pixel-dissolve-reveal').then(
-        (mod) => mod.PixelDissolveReveal as ComponentType<Record<string, unknown>>,
-      ),
-    defaultProps: { pixelSize: 18, durationMs: 680 },
-    autoplay: { everyMs: 3200 },
-    frame: { maxWidth: '2xl' },
-    labels: GENERATED_CRAFT_LABELS['pixel-dissolve-reveal'],
-  },
   'pixel-ripple-grid': {
     loader: () =>
       import('@marketplace/registry/components/pixel-ripple-grid/pixel-ripple-grid').then(
@@ -265,6 +177,16 @@ export const GENERATED_CRAFT_RUNTIME: Record<string, GeneratedRuntimeEntry> = {
     frame: { maxWidth: '2xl' },
     labels: GENERATED_CRAFT_LABELS['pixel-ripple-grid'],
   },
+  'manga-volume-shelf': {
+    loader: () =>
+      import('@marketplace/registry/components/manga-volume-shelf/manga-volume-shelf').then(
+        (mod) => mod.MangaVolumeShelf as ComponentType<Record<string, unknown>>,
+      ),
+    defaultProps: { tiltStrength: 12 },
+    autoplay: { everyMs: 2400 },
+    frame: { maxWidth: '2xl' },
+    labels: GENERATED_CRAFT_LABELS['manga-volume-shelf'],
+  },
   'pixel-matrix-board': {
     loader: () =>
       import('@marketplace/registry/components/pixel-matrix-board/pixel-matrix-board').then(
@@ -274,16 +196,6 @@ export const GENERATED_CRAFT_RUNTIME: Record<string, GeneratedRuntimeEntry> = {
     autoplay: { everyMs: 3600 },
     frame: { maxWidth: '2xl' },
     labels: GENERATED_CRAFT_LABELS['pixel-matrix-board'],
-  },
-  'pixel-weather-diorama': {
-    loader: () =>
-      import('@marketplace/registry/components/pixel-weather-diorama/pixel-weather-diorama').then(
-        (mod) => mod.PixelWeatherDiorama as ComponentType<Record<string, unknown>>,
-      ),
-    defaultProps: { defaultWeather: 'sunny' },
-    autoplay: { everyMs: 3000 },
-    frame: { maxWidth: 'xl' },
-    labels: GENERATED_CRAFT_LABELS['pixel-weather-diorama'],
   },
   'pixel-slide-stream': {
     loader: () =>

@@ -33,7 +33,7 @@ export function TradingDesk({ bids, asks, midPrice }: { bids: BookLevel[]; asks:
     'Hỗ trợ đổi cặp LUVA/USD, BTC/USD, ETH/USD, gộp bước giá 1x/5x/10x và bấm dòng để chọn giá đặt lệnh.',
     'Tự động tạm dừng bộ đếm khi cuộn ra khỏi khung hình hoặc chuyển tab để tiết kiệm CPU.',
   ],
-  license: 'Luva Pro',
+  license: 'Luva Pro License',
 }
 
 const en: DemoGuide = {
@@ -69,7 +69,7 @@ export function TradingDesk({ bids, asks, midPrice }: { bids: BookLevel[]; asks:
     'Supports switching LUVA/USD, BTC/USD, ETH/USD pairs, 1x/5x/10x tick grouping, and click-to-pick quotes.',
     'Pauses feed timers automatically whenever scrolled off-screen or the browser tab is hidden.',
   ],
-  license: 'Luva Pro',
+  license: 'Luva Pro License',
 }
 
 export const liveOrderBookGuide = { vi, en }

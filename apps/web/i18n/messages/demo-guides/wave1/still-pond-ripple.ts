@@ -27,7 +27,7 @@ export function ZenBackdrop() {
     'Chạm để nhỏ giọt nước, vuốt để tạo vệt sóng kéo dài, hoặc bật chế độ mưa phùn nhẹ nhàng.',
     'Tự động ngủ về 0% CPU ngay khi toàn bộ gợn sóng lắng phẳng.',
   ],
-  license: 'MIT',
+  license: 'Luva Pro License',
 }
 
 const en: DemoGuide = {
@@ -57,7 +57,7 @@ export function ZenBackdrop() {
     'Tap to drop droplets, drag for wake trails, or toggle gentle intermittent rain.',
     'Sleeps to 0% CPU automatically once wave energy dissipates.',
   ],
-  license: 'MIT',
+  license: 'Luva Pro License',
 }
 
 export const stillPondRippleGuide = { vi, en }

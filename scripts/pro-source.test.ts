@@ -2,7 +2,12 @@ import { afterEach, describe, expect, test } from 'bun:test'
 import { existsSync, mkdirSync, mkdtempSync, readFileSync, rmSync, writeFileSync } from 'node:fs'
 import { tmpdir } from 'node:os'
 import { dirname, join, resolve } from 'node:path'
-import { findLeakedProSlugs, mergeProSource, releaseProComponent } from './pro-source'
+import {
+  findLeakedProSlugs,
+  MOVED_PRO_SLUGS,
+  mergeProSource,
+  releaseProComponent,
+} from './pro-source'
 import { GENERATED_FILE_REL } from './registry-codegen'
 
 const tempDirs: string[] = []
@@ -57,7 +62,7 @@ describe('pro-source', () => {
     expect(existsSync(join(pro, 'releases/secret-one/1.0.0/LICENSE.txt'))).toBe(true)
     await expect(releaseProComponent(pro, 'secret-one', '1.0.0', root)).rejects.toThrow('never')
 
-    expect(await mergeProSource(pro, root)).toEqual(['secret-one'])
+    expect(await mergeProSource(pro, root, new Set())).toEqual(['secret-one'])
     const manifest = JSON.parse(readFileSync(join(root, 'packages/registry/registry.json'), 'utf8'))
     expect(manifest.map((entry: { slug: string }) => entry.slug)).toEqual([
       'free-one',
@@ -75,9 +80,9 @@ describe('pro-source', () => {
     const pro = makePro()
     await releaseProComponent(pro, 'secret-one', '1.0.0', root)
     writeFileSync(join(pro, 'src/secret-one/secret-one.tsx'), 'export const Demo = () => null\n')
-    await expect(mergeProSource(pro, root)).rejects.toThrow('differs from release')
+    await expect(mergeProSource(pro, root, new Set())).rejects.toThrow('differs from release')
     writeFileSync(join(pro, 'releases/secret-one/1.0.0/secret-one.tsx'), 'tampered')
-    await expect(mergeProSource(pro, root)).rejects.toThrow('Checksum mismatch')
+    await expect(mergeProSource(pro, root, new Set())).rejects.toThrow('Checksum mismatch')
     expect(existsSync(join(root, 'packages/registry/src/secret-one'))).toBe(false)
     expect(readFileSync(join(root, 'packages/registry/registry.json'), 'utf8')).not.toContain(
       'secret-one',
@@ -85,15 +90,21 @@ describe('pro-source', () => {
   })
 
   test('refuses a Free item, a taken slug and a missing licence', async () => {
-    await expect(mergeProSource(makePro({ accessTier: 'free' }), makeRoot())).rejects.toThrow(
-      'only Pro',
-    )
-    await expect(mergeProSource(makePro(), makeRoot([item('secret-one')]))).rejects.toThrow(
-      'already in the catalog',
-    )
+    await expect(
+      mergeProSource(makePro({ accessTier: 'free' }), makeRoot(), new Set()),
+    ).rejects.toThrow('only Pro')
+    await expect(
+      mergeProSource(makePro(), makeRoot([item('secret-one')]), new Set()),
+    ).rejects.toThrow('already in the catalog')
     const pro = makePro()
     rmSync(join(pro, 'src/secret-one/LICENSE.txt'))
-    await expect(mergeProSource(pro, makeRoot())).rejects.toThrow('LICENSE.txt')
+    await expect(mergeProSource(pro, makeRoot(), new Set())).rejects.toThrow('LICENSE.txt')
+  })
+
+  test('refuses a private source that lost a moved component', async () => {
+    const root = makeRoot()
+    const pro = makePro()
+    await expect(mergeProSource(pro, root, new Set(['gone-one']))).rejects.toThrow('gone-one')
   })
 
   test('the public repository holds no new Pro component', async () => {
@@ -102,7 +113,9 @@ describe('pro-source', () => {
 
   test('the database sync and the web build use the same pinned commit', () => {
     const pin = JSON.parse(readFileSync(resolve(import.meta.dir, '../pro-source.json'), 'utf8'))
-    expect(pin.commit === null || /^[0-9a-f]{40}$/.test(pin.commit)).toBe(true)
+    // Without a pinned commit a build would silently drop the moved components.
+    expect(MOVED_PRO_SLUGS.size).toBeGreaterThan(0)
+    expect(pin.commit).toMatch(/^[0-9a-f]{40}$/)
     for (const [file, last] of [
       ['cd.yml', 'vercel build --prod'],
       ['release.yml', 'bun run registry:sync'],

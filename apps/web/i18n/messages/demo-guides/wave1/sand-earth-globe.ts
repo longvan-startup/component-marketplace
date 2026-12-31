@@ -54,7 +54,7 @@ export function GlobalHero() {
     'Kéo chuột xoay 360° theo quán tính; nhấp đúp lên quả cầu để bung hạt cát rồi tụ lại.',
     'Tự dừng vòng lặp khi cuộn khuất màn hình hoặc ẩn tab và tôn trọng prefers-reduced-motion.',
   ],
-  license: 'MIT',
+  license: 'Luva Pro License',
 }
 
 const en: DemoGuide = {
@@ -114,7 +114,7 @@ export function GlobalHero() {
     'Drag to orbit 360° with inertia; double-click the globe to scatter and reform coastlines.',
     'Pauses automatically when off-screen or hidden and respects prefers-reduced-motion.',
   ],
-  license: 'MIT',
+  license: 'Luva Pro License',
 }
 
 export const sandEarthGlobeGuide = { vi, en }

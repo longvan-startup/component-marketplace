@@ -27,7 +27,7 @@ export function MatrixShowcase() {
     'Rê chuột biến các chấm lân cận thành ký tự đặc biệt (#@%*), chữ số (0-9) hoặc nhị phân (01).',
     'Hỗ trợ nút xung quét năng lượng qua khối và tự ngủ hoàn toàn khi chuột rời đi.',
   ],
-  license: 'MIT',
+  license: 'Luva Pro License',
 }
 
 const en: DemoGuide = {
@@ -57,7 +57,7 @@ export function MatrixShowcase() {
     'Hover anywhere on the cube to morph dots into symbols (#@%*), digits (0-9), or binary (01).',
     'Includes a radial sweep pulse trigger and sleeps to 0% CPU once settled.',
   ],
-  license: 'MIT',
+  license: 'Luva Pro License',
 }
 
 export const glyphMorphCubeGuide = { vi, en }

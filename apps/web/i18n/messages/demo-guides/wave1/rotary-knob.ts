@@ -53,7 +53,7 @@ export function ExposureDial() {
     'Hỗ trợ kéo quanh tâm, cuộn chuột và phím mũi tên / PageUp / PageDown / Home / End.',
     'Tự phát âm click nhẹ theo từng nấc dừng (tắt bằng sound={false}).',
   ],
-  license: 'Luva Pro',
+  license: 'Luva Pro License',
 }
 
 const en: DemoGuide = {
@@ -109,7 +109,7 @@ export function ExposureDial() {
     'Supports pointer drag, mouse wheel, arrows, PageUp/PageDown, Home, and End keys.',
     'Plays subtle acoustic detent ticks per step (disable with sound={false}).',
   ],
-  license: 'Luva Pro',
+  license: 'Luva Pro License',
 }
 
 export const rotaryKnobGuide = { vi, en }
