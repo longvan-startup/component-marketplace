@@ -45,7 +45,7 @@ export function toLlmsTxt(rows: CatalogRow[], baseUrl: string): string {
   const lines: string[] = [
     '# Luva UI',
     '',
-    '> Component marketplace and shadcn-compatible registry for React UI components, animations, and developer tools (MIT License).',
+    '> Component marketplace and shadcn-compatible registry for React UI components, animations, and developer tools. Free components are MIT licensed.',
     '',
     '## Registry & CLI',
     '',
@@ -96,7 +96,11 @@ export function toComponentMarkdown(input: {
   if (row.tags.length > 0) {
     lines.push(`- Tags: ${row.tags.map((tag) => `\`${tag}\``).join(', ')}`)
   }
-  lines.push('- License: MIT')
+  lines.push(
+    row.accessTier === 'pro'
+      ? '- License: Luva Pro License if the release ships it as LICENSE.txt, otherwise MIT'
+      : '- License: MIT',
+  )
 
   lines.push(
     '',

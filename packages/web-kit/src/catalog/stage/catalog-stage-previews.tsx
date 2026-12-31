@@ -84,7 +84,7 @@ export function PaperFoldPreview() {
         <div className="relative origin-top border-x border-t border-dashed border-black/15 bg-[#f2f0ea] px-3.5 py-2.5 [transform:rotateX(-24deg)]">
           <div className="flex justify-between font-mono text-[9px] text-[#3f3d38]">
             <span>Tier</span>
-            <span className="font-semibold text-[#161513]">Pro MIT</span>
+            <span className="font-semibold text-[#161513]">Pro</span>
           </div>
         </div>
         <div className="relative -mt-1 origin-top rounded-b-lg border border-t border-dashed border-black/15 bg-[#fcfbf8] px-3.5 py-2.5 shadow-[0_12px_20px_rgba(28,27,25,0.16)] [transform:rotateX(16deg)]">

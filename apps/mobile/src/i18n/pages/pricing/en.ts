@@ -2,7 +2,7 @@ import type { CompareRow, pricingVi } from './vi'
 
 export const pricingEn: typeof pricingVi = {
   heroSubtitle:
-    'Every component ships with full MIT source code. Tune live in Studio and add to your app.',
+    'Every component ships with full source code. Tune live in Studio and add to your app.',
   billingLabel: 'Choose billing cycle',
   billingYearly: 'Yearly',
   billingMonthly: 'Monthly',
@@ -34,7 +34,7 @@ export const pricingEn: typeof pricingVi = {
     'Unlock installs for all 23+ Pro components',
     'Get every new Pro component release',
     'Physics, audio and 3D motion',
-    'Installed source keeps working forever under MIT',
+    'Installed source is yours to use forever',
   ],
   currentPlan: 'Current plan',
   signInForPro: 'Sign in to use Pro',
@@ -43,7 +43,7 @@ export const pricingEn: typeof pricingVi = {
   notIncludedLabel: 'Not included',
   compareRows: [
     {
-      label: 'Full MIT source code',
+      label: 'Full source code',
       free: 'Free tier',
       pro: 'All 23+',
     },
@@ -96,13 +96,13 @@ export const pricingEn: typeof pricingVi = {
       id: 'expiry',
       question: 'What happens to installed code when Pro ends?',
       answer:
-        'No. Installed code stays in your project under MIT and keeps running forever. Only new Pro installs and pulls pause.',
+        'No. Installed code stays in your project and keeps running forever. Only new Pro installs and pulls pause.',
     },
     {
       id: 'commercial',
       question: 'Can I use components for commercial client work?',
       answer:
-        'Yes. Both Free and Pro components ship under the MIT license, so you can customize and ship them in commercial and client projects.',
+        'Yes. You can customize Free and Pro components and ship them in commercial and client projects. The source of Pro releases under the Luva Pro License may not be resold or shared.',
     },
     {
       id: 'billing',

@@ -457,7 +457,7 @@ sequenceDiagram
             end
         end
     end
-    Note over U,C: Code đã cài nằm trong dự án người dùng, vẫn dùng được sau khi gói hết hạn (MIT)
+    Note over U,C: Code đã cài nằm trong dự án người dùng, vẫn dùng được sau khi gói hết hạn
 ```
 
 ## Nhóm: Cộng đồng và Chat (dự kiến)

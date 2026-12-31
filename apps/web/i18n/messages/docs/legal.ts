@@ -1,6 +1,8 @@
-/** /legal: terms of use, account data and the MIT license, one anchor each. */
+/** /legal: terms of use, account data and licenses, one anchor each. */
 
-/* The license text stays in its original English in both languages. */
+import { LUVA_PRO_LICENSE_TEXT } from './pro-license-text'
+
+/* The license texts stay in its original English in both languages. */
 const MIT_TEXT = `MIT License
 
 Copyright (c) 2026 Luva UI
@@ -13,9 +15,9 @@ THE SOFTWARE IS PROVIDED "AS IS", WITHOUT WARRANTY OF ANY KIND, EXPRESS OR IMPLI
 
 const vi = {
   metaTitle: 'Điều khoản và giấy phép',
-  metaDescription: 'Điều khoản sử dụng, dữ liệu tài khoản và giấy phép MIT của Luva UI.',
+  metaDescription: 'Điều khoản sử dụng, dữ liệu tài khoản và giấy phép của Luva UI.',
   title: 'Điều khoản và giấy phép',
-  lead: 'Cập nhật ngày 13/12/2026.',
+  lead: 'Cập nhật ngày 31/12/2026.',
   toc: 'Trên trang này',
   sections: [
     {
@@ -41,21 +43,23 @@ const vi = {
     },
     {
       id: 'license',
-      title: 'Giấy phép MIT',
+      title: 'Giấy phép',
       body: [
-        'Mọi component, Free lẫn Pro, dùng giấy phép MIT. Code đã cài vẫn là của bạn khi Pro hết hạn.',
+        'Component Free dùng giấy phép MIT.',
+        'Bản Pro có kèm giấy phép Luva Pro thì theo giấy phép đó: dùng và sửa thoải mái trong mọi dự án, không bán lại hay chia sẻ mã nguồn. Các bản Pro khác vẫn theo MIT.',
+        'Code đã cài vẫn dùng được khi Pro hết hạn.',
         'Bản gốc tiếng Anh dưới đây là bản có hiệu lực.',
       ],
     },
   ],
-  mitText: MIT_TEXT,
+  licenseTexts: [LUVA_PRO_LICENSE_TEXT, MIT_TEXT],
 }
 
 const en: typeof vi = {
   metaTitle: 'Terms and license',
-  metaDescription: 'Terms of use, account data and the MIT license of Luva UI.',
+  metaDescription: 'Terms of use, account data and licenses of Luva UI.',
   title: 'Terms of use and license',
-  lead: 'Updated on 13 December 2026.',
+  lead: 'Updated on 31 December 2026.',
   toc: 'On this page',
   sections: [
     {
@@ -81,14 +85,16 @@ const en: typeof vi = {
     },
     {
       id: 'license',
-      title: 'MIT license',
+      title: 'Licenses',
       body: [
-        'Every component, Free and Pro, uses the MIT license. Installed code stays yours after Pro ends.',
+        'Free components use the MIT license.',
+        'A Pro release that ships with the Luva Pro License follows it: use and change the code in any project, but do not resell or share the source. Other Pro releases stay under MIT.',
+        'Installed code stays yours to use after Pro ends.',
         'The original English text below is the binding version.',
       ],
     },
   ],
-  mitText: MIT_TEXT,
+  licenseTexts: [LUVA_PRO_LICENSE_TEXT, MIT_TEXT],
 }
 
 export const legal = { vi, en }

@@ -21,8 +21,8 @@ có seller flow), qua một bước **duyệt tách biệt** trước khi hiện
 Mỗi component thuộc một trong hai nhóm: **Free** (ai cũng cài được) hoặc
 **Pro** (chỉ thành viên gói Pro cài được). Người dùng **không mua từng
 component và không trả tiền theo từng phiên bản** — họ đăng ký gói thành viên
-(tương tự cách chia gói Free/Pro của các sản phẩm SaaS). Code luôn **MIT
-license**. Bản đầu có **catalog tìm kiếm theo tags/category + preview trực
+(tương tự cách chia gói Free/Pro của các sản phẩm SaaS). Giấy phép ở
+mục 3. Bản đầu có **catalog tìm kiếm theo tags/category + preview trực
 tiếp**, hỗ trợ **mobile responsive**.
 
 ## 1. Sản phẩm và người bán
@@ -57,7 +57,7 @@ tiếp**, hỗ trợ **mobile responsive**.
   Một dòng `components` chỉ là thẻ catalog: `slug`, tên, mô tả, category, tags,
   `is_published`, `access_tier` (`free` | `pro`), `latest_version`, `author_id`.
   Không nhét source, JSON registry, playground, hay license vào dòng đó.
-  License là MIT cho mọi component, không phải cột. `latest_version` trỏ tới
+  License đi theo từng release (`LICENSE.txt`, xem mục 3), không phải cột. `latest_version` trỏ tới
   bản đang chào; source version hóa nằm trong Git, `component_releases` lưu
   version, và `component_release_files` lưu đường dẫn tương đối cùng SHA-256.
   Image Accordion, Stone Skip và Stacked Bars 1.0.0 là các release Free.
@@ -70,12 +70,17 @@ tiếp**, hỗ trợ **mobile responsive**.
 
 ## 3. License, phiên bản và hết hạn gói
 
-- **License: MIT cho tất cả**, Free lẫn Pro — gói Pro là quyền **truy cập để
-  cài**, không phải quyền sử dụng code đã cài.
+- **License (đổi 2026-12-31, issue #546).**
+  - Component Free và CLI: MIT.
+  - Release Pro mới: **Luva Pro License**
+    ([`licenses/LUVA-PRO-LICENSE.txt`](../licenses/LUVA-PRO-LICENSE.txt)), đóng
+    gói kèm release thành `LICENSE.txt`. Được dùng và sửa trong mọi dự án, kể
+    cả dự án khách hàng; không được bán lại hay chia sẻ mã nguồn.
+  - Release Pro cũ không kèm văn bản này vẫn là MIT, không thu hồi được.
 - **Không còn trả tiền theo phiên bản.** Thành viên Pro luôn cài được bản mới
   nhất; không có khái niệm "mua bản cập nhật".
 - **Khi gói Pro hết hạn**: code đã cài nằm trong dự án của người dùng nên vẫn
-  chạy và vẫn được dùng (MIT). Họ chỉ không cài thêm component Pro và không
+  chạy và vẫn được dùng, không giới hạn thời gian. Họ chỉ không cài thêm component Pro và không
   kéo bản mới của component Pro cho tới khi gia hạn. Component Free không bị
   ảnh hưởng.
 - **Vì sao bỏ mô hình DLC (quyết định 2026-11-02)**: bán theo phiên bản buộc

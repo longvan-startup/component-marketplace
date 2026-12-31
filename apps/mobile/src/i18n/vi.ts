@@ -19,11 +19,11 @@ export const VI_MESSAGES = {
   proPromoLabel: 'LUVA PRO',
   proPromoTitle: 'Mở khóa trọn bộ hiệu ứng Pro',
   proPromoBody:
-    'Một gói thành viên để cài mọi component Pro, nhận bản cập nhật mới và giữ mã nguồn MIT.',
+    'Một gói thành viên để cài mọi component Pro, nhận bản cập nhật mới và giữ code đã cài.',
   proPromoCta: 'Xem gói thành viên',
   proPromoSecondary: 'Duyệt danh mục',
   whyTitle: 'Vì sao chọn Luva UI',
-  why1Title: 'Mã nguồn MIT trọn vẹn',
+  why1Title: 'Mã nguồn trọn vẹn',
   why1Body: 'Chép code từ popup hoặc lệnh CLI thẳng vào dự án, tự do chỉnh sửa.',
   why2Title: 'Chuyển động GSAP mượt',
   why2Body: 'Chỉnh thông số trực tiếp trong popup, tôn trọng chế độ giảm chuyển động.',

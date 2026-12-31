@@ -7,7 +7,7 @@ export async function generateMetadata(): Promise<Metadata> {
   return { title: m.legal.metaTitle, description: m.legal.metaDescription }
 }
 
-/* Terms, account data and the MIT license. The footer links to each anchor. */
+/* Terms, account data and licenses. The footer links to each anchor. */
 export default async function LegalPage() {
   const { legal: m } = await getMessages()
 
@@ -27,11 +27,16 @@ export default async function LegalPage() {
               <li key={line}>{line}</li>
             ))}
           </ul>
-          {section.id === 'license' ? (
-            <pre className="mt-2 max-h-96 overflow-auto whitespace-pre-wrap rounded-card border border-border bg-muted p-4 font-mono text-xs leading-5 text-foreground">
-              {m.mitText}
-            </pre>
-          ) : null}
+          {section.id === 'license'
+            ? m.licenseTexts.map((text) => (
+                <pre
+                  key={text}
+                  className="mt-2 max-h-96 overflow-auto whitespace-pre-wrap rounded-card border border-border bg-muted p-4 font-mono text-xs leading-5 text-foreground"
+                >
+                  {text}
+                </pre>
+              ))
+            : null}
         </DocSection>
       ))}
     </DocPage>

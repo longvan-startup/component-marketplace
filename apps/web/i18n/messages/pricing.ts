@@ -3,11 +3,10 @@ import { pricingDetails } from './pricing/details'
 
 const vi = {
   metaTitle: 'Gói thành viên',
-  metaDescription:
-    'Gói Free và Pro của Luva UI với mã nguồn MIT trọn vẹn và bản nâng cấp mô phỏng.',
+  metaDescription: 'Gói Free và Pro của Luva UI với mã nguồn trọn vẹn và bản nâng cấp mô phỏng.',
   title: 'Gói thành viên',
   heroSubtitle:
-    'Mọi component đều kèm mã nguồn MIT trọn vẹn. Chỉnh trực tiếp trong Studio rồi cài vào dự án.',
+    'Mọi component đều kèm mã nguồn trọn vẹn. Chỉnh trực tiếp trong Studio rồi cài vào dự án.',
   billingLabel: 'Chọn chu kỳ thanh toán',
   billingYearly: 'Theo năm',
   billingMonthly: 'Theo tháng',
@@ -40,7 +39,7 @@ const vi = {
     'Mở khóa cài đặt toàn bộ 23+ component nhãn Pro',
     'Nhận mọi component Pro mới phát hành',
     'Chuyển động vật lý, âm thanh và 3D',
-    'Code đã cài thuộc quyền dùng vĩnh viễn theo MIT',
+    'Code đã cài được dùng vĩnh viễn',
   ],
   expiryTitle: 'Khi Pro hết hạn',
   keeps: 'Vẫn chạy',
@@ -64,10 +63,10 @@ const vi = {
 
 const en: typeof vi = {
   metaTitle: 'Pricing',
-  metaDescription: 'Luva UI Free and Pro plans with full MIT source code and simulated upgrade.',
+  metaDescription: 'Luva UI Free and Pro plans with full source code and simulated upgrade.',
   title: 'Pricing',
   heroSubtitle:
-    'Every component ships with full MIT source code. Tune live in Studio and add to your app.',
+    'Every component ships with full source code. Tune live in Studio and add to your app.',
   billingLabel: 'Choose billing cycle',
   billingYearly: 'Yearly',
   billingMonthly: 'Monthly',
@@ -100,7 +99,7 @@ const en: typeof vi = {
     'Unlock installs for all 23+ Pro components',
     'Get every new Pro component release',
     'Physics, audio and 3D motion',
-    'Installed source keeps working forever under MIT',
+    'Installed source is yours to use forever',
   ],
   expiryTitle: 'When Pro ends',
   keeps: 'Keeps working',

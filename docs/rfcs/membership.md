@@ -68,7 +68,7 @@ riêng để hết hạn gói không đụng tới phân quyền.
 ### 3.3 Hết hạn
 
 Lệnh cài (`npx luva-ui add <slug>`) chép mã nguồn vào dự án của người dùng, nên
-code đã cài vẫn chạy sau khi hết hạn (MIT). Hết hạn chỉ chặn **lần cài tiếp
+code đã cài vẫn chạy sau khi hết hạn. Hết hạn chỉ chặn **lần cài tiếp
 theo** của component `pro`. Không có thao tác thu hồi nào phía người dùng.
 
 ## 4. Dữ liệu đề xuất (PROPOSED — do Long quyết định cuối)
@@ -156,7 +156,7 @@ Mỗi bước là một task/PR riêng; bước 1–3 không cần thanh toán.
    catalog và con trỏ `latest_version`. Source cài được không nằm trong cột
    text hay JSON registry trên dòng đó; playground cũng không phải artifact.
    Bảng release/artifact chỉ được thêm bởi task phát hành riêng. Endpoint cài
-   ở mục 6 chưa có ý nghĩa cho tới task đó. License MIT là quy ước sản phẩm,
+   ở mục 6 chưa có ý nghĩa cho tới task đó. License đi kèm từng release,
    không phải cột.
 5. **Vai trò `seller`** trong enum `user_role` — không dùng trong mô hình này;
    giữ hay bỏ là quyết định riêng, không thuộc RFC.

@@ -22,7 +22,7 @@ const vi: Record<MembershipEmailKind, PlanEmail> = {
       perks: [
         { title: 'Cài mọi component', body: 'Cả nhóm Free lẫn nhóm Pro.' },
         { title: 'Nhận bản mới', body: 'Component Pro mới và các bản cập nhật.' },
-        { title: 'Giữ code mãi mãi', body: 'Code đã cài là của bạn, theo giấy phép MIT.' },
+        { title: 'Giữ code mãi mãi', body: 'Code đã cài vẫn dùng được khi gói hết hạn.' },
         { title: 'Hủy lúc nào cũng được', body: 'Vẫn dùng được đến hết kỳ hiện tại.' },
       ],
       note: 'Bạn xem và hủy gói ở trang Tài khoản.',
@@ -59,7 +59,7 @@ const en: typeof vi = {
       perks: [
         { title: 'Install everything', body: 'Free and Pro components alike.' },
         { title: 'Get new releases', body: 'New Pro components and updates.' },
-        { title: 'Keep the code', body: 'Installed code is yours under the MIT license.' },
+        { title: 'Keep the code', body: 'Installed code stays yours to use after Pro ends.' },
         { title: 'Cancel anytime', body: 'You keep access until the period ends.' },
       ],
       note: 'You can view or cancel the plan on your Account page.',

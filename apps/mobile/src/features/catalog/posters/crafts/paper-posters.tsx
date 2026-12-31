@@ -64,7 +64,7 @@ export function PaperPoster() {
           <Text style={styles.paperTitle}>Luva Studio Pro</Text>
         </View>
         <View style={[styles.sheet, styles.sheetFold]}>
-          <PaperRow label="Tier" value="Pro MIT" />
+          <PaperRow label="Tier" value="Pro" />
         </View>
         <View style={[styles.sheet, styles.sheetEnd]}>
           <PaperRow label="Registry" value="@luva/*" />

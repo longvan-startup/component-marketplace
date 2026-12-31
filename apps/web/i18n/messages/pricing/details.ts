@@ -17,7 +17,7 @@ const vi = {
   includedLabel: 'Có',
   notIncludedLabel: 'Không bao gồm',
   compareRows: [
-    { label: 'Mã nguồn MIT trọn vẹn', free: 'Nhóm Free', pro: 'Tất cả 23+' },
+    { label: 'Mã nguồn trọn vẹn', free: 'Nhóm Free', pro: 'Tất cả 23+' },
     { label: 'Xem trước & chỉnh trực tiếp trong Studio', free: 'Tất cả 23+', pro: 'Tất cả 23+' },
     { label: 'Cài bằng lệnh CLI vào dự án', free: 'Nhóm Free', pro: 'Tất cả 23+' },
     { label: 'Dùng cho dự án thương mại & khách hàng', free: true, pro: true },
@@ -43,13 +43,13 @@ const vi = {
       id: 'expiry',
       question: 'Khi gói Pro hết hạn, code đã cài có bị khóa không?',
       answer:
-        'Không. Mã nguồn đã cài thuộc giấy phép MIT và chạy mãi trong dự án của bạn. Chỉ cài mới hoặc cập nhật Pro tạm dừng.',
+        'Không. Mã nguồn đã cài được dùng và chạy mãi trong dự án của bạn. Chỉ cài mới hoặc cập nhật Pro tạm dừng.',
     },
     {
       id: 'commercial',
       question: 'Có dùng được cho dự án thương mại và khách hàng không?',
       answer:
-        'Có. Cả component Free lẫn Pro đều phát hành theo giấy phép MIT, cho phép bạn tự do chỉnh sửa và dùng cho sản phẩm thương mại hay dự án khách hàng.',
+        'Có. Cả component Free lẫn Pro đều được tự do chỉnh sửa và dùng cho sản phẩm thương mại hay dự án khách hàng. Riêng mã nguồn các bản Pro theo giấy phép Luva Pro thì không được bán lại hay chia sẻ.',
     },
     {
       id: 'billing',
@@ -65,7 +65,7 @@ const en: typeof vi = {
   includedLabel: 'Included',
   notIncludedLabel: 'Not included',
   compareRows: [
-    { label: 'Full MIT source code', free: 'Free tier', pro: 'All 23+' },
+    { label: 'Full source code', free: 'Free tier', pro: 'All 23+' },
     { label: 'Live preview & tuning in Studio', free: 'All 23+', pro: 'All 23+' },
     { label: 'One-command CLI install into codebase', free: 'Free tier', pro: 'All 23+' },
     { label: 'Commercial & client projects', free: true, pro: true },
@@ -91,13 +91,13 @@ const en: typeof vi = {
       id: 'expiry',
       question: 'What happens to installed code when Pro ends?',
       answer:
-        'No. Installed code stays in your project under MIT and keeps running forever. Only new Pro installs and pulls pause.',
+        'No. Installed code stays in your project and keeps running forever. Only new Pro installs and pulls pause.',
     },
     {
       id: 'commercial',
       question: 'Can I use components for commercial client work?',
       answer:
-        'Yes. Both Free and Pro components ship under the MIT license, so you can customize and ship them in commercial and client projects.',
+        'Yes. You can customize Free and Pro components and ship them in commercial and client projects. The source of Pro releases under the Luva Pro License may not be resold or shared.',
     },
     {
       id: 'billing',

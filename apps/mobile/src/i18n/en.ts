@@ -21,11 +21,11 @@ export const EN_MESSAGES: Record<TranslationKey, string> = {
   proPromoLabel: 'LUVA PRO',
   proPromoTitle: 'Unlock every Pro motion craft',
   proPromoBody:
-    'One membership to install all Pro components, get the latest updates, and keep MIT code.',
+    'One membership to install all Pro components, get the latest updates, and keep the code you install.',
   proPromoCta: 'View membership plans',
   proPromoSecondary: 'Browse catalog',
   whyTitle: 'Why Luva UI',
-  why1Title: 'Full MIT source code',
+  why1Title: 'Full source code',
   why1Body: 'Copy code from the popup or CLI straight into your project to adapt.',
   why2Title: 'Smooth GSAP motion',
   why2Body: 'Tune controls live inside the popup, respecting reduced-motion settings.',

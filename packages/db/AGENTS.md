@@ -61,7 +61,7 @@ API/domain contract). Backend owner: @NguyenTuMinhLong.
 - `components.latest_version` is the current catalog value, not release
   history. A component row is catalog metadata only: do not add source text,
   a registry JSON blob, playground state, a per-row license, or install
-  entitlement. MIT is a product-wide rule, not a column. Add
+  entitlement. The license ships with each release as a file, not as a column. Add
   `component_releases` and release-file path/checksum tables only with an
   approved version-delivery task; the file bytes stay in git or a build
   artifact. Release versions use the same `x.y.z` syntax as the catalog,
