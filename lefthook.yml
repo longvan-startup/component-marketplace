@@ -9,6 +9,8 @@ pre-commit:
       run: sh scripts/guard-main.sh
     rules:
       run: bun run verify:rules
+    pro-source:
+      run: bun run registry:pro check
     lint:
       run: bun run lint
 

@@ -17,6 +17,9 @@ Owners: @DaoDungVan (visual/frontend craft) + @NguyenTuMinhLong (registry/API).
 
 ## Required skill
 
+This repository is public. A new Pro component goes to the private repository
+luva-pro, never here; see `docs/PRO_SOURCE.md`. The pre-commit hook and CI refuse it.
+
 Before creating or redesigning any component under `packages/registry/src/`,
 load `.agents/skills/component-craft/SKILL.md`. Do not skip its neighbor audit,
 physical anchor brief, or post-capture visual self-critique.

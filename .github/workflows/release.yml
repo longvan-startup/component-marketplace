@@ -159,6 +159,33 @@ jobs:
         if: steps.duplicate.outputs.already_released != 'true' && inputs.target == 'vercel-services'
         run: bun install --frozen-lockfile
 
+      # New Pro components live in a private repository (docs/PRO_SOURCE.md).
+      # pro-source.json pins the commit, so this SHA always builds the same code.
+      - name: Read the pinned Pro commit
+        if: steps.duplicate.outputs.already_released != 'true' && inputs.target == 'vercel-services'
+        id: pro
+        run: |
+          commit="$(jq -r '.commit // empty' pro-source.json)"
+          [[ -z "$commit" || "$commit" =~ ^[0-9a-f]{40}$ ]] || { echo "::error::pro-source.json needs a full commit SHA."; exit 1; }
+          echo "commit=$commit" >> "$GITHUB_OUTPUT"
+          echo "repository=$(jq -r .repository pro-source.json)" >> "$GITHUB_OUTPUT"
+
+      - name: Checkout the private Pro source
+        if: steps.pro.outputs.commit != ''
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          repository: ${{ steps.pro.outputs.repository }}
+          ref: ${{ steps.pro.outputs.commit }}
+          ssh-key: ${{ secrets.LUVA_PRO_DEPLOY_KEY }}
+          persist-credentials: false
+          path: .luva-pro
+
+      - name: Merge the Pro components
+        if: steps.pro.outputs.commit != ''
+        run: |
+          bun scripts/pro-source.ts merge .luva-pro
+          rm -rf .luva-pro
+
       - name: Apply database migrations after release approval
         if: steps.duplicate.outputs.already_released != 'true' && steps.staged.outputs.already_live != 'true' && inputs.target == 'vercel-services'
         env:
