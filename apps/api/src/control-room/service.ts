@@ -11,11 +11,14 @@ import { createRepositoryAccess } from './access'
 import { createActions } from './actions'
 import { createApproval } from './approval'
 import type { GitHubClient } from './github'
-import type { GitHubRun } from './github-schemas'
+import type { GitHubComparison, GitHubRun } from './github-schemas'
 import {
+  addedMigrations,
   commitOfRun,
   isActive,
   liveRelease,
+  MIGRATIONS_FOLDER,
+  mayMissFiles,
   parseStagedArtifact,
   pendingOf,
   pipelineState,
@@ -58,6 +61,15 @@ export function createControlRoom({ github, previewSecrets, now }: ControlRoomOp
     return builds
   }
 
+  async function pendingBetween(comparison: GitHubComparison, base: string, head: string) {
+    const pending = pendingOf(comparison)
+    if (!mayMissFiles(comparison)) return pending
+    const [before, after] = await Promise.all(
+      [base, head].map((sha) => github.fileNames(MIGRATIONS_FOLDER, sha)),
+    )
+    return { ...pending, migrations: addedMigrations(before ?? [], after ?? []) }
+  }
+
   async function readTarget(
     target: ReleaseTarget,
     releaseRuns: GitHubRun[],
@@ -97,7 +109,10 @@ export function createControlRoom({ github, previewSecrets, now }: ControlRoomOp
             }
           : null,
       candidate: build ? { sha: build.sha, deploymentId: build.deploymentId, canPreview } : null,
-      pending: comparison && newer ? pendingOf(comparison) : NOTHING_PENDING,
+      pending:
+        comparison && newer && liveSha
+          ? await pendingBetween(comparison, liveSha, build.sha)
+          : NOTHING_PENDING,
       run: latest && latestSha ? releaseRun(latest, latestSha, jobs) : null,
       retryRunId: failed && latest ? latest.id : null,
       action,

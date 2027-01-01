@@ -97,6 +97,19 @@ export function commitOfRun(run: GitHubRun): ControlRoomCommit {
   }
 }
 
+export const MIGRATIONS_FOLDER = 'packages/db/drizzle'
+/** GitHub lists at most this many changed files and does not say when it left some out. */
+const MAX_COMPARED_FILES = 300
+
+export const mayMissFiles = ({ files }: GitHubComparison): boolean =>
+  (files?.length ?? 0) >= MAX_COMPARED_FILES
+
+/** The migrations of `head` that `base` does not have, from the file names in both. */
+export function addedMigrations(base: string[], head: string[]): string[] {
+  const known = new Set(base)
+  return head.filter((name) => name.endsWith('.sql') && !known.has(name))
+}
+
 /** What a comparison adds, newest first, and the database migrations among it. */
 export function pendingOf(comparison: GitHubComparison) {
   // A merge repeats the commits it brings, under a branch name nobody needs to read.

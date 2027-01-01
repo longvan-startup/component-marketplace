@@ -38,6 +38,8 @@ let world: {
   releases: GitHubRun[]
   artifacts: string[]
   compare: object
+  /** Files of the migrations folder, by commit. */
+  migrations: Record<string, string[]>
   status: number
   refusal: string
   permission: string
@@ -73,6 +75,11 @@ const fakeFetch = (async (input: string, init?: RequestInit) => {
     })
   }
   if (path.includes('/compare/')) return Response.json(world.compare)
+  const folder = /^\/contents\/packages\/db\/drizzle\?ref=(\w+)$/.exec(path)
+  if (folder?.[1]) {
+    const files = (world.migrations[folder[1]] ?? []).map((name) => ({ name, type: 'file' }))
+    return Response.json([...files, { name: 'meta', type: 'dir' }])
+  }
   return new Response(null, { status: 404 })
 }) as unknown as typeof fetch
 
@@ -93,6 +100,7 @@ beforeEach(() => {
     permission: 'write',
     releases: [release(OLD, 'success', 1)],
     artifacts: [`staged.vercel-services.${NEW}.dpl_New1.web-abc.vercel.app`],
+    migrations: {},
     compare: {
       status: 'ahead',
       total_commits: 3,
@@ -150,6 +158,16 @@ describe('overview', () => {
     expect(target?.pending.total).toBe(2)
     expect(target?.pending.migrations).toEqual(['0025_installs.sql'])
     expect(target?.action).toBe('release')
+  })
+
+  test('finds the migrations GitHub leaves out of a comparison of 300 files', async () => {
+    const files = Array.from({ length: 300 }, (_, i) => ({ filename: `a/${i}`, status: 'added' }))
+    world.compare = { ...world.compare, files }
+    world.migrations = {
+      [OLD]: ['0024_old.sql'],
+      [NEW]: ['0024_old.sql', '0025_installs.sql', 'notes.md'],
+    }
+    expect((await services())?.pending.migrations).toEqual(['0025_installs.sql'])
   })
 
   test('a build that is older than the live version is not offered', async () => {

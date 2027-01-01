@@ -64,6 +64,7 @@ export const compareSchema = z.object({
   ),
   files: z.array(z.object({ filename: z.string(), status: z.string() })).optional(),
 })
+export const directorySchema = z.array(z.object({ name: z.string(), type: z.string() }))
 export const pendingDeploymentsSchema = z.array(
   z.object({
     environment: z.object({ id: z.number() }),
