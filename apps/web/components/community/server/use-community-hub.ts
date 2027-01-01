@@ -1,7 +1,8 @@
 'use client'
 
-/** State & navigation controller for the Reddit-meets-Discord Community Hub. */
-import { useEffect, useMemo, useState } from 'react'
+/** State and navigation of the Community Hub. */
+import type { CatalogCategory } from '@marketplace/shared'
+import { useCallback, useEffect, useMemo, useState } from 'react'
 import type { ApiMode, CatalogItem } from '../../../features/catalog/catalog-source'
 import type {
   ChatChannel,
@@ -13,8 +14,10 @@ import { useChatWorkspace } from '../../../features/community/use-chat-workspace
 import { useForumFeed } from '../../../features/community/use-forum-feed'
 import { useJoinedComponents } from '../../../features/community/use-joined-components'
 import { useMessages } from '../../../i18n/client'
-import type { HubView } from '../hub/community-sidebar'
-import type { ComponentChannelKey } from './component-channels'
+import type { ComposeStart } from '../compose/topics'
+import type { SidebarPlace } from '../nav/community-sidebar'
+import type { ComponentChannelKey } from './channels'
+import { useGroupPeople } from './group-people'
 
 export interface CommunityHubProps {
   sourceMode?: ApiMode
@@ -28,22 +31,24 @@ export interface CommunityHubProps {
   initialCategory?: ForumCategorySlug | 'all'
   initialComponent?: string
   initialQuery?: string
+  /** Opens the page with the post popup over it. */
+  initialCompose?: ComposeStart
 }
 
 export function useCommunityHub(props: CommunityHubProps) {
   const sourceMode = props.sourceMode ?? 'mock'
-  const m = useMessages().community
-  const chatM = useMessages().communityChat
+  const messages = useMessages()
+  const m = messages.community
   const { joinedSlugs, isJoined, toggleJoin } = useJoinedComponents()
   const initialComp = props.initialComponent?.trim() || null
   const [serverSlug, setServerSlug] = useState<string | null>(initialComp)
-  const [exploreOpen, setExploreOpen] = useState(false)
+  const [openKind, setOpenKind] = useState<CatalogCategory | null>(null)
   const [compChannel, setCompChannel] = useState<ComponentChannelKey>('guide')
   const [mode, setMode] = useState<'chat' | 'forum'>(props.initialView ?? 'forum')
   const activeComponent = serverSlug
     ? (props.catalogItems.find((item) => item.slug === serverSlug) ?? null)
     : null
-  const chatOpen = !exploreOpen && (activeComponent ? compChannel === 'chat' : mode === 'chat')
+  const chatOpen = !openKind && (activeComponent ? compChannel === 'chat' : mode === 'chat')
   const chat = useChatWorkspace({
     sourceMode,
     open: chatOpen,
@@ -63,26 +68,23 @@ export function useCommunityHub(props: CommunityHubProps) {
 
   const [selectedThreadId, setSelectedThreadId] = useState<string | null>(null)
   const [drawerOpen, setDrawerOpen] = useState(false)
-  const [desktopInfoOpen, setDesktopInfoOpen] = useState(true)
-  const [mobileInfoOpen, setMobileInfoOpen] = useState(false)
+  const [membersOpen, setMembersOpen] = useState(false)
+  const [compose, setCompose] = useState<ComposeStart | null>(props.initialCompose ?? null)
+  const closeCompose = useCallback(() => setCompose(null), [])
 
   useEffect(() => {
-    if (!drawerOpen && !mobileInfoOpen) return
+    if (!drawerOpen && !membersOpen) return
     const onKey = (e: KeyboardEvent) => {
       if (e.key !== 'Escape') return
       setDrawerOpen(false)
-      setMobileInfoOpen(false)
+      setMembersOpen(false)
     }
     window.addEventListener('keydown', onKey)
     return () => window.removeEventListener('keydown', onKey)
-  }, [drawerOpen, mobileInfoOpen])
+  }, [drawerOpen, membersOpen])
 
-  const activeChannel = chat.activeChannel
-  const activeSlug = activeChannel?.slug ?? 'general'
-  const view: HubView =
-    mode === 'chat'
-      ? { kind: 'chat', channelId: activeChannel?.id ?? '' }
-      : { kind: 'forum', category: feed.category }
+  const people = useGroupPeople(serverSlug ?? '', chat.messages, feed.visible)
+  const channelSlug = chat.activeChannel?.slug ?? 'general'
 
   const visibleMessages = useMemo(
     () =>
@@ -92,28 +94,22 @@ export function useCommunityHub(props: CommunityHubProps) {
     [activeComponent, chat.messages],
   )
 
-  const selectHome = () => {
-    setExploreOpen(false)
-    setServerSlug(null)
-    feed.setComponentSlug('')
-    setSelectedThreadId(null)
-    setMode('forum')
-  }
   const selectComponent = (slug: string) => {
-    setExploreOpen(false)
+    setOpenKind(null)
     setServerSlug(slug)
     setCompChannel('guide')
     feed.setComponentSlug(slug)
     feed.setCategory('all')
     setSelectedThreadId(null)
+    setDrawerOpen(false)
   }
-  const openExplore = () => {
-    setExploreOpen(true)
+  const selectKind = (kind: CatalogCategory) => {
+    setOpenKind(kind)
     setSelectedThreadId(null)
     setDrawerOpen(false)
   }
   const selectComponentChannel = (channel: ComponentChannelKey) => {
-    setExploreOpen(false)
+    setOpenKind(null)
     setCompChannel(channel)
     setSelectedThreadId(null)
     if (channel === 'help' || channel === 'showcase' || channel === 'ideas') {
@@ -122,42 +118,37 @@ export function useCommunityHub(props: CommunityHubProps) {
     } else if (channel === 'chat') setMode('chat')
     setDrawerOpen(false)
   }
-  const selectHomeForum = (category: ForumCategorySlug | 'all') => {
-    setExploreOpen(false)
+  const selectHome = (category: ForumCategorySlug | 'all' = 'all') => {
+    setOpenKind(null)
+    setServerSlug(null)
+    feed.setComponentSlug('')
     feed.setCategory(category)
     setMode('forum')
     setSelectedThreadId(null)
     setDrawerOpen(false)
   }
 
-  const stageKind: 'chat' | 'forum' = exploreOpen
-    ? 'forum'
-    : activeComponent
-      ? compChannel === 'guide' || compChannel === 'chat'
-        ? 'chat'
-        : 'forum'
-      : mode
-  const topTitle = exploreOpen
-    ? m.hub.exploreTitle
-    : activeComponent
-      ? m.hub.compChannels[compChannel]
-      : mode === 'chat'
-        ? (m.hub.channelNames[activeSlug] ?? activeSlug)
-        : feed.category === 'announcements'
-          ? m.hub.announcementsChannel
-          : m.hub.forumChannel
-  const topDescription = exploreOpen
-    ? m.hub.exploreSubtitle
-    : activeComponent
-      ? m.hub.compChannelDesc[compChannel](activeComponent.name)
-      : mode === 'chat'
-        ? (chatM.channelDescriptions[activeSlug] ?? chatM.subtitle)
-        : m.hub.forumDescriptions[feed.category]
-  const newThreadHref = activeComponent
-    ? `/community/new?component=${encodeURIComponent(activeComponent.slug)}`
-    : feed.componentSlug
-      ? `/community/new?component=${encodeURIComponent(feed.componentSlug)}`
-      : '/community/new'
+  /** Shows the new post where it landed, and reads the list behind it again. */
+  const showPublished = (thread: ThreadSummary) => {
+    setCompose(null)
+    selectHome()
+    setSelectedThreadId(thread.id)
+    if (sourceMode === 'live') void feed.reload()
+  }
+
+  const isFeed = activeComponent ? compChannel !== 'guide' && !chatOpen : mode === 'forum'
+  const pane = openKind ? 'kind' : chatOpen ? 'chat' : isFeed ? 'feed' : 'guide'
+  const onAnnouncements = feed.category === 'announcements'
+  const homeTitle = chatOpen
+    ? (m.hub.channelNames[channelSlug] ?? channelSlug)
+    : onAnnouncements
+      ? m.hub.announcements
+      : m.hub.feed
+  const homePlace = chatOpen ? null : onAnnouncements ? 'announcements' : 'feed'
+  const place: SidebarPlace = openKind ?? activeComponent?.category ?? homePlace
+  const title = openKind
+    ? m.hub.groupsOf(messages.catalog.categories[openKind])
+    : (activeComponent?.name ?? homeTitle)
 
   return {
     sourceMode,
@@ -167,29 +158,27 @@ export function useCommunityHub(props: CommunityHubProps) {
     joinedSlugs,
     isJoined,
     toggleJoin,
-    serverSlug,
-    exploreOpen,
     activeComponent,
     compChannel,
-    mode,
-    view,
     visibleMessages,
-    stageKind,
-    topTitle,
-    topDescription,
-    newThreadHref,
+    people,
+    pane,
+    place,
+    openKind,
+    title,
     selectedThreadId,
     setSelectedThreadId,
     drawerOpen,
     setDrawerOpen,
-    desktopInfoOpen,
-    setDesktopInfoOpen,
-    mobileInfoOpen,
-    setMobileInfoOpen,
+    membersOpen,
+    setMembersOpen,
     selectHome,
     selectComponent,
-    openExplore,
+    selectKind,
+    compose,
+    setCompose,
+    closeCompose,
+    showPublished,
     selectComponentChannel,
-    selectHomeForum,
   }
 }

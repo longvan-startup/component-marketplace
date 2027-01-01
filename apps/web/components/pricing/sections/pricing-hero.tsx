@@ -38,7 +38,7 @@ const GLASS_BLOCKS = [
   },
 ] as const
 
-export function PricingHero({ subtitle }: { subtitle: string }) {
+export function PricingHero() {
   const headerRef = useRef<HTMLElement>(null)
   const rigRef = useRef<HTMLDivElement>(null)
   const blockRefs = useRef<(HTMLDivElement | null)[]>([])
@@ -186,10 +186,6 @@ export function PricingHero({ subtitle }: { subtitle: string }) {
           ))}
         </div>
       </div>
-
-      <p className="mt-4 max-w-[34rem] text-balance text-sm leading-6 text-muted-foreground sm:text-base sm:leading-7">
-        {subtitle}
-      </p>
     </header>
   )
 }

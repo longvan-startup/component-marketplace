@@ -29,6 +29,8 @@ const PAGES = [
   '/showcase/paper-fold',
   '/showcase/spectrum-audio-player',
   ...RUNTIME_SLUGS.map((slug) => `/runtime/${slug}`),
+  '/community',
+  '/community?compose=1',
   '/pricing',
   '/guides',
   '/faq',

@@ -51,7 +51,7 @@ export function FeaturedCard({
         <CatalogStage item={item} inset="overlay" />
 
         <div className="relative z-10 flex items-center justify-between gap-2 p-3.5">
-          <span className="truncate rounded-badge border border-white/15 bg-zinc-950/75 px-2.5 py-1 font-mono text-[11px] font-medium text-zinc-200">
+          <span className="truncate rounded-badge border border-white/15 bg-zinc-950/75 px-2.5 py-1 text-[11px] font-medium text-zinc-200">
             {m.catalog.categories[item.category]}
           </span>
           <div className="flex shrink-0 items-center gap-1.5">
@@ -62,7 +62,7 @@ export function FeaturedCard({
             )}
             {item.accessTier ? (
               <span
-                className={`rounded-badge px-2.5 py-1 font-mono text-[11px] font-semibold uppercase ${
+                className={`rounded-badge px-2.5 py-1 text-[11px] font-semibold ${
                   isPro
                     ? 'bg-primary text-primary-foreground shadow-sm'
                     : 'border border-emerald-400/40 bg-emerald-950/85 text-emerald-300'
@@ -79,7 +79,7 @@ export function FeaturedCard({
             <h3 className="truncate text-base font-semibold tracking-tight text-white">
               {item.name}
             </h3>
-            <p className="mt-0.5 truncate font-mono text-xs text-zinc-300">
+            <p className="mt-0.5 truncate text-xs text-zinc-300">
               @{item.author}
               {tags ? ` · ${tags}` : ''}
             </p>

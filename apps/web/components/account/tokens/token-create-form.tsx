@@ -8,6 +8,7 @@ import { INPUT_CLASSES, Input } from '@marketplace/web-kit/ui/input'
 import { useId, useState } from 'react'
 import type { TokenSource } from '../../../features/tokens/token-source'
 import { useMessages } from '../../../i18n/client'
+import { SelectMenu } from '../../controls/select-menu'
 
 const EXPIRY_DAYS = [30, 90, 180, 365] as const
 const NAME_MAX = 100
@@ -73,20 +74,17 @@ export function TokenCreateForm({
         />
       </Field>
       <Field label={m.expiry} htmlFor={expiryId}>
-        <select
+        <SelectMenu
           id={expiryId}
           disabled={submitting}
           value={expiry}
-          onChange={(event) => setExpiry(event.target.value)}
+          options={[
+            ...EXPIRY_DAYS.map((days) => ({ value: String(days), label: m.days(days) })),
+            { value: '', label: m.never },
+          ]}
+          onSelect={setExpiry}
           className={INPUT_CLASSES}
-        >
-          {EXPIRY_DAYS.map((days) => (
-            <option key={days} value={days}>
-              {m.days(days)}
-            </option>
-          ))}
-          <option value="">{m.never}</option>
-        </select>
+        />
       </Field>
       {failed ? <AuthStatusBanner variant="error">{m.createFailed}</AuthStatusBanner> : null}
       <Button type="submit" size="lg" className="w-full sm:w-fit" loading={submitting}>

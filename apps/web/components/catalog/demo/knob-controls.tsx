@@ -43,7 +43,7 @@ function RangeKnobRow({
         <span className="font-medium text-foreground">{knob.label}</span>
         <span
           ref={badgeRef}
-          className={`inline-flex min-w-10 items-center justify-center rounded-lg border px-2 py-0.5 font-mono text-xs font-semibold tabular-nums transition-colors ${
+          className={`inline-flex min-w-10 items-center justify-center rounded-lg border px-2 py-0.5 text-xs font-semibold tabular-nums transition-colors ${
             dragging
               ? 'border-primary/60 bg-primary text-primary-foreground shadow-sm'
               : 'border-border bg-card text-foreground group-hover:border-primary/40 group-hover:text-primary'

@@ -1,6 +1,7 @@
 'use client'
 
 /** Stroke SVG icons dedicated to the Luva UI Community Hub chrome. */
+import type { CatalogCategory } from '@marketplace/shared'
 import type { ReactNode } from 'react'
 
 type IconProps = { className?: string; size?: number }
@@ -29,12 +30,6 @@ function Svg({
   )
 }
 
-export const HashIcon = ({ className, size = 16 }: IconProps) => (
-  <Svg size={size} strokeWidth={2.1} className={className}>
-    <path d="M4 9h16M4 15h16M10 3 8 21M16 3l-2 18" />
-  </Svg>
-)
-
 export const ForumIcon = ({ className, size = 16 }: IconProps) => (
   <Svg size={size} strokeWidth={1.9} className={className}>
     <path d="M21 12a8 8 0 0 1-8 8H7l-4 3 1.2-4.6A8 8 0 1 1 21 12Z" />
@@ -42,28 +37,57 @@ export const ForumIcon = ({ className, size = 16 }: IconProps) => (
   </Svg>
 )
 
-export const MenuIcon = ({ className, size = 18 }: IconProps) => (
+export const HashIcon = ({ className, size = 15 }: IconProps) => (
   <Svg size={size} className={className}>
-    <path d="M4 7h16M4 12h16M4 17h12" />
+    <path d="M4 9h16M4 15h16M10 3 8 21M16 3l-2 18" />
   </Svg>
 )
 
-export const InfoIcon = ({ className, size = 17 }: IconProps) => (
+export const PlusIcon = ({ className, size = 16 }: IconProps) => (
   <Svg size={size} className={className}>
-    <circle cx="12" cy="12" r="9" />
-    <path d="M12 16v-4M12 8h.01" />
-  </Svg>
-)
-
-export const PlusIcon = ({ className, size = 15 }: IconProps) => (
-  <Svg size={size} strokeWidth={2.2} className={className}>
     <path d="M12 5v14M5 12h14" />
   </Svg>
 )
 
-export const SendIcon = ({ className, size = 16 }: IconProps) => (
+export const PeopleIcon = ({ className, size = 19 }: IconProps) => (
+  <Svg size={size} strokeWidth={1.8} className={className}>
+    <circle cx="9" cy="8" r="3.5" />
+    <path d="M2.5 19.5a6.5 6.5 0 0 1 13 0M16 4.8a3.5 3.5 0 0 1 0 6.4M18 14a6.5 6.5 0 0 1 3.5 5.5" />
+  </Svg>
+)
+
+export const MegaphoneIcon = ({ className, size = 16 }: IconProps) => (
   <Svg size={size} className={className}>
-    <path d="M22 2 11 13M22 2l-7 20-4-9-9-4Z" />
+    <path d="m3 11 18-5v12L3 13v-2Z" />
+    <path d="M11.6 16.8a3 3 0 1 1-5.8-1.6" />
+  </Svg>
+)
+
+const KIND_PATHS: Record<CatalogCategory, string> = {
+  /* a moving curve, two stacked blocks, a wrench */
+  animation: 'M3 15c3-10 6-10 9-3s6 7 9-3',
+  'react-component': 'M4 4h10v10H4zM10 18v2h10V10h-2',
+  tool: 'M14.7 6.3a4.5 4.5 0 0 0-6 5.7L3.5 17.2a2.3 2.3 0 0 0 3.3 3.3l5.2-5.2a4.5 4.5 0 0 0 5.7-6L15 12l-3-3Z',
+}
+
+export const KindIcon = ({ kind, size = 20 }: { kind: CatalogCategory; size?: number }) => (
+  <Svg size={size}>
+    <path d={KIND_PATHS[kind]} />
+  </Svg>
+)
+
+/** The logo's three steps in one colour, so it follows the tile it sits on. */
+export const LuvaMark = () => (
+  <svg aria-hidden="true" width="22" height="22" viewBox="0 0 24 24" fill="currentColor">
+    <rect x="4" y="13.5" width="6.5" height="6.5" rx="1.8" opacity="0.55" />
+    <rect x="8.75" y="8.75" width="6.5" height="6.5" rx="1.8" opacity="0.82" />
+    <rect x="13.5" y="4" width="6.5" height="6.5" rx="1.8" />
+  </svg>
+)
+
+export const MenuIcon = ({ className, size = 18 }: IconProps) => (
+  <Svg size={size} className={className}>
+    <path d="M4 7h16M4 12h16M4 17h12" />
   </Svg>
 )
 
@@ -77,13 +101,6 @@ export const SearchIcon = ({ className, size = 15 }: IconProps) => (
 export const CloseIcon = ({ className, size = 18 }: IconProps) => (
   <Svg size={size} className={className}>
     <path d="M18 6 6 18M6 6l12 12" />
-  </Svg>
-)
-
-export const MegaphoneIcon = ({ className, size = 15 }: IconProps) => (
-  <Svg size={size} className={className}>
-    <path d="m3 11 18-5v12L3 13v-2Z" />
-    <path d="M11.6 16.8a3 3 0 1 1-5.8-1.6" />
   </Svg>
 )
 
@@ -108,37 +125,14 @@ export const HeartIcon = ({
   </svg>
 )
 
-export const ChevronUpIcon = ({ className, size = 13 }: IconProps) => (
-  <Svg size={size} strokeWidth={2.4} className={className}>
-    <path d="m18 15-6-6-6 6" />
+export const ChevronLeftIcon = ({ className, size = 15 }: IconProps) => (
+  <Svg size={size} className={className}>
+    <path d="m15 18-6-6 6-6" />
   </Svg>
 )
 
-export const ChevronDownIcon = ({ className, size = 12 }: IconProps) => (
-  <Svg size={size} strokeWidth={2.4} className={className}>
-    <path d="m6 9 6 6 6-6" />
+export const ChevronRightIcon = ({ className, size = 14 }: IconProps) => (
+  <Svg size={size} className={className}>
+    <path d="m9 18 6-6-6-6" />
   </Svg>
-)
-
-export const LuvaBrandMark = ({ className }: { className?: string }) => (
-  <svg
-    aria-hidden="true"
-    width="22"
-    height="22"
-    viewBox="0 0 24 24"
-    fill="none"
-    className={className}
-  >
-    <rect x="4" y="13.5" width="6.5" height="6.5" rx="1.8" fill="currentColor" fillOpacity="0.55" />
-    <rect
-      x="8.75"
-      y="8.75"
-      width="6.5"
-      height="6.5"
-      rx="1.8"
-      fill="currentColor"
-      fillOpacity="0.82"
-    />
-    <rect x="13.5" y="4" width="6.5" height="6.5" rx="1.8" fill="currentColor" />
-  </svg>
 )

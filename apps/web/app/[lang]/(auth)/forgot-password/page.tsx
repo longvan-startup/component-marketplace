@@ -17,7 +17,7 @@ export default async function ForgotPasswordPage() {
   const m = (await getMessages()).auth.forgot
   return (
     <>
-      <AuthHeading title={m.title} subtitle={m.subtitle} />
+      <AuthHeading title={m.title} hint={m.hint} />
       <ForgotPasswordForm apiMode={resolveApiMode()} />
       <p className="text-center text-[13px] text-muted-foreground">
         <Link

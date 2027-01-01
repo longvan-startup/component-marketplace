@@ -33,7 +33,7 @@ export function CategoryCard({
           <div data-deck-art={category === 'animation' ? '' : 'narrow'}>
             <CategoryArt category={category} />
           </div>
-          <span className="absolute right-3 top-2 font-mono text-xs font-medium text-primary">
+          <span className="absolute right-3 top-2 text-xs font-medium text-primary">
             {String(index + 1).padStart(2, '0')}
           </span>
         </div>

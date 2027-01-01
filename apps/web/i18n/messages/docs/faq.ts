@@ -3,7 +3,6 @@ const vi = {
   metaTitle: 'Câu hỏi thường gặp',
   metaDescription: 'Free và Pro, giấy phép, khi Pro hết hạn, cách cập nhật và hỗ trợ trình duyệt.',
   title: 'Câu hỏi thường gặp',
-  lead: 'Gói, giấy phép và cách cài, trả lời ngắn gọn.',
   items: [
     {
       id: 'plans',
@@ -49,7 +48,6 @@ const en: typeof vi = {
   metaTitle: 'FAQ',
   metaDescription: 'Free and Pro, licenses, when Pro expires, updates and browser support.',
   title: 'Common questions',
-  lead: 'Plans, license and installing, answered briefly.',
   items: [
     {
       id: 'plans',

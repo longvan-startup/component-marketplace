@@ -55,7 +55,7 @@ export function ProVaultVisual() {
       {/* Center refractive glass orb + PRO crest */}
       <div className="relative z-10 flex size-24 items-center justify-center rounded-full border border-white/55 bg-[radial-gradient(circle_at_30%_26%,rgba(255,255,255,0.78),rgba(167,139,250,0.42)_46%,rgba(56,189,248,0.28)_76%,rgba(12,10,24,0.85))] shadow-[0_0_48px_rgba(139,92,246,0.65),inset_0_-8px_18px_rgba(56,189,248,0.28)]">
         <div className="size-11 rounded-full border border-white/30 bg-white/10 blur-[1px]" />
-        <span className="absolute -right-4 -top-2 rounded-badge border border-violet-200/50 bg-violet-600 px-2.5 py-0.5 font-mono text-[10px] font-bold uppercase tracking-wider text-white shadow-[0_0_16px_rgba(139,92,246,0.9)]">
+        <span className="absolute -right-4 -top-2 rounded-badge border border-violet-200/50 bg-violet-600 px-2.5 py-0.5 text-[11px] font-semibold text-white shadow-[0_0_16px_rgba(139,92,246,0.9)]">
           {TIER_LABEL.pro}
         </span>
       </div>

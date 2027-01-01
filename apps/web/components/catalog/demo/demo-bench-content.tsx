@@ -191,9 +191,7 @@ export function DemoBenchContent({
                 {knobs.length > 0 ? (
                   <div className="flex flex-col gap-3.5 border-t border-border/80 pt-4">
                     <div className="flex items-center justify-between gap-2">
-                      <h3 className="text-xs font-semibold uppercase tracking-wider text-muted-foreground">
-                        {m.tune}
-                      </h3>
+                      <h3 className="text-sm font-semibold text-foreground">{m.tune}</h3>
                       {isDirty && onReset ? (
                         <button
                           type="button"

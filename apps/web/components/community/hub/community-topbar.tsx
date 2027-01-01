@@ -1,106 +1,61 @@
 'use client'
 
-/**
- * Top channel header bar inside the Community Hub main stage: displays mobile
- * channel drawer trigger, active channel title & topic, new-thread shortcut,
- * and right info-rail toggle.
- */
+/** Title row of every Community view: the menu button on phones, the title, one action.
+ *  The way back and the tabs are for phones too, the open menu shows both on a wide screen. */
+import type { ReactNode } from 'react'
 import { useMessages } from '../../../i18n/client'
-import { ForumIcon, HashIcon, InfoIcon, MenuIcon } from './community-icons'
+import { MenuIcon } from './community-icons'
+
+/** The one content column. Every view lines up with it. */
+export const COLUMN = 'mx-auto w-full max-w-[720px] px-4 sm:px-6'
+
+/** Keeps the title and the scrolling list on the same column when a scrollbar shows. */
+export const GUTTER = '[scrollbar-gutter:stable]'
 
 export function CommunityTopbar({
-  kind,
   title,
-  description,
-  onlineCount,
-  showInfoToggle = true,
-  desktopInfoOpen,
-  mobileInfoOpen,
+  channel,
+  isPro = false,
   onOpenDrawer,
-  onToggleDesktopInfo,
-  onToggleMobileInfo,
+  children,
+  tabs,
+  back,
 }: {
-  kind: 'chat' | 'forum'
   title: string
-  description: string
-  onlineCount?: number
-  showInfoToggle?: boolean
-  desktopInfoOpen: boolean
-  mobileInfoOpen: boolean
+  /** The open channel of a group. */
+  channel?: string
+  isPro?: boolean
   onOpenDrawer: () => void
-  onToggleDesktopInfo: () => void
-  onToggleMobileInfo: () => void
+  children?: ReactNode
+  tabs?: ReactNode
+  back?: ReactNode
 }) {
   const m = useMessages().community
-  const chatM = useMessages().communityChat
-
   return (
-    <header className="flex h-14 shrink-0 items-center justify-between gap-2 border-b border-border/80 bg-card/60 px-3 sm:px-4">
-      <div className="flex min-w-0 items-center gap-2">
-        <button
-          type="button"
-          onClick={onOpenDrawer}
-          aria-label={m.hub.openChannels}
-          className="grid size-10 shrink-0 cursor-pointer place-items-center rounded-lg text-foreground hover:bg-muted focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring lg:hidden"
-        >
-          <MenuIcon />
-        </button>
-
-        <span aria-hidden="true" className="shrink-0 text-primary">
-          {kind === 'chat' ? <HashIcon size={18} /> : <ForumIcon size={18} />}
-        </span>
-
-        <h1 className="truncate text-sm font-semibold tracking-tight text-foreground sm:text-base">
-          {title}
-        </h1>
-
-        {kind === 'chat' && typeof onlineCount === 'number' && onlineCount > 0 ? (
-          <span className="hidden shrink-0 items-center gap-1 rounded-md bg-emerald-500/12 px-2 py-0.5 font-mono text-[11px] font-medium text-emerald-700 dark:text-emerald-300 sm:inline-flex">
-            <span aria-hidden="true" className="size-1.5 rounded-full bg-emerald-500" />
-            {chatM.onlineCount(onlineCount)}
-          </span>
-        ) : null}
-
-        <span aria-hidden="true" className="hidden h-4 w-px shrink-0 bg-border md:block" />
-        <p className="hidden min-w-0 truncate text-xs text-muted-foreground md:block">
-          {description}
-        </p>
-      </div>
-
-      <div className="flex shrink-0 items-center gap-2">
-        {showInfoToggle ? (
-          <>
-            <button
-              type="button"
-              aria-pressed={desktopInfoOpen}
-              aria-label={m.hub.toggleInfo}
-              title={m.hub.toggleInfo}
-              onClick={onToggleDesktopInfo}
-              className={`hidden size-9 shrink-0 cursor-pointer place-items-center rounded-lg border transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring xl:grid ${
-                desktopInfoOpen
-                  ? 'border-primary/45 bg-primary/14 text-primary'
-                  : 'border-border/80 bg-background text-muted-foreground hover:text-foreground'
-              }`}
-            >
-              <InfoIcon />
-            </button>
-
-            <button
-              type="button"
-              aria-pressed={mobileInfoOpen}
-              aria-label={m.hub.toggleInfo}
-              title={m.hub.toggleInfo}
-              onClick={onToggleMobileInfo}
-              className={`grid size-9 shrink-0 cursor-pointer place-items-center rounded-lg border transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring xl:hidden ${
-                mobileInfoOpen
-                  ? 'border-primary/45 bg-primary/14 text-primary'
-                  : 'border-border/80 bg-background text-muted-foreground hover:text-foreground'
-              }`}
-            >
-              <InfoIcon />
-            </button>
-          </>
-        ) : null}
+    <header className={`shrink-0 overflow-hidden ${GUTTER}`}>
+      <div className={`${COLUMN} pt-5 sm:pt-7`}>
+        {back ? <div className="lg:hidden">{back}</div> : null}
+        <div className="flex min-h-10 items-center gap-3">
+          <button
+            type="button"
+            onClick={onOpenDrawer}
+            aria-label={m.hub.openMenu}
+            className="-ml-2.5 grid size-10 shrink-0 cursor-pointer place-items-center rounded-lg text-foreground hover:bg-muted focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-inset focus-visible:ring-ring lg:hidden"
+          >
+            <MenuIcon />
+          </button>
+          <h1 className="min-w-0 flex-1 truncate text-xl font-semibold tracking-tight text-foreground">
+            {title}
+            {isPro ? <span className="ml-2 text-sm font-medium text-primary">Pro</span> : null}
+            {channel ? (
+              <span className="ml-3 hidden text-base font-normal text-muted-foreground lg:inline">
+                {channel}
+              </span>
+            ) : null}
+          </h1>
+          {children}
+        </div>
+        {tabs ? <div className="mt-2 lg:hidden">{tabs}</div> : null}
       </div>
     </header>
   )

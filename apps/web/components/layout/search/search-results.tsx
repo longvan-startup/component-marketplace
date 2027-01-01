@@ -117,7 +117,7 @@ export function SearchResults({
             >
               <span
                 aria-hidden="true"
-                className={`flex size-10 shrink-0 items-center justify-center rounded-lg border font-mono text-xs font-semibold ${
+                className={`flex size-10 shrink-0 items-center justify-center rounded-lg border text-xs font-semibold ${
                   active
                     ? 'border-primary/40 bg-primary text-primary-foreground'
                     : 'border-border bg-muted text-foreground'

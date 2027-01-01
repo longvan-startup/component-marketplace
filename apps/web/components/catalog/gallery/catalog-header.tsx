@@ -157,7 +157,7 @@ export function CatalogHeader({
                 className={`h-3.5 w-px ${savedOnly ? 'bg-background/25' : 'bg-border'}`}
               />
               <span
-                className={`font-mono text-xs tabular-nums ${
+                className={`text-xs tabular-nums ${
                   savedOnly ? 'text-background/85' : 'text-muted-foreground'
                 }`}
               >

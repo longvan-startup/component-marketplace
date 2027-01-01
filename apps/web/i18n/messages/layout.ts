@@ -48,7 +48,6 @@ const vi = {
   musicLoading: 'Đang tải nhạc…',
   musicPaused: 'Nhường tiếng cho demo',
   splashLabel: 'Đang mở Luva UI',
-  splashStatus: 'Thư viện component · Hiệu ứng tương tác',
   footer: {
     blurb: 'Khám phá các component UI trong thư viện cho dự án của bạn.',
     columns: { product: 'Sản phẩm', company: 'Công ty', resources: 'Tài nguyên' },
@@ -120,7 +119,6 @@ const en: typeof vi = {
   musicLoading: 'Loading music…',
   musicPaused: 'Paused for the demo',
   splashLabel: 'Opening Luva UI',
-  splashStatus: 'Component library · Interactive motion',
   footer: {
     blurb: 'Discover the UI components in our library and use them in your project.',
     columns: { product: 'Product', company: 'Company', resources: 'Resources' },

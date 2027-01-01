@@ -1,18 +1,21 @@
 'use client'
 
 import { buttonClasses } from '@marketplace/web-kit/ui/button'
-/** Shared inline auth prompt and back-to-forum link for Community views. */
+/** The sign-in prompt and the way back, shared by the Community views. */
 import Link from 'next/link'
 import { useMessages } from '../../../i18n/client'
+import { ChevronLeftIcon } from '../hub/community-icons'
+
+const BACK =
+  'inline-flex min-h-9 w-fit shrink-0 cursor-pointer items-center gap-1.5 whitespace-nowrap text-sm text-muted-foreground transition-colors hover:text-foreground focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring'
 
 export function CommunityAuthBanner({ message }: { message?: string }) {
   const m = useMessages().community
-
   return (
     <div
       role="status"
       data-community-auth-prompt=""
-      className="flex flex-wrap items-center justify-between gap-3 rounded-xl border border-primary/35 bg-primary/10 px-4 py-3 text-xs text-foreground sm:text-sm"
+      className="flex flex-wrap items-center justify-between gap-3 rounded-lg bg-muted px-4 py-3 text-sm text-foreground"
     >
       <span>{message ?? m.signInToInteract}</span>
       <Link href="/login" className={buttonClasses({ variant: 'primary', size: 'sm' })}>
@@ -22,30 +25,21 @@ export function CommunityAuthBanner({ message }: { message?: string }) {
   )
 }
 
-export function BackToForumLink({ componentSlug }: { componentSlug?: string }) {
-  const m = useMessages().community
-  const href = componentSlug
-    ? `/community?component=${encodeURIComponent(componentSlug)}`
-    : '/community'
-  const label = componentSlug ? m.hub.backToComponent(componentSlug) : m.backToForum
-
+export function BackButton({ label, onClick }: { label: string; onClick: () => void }) {
   return (
-    <Link
-      href={href}
-      className="inline-flex w-fit items-center gap-1.5 text-xs font-medium text-muted-foreground transition-colors hover:text-foreground"
-    >
-      <svg
-        aria-hidden="true"
-        width="14"
-        height="14"
-        viewBox="0 0 24 24"
-        fill="none"
-        stroke="currentColor"
-        strokeWidth="2.2"
-      >
-        <path d="m15 18-6-6 6-6" strokeLinecap="round" strokeLinejoin="round" />
-      </svg>
+    <button type="button" onClick={onClick} className={BACK}>
+      <ChevronLeftIcon />
       {label}
+    </button>
+  )
+}
+
+export function BackToForumLink() {
+  const m = useMessages().community
+  return (
+    <Link href="/community" className={BACK}>
+      <ChevronLeftIcon />
+      {m.hub.feed}
     </Link>
   )
 }

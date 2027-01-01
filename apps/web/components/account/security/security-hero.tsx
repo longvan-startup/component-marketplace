@@ -38,10 +38,9 @@ export function SecurityHero() {
               <IconShield className="size-7" />
             </span>
           </span>
-          <div className="flex min-w-0 flex-col gap-1.5">
-            <h1 className="text-[22px] font-semibold leading-tight text-foreground">{m.title}</h1>
-            <p className="text-sm text-muted-foreground">{m.securityIntro}</p>
-          </div>
+          <h1 className="min-w-0 text-[22px] font-semibold leading-tight text-foreground">
+            {m.title}
+          </h1>
         </div>
       </div>
     </section>

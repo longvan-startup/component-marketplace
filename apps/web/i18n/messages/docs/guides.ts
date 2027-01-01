@@ -3,7 +3,6 @@ const vi = {
   metaTitle: 'Hướng dẫn cài đặt',
   metaDescription: 'Cài component Luva UI: một lệnh cho Free, thêm token cho Pro.',
   title: 'Cài component vào dự án của bạn',
-  lead: 'Bản Free chỉ cần một lệnh luva-ui. Bản Pro cài bằng shadcn CLI với token cá nhân.',
   needsTitle: 'Trước khi cài',
   needs: [
     'Dự án React 19 dùng Tailwind CSS v4.',
@@ -32,7 +31,6 @@ const en: typeof vi = {
   metaTitle: 'Install guide',
   metaDescription: 'Install Luva UI components: one command for Free, plus a token for Pro.',
   title: 'Add a component to your project',
-  lead: 'A Free component needs one luva-ui command. Pro installs with the shadcn CLI and a personal token.',
   needsTitle: 'Before you install',
   needs: [
     'A React 19 project that uses Tailwind CSS v4.',

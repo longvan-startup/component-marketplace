@@ -113,7 +113,7 @@ export function NavPreferences({ onAction }: { onAction?: () => void }) {
               lang={code}
               aria-pressed={locale === code}
               onClick={() => pickLocale(code)}
-              className={`${SEGMENT_BTN} font-mono text-[11px] font-semibold uppercase ${
+              className={`${SEGMENT_BTN} text-[11px] font-semibold uppercase ${
                 locale === code
                   ? 'bg-card text-foreground shadow-xs'
                   : 'text-muted-foreground hover:text-foreground'

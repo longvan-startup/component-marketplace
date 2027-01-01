@@ -42,6 +42,20 @@ Việc bắt buộc review ở tầng GitHub được quản bằng **branch pro
 - **Di chuyển file là thay đổi riêng:** dùng `git mv`, chỉ sửa đường dẫn, không đổi hành vi trong cùng commit. Cập nhật bảng cấu trúc trong `AGENTS.md` của domain ở cùng PR.
 - Giữ một file vượt giới hạn thì ghi lý do trong PR.
 
+## Chữ trên giao diện
+
+Áp dụng cho mọi người và mọi AI agent, ở web, admin và mobile. Sub title đặt theo thói quen là dấu hiệu dễ nhận ra nhất của giao diện do AI làm.
+
+- **Không có nhãn nhỏ phía trên tiêu đề** (eyebrow, kicker), nhất là kiểu chữ hoa giãn cách.
+- **Không có dòng mô tả dưới tiêu đề** nếu nó chỉ nói lại tiêu đề, giới thiệu trang hoặc quảng cáo. Giữ một dòng chỉ khi thiếu nó người dùng không biết việc gì sẽ xảy ra, hoặc khi đó là dữ liệu: số kết quả, ngày cập nhật, lý do lỗi.
+- **Tiêu đề nhóm viết chữ thường** như câu bình thường, không chữ hoa giãn cách. Không nối thông tin bằng dấu chấm giữa (`A · B · C`), dùng khoảng cách.
+- **Một kiểu chữ:** Inter cho toàn bộ giao diện. Chữ mono chỉ dành cho code và lệnh, không dùng cho nhãn, tag, tên nhóm hay số đếm.
+- Tên hiển thị là từ đọc được ("Hỏi đáp", "Vinyl Sleeve"), không phải slug (`hoi-dap`, `c/vinyl-sleeve`).
+
+Không áp dụng cho sản phẩm trưng bày: component trong registry, demo và các trang mẫu `/showcase`.
+
+`bun run verify:rules` chặn hai dạng máy nhận ra được: class chữ hoa giãn cách, và key chữ tên `eyebrow`, `kicker`, `tagline`, `subtitle`, `intro`. Đổi tên key để né là vi phạm. Các file admin và mobile có từ trước nằm trong `scripts/ui-tells.ts`; con số ở đó chỉ được giảm. Phần còn lại do người review.
+
 ## Test
 
 - Smoke test thật (bun:test), đặt cạnh module: `apps/api/src/index.test.ts`.

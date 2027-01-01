@@ -13,7 +13,7 @@ export default async function GuidesPage() {
   const { guides: m } = await getMessages()
 
   return (
-    <DocPage title={m.title} lead={m.lead}>
+    <DocPage title={m.title}>
       <DocSection index={1} title={m.needsTitle}>
         <ul className="flex list-disc flex-col gap-2 pl-5">
           {m.needs.map((need) => (

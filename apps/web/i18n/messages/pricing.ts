@@ -5,8 +5,6 @@ const vi = {
   metaTitle: 'Gói thành viên',
   metaDescription: 'Gói Free và Pro của Luva UI với mã nguồn trọn vẹn và bản nâng cấp mô phỏng.',
   title: 'Gói thành viên',
-  heroSubtitle:
-    'Mọi component đều kèm mã nguồn trọn vẹn. Chỉnh trực tiếp trong Studio rồi cài vào dự án.',
   billingLabel: 'Chọn chu kỳ thanh toán',
   billingYearly: 'Theo năm',
   billingMonthly: 'Theo tháng',
@@ -65,8 +63,6 @@ const en: typeof vi = {
   metaTitle: 'Pricing',
   metaDescription: 'Luva UI Free and Pro plans with full source code and simulated upgrade.',
   title: 'Pricing',
-  heroSubtitle:
-    'Every component ships with full source code. Tune live in Studio and add to your app.',
   billingLabel: 'Choose billing cycle',
   billingYearly: 'Yearly',
   billingMonthly: 'Monthly',

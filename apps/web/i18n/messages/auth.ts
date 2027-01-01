@@ -13,7 +13,7 @@ const vi = {
   },
   forgot: {
     title: 'Quên mật khẩu',
-    subtitle: 'Nhập email đã đăng ký, chúng tôi sẽ gửi link đặt lại mật khẩu.',
+    hint: 'Nhập email đã đăng ký, chúng tôi sẽ gửi link đặt lại mật khẩu.',
     back: 'Quay lại đăng nhập',
   },
   reset: {
@@ -22,22 +22,10 @@ const vi = {
     requestNew: 'Yêu cầu link mới →',
   },
   showcase: {
-    login: {
-      title: 'Chào mừng quay lại',
-      subtitle: 'Tiếp tục khám phá các component UI trong thư viện.',
-    },
-    forgot: {
-      title: 'Lấy lại quyền truy cập',
-      subtitle: 'Nhập email để nhận link đặt lại mật khẩu.',
-    },
-    reset: {
-      title: 'Sắp xong rồi',
-      subtitle: 'Chọn một mật khẩu mới để tiếp tục với thư viện component UI.',
-    },
-    register: {
-      title: 'Component UI chất lượng, sẵn dùng ngay',
-      subtitle: 'Khám phá các component UI trong thư viện.',
-    },
+    login: 'Chào mừng quay lại',
+    forgot: 'Lấy lại quyền truy cập',
+    reset: 'Sắp xong rồi',
+    register: 'Component UI chất lượng, sẵn dùng ngay',
   },
   verify: {
     title: 'Xác minh email',
@@ -66,7 +54,7 @@ const en: typeof vi = {
   },
   forgot: {
     title: 'Forgot password',
-    subtitle: 'Enter your email and we will send a link to reset your password.',
+    hint: 'Enter your email and we will send a link to reset your password.',
     back: 'Back to sign in',
   },
   reset: {
@@ -75,19 +63,10 @@ const en: typeof vi = {
     requestNew: 'Request a new link →',
   },
   showcase: {
-    login: {
-      title: 'Welcome back',
-      subtitle: 'Keep exploring the UI components in the library.',
-    },
-    forgot: { title: 'Get back in', subtitle: 'Enter your email to receive a reset link.' },
-    reset: {
-      title: 'Almost done',
-      subtitle: 'Choose a new password to return to the component library.',
-    },
-    register: {
-      title: 'Quality UI components, ready to use',
-      subtitle: 'Explore the UI components in the library.',
-    },
+    login: 'Welcome back',
+    forgot: 'Get back in',
+    reset: 'Almost done',
+    register: 'Quality UI components, ready to use',
   },
   verify: {
     title: 'Verify email',

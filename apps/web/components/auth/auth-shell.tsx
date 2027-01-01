@@ -37,11 +37,11 @@ export function AuthShell({ children }: { children: ReactNode }) {
 }
 
 /* The title of each auth page. A line under it only where the form needs one. */
-export function AuthHeading({ title, subtitle }: { title: string; subtitle?: string }) {
+export function AuthHeading({ title, hint }: { title: string; hint?: string }) {
   return (
     <header className="flex flex-col gap-1.5">
       <h1 className="text-2xl font-bold">{title}</h1>
-      {subtitle ? <p className="text-[13px] text-muted-foreground">{subtitle}</p> : null}
+      {hint ? <p className="text-[13px] text-muted-foreground">{hint}</p> : null}
     </header>
   )
 }
