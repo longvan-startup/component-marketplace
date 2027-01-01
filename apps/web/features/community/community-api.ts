@@ -4,6 +4,7 @@
  * `@marketplace/shared`, and mutating endpoints forward the Better Auth cookie.
  */
 import {
+  type CommunityAttachment,
   type CreateReplyRequest,
   type CreateThreadRequest,
   FORUM_LIMITS,
@@ -11,6 +12,7 @@ import {
   type ForumReply,
   type ForumSort,
   likedThreadsResponseSchema,
+  type ReactionKind,
   replyListResponseSchema,
   replySchema,
   type ThreadDetail,
@@ -21,8 +23,10 @@ import {
   threadListResponseSchema,
   threadReactionResponseSchema,
   threadSchema,
+  uploadAttachmentResponseSchema,
 } from '@marketplace/shared'
 import { ApiClientError, apiFetchJson, apiMutateJson } from '@marketplace/web-kit/lib/api-client'
+import type { OwnReactions } from './reactions'
 
 function unwrapRecordField(raw: unknown, key: string): unknown {
   if (!raw || typeof raw !== 'object' || !(key in raw)) {
@@ -132,30 +136,41 @@ export async function createForumReplyLive(
   return replySchema.parse(unwrapRecordField(raw, 'reply'))
 }
 
-export async function toggleForumUpvoteLive(
+/** Sets or changes a reaction; null takes it back. */
+export async function reactToThreadLive(
   threadId: string,
-  currentlyUpvoted: boolean,
+  kind: ReactionKind | null,
   options: ForumApiOptions = {},
 ): Promise<ThreadReactionResponse> {
   const raw = await apiMutateJson<unknown>(
     `/community/threads/${encodeURIComponent(threadId)}/reactions`,
-    {},
-    {
-      ...options,
-      method: currentlyUpvoted ? 'DELETE' : 'POST',
-      credentials: 'include',
-    },
+    { kind },
+    { ...options, method: kind ? 'POST' : 'DELETE', credentials: 'include' },
   )
   return threadReactionResponseSchema.parse(raw)
 }
 
-/** IDs of the threads the signed-in user has liked. */
-export async function fetchLikedThreadIds(options: ForumApiOptions = {}): Promise<string[]> {
+/** What the signed-in user reacted with, per thread. */
+export async function fetchOwnReactions(options: ForumApiOptions = {}): Promise<OwnReactions> {
   const raw = await apiFetchJson<unknown>('/community/reactions', {
     ...options,
     credentials: 'include',
   })
-  return likedThreadsResponseSchema.parse(raw).threadIds
+  const { threadIds, reactions } = likedThreadsResponseSchema.parse(raw)
+  const known = reactions ?? threadIds.map((threadId) => ({ threadId, kind: 'like' as const }))
+  return Object.fromEntries(known.map(({ threadId, kind }) => [threadId, kind]))
+}
+
+/** Sends one picture. It belongs to nothing until its id goes out with a post. */
+export async function uploadPictureLive(
+  picture: Blob,
+  options: ForumApiOptions = {},
+): Promise<CommunityAttachment> {
+  const raw = await apiMutateJson<unknown>('/community/media', picture, {
+    ...options,
+    timeoutMs: 60_000,
+  })
+  return uploadAttachmentResponseSchema.parse(raw).attachment
 }
 
 export async function setForumAcceptedReplyLive(

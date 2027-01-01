@@ -5,6 +5,7 @@ import { useLocale } from '@marketplace/web-kit/i18n/locale'
 import Link from 'next/link'
 import type { ChatMessage } from '../../../features/community/community-types'
 import { useMessages } from '../../../i18n/client'
+import { PictureGrid } from '../media/picture-grid'
 import { groupName } from '../server/group-name'
 
 function formatTime(iso: string, locale: 'vi' | 'en'): string {
@@ -57,12 +58,15 @@ export function ChatMessageRow({
           <span className="text-xs tabular-nums text-muted-foreground">{time}</span>
         </p>
       )}
-      <p
-        title={compact ? time : undefined}
-        className="whitespace-pre-line wrap-anywhere text-sm leading-6 text-foreground"
-      >
-        {message.body}
-      </p>
+      {message.body ? (
+        <p
+          title={compact ? time : undefined}
+          className="whitespace-pre-line wrap-anywhere text-sm leading-6 text-foreground"
+        >
+          {message.body}
+        </p>
+      ) : null}
+      <PictureGrid attachments={message.attachments} className="mt-1 max-w-sm" />
       {linkedGroup || linkedThreadId ? (
         <p className="flex flex-wrap gap-x-4 text-xs leading-6 text-primary">
           {linkedThreadId ? (
@@ -80,7 +84,7 @@ export function ChatMessageRow({
           ) : null}
         </p>
       ) : null}
-      {linkedThreadId ? null : (
+      {linkedThreadId || !message.body ? null : (
         <button
           type="button"
           onClick={() => onTurnIntoPost(message.body.slice(0, 400))}

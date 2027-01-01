@@ -20,6 +20,7 @@ import {
   readThreadDraft,
   saveThreadDraft,
 } from '../../../features/community/live/thread-draft'
+import { usePictures } from '../../../features/community/media/use-pictures'
 import { type ComposeStart, type ComposeTopic, composeTopic } from './topics'
 
 const MIN_TITLE = 8
@@ -44,6 +45,7 @@ export function useCompose({
   const [sending, setSending] = useState(false)
   const [problem, setProblem] = useState<CommunityProblem | null>(null)
   const publishedRef = useRef(false)
+  const pictures = usePictures(sourceMode)
 
   // Closing by accident or leaving to sign in must not lose the text.
   const startBody = start.body
@@ -58,7 +60,7 @@ export function useCompose({
   }, [startBody])
 
   const titleMissing = Math.max(0, MIN_TITLE - title.trim().length)
-  const bodyMissing = Math.max(0, MIN_BODY - body.trim().length)
+  const bodyMissing = pictures.pictures.length > 0 ? 0 : Math.max(0, MIN_BODY - body.trim().length)
 
   const keepDraft = () => {
     if (publishedRef.current) return
@@ -67,7 +69,7 @@ export function useCompose({
   }
 
   const publish = async () => {
-    if (sending || titleMissing > 0 || bodyMissing > 0) return
+    if (sending || pictures.sending || titleMissing > 0 || bodyMissing > 0) return
     const post = {
       title: title.trim(),
       body: body.trim(),
@@ -82,11 +84,16 @@ export function useCompose({
       if (sourceMode === 'mock') {
         const added = addThread(loadCommunityState(), {
           ...post,
+          attachments: pictures.attachments,
           author: { id: '10000000-0000-4000-8000-000000000099', name: guestName },
         })
         saveCommunityState(added.state)
         thread = added.thread
-      } else thread = await createForumThreadLive(post)
+      } else
+        thread = await createForumThreadLive({
+          ...post,
+          attachmentIds: pictures.attachments.map(({ id }) => id),
+        })
       publishedRef.current = true
       clearThreadDraft()
       onPublished(thread)
@@ -119,6 +126,7 @@ export function useCompose({
     titleMissing,
     bodyMissing,
     sending,
+    pictures,
     problem,
     keepDraft,
     publish,

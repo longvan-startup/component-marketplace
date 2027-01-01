@@ -4,6 +4,7 @@
  * The Forum feed across the `live` REST API and the `mock` local store. Threads
  * come `FORUM_PAGE_SIZE` at a time, so the feed never mounts dozens at once.
  */
+import type { ReactionKind } from '@marketplace/shared'
 import { useEffect, useMemo, useState } from 'react'
 import type { ApiMode } from '../catalog/catalog-source'
 import {
@@ -12,10 +13,10 @@ import {
   filterThreads,
   loadCommunityState,
   saveCommunityState,
-  toggleThreadUpvote,
 } from './community-store'
 import type { ForumCategorySlug, ForumSort, ThreadSummary } from './community-types'
 import { FORUM_PAGE_SIZE, useLiveForumFeed } from './live/use-live-forum-feed'
+import { reactToThread } from './reactions'
 
 export function useForumFeed({
   sourceMode,
@@ -84,10 +85,10 @@ export function useForumFeed({
     else setMockLimit((n) => n + FORUM_PAGE_SIZE)
   }
 
-  const toggleUpvote = async (id: string) => {
-    if (isLive) return live.toggleUpvote(id)
+  const react = async (id: string, kind: ReactionKind | null) => {
+    if (isLive) return live.react(id, kind)
     setMockState((prev) => {
-      const next = toggleThreadUpvote(prev, id)
+      const next = reactToThread(prev, id, kind)
       saveCommunityState(next)
       return next
     })
@@ -105,7 +106,7 @@ export function useForumFeed({
     hasMore,
     loadingMore: live.loadingMore,
     loadMore,
-    upvotedIds: isLive ? live.upvotedIds : mockState.upvotedIds,
+    reactions: isLive ? live.reactions : mockState.reactions,
     loading: live.loading,
     loadFailed: live.loadFailed,
     moreFailed: live.moreFailed,
@@ -121,6 +122,6 @@ export function useForumFeed({
     setSort,
     reload: live.reload,
     patchThread,
-    toggleUpvote,
+    react,
   }
 }

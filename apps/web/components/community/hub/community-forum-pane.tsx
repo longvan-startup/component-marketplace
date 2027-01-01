@@ -145,12 +145,12 @@ export function CommunityForumPane({
               <ThreadRow
                 key={thread.id}
                 thread={thread}
-                upvoted={feed.upvotedIds.includes(thread.id)}
+                reaction={feed.reactions[thread.id]}
                 groupLabel={
                   thread.componentSlug && !inGroup ? nameOf(thread.componentSlug) : undefined
                 }
                 showTopic={feed.category === 'all'}
-                onToggleUpvote={(id) => void feed.toggleUpvote(id)}
+                onReact={(id, kind) => void feed.react(id, kind)}
                 onOpenGroup={onOpenGroup}
                 onSelect={openThread}
               />

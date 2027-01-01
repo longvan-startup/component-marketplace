@@ -4,7 +4,7 @@ import { SEED_MESSAGES } from '../../../mocks/community-chat'
 import { SEED_REPLIES, SEED_THREADS } from '../../../mocks/community-forum'
 import { hasMessageGap } from '../chat-api'
 import { type ChatSocketStatus, createChatSocket } from '../chat-socket'
-import { fetchForumThreadDetail, fetchLikedThreadIds } from '../community-api'
+import { fetchForumThreadDetail, fetchOwnReactions } from '../community-api'
 import { communityProblem } from './community-problem'
 
 const realWebSocket = globalThis.WebSocket
@@ -115,8 +115,8 @@ describe('thread detail', () => {
       credentials = init?.credentials
       return Response.json({ threadIds: [thread.id] })
     }) as unknown as typeof fetch
-    const ids = await fetchLikedThreadIds({ fetchImpl, publicApiUrl: 'https://api.test' })
-    expect(ids).toEqual([thread.id])
+    const own = await fetchOwnReactions({ fetchImpl, publicApiUrl: 'https://api.test' })
+    expect(own).toEqual({ [thread.id]: 'like' })
     expect(credentials).toBe('include')
   })
 })

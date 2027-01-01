@@ -14,21 +14,15 @@ export function formatShortDate(iso: string, locale: 'vi' | 'en'): string {
   return new Intl.DateTimeFormat('en-US', { day: '2-digit', month: 'short' }).format(d)
 }
 
-export function animateUpvotePop(gsap: Gsap | null, el: HTMLButtonElement) {
-  if (!gsap) return
+/** The chosen face jumps up once, so a press is felt. */
+export function animateReactionPop(gsap: Gsap | null, button: HTMLElement | null) {
+  const face = button?.querySelector('[data-reaction-face]')
+  if (!gsap || !face) return
   gsap.fromTo(
-    el,
-    { scale: 0.86 },
-    { scale: 1, duration: 0.34, ease: 'back.out(2.8)', overwrite: 'auto' },
+    face,
+    { scale: 0.5, y: 3, rotate: -14 },
+    { scale: 1, y: 0, rotate: 0, duration: 0.5, ease: 'back.out(3)', overwrite: 'auto' },
   )
-  const icon = el.querySelector('svg')
-  if (icon) {
-    gsap.fromTo(
-      icon,
-      { y: 2 },
-      { y: -3, duration: 0.16, yoyo: true, repeat: 1, ease: 'power2.out', overwrite: 'auto' },
-    )
-  }
 }
 
 export function animateTilePop(gsap: Gsap | null, tile: Element | null | undefined) {

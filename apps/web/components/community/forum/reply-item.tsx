@@ -8,6 +8,7 @@ import { useLocale } from '@marketplace/web-kit/i18n/locale'
 import { MAX_REPLY_DEPTH } from '../../../features/community/community-store'
 import type { ForumReply } from '../../../features/community/community-types'
 import { useMessages } from '../../../i18n/client'
+import { PictureGrid } from '../media/picture-grid'
 import { formatShortDate } from '../server/community-motion'
 
 const ACTION =
@@ -63,9 +64,12 @@ export function ReplyItem({
               </span>
             ) : null}
           </p>
-          <p className="mt-1 whitespace-pre-line wrap-anywhere text-sm leading-6 text-foreground">
-            {reply.body}
-          </p>
+          {reply.body ? (
+            <p className="mt-1 whitespace-pre-line wrap-anywhere text-sm leading-6 text-foreground">
+              {reply.body}
+            </p>
+          ) : null}
+          <PictureGrid attachments={reply.attachments} className="mt-2 max-w-sm" />
           <div className="mt-1 flex flex-wrap items-center gap-x-4">
             {reply.depth < MAX_REPLY_DEPTH && !isLocked ? (
               <button type="button" onClick={() => onReply(reply)} className={ACTION}>

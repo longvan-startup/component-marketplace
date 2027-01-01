@@ -13,6 +13,9 @@ import { useMessages } from '../../../i18n/client'
 import { useModalLifecycle } from '../../effects/use-modal-lifecycle'
 import { CommunityAuthBanner } from '../forum/community-auth-banner'
 import { CloseIcon } from '../hub/community-icons'
+import { PicturePreviews } from '../media/picture-previews'
+import type { TextField } from '../media/type-into'
+import { pastePictures, WritingTools } from '../media/writing-tools'
 import { AttachedComponent, ComponentList } from './component-attach'
 import { TagField } from './tag-field'
 import { TopicDock } from './topic-dock'
@@ -38,6 +41,8 @@ export function ComposeDialog({
   const dialogRef = useRef<HTMLDialogElement>(null)
   const panelRef = useRef<HTMLDivElement>(null)
   const titleRef = useRef<HTMLInputElement>(null)
+  /** The box written in last: that is where an emoji goes. */
+  const fieldRef = useRef<TextField>(null)
   const [picking, setPicking] = useState(false)
   const requestClose = useModalLifecycle(dialogRef, panelRef, onClose)
   const post = useCompose({ sourceMode, start, guestName: m.guestAuthor, onPublished })
@@ -73,6 +78,7 @@ export function ComposeDialog({
             e.preventDefault()
             void post.publish()
           }}
+          onPaste={(e) => pastePictures(e, post.pictures)}
           className="flex min-h-0 flex-1 flex-col"
         >
           <div className="flex items-center gap-2 px-3 pt-3 sm:px-4">
@@ -92,6 +98,9 @@ export function ComposeDialog({
               ref={titleRef}
               type="text"
               maxLength={160}
+              onFocus={(e) => {
+                fieldRef.current = e.currentTarget
+              }}
               value={post.title}
               onChange={(e) => post.setTitle(e.target.value)}
               placeholder={c.ask[post.topic]}
@@ -100,12 +109,16 @@ export function ComposeDialog({
             />
             <textarea
               maxLength={FORUM_LIMITS.maxThreadBodyLength}
+              onFocus={(e) => {
+                fieldRef.current = e.currentTarget
+              }}
               value={post.body}
               onChange={(e) => post.setBody(e.target.value)}
               placeholder={c.tell[post.topic]}
               aria-label={c.bodyLabel}
               className="min-h-40 w-full shrink-0 resize-none bg-transparent text-base leading-7 text-foreground [field-sizing:content] placeholder:text-muted-foreground focus:outline-none"
             />
+            <PicturePreviews pictures={post.pictures} />
             {attached ? (
               <AttachedComponent item={attached} onRemove={() => post.setComponentSlug('')} />
             ) : picking ? (
@@ -126,7 +139,8 @@ export function ComposeDialog({
             ) : null}
           </div>
 
-          <div className="flex shrink-0 items-center gap-3 border-t border-border px-4 py-3 sm:px-5">
+          <div className="flex shrink-0 flex-wrap items-center gap-2 border-t border-border px-4 py-3 sm:px-5">
+            <WritingTools pictures={post.pictures} fieldRef={fieldRef} />
             {attached ? null : (
               <button
                 type="button"
@@ -139,14 +153,14 @@ export function ComposeDialog({
             )}
             <p
               aria-live="polite"
-              className="min-w-0 flex-1 text-right text-xs leading-4 text-muted-foreground"
+              className="min-w-0 flex-1 text-right text-xs leading-4 text-muted-foreground max-sm:-order-1 max-sm:basis-full max-sm:text-left max-sm:empty:hidden"
             >
               {started ? missing : null}
             </p>
             <button
               type="submit"
-              disabled={post.sending || missing !== null}
-              className={buttonClasses({ size: 'sm' })}
+              disabled={post.sending || post.pictures.sending || missing !== null}
+              className={buttonClasses({ size: 'sm', className: 'ml-auto' })}
             >
               {post.sending ? m.sending : c.submit}
             </button>

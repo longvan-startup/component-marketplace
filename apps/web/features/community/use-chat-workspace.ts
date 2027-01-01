@@ -1,6 +1,7 @@
 'use client'
 
 /** The Live Chat workspace across the `live` API and the `mock` local store. */
+import type { CommunityAttachment } from '@marketplace/shared'
 import { useEffect, useMemo, useState } from 'react'
 import type { ApiMode } from '../catalog/catalog-source'
 import {
@@ -65,14 +66,19 @@ export function useChatWorkspace({
     return messagesForChannel(mockState.messages, activeChannel.id)
   }, [isLive, activeChannel, live.messages, mockState.messages])
 
-  const sendMessage = async (rawBody: string, linkedComponentSlug?: string): Promise<boolean> => {
+  const sendMessage = async (
+    rawBody: string,
+    attachments: CommunityAttachment[],
+    linkedComponentSlug?: string,
+  ): Promise<boolean> => {
     const body = rawBody.trim()
-    if (!activeChannel || !body) return false
-    if (isLive) return live.send(body, linkedComponentSlug)
+    if (!activeChannel || (!body && attachments.length === 0)) return false
+    if (isLive) return live.send(body, attachments, linkedComponentSlug)
     setMockState((prev) => {
       const { state: next } = appendChatMessage(prev, {
         channelId: activeChannel.id,
         body,
+        attachments,
         linkedComponentSlug,
         author: { id: '10000000-0000-4000-8000-000000000099', name: guestAuthorName },
       })

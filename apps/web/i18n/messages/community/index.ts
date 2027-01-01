@@ -1,6 +1,7 @@
 /** UI copy of the Community feed, posts and the post form. */
 import type { Locale } from '@marketplace/web-kit/i18n/config'
 import { communityHub } from './hub'
+import { communityWriting } from './writing'
 
 const vi = {
   metaTitle: 'Cộng đồng | Luva UI',
@@ -47,7 +48,6 @@ const vi = {
   },
   clearFilter: 'Bỏ lọc',
   repliesCount: (n: number) => `${n} phản hồi`,
-  upvoteLabel: (n: number) => `Thích (${n})`,
   openComponent: 'Mở component',
   acceptedAnswer: 'Đáp án',
   markAccepted: 'Chọn làm đáp án',
@@ -99,6 +99,7 @@ const vi = {
   },
   guestAuthor: 'Bạn (Khách trải nghiệm)',
   hub: communityHub.vi,
+  writing: communityWriting.vi,
 }
 
 type CommunityMessages = typeof vi
@@ -148,7 +149,6 @@ const en: CommunityMessages = {
   },
   clearFilter: 'Clear filter',
   repliesCount: (n: number) => `${n} ${n === 1 ? 'reply' : 'replies'}`,
-  upvoteLabel: (n: number) => `Like (${n})`,
   openComponent: 'Open component',
   acceptedAnswer: 'Accepted answer',
   markAccepted: 'Accept as answer',
@@ -200,6 +200,7 @@ const en: CommunityMessages = {
   },
   guestAuthor: 'You (Preview guest)',
   hub: communityHub.en,
+  writing: communityWriting.en,
 }
 
 export const community: Record<Locale, CommunityMessages> = { vi, en }
