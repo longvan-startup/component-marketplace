@@ -1,5 +1,6 @@
 'use client'
 
+import { TIER_LABEL } from '@marketplace/web-kit/catalog/labels'
 /**
  * Progressive 21st.dev-style catalog reveal veil. Renders a soft blurred teaser
  * row of upcoming components fading smoothly into the page background with
@@ -45,8 +46,8 @@ export function CatalogRevealVeil({
             <CatalogStage item={item} inset="overlay" lazy animate={false} />
             {item.accessTier === 'pro' ? (
               <div className="relative z-10 flex justify-end p-3.5">
-                <span className="rounded-full bg-primary px-2.5 py-0.5 font-mono text-[11px] font-semibold uppercase text-primary-foreground">
-                  PRO
+                <span className="rounded-full bg-primary px-2.5 py-0.5 text-[11px] font-semibold text-primary-foreground">
+                  {TIER_LABEL.pro}
                 </span>
               </div>
             ) : null}

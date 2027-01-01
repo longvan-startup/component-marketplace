@@ -38,7 +38,7 @@ export function FreeGuideCommand() {
 function Step({ n, text, children }: { n: number; text: string; children?: React.ReactNode }) {
   return (
     <li className="flex gap-4">
-      <span className="mt-0.5 flex size-6 shrink-0 items-center justify-center rounded-full border border-border font-mono text-xs text-foreground">
+      <span className="mt-0.5 flex size-6 shrink-0 items-center justify-center rounded-full border border-border text-xs text-foreground">
         {n}
       </span>
       <div className="min-w-0 flex-1">

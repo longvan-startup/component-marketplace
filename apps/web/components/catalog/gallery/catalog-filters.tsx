@@ -130,7 +130,7 @@ export function CatalogFilters({
                 <span>{category ? m.categories[category] : m.all}</span>
                 <span
                   data-cat-count={key}
-                  className={`rounded-md px-1.5 py-0.5 font-mono text-[11px] tabular-nums transition-colors duration-150 ${
+                  className={`rounded-md px-1.5 py-0.5 text-[11px] tabular-nums transition-colors duration-150 ${
                     active
                       ? 'bg-primary-foreground/18 text-primary-foreground'
                       : 'bg-muted text-muted-foreground'

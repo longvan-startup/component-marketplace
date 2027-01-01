@@ -17,7 +17,7 @@ const vi = {
   metaTitle: 'Điều khoản và giấy phép',
   metaDescription: 'Điều khoản sử dụng, dữ liệu tài khoản và giấy phép của Luva UI.',
   title: 'Điều khoản và giấy phép',
-  lead: 'Cập nhật ngày 31/12/2026.',
+  updated: 'Cập nhật ngày 31/12/2026.',
   toc: 'Trên trang này',
   sections: [
     {
@@ -59,7 +59,7 @@ const en: typeof vi = {
   metaTitle: 'Terms and license',
   metaDescription: 'Terms of use, account data and licenses of Luva UI.',
   title: 'Terms of use and license',
-  lead: 'Updated on 31 December 2026.',
+  updated: 'Updated on 31 December 2026.',
   toc: 'On this page',
   sections: [
     {

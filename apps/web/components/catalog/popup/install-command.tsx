@@ -43,7 +43,7 @@ export function InstallCommandView({ item, apiUrl }: { item: CatalogItem; apiUrl
       </p>
       {pro ? (
         <>
-          <p className="mt-4 font-mono text-xs text-muted-foreground">{m.configLabel}</p>
+          <p className="mt-4 text-xs text-muted-foreground">{m.configLabel}</p>
           <CommandBlock label={m.copyConfig} value={proRegistryConfig(apiUrl)} />
           <CommandBlock label={m.copyCommand} value={proInstallCommand(item.slug)} />
           <Link

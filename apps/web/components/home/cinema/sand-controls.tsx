@@ -71,12 +71,12 @@ export function SandMakerCaptions() {
               href={maker.href}
               target="_blank"
               rel="noreferrer"
-              className="inline-flex min-h-11 items-center font-mono text-xs text-muted-foreground underline-offset-4 hover:text-primary hover:underline focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring"
+              className="inline-flex min-h-11 items-center text-xs text-muted-foreground underline-offset-4 hover:text-primary hover:underline focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring"
             >
               {maker.handle}
             </a>
           </div>
-          <p className="font-mono text-xs text-primary">{maker.role}</p>
+          <p className="text-xs text-primary">{maker.role}</p>
         </div>
       ))}
     </div>

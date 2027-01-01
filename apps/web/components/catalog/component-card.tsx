@@ -33,7 +33,7 @@ export async function ComponentCard({
           ) : null}
           {item.isPublished ? null : <Badge variant="neutral">{m.catalog.status.draft}</Badge>}
           {item.tags.slice(0, 3).map((tag) => (
-            <span key={tag} className="font-mono text-xs text-muted-foreground">
+            <span key={tag} className="text-xs text-muted-foreground">
               #{tag}
             </span>
           ))}

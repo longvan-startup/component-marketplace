@@ -13,7 +13,7 @@ const REF_FONT = 64
 
 type Letter = { el: HTMLElement; amp: number; ox: number; oy: number; vx: number; vy: number }
 
-/* Wraps the hero heading and subtitle. Each letter (a `data-letter` span, see
+/* Wraps the hero heading. Each letter (a `data-letter` span, see
    Words) dents like a dot does: the pointer pulls it a little and presses it
    down, then it springs back. Skipped under prefers-reduced-motion, and the
    loop sleeps when no letter is moving. */

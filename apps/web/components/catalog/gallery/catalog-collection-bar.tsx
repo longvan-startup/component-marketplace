@@ -59,7 +59,7 @@ export function CatalogDomainMenu({
           data-tag-chip={normalizedTag}
           aria-label={m.clearTag}
           onClick={onClearTag}
-          className="inline-flex min-h-10 cursor-pointer items-center gap-1 rounded-xl border border-primary/35 bg-primary/10 px-3 font-mono text-xs font-medium text-primary transition-colors hover:bg-primary hover:text-primary-foreground focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring"
+          className="inline-flex min-h-10 cursor-pointer items-center gap-1 rounded-xl border border-primary/35 bg-primary/10 px-3 text-xs font-medium text-primary transition-colors hover:bg-primary hover:text-primary-foreground focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring"
         >
           <span>#{normalizedTag}</span>
           <IconClose className="h-3.5 w-3.5" />
@@ -82,7 +82,7 @@ export function CatalogDomainMenu({
       >
         <span>{triggerLabel}</span>
         {activeCollection ? (
-          <span className="rounded-md bg-primary/15 px-1.5 py-0.5 font-mono text-[11px] tabular-nums">
+          <span className="rounded-md bg-primary/15 px-1.5 py-0.5 text-[11px] tabular-nums">
             {counts[activeCollection]}
           </span>
         ) : null}
@@ -126,7 +126,7 @@ export function CatalogDomainMenu({
             }`}
           >
             <span>{m.allCollections}</span>
-            <span className="font-mono text-[11px] tabular-nums opacity-70">{counts.all}</span>
+            <span className="text-[11px] tabular-nums opacity-70">{counts.all}</span>
           </button>
 
           <div className="my-1 border-t border-border/70" />
@@ -152,7 +152,7 @@ export function CatalogDomainMenu({
                 }`}
               >
                 <span className="truncate">{m.collections[col.id]}</span>
-                <span className="font-mono text-[11px] tabular-nums opacity-70">{count}</span>
+                <span className="text-[11px] tabular-nums opacity-70">{count}</span>
               </button>
             )
           })}

@@ -17,11 +17,10 @@ const PAGES = {
 export function ShowcaseCopy() {
   const path = stripLocale(usePathname())
   const page = path in PAGES ? PAGES[path as keyof typeof PAGES] : 'register'
-  const copy = useMessages().auth.showcase[page]
+  const title = useMessages().auth.showcase[page]
   return (
     <RouteFade className="flex w-[420px] max-w-full flex-col items-center gap-3 px-4 text-center text-white">
-      <p className="text-3xl font-bold">{copy.title}</p>
-      <p className="max-w-[380px] text-[15px] opacity-60">{copy.subtitle}</p>
+      <p className="text-3xl font-bold">{title}</p>
     </RouteFade>
   )
 }

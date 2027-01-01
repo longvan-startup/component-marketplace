@@ -2,6 +2,7 @@
 import { spawnSync } from 'node:child_process'
 import { existsSync, readFileSync } from 'node:fs'
 import { join, resolve } from 'node:path'
+import { checkUiTells, isCheckedScreen } from './ui-tells'
 
 const ROOT_DIR = resolve(import.meta.dir, '..')
 
@@ -150,6 +151,14 @@ export function runAllChecks(rootDir: string = ROOT_DIR): RuleResult[] {
   if (gitLs.status === 0) {
     const tracked = gitLs.stdout.split('\n').filter(Boolean)
     results.push(checkTrackedEnvFiles(tracked))
+    const screens = tracked.filter(
+      (file) => isCheckedScreen(file) && existsSync(join(rootDir, file)),
+    )
+    results.push(
+      checkUiTells(
+        screens.map((path) => ({ path, source: readFileSync(join(rootDir, path), 'utf8') })),
+      ),
+    )
   }
 
   for (const rel of ['.env', '.env.local', '.env.production', 'apps/api/.env']) {

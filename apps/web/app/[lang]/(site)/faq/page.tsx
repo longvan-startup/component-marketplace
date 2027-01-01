@@ -13,7 +13,7 @@ export default async function FaqPage() {
   const { faq: m } = await getMessages()
 
   return (
-    <DocPage title={m.title} lead={m.lead}>
+    <DocPage title={m.title}>
       <FaqList items={m.items} />
       <DocLinks
         links={[

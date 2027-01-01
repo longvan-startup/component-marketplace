@@ -37,7 +37,7 @@ export function WhyGrid({ items }: { items: readonly WhyItem[] }) {
                 <div data-deck-art={index === 1 ? 'narrow' : ''} className="h-full">
                   <WhyStage index={index} />
                 </div>
-                <span className="absolute right-2.5 top-2 rounded-[6px] border border-primary/25 bg-card/85 px-1.5 py-0.5 font-mono text-[11px] font-semibold text-primary backdrop-blur-xs">
+                <span className="absolute right-2.5 top-2 rounded-[6px] border border-primary/25 bg-card/85 px-1.5 py-0.5 text-[11px] font-semibold text-primary backdrop-blur-xs">
                   {String(index + 1).padStart(2, '0')}
                 </span>
               </div>

@@ -25,7 +25,7 @@ export function BenchHeading({
         >
           {item.name}
         </h2>
-        <span className="rounded-badge border border-border bg-muted/70 px-2 py-0.5 font-mono text-[11px] text-muted-foreground">
+        <span className="rounded-badge border border-border bg-muted/70 px-2 py-0.5 text-[11px] text-muted-foreground">
           v{item.latestVersion}
         </span>
         {item.accessTier ? (

@@ -85,7 +85,6 @@ export function AppSplash() {
         strokes: qa<SVGElement>('[data-splash-stroke]'),
         fills: qa<SVGElement>('[data-splash-fill]'),
         word: q<HTMLElement>('[data-splash-word]'),
-        status: q<HTMLElement>('[data-splash-status]'),
         targetWord: BRAND_NAME,
       },
       finish,
@@ -173,13 +172,6 @@ export function AppSplash() {
             {BRAND_NAME.toUpperCase()}
           </span>
         </div>
-
-        <p
-          data-splash-status=""
-          className="rounded-md border border-border/80 bg-card/90 px-3 py-1 font-mono text-[11px] font-medium tracking-[0.1em] text-muted-foreground uppercase opacity-0"
-        >
-          {m.splashStatus}
-        </p>
       </div>
     </div>
   )

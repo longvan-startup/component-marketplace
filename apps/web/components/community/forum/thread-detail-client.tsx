@@ -1,14 +1,17 @@
 'use client'
 
 import { buttonClasses } from '@marketplace/web-kit/ui/button'
-/** Thread detail reading UI wired to `useThreadDetail` (Reddit-style inline & standalone). */
+/** A post with its replies, inside the feed or on its own page. */
 import Link from 'next/link'
 import { type FormEvent, useEffect, useMemo, useRef, useState } from 'react'
-import type { ApiMode } from '../../../features/catalog/catalog-source'
+import type { ApiMode, CatalogItem } from '../../../features/catalog/catalog-source'
 import type { ForumReply, ThreadDetail } from '../../../features/community/community-types'
+import { useJoinedComponents } from '../../../features/community/use-joined-components'
 import { useThreadDetail } from '../../../features/community/use-thread-detail'
 import { useMessages } from '../../../i18n/client'
-import { BackToForumLink, CommunityAuthBanner } from './community-auth-banner'
+import { groupName } from '../server/group-name'
+import { JoinButton } from '../server/join-button'
+import { BackButton, BackToForumLink, CommunityAuthBanner } from './community-auth-banner'
 import { ReplyComposer } from './reply-composer'
 import { ReplyItem } from './reply-item'
 import { ThreadArticle } from './thread-article'
@@ -18,9 +21,8 @@ export function ThreadDetailClient({
   sourceMode = 'mock',
   initialThread,
   initialReplies,
-  isJoined,
-  onToggleJoin,
-  onOpenCommunity,
+  items,
+  onOpenGroup,
   onBack,
   onThreadChange,
 }: {
@@ -28,14 +30,15 @@ export function ThreadDetailClient({
   sourceMode?: ApiMode
   initialThread?: ThreadDetail | null
   initialReplies?: readonly ForumReply[]
-  isJoined?: (slug: string) => boolean
-  onToggleJoin?: (slug: string) => void
-  onOpenCommunity?: (slug: string) => void
+  /** Gives the component of the post its name and picture. */
+  items: readonly CatalogItem[]
+  onOpenGroup?: (slug: string) => void
   onBack?: () => void
   /** Newer numbers of this thread, for the list behind it. */
   onThreadChange?: (thread: ThreadDetail) => void
 }) {
   const m = useMessages().community
+  const { isJoined, toggleJoin } = useJoinedComponents()
   const [replyBody, setReplyBody] = useState('')
   const [replyTarget, setReplyTarget] = useState<ForumReply | null>(null)
   const [sending, setSending] = useState(false)
@@ -65,21 +68,19 @@ export function ThreadDetailClient({
 
   if (!detail.thread) {
     return (
-      <div className="flex flex-col items-start gap-4 p-6">
-        <p className="text-base font-semibold text-foreground">
-          {detail.errorText ?? m.threadNotFound}
-        </p>
+      <div className="flex flex-col items-start gap-4 py-6">
+        <p className="text-sm text-foreground">{detail.errorText ?? m.threadNotFound}</p>
         {onBack ? (
           <button
             type="button"
             onClick={onBack}
             className={buttonClasses({ variant: 'secondary', size: 'sm' })}
           >
-            {m.hub.backToList}
+            {m.backToFeed}
           </button>
         ) : (
           <Link href="/community" className={buttonClasses({ variant: 'secondary', size: 'sm' })}>
-            {m.backToForum}
+            {m.backToFeed}
           </Link>
         )}
       </div>
@@ -100,48 +101,57 @@ export function ThreadDetailClient({
 
   const slug = detail.thread.componentSlug
   const isLocked = detail.thread.isLocked
-  const joined = slug && isJoined ? isJoined(slug) : false
+
+  const replyCount = detail.replies.filter((r) => !r.isDeleted).length
 
   return (
-    <div
-      className={`mx-auto flex w-full flex-col gap-5 ${onBack ? 'max-w-3xl p-4 sm:p-6' : 'max-w-3xl pb-10'}`}
-    >
-      {onBack ? null : <BackToForumLink componentSlug={slug ?? undefined} />}
-      {detail.authPrompt ? <CommunityAuthBanner /> : null}
+    <div className={onBack ? 'flex flex-col' : 'mx-auto flex w-full max-w-[720px] flex-col pb-10'}>
+      <div className="flex items-center justify-between gap-4 pb-4">
+        {onBack ? <BackButton label={m.backToFeed} onClick={onBack} /> : <BackToForumLink />}
+        {slug ? (
+          <JoinButton
+            joined={isJoined(slug)}
+            group={groupName(slug, items)}
+            onToggle={() => toggleJoin(slug)}
+          />
+        ) : null}
+      </div>
+      {detail.authPrompt ? (
+        <div className="pb-4">
+          <CommunityAuthBanner />
+        </div>
+      ) : null}
       {detail.errorText ? (
-        <p role="alert" className="text-xs font-medium text-rose-500">
+        <p role="alert" className="pb-4 text-sm text-danger">
           {detail.errorText}
         </p>
       ) : null}
 
       <ThreadArticle
         thread={detail.thread}
-        replyCount={detail.replies.filter((r) => !r.isDeleted).length}
         upvoted={detail.upvoted}
-        joined={joined}
+        items={items}
         onUpvote={() => void detail.toggleUpvote()}
-        onToggleJoin={onToggleJoin}
-        onOpenCommunity={onOpenCommunity}
-        onBack={onBack}
+        onOpenGroup={onOpenGroup}
       />
 
-      {isLocked ? (
-        <p className="rounded-2xl border border-dashed border-border bg-card/50 px-4 py-3 text-sm text-muted-foreground">
-          {m.lockedNotice}
-        </p>
-      ) : (
-        <ReplyComposer
-          value={replyBody}
-          replyTarget={replyTarget}
-          sending={sending}
-          onChange={setReplyBody}
-          onCancelReply={() => setReplyTarget(null)}
-          onSubmit={(e) => void handleSubmit(e)}
-        />
-      )}
-
-      <section aria-label={m.repliesCount(detail.replies.length)} className="flex flex-col gap-2">
-        <div className="divide-y divide-border/70">
+      <section aria-labelledby="thread-replies" className="mt-6 border-t border-border pt-6">
+        <h2 id="thread-replies" className="pb-3 text-base font-semibold text-foreground">
+          {m.repliesCount(replyCount)}
+        </h2>
+        {isLocked ? (
+          <p className="text-sm text-muted-foreground">{m.lockedNotice}</p>
+        ) : (
+          <ReplyComposer
+            value={replyBody}
+            replyTarget={replyTarget}
+            sending={sending}
+            onChange={setReplyBody}
+            onCancelReply={() => setReplyTarget(null)}
+            onSubmit={(e) => void handleSubmit(e)}
+          />
+        )}
+        <div className="divide-y divide-border">
           {rootReplies.map((reply) => (
             <ReplyItem
               key={reply.id}

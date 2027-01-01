@@ -10,6 +10,7 @@ import {
   getProfileSource,
 } from '../../../features/auth/profile-source'
 import { useMessages } from '../../../i18n/client'
+import { useModalLifecycle } from '../../effects/use-modal-lifecycle'
 import { AvatarDropzone } from './avatar-dropzone'
 import { IconTrash } from './avatar-icons'
 import {
@@ -21,7 +22,6 @@ import {
 } from './avatar-image'
 import { AvatarCropper, CROP_DIAMETER } from './crop/avatar-cropper'
 import type { CropState } from './crop/crop-math'
-import { useModalLifecycle } from './use-modal-lifecycle'
 import { usePhotoDrop } from './use-photo-drop'
 
 type Point = { x: number; y: number }

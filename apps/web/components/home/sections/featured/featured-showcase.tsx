@@ -93,12 +93,7 @@ export function FeaturedShowcase({
       className="flex flex-col gap-6"
     >
       <div className="flex flex-wrap items-end justify-between gap-4">
-        <div className="flex flex-col gap-1">
-          <span className="font-mono text-[11px] font-medium uppercase tracking-[0.14em] text-primary">
-            {m.home.featuredEyebrow}
-          </span>
-          {heading}
-        </div>
+        {heading}
         <Link
           href="/components"
           className="rounded-full border border-border bg-card px-4 py-1.5 text-xs font-medium text-foreground transition-colors hover:border-primary/50 hover:text-primary"

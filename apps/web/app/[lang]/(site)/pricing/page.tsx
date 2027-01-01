@@ -19,7 +19,7 @@ export default async function PricingPage() {
 
   return (
     <div className="mx-auto flex w-full max-w-4xl flex-col gap-10 pb-12">
-      <PricingHero subtitle={m.heroSubtitle} />
+      <PricingHero />
 
       <MembershipProvider apiMode={resolveApiMode()}>
         <PricingCards freeAction={<FreeAction />} proAction={<ProAction />} />

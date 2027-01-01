@@ -1,4 +1,5 @@
 import type { Metadata } from 'next'
+import { composeTopic } from '@/components/community/compose/topics'
 import { CommunityHubClient } from '@/components/community/hub/community-hub-client'
 import { getCatalogSource, resolveApiMode } from '@/features/catalog/catalog-source'
 import { fetchChatChannels, fetchChatMessages } from '@/features/community/chat-api'
@@ -25,6 +26,9 @@ export default async function CommunityPage({
     category?: string
     component?: string
     q?: string
+    compose?: string
+    topic?: string
+    body?: string
   }>
 }) {
   const params = await searchParams
@@ -86,6 +90,15 @@ export default async function CommunityPage({
         initialCategory={initialCategory}
         initialComponent={initialComponent}
         initialQuery={initialQuery}
+        initialCompose={
+          params.compose
+            ? {
+                topic: composeTopic(params.topic),
+                componentSlug: initialComponent,
+                body: params.body?.trim(),
+              }
+            : undefined
+        }
       />
     </section>
   )

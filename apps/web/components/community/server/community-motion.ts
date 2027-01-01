@@ -1,35 +1,17 @@
 'use client'
 
 import type { GsapScopeApi } from '@marketplace/web-kit/lib/gsap'
-/** Shared GSAP tactile microinteraction helpers for the Community Hub. */
-import type { PointerEvent, RefObject } from 'react'
+
+/** Shared GSAP motion helpers for the Community Hub. */
 
 type Gsap = GsapScopeApi['gsap']
 
 export function formatShortDate(iso: string, locale: 'vi' | 'en'): string {
   const d = new Date(iso)
-  return Number.isNaN(d.getTime())
-    ? ''
-    : new Intl.DateTimeFormat(locale === 'vi' ? 'vi-VN' : 'en-US', {
-        day: '2-digit',
-        month: 'short',
-      }).format(d)
-}
-
-export function slugInitials(slug: string | null): string {
-  if (!slug) return 'LU'
-  const parts = slug.split('-').filter(Boolean)
-  return (parts.length >= 2 ? `${parts[0]?.[0]}${parts[1]?.[0]}` : slug.slice(0, 2)).toUpperCase()
-}
-
-export function trackCardSpotlight(
-  ref: RefObject<HTMLElement | null>,
-  e: PointerEvent<HTMLElement>,
-) {
-  if (e.pointerType === 'touch' || !ref.current) return
-  const rect = ref.current.getBoundingClientRect()
-  ref.current.style.setProperty('--mx', `${e.clientX - rect.left}px`)
-  ref.current.style.setProperty('--my', `${e.clientY - rect.top}px`)
+  if (Number.isNaN(d.getTime())) return ''
+  // "21/12" keeps the Vietnamese line as short as the English "Dec 21".
+  if (locale === 'vi') return `${d.getDate()}/${d.getMonth() + 1}`
+  return new Intl.DateTimeFormat('en-US', { day: '2-digit', month: 'short' }).format(d)
 }
 
 export function animateUpvotePop(gsap: Gsap | null, el: HTMLButtonElement) {
@@ -49,15 +31,16 @@ export function animateUpvotePop(gsap: Gsap | null, el: HTMLButtonElement) {
   }
 }
 
-export function animateSpringPop(gsap: Gsap | null, el: HTMLElement) {
-  gsap?.fromTo(
-    el,
-    { scale: 0.88 },
-    { scale: 1, duration: 0.3, ease: 'back.out(2.4)', overwrite: 'auto' },
+export function animateTilePop(gsap: Gsap | null, tile: Element | null | undefined) {
+  if (!gsap || !tile) return
+  gsap.fromTo(
+    tile,
+    { scale: 0.7 },
+    { scale: 1, duration: 0.5, ease: 'back.out(3)', overwrite: 'auto', clearProps: 'transform' },
   )
 }
 
-export function animateCardsEntrance(
+export function animateRowsEntrance(
   gsap: Gsap | null,
   root: HTMLElement | null,
   selector: string,
@@ -69,11 +52,10 @@ export function animateCardsEntrance(
   if (!nodes.length) return
   gsap.fromTo(
     nodes,
-    { opacity: 0, y: 14, scale: 0.985 },
+    { opacity: 0, y: 8 },
     {
       opacity: 1,
       y: 0,
-      scale: 1,
       duration: 0.34,
       stagger: 0.045,
       ease: 'power3.out',
@@ -97,29 +79,4 @@ export function observeFeedLoadMore(
   )
   io.observe(sentinel)
   return () => io.disconnect()
-}
-
-export function animateServerJoin(
-  gsap: Gsap | null,
-  rail: HTMLElement | null,
-  slugs: readonly string[],
-) {
-  if (!gsap || !rail || slugs.length === 0) return
-  for (const slug of slugs) {
-    const node = rail.querySelector<HTMLElement>(`[data-server-slug="${slug}"]`)
-    if (node) {
-      gsap.fromTo(
-        node,
-        { scale: 0.35, x: -14, opacity: 0 },
-        {
-          scale: 1,
-          x: 0,
-          opacity: 1,
-          duration: 0.44,
-          ease: 'back.out(2.3)',
-          clearProps: 'transform',
-        },
-      )
-    }
-  }
 }

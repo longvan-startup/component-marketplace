@@ -12,7 +12,7 @@ export default async function LegalPage() {
   const { legal: m } = await getMessages()
 
   return (
-    <DocPage title={m.title} lead={m.lead}>
+    <DocPage title={m.title} updated={m.updated}>
       <nav aria-label={m.toc} className="-mt-4 flex flex-wrap gap-x-6">
         {m.sections.map((section) => (
           <a key={section.id} href={`#${section.id}`} className={DOC_LINK_CLASS}>

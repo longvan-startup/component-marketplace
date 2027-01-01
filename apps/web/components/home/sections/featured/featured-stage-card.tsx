@@ -100,12 +100,12 @@ export function FeaturedStageCard({
 
         {/* Top badges */}
         <div className="relative z-10 flex items-center justify-between gap-2 p-4">
-          <span className="truncate rounded-full border border-white/15 bg-zinc-950/75 px-3 py-1 font-mono text-[11px] font-medium text-zinc-100 backdrop-blur-md">
+          <span className="truncate rounded-full border border-white/15 bg-zinc-950/75 px-3 py-1 text-[11px] font-medium text-zinc-100 backdrop-blur-md">
             {m.catalog.categories[item.category]}
           </span>
           {item.accessTier ? (
             <span
-              className={`shrink-0 rounded-full px-3 py-1 font-mono text-[11px] font-semibold uppercase tracking-wide ${
+              className={`shrink-0 rounded-full px-3 py-1 text-[11px] font-semibold ${
                 isPro
                   ? 'bg-primary text-primary-foreground shadow-[0_4px_18px_color-mix(in_srgb,var(--color-violet-500)_55%,transparent)]'
                   : 'border border-emerald-400/45 bg-emerald-950/85 text-emerald-300'

@@ -148,10 +148,7 @@ export function AvatarDropzone({
           </span>
         </div>
       </div>
-      <span
-        data-portal-rise=""
-        className="text-xs uppercase tracking-[0.2em] text-muted-foreground"
-      >
+      <span data-portal-rise="" className="text-sm text-muted-foreground">
         {m.avatarOr}
       </span>
       <Button data-portal-rise="" variant="secondary" onClick={onBrowse} className="min-h-11">

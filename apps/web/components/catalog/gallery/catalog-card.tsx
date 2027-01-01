@@ -115,7 +115,7 @@ export function GalleryCard({
           ) : null}
           {item.accessTier ? (
             <span
-              className={`inline-flex h-6 items-center whitespace-nowrap rounded-badge border px-2.5 font-mono text-[10px] font-semibold uppercase tracking-wider ${
+              className={`inline-flex h-6 items-center whitespace-nowrap rounded-badge border px-2.5 text-[11px] font-semibold ${
                 isPro
                   ? 'border-violet-300/60 bg-violet-600/95 text-white'
                   : 'border-emerald-400/50 bg-emerald-950/92 text-emerald-300'
@@ -133,7 +133,7 @@ export function GalleryCard({
           <h2 className="truncate text-base font-semibold tracking-tight text-white">
             {item.name}
           </h2>
-          <span className="shrink-0 rounded-md border border-white/15 bg-zinc-900/90 px-1.5 py-0.5 font-mono text-[10px] text-zinc-200">
+          <span className="shrink-0 rounded-md border border-white/15 bg-zinc-900/90 px-1.5 py-0.5 text-[10px] text-zinc-200">
             v{item.latestVersion}
           </span>
         </div>
@@ -141,7 +141,7 @@ export function GalleryCard({
         <p className="mt-1 truncate text-xs leading-5 text-zinc-300/90">{summary}</p>
 
         <div className="mt-3 flex items-center justify-between gap-2">
-          <div className="flex min-w-0 items-center gap-1.5 overflow-hidden font-mono text-[11px] text-zinc-400">
+          <div className="flex min-w-0 items-center gap-1.5 overflow-hidden text-[11px] text-zinc-400">
             <span className="shrink-0">@{item.author}</span>
             {item.tags.length > 0 ? <span aria-hidden="true">·</span> : null}
             {item.tags.slice(0, 2).map((tag) => {

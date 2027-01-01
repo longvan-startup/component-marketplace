@@ -34,19 +34,16 @@ export function ReplyComposer({
   }, [targetId])
 
   return (
-    <form
-      onSubmit={onSubmit}
-      className="flex flex-col gap-3 rounded-2xl border border-border/80 bg-card p-4"
-    >
+    <form onSubmit={onSubmit} className="flex flex-col gap-3">
       {replyTarget ? (
-        <div className="flex items-center justify-between rounded-lg bg-muted/60 px-3 py-1.5 text-xs text-muted-foreground">
+        <div className="flex items-center gap-3 text-sm text-muted-foreground">
           <span>{m.replyingTo(replyTarget.author?.name ?? m.deletedAuthor)}</span>
           <button
             type="button"
             onClick={onCancelReply}
-            className="cursor-pointer font-medium text-primary hover:underline"
+            className="cursor-pointer text-foreground underline underline-offset-4"
           >
-            {m.cancelReply}
+            {m.cancel}
           </button>
         </div>
       ) : null}
@@ -58,7 +55,7 @@ export function ReplyComposer({
         onChange={(e) => onChange(e.target.value)}
         placeholder={m.replyPlaceholder}
         aria-label={m.replyPlaceholder}
-        className="w-full resize-y rounded-xl border border-border/80 bg-background p-3 text-sm text-foreground placeholder:text-muted-foreground focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring"
+        className="w-full resize-y rounded-lg border border-border bg-transparent p-3 text-sm text-foreground placeholder:text-muted-foreground focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring"
       />
       <div className="flex justify-end">
         <button

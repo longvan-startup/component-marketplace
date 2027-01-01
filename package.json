@@ -33,7 +33,7 @@
     "audit:policy": "bun scripts/audit-policy.ts",
     "knip": "knip",
     "duplication": "jscpd",
-    "test:verification": "bun test packages/db/migration-journal.test.ts scripts/check-boundaries.test.ts scripts/verify-repo-rules.test.ts scripts/audit-policy.test.ts scripts/verify-registry-diversity.test.ts scripts/verify-registry-contracts.test.ts scripts/preview-config.test.ts scripts/verify-registry-releases.test.ts",
+    "test:verification": "bun test packages/db/migration-journal.test.ts scripts/check-boundaries.test.ts scripts/verify-repo-rules.test.ts scripts/ui-tells.test.ts scripts/audit-policy.test.ts scripts/verify-registry-diversity.test.ts scripts/verify-registry-contracts.test.ts scripts/preview-config.test.ts scripts/verify-registry-releases.test.ts",
     "verify:rules": "bun scripts/verify-repo-rules.ts && bun scripts/verify-registry-diversity.ts && bun scripts/verify-registry-contracts.ts && bun scripts/verify-registry-releases.ts && bun run test:verification",
     "verify:integration-env": "bun scripts/check-integration-env.ts",
     "preflight": "bash scripts/preflight.sh",

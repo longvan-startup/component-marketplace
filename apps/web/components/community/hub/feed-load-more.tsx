@@ -9,30 +9,27 @@ export function FeedLoadMore({
   ref,
   loading,
   failed,
-  remaining,
   onLoadMore,
 }: {
   ref: Ref<HTMLDivElement>
   loading: boolean
   failed: boolean
-  remaining: number
   onLoadMore: () => void
 }) {
   const m = useMessages().community
   return (
-    <div ref={ref} className="flex flex-col items-center gap-2 pt-2">
-      {failed ? (
-        <p role="alert" className="text-sm text-muted-foreground">
-          {m.loadError}
-        </p>
-      ) : null}
+    <div
+      ref={ref}
+      className="flex flex-col items-center gap-3 border-t border-border pt-6 text-sm text-muted-foreground"
+    >
+      {failed ? <p role="alert">{m.loadError}</p> : null}
       <button
         type="button"
         disabled={loading}
         onClick={onLoadMore}
-        className="inline-flex min-h-10 cursor-pointer items-center justify-center rounded-xl border border-border/80 bg-card px-4 text-xs font-medium text-foreground transition-colors hover:border-primary/45 hover:text-primary disabled:opacity-60 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring"
+        className={buttonClasses({ variant: 'ghost', size: 'sm' })}
       >
-        {loading ? m.loadingMore : m.loadMoreThreads(remaining)}
+        {loading ? m.loading : m.loadMore}
       </button>
     </div>
   )
@@ -42,8 +39,8 @@ export function FeedLoadMore({
 export function FeedLoadFailed({ onRetry }: { onRetry: () => void }) {
   const m = useMessages().community
   return (
-    <div className="mx-auto flex w-full max-w-[780px] flex-col items-center gap-3 rounded-2xl border border-dashed border-border bg-card/50 px-6 py-10 text-center">
-      <p className="text-sm text-muted-foreground">{m.loadError}</p>
+    <div className="flex flex-col items-center gap-4 py-12 text-sm text-muted-foreground">
+      <p>{m.loadError}</p>
       <button
         type="button"
         onClick={onRetry}

@@ -139,12 +139,9 @@ export function ProPromoBanner() {
 
             <div className="relative z-10 flex flex-col gap-8 lg:flex-row lg:items-center lg:justify-between">
               <div className="max-w-xl">
-                <p className="font-mono text-xs font-semibold uppercase tracking-wider text-violet-200">
-                  {m.proPromoLabel}
-                </p>
                 <h2
                   id="home-pro-promo-title"
-                  className="mt-2 text-2xl font-bold tracking-tight text-white sm:text-3xl"
+                  className="text-2xl font-bold tracking-tight text-white sm:text-3xl"
                 >
                   {m.proPromoTitle}
                 </h2>
