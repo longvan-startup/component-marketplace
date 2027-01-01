@@ -77,6 +77,8 @@ import { parseShadcnSlugJsonParam, toShadcnRegistryItem } from './catalog/shadcn
 import { createChatHub } from './chat/hub'
 import { createChatRouter } from './chat/routes'
 import { attachChatWebSocket } from './chat/ws'
+import { createCommunityMedia } from './community/attachments'
+import { registerCommunityMediaRoutes } from './community/media-routes'
 import { registerNotificationRoutes } from './community/notification-routes'
 import { createCommunityRouter } from './community/routes'
 import { controlRoomFromEnv, registerControlRoomRoutes } from './control-room/routes'
@@ -565,13 +567,14 @@ export function createServer(options: ServerOptions = {}) {
   })
 
   /* --- Profile photo (issue #378) -------------------------------------- */
+  const mediaStore =
+    'mediaStore' in options
+      ? options.mediaStore
+      : createMediaStore(env, resolveMountPaths()[0] ?? '/')
   registerAvatarRoutes(apiRouter, {
     authGuard: membershipGuard,
     requireDb,
-    store:
-      'mediaStore' in options
-        ? options.mediaStore
-        : createMediaStore(env, resolveMountPaths()[0] ?? '/'),
+    store: mediaStore,
     uploadLimiter:
       env.NODE_ENV !== 'test' || options.rateLimit
         ? createRateLimiter({
@@ -796,11 +799,29 @@ export function createServer(options: ServerOptions = {}) {
     },
   )
 
+  const communityMedia = createCommunityMedia(mediaStore)
+  registerCommunityMediaRoutes(apiRouter, {
+    authGuard: membershipGuard,
+    requireDb,
+    media: communityMedia,
+    now,
+    uploadLimiter:
+      env.NODE_ENV !== 'test' || options.rateLimit
+        ? createRateLimiter({
+            redis: options.rateLimit?.redis ?? redisHandle,
+            rules: {
+              default: { bucket: 'community-media-upload', windowMs: 600_000, maxRequests: 40 },
+            },
+          })
+        : (_req, _res, next) => next(),
+  })
+
   const chatHub = createChatHub()
   apiRouter.use(
     '/chat',
     createChatRouter({
       requireDb,
+      media: communityMedia,
       auth,
       authGuard: membershipGuard,
       hub: chatHub,
@@ -813,6 +834,7 @@ export function createServer(options: ServerOptions = {}) {
     '/community',
     createCommunityRouter({
       requireDb,
+      media: communityMedia,
       authGuard: membershipGuard,
       now,
       enableRateLimit: env.NODE_ENV !== 'test' || Boolean(options.rateLimit),
@@ -840,6 +862,7 @@ export function createServer(options: ServerOptions = {}) {
       attachChatWebSocket(server, {
         hub: chatHub,
         getDb: () => dbHandle,
+        media: communityMedia,
         allowedOrigins,
       }),
     /** Dùng bởi import.meta.main + tests; trả http.Server để shutdown(). */
@@ -848,6 +871,7 @@ export function createServer(options: ServerOptions = {}) {
       attachChatWebSocket(server, {
         hub: chatHub,
         getDb: () => dbHandle,
+        media: communityMedia,
         allowedOrigins,
       })
       return server

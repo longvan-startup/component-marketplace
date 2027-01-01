@@ -14,12 +14,10 @@ import {
   type UpdateThreadRequest,
 } from '@marketplace/shared'
 import { and, asc, desc, eq, ilike, or, type SQL, sql } from 'drizzle-orm'
+import type { CommunityMedia } from './attachments'
 import { createNotification } from './notifications'
 
-const { components, forumCategories, forumReactions, forumReplies, forumThreads, users } = schema
-
-/** Likes older than this many no longer show as liked. */
-const MAX_LIKED_THREADS = 1000
+const { components, forumCategories, forumReplies, forumThreads, users } = schema
 
 export interface AuthorRow {
   id: string
@@ -359,6 +357,7 @@ export type CreateThreadResult =
 /** Creates a new forum thread after enforcing `modOnly` and optional component lookup. */
 export async function createForumThread(
   db: DatabaseHandle,
+  media: CommunityMedia,
   actor: { userId: string; role: 'user' | 'seller' | 'admin' },
   input: CreateThreadRequest,
   now: Date,
@@ -385,28 +384,31 @@ export async function createForumThread(
   }
 
   const threadType = CATEGORY_TO_THREAD_TYPE[input.categorySlug]
-  const [inserted] = await db.db
-    .insert(forumThreads)
-    .values({
-      slug: buildThreadSlug(input.title),
-      title: input.title,
-      body: input.body,
-      excerpt: buildThreadExcerpt(input.body),
-      categoryId: category.id,
-      threadType,
-      authorId: actor.userId,
-      componentId,
-      tags: input.tags,
-      ideaStatus: null,
-      replyCount: 0,
-      upvoteCount: 0,
-      lastActivityAt: now,
-      createdAt: now,
-      updatedAt: now,
-    })
-    .returning({ id: forumThreads.id })
-
-  if (!inserted) throw new Error('Failed to create forum thread')
+  const inserted = await db.db.transaction(async (tx) => {
+    const [row] = await tx
+      .insert(forumThreads)
+      .values({
+        slug: buildThreadSlug(input.title),
+        title: input.title,
+        body: input.body,
+        excerpt: buildThreadExcerpt(input.body),
+        categoryId: category.id,
+        threadType,
+        authorId: actor.userId,
+        componentId,
+        tags: input.tags,
+        ideaStatus: null,
+        replyCount: 0,
+        upvoteCount: 0,
+        lastActivityAt: now,
+        createdAt: now,
+        updatedAt: now,
+      })
+      .returning({ id: forumThreads.id })
+    if (!row) throw new Error('Failed to create forum thread')
+    await media.claim(tx, input.attachmentIds, actor.userId, 'threadId', row.id)
+    return row
+  })
   const loaded = await getForumThreadById(db, inserted.id)
   if (!loaded) throw new Error('Created forum thread missing')
   return { ok: true, thread: loaded.detail }
@@ -555,6 +557,7 @@ export type CreateReplyResult =
 /** Creates a reply inside a transaction, computing `depth` server-side and enforcing `depth <= 4`. */
 export async function createForumReply(
   db: DatabaseHandle,
+  media: CommunityMedia,
   actor: { userId: string },
   threadId: string,
   input: CreateReplyRequest,
@@ -608,6 +611,7 @@ export async function createForumReply(
       })
       .returning()
     if (!inserted) throw new Error('Failed to create forum reply')
+    await media.claim(tx, input.attachmentIds, actor.userId, 'replyId', inserted.id)
 
     await createNotification(tx, {
       type: 'thread_reply',
@@ -681,89 +685,5 @@ export async function softDeleteForumReply(
       .where(and(eq(forumThreads.id, threadId), eq(forumThreads.acceptedReplyId, replyId)))
 
     return 'deleted'
-  })
-}
-
-/** Adds an idempotent upvote reaction for `userId` on a non-deleted thread. */
-/** Threads this user has liked, newest like first. */
-export async function listLikedThreadIds(db: DatabaseHandle, userId: string): Promise<string[]> {
-  const rows = await db.db
-    .select({ threadId: forumReactions.threadId })
-    .from(forumReactions)
-    .where(eq(forumReactions.userId, userId))
-    .orderBy(desc(forumReactions.createdAt))
-    .limit(MAX_LIKED_THREADS)
-  return rows.map((row) => row.threadId)
-}
-
-export async function addThreadReaction(
-  db: DatabaseHandle,
-  threadId: string,
-  userId: string,
-): Promise<{ threadId: string; upvoteCount: number; upvoted: true } | null> {
-  return db.db.transaction(async (tx) => {
-    const [thread] = await tx
-      .select({ id: forumThreads.id, upvoteCount: forumThreads.upvoteCount })
-      .from(forumThreads)
-      .where(and(eq(forumThreads.id, threadId), eq(forumThreads.isDeleted, false)))
-      .limit(1)
-    if (!thread) return null
-
-    const inserted = await tx
-      .insert(forumReactions)
-      .values({ threadId, userId })
-      .onConflictDoNothing({ target: [forumReactions.threadId, forumReactions.userId] })
-      .returning({ threadId: forumReactions.threadId })
-
-    if (inserted.length > 0) {
-      const [updated] = await tx
-        .update(forumThreads)
-        .set({ upvoteCount: sql`${forumThreads.upvoteCount} + 1` })
-        .where(eq(forumThreads.id, threadId))
-        .returning({ upvoteCount: forumThreads.upvoteCount })
-      return {
-        threadId,
-        upvoteCount: updated?.upvoteCount ?? thread.upvoteCount + 1,
-        upvoted: true,
-      }
-    }
-
-    return { threadId, upvoteCount: thread.upvoteCount, upvoted: true }
-  })
-}
-
-/** Removes an upvote reaction idempotently for `userId` on a non-deleted thread. */
-export async function removeThreadReaction(
-  db: DatabaseHandle,
-  threadId: string,
-  userId: string,
-): Promise<{ threadId: string; upvoteCount: number; upvoted: false } | null> {
-  return db.db.transaction(async (tx) => {
-    const [thread] = await tx
-      .select({ id: forumThreads.id, upvoteCount: forumThreads.upvoteCount })
-      .from(forumThreads)
-      .where(and(eq(forumThreads.id, threadId), eq(forumThreads.isDeleted, false)))
-      .limit(1)
-    if (!thread) return null
-
-    const deleted = await tx
-      .delete(forumReactions)
-      .where(and(eq(forumReactions.threadId, threadId), eq(forumReactions.userId, userId)))
-      .returning({ threadId: forumReactions.threadId })
-
-    if (deleted.length > 0) {
-      const [updated] = await tx
-        .update(forumThreads)
-        .set({ upvoteCount: sql`GREATEST(0, ${forumThreads.upvoteCount} - 1)` })
-        .where(eq(forumThreads.id, threadId))
-        .returning({ upvoteCount: forumThreads.upvoteCount })
-      return {
-        threadId,
-        upvoteCount: updated?.upvoteCount ?? Math.max(0, thread.upvoteCount - 1),
-        upvoted: false,
-      }
-    }
-
-    return { threadId, upvoteCount: thread.upvoteCount, upvoted: false }
   })
 }

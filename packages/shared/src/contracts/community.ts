@@ -8,6 +8,13 @@
 import { z } from 'zod'
 import { catalogSlugSchema } from './catalog'
 import { pageNumberSchema, pageSizeNumberSchema } from './common'
+import {
+  attachmentIdsSchema,
+  communityAttachmentsSchema,
+  reactionCountsSchema,
+  reactionKindSchema,
+  requireWordsOrPicture,
+} from './community-media'
 
 export const FORUM_LIMITS = {
   maxReplyDepth: 4,
@@ -99,7 +106,10 @@ export const threadSummarySchema = z.object({
   isLocked: z.boolean(),
   isPinned: z.boolean(),
   replyCount: z.number().int().nonnegative(),
+  /** Everyone who reacted, whatever the kind. */
   upvoteCount: z.number().int().nonnegative(),
+  reactionCounts: reactionCountsSchema.optional(),
+  attachments: communityAttachmentsSchema.optional(),
   lastActivityAt: z.iso.datetime(),
   createdAt: z.iso.datetime(),
   updatedAt: z.iso.datetime(),
@@ -119,6 +129,7 @@ export const replySchema = z.object({
   createdAt: z.iso.datetime(),
   updatedAt: z.iso.datetime(),
   isDeleted: z.boolean(),
+  attachments: communityAttachmentsSchema.optional(),
 })
 
 export const threadListQuerySchema = z.object({
@@ -133,12 +144,14 @@ export const threadListQuerySchema = z.object({
 export const createThreadSchema = z
   .object({
     title: z.string().trim().min(3).max(FORUM_LIMITS.maxThreadTitleLength),
-    body: z.string().trim().min(10).max(FORUM_LIMITS.maxThreadBodyLength),
+    body: z.string().trim().max(FORUM_LIMITS.maxThreadBodyLength),
+    attachmentIds: attachmentIdsSchema.optional(),
     categorySlug: forumCategorySlugSchema,
     threadType: forumThreadTypeSchema.optional(),
     componentSlug: catalogSlugSchema.nullable().optional(),
     tags: z.array(threadTagSchema).max(FORUM_LIMITS.maxThreadTags).optional().default([]),
   })
+  .superRefine(requireWordsOrPicture(10))
   .superRefine((data, ctx) => {
     const expectedType = CATEGORY_TO_THREAD_TYPE[data.categorySlug]
     if (data.threadType !== undefined && data.threadType !== expectedType) {
@@ -162,10 +175,13 @@ export const updateThreadSchema = z.object({
 })
 
 /** Client never submits `depth`; the server computes it from `parentReplyId`. */
-export const createReplySchema = z.object({
-  parentReplyId: z.uuid().nullable().optional(),
-  body: z.string().trim().min(1).max(FORUM_LIMITS.maxReplyBodyLength),
-})
+export const createReplySchema = z
+  .object({
+    parentReplyId: z.uuid().nullable().optional(),
+    body: z.string().trim().max(FORUM_LIMITS.maxReplyBodyLength),
+    attachmentIds: attachmentIdsSchema.optional(),
+  })
+  .superRefine(requireWordsOrPicture(1))
 
 export const forumCategoriesResponseSchema = z.object({
   items: z.array(forumCategorySchema),
@@ -194,10 +210,20 @@ export const threadReactionResponseSchema = z.object({
   threadId: z.uuid(),
   upvoteCount: z.number().int().nonnegative(),
   upvoted: z.boolean(),
+  reaction: reactionKindSchema.nullable().optional(),
+  reactionCounts: reactionCountsSchema.optional(),
+})
+
+/** Body of `POST /community/threads/:id/reactions`; an empty body is a like. */
+export const reactToThreadSchema = z.object({
+  kind: reactionKindSchema.optional().default('like'),
 })
 
 /** Threads the signed-in user has liked, newest like first (`GET /community/reactions`). */
-export const likedThreadsResponseSchema = z.object({ threadIds: z.array(z.uuid()) })
+export const likedThreadsResponseSchema = z.object({
+  threadIds: z.array(z.uuid()),
+  reactions: z.array(z.object({ threadId: z.uuid(), kind: reactionKindSchema })).optional(),
+})
 
 /* ------------------------------------------------------------------ */
 /* Joined component community groups (issue #439 §3)                   */

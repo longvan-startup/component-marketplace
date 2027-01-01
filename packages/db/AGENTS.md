@@ -97,6 +97,12 @@ API/domain contract). Backend owner: @NguyenTuMinhLong.
   - Deleting a user sets `author_id` to `NULL` on threads/replies/messages
     (preserving discussion history) and cascades `forum_reactions` and
     `chat_read_states`.
+- `community_attachments` (#439) holds one row per uploaded picture. At most one
+  of `thread_id`, `reply_id`, `message_id` is set; none means not posted yet.
+  The bytes live in the media bucket under `storage_key`, so delete rows through
+  `apps/api/src/community/attachments.ts`, which also deletes the file.
+- `forum_reactions.kind` defaults to `like`; `forum_threads.upvote_count` is the
+  total of all kinds.
 - `user_notifications` (#504) holds in-app community notifications. The composite
   foreign key `(thread_id, reply_id)` keeps the reply inside its thread, and
   `UNIQUE (reply_id, type, user_id)` makes each event notify once, even when an

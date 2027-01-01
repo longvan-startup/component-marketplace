@@ -3,6 +3,7 @@ import type { Duplex } from 'node:stream'
 import type { DatabaseHandle } from '@marketplace/db'
 import { type RealtimeEvent, realtimeCommandSchema } from '@marketplace/shared'
 import { type WebSocket, WebSocketServer } from 'ws'
+import type { CommunityMedia } from '../community/attachments'
 import type { ChatHub } from './hub'
 import { activeChannelExists, listChatMessages } from './queries'
 
@@ -12,6 +13,7 @@ const MAX_RESUME_BATCH = 100
 export interface AttachChatWebSocketOptions {
   hub: ChatHub
   getDb: () => DatabaseHandle | undefined
+  media: CommunityMedia
   allowedOrigins: readonly string[]
 }
 
@@ -42,7 +44,7 @@ export function attachChatWebSocket(
   server: Server,
   options: AttachChatWebSocketOptions,
 ): WebSocketServer {
-  const { hub, getDb, allowedOrigins } = options
+  const { hub, getDb, media, allowedOrigins } = options
   const wss = new WebSocketServer({ noServer: true, maxPayload: 16 * 1024 })
 
   server.on('upgrade', (req, socket, head) => {
@@ -123,7 +125,7 @@ export function attachChatWebSocket(
       }
 
       // command.type === 'resume': replays only messages with seq > afterSeq.
-      const result = await listChatMessages(db, command.channelId, {
+      const result = await listChatMessages(db, media, command.channelId, {
         afterSeq: command.afterSeq,
         limit: MAX_RESUME_BATCH,
       })

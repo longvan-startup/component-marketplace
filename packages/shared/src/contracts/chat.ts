@@ -9,6 +9,11 @@
 import { z } from 'zod'
 import { catalogSlugSchema } from './catalog'
 import { publicAuthorSchema } from './community'
+import {
+  attachmentIdsSchema,
+  communityAttachmentsSchema,
+  requireWordsOrPicture,
+} from './community-media'
 
 export const CHAT_LIMITS = {
   maxMessageBodyLength: 2_000,
@@ -44,6 +49,7 @@ export const chatMessageSchema = z.object({
   linkedComponentSlug: catalogSlugSchema.nullable().optional(),
   createdAt: z.iso.datetime(),
   isDeleted: z.boolean(),
+  attachments: communityAttachmentsSchema.optional(),
 })
 
 export const chatMessageListQuerySchema = z
@@ -68,13 +74,16 @@ export const chatMessageListQuerySchema = z
     }
   })
 
-export const createChatMessageSchema = z.object({
-  body: z.string().trim().min(1).max(CHAT_LIMITS.maxMessageBodyLength),
-  /** Optional client-generated idempotency key for safe send retries. */
-  clientMessageId: z.string().trim().min(1).max(64).optional(),
-  linkedThreadId: z.uuid().nullable().optional(),
-  linkedComponentSlug: catalogSlugSchema.nullable().optional(),
-})
+export const createChatMessageSchema = z
+  .object({
+    body: z.string().trim().max(CHAT_LIMITS.maxMessageBodyLength),
+    attachmentIds: attachmentIdsSchema.optional(),
+    /** Optional client-generated idempotency key for safe send retries. */
+    clientMessageId: z.string().trim().min(1).max(64).optional(),
+    linkedThreadId: z.uuid().nullable().optional(),
+    linkedComponentSlug: catalogSlugSchema.nullable().optional(),
+  })
+  .superRefine(requireWordsOrPicture(1))
 
 export const markChatReadSchema = z.object({
   lastReadSeq: chatSeqSchema,

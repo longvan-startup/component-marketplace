@@ -45,6 +45,15 @@ export const forumThreadType = pgEnum('forum_thread_type', [
   'feedback',
   'announcement',
 ])
+export const forumReactionKind = pgEnum('forum_reaction_kind', [
+  'like',
+  'love',
+  'care',
+  'haha',
+  'wow',
+  'sad',
+  'angry',
+])
 export const forumIdeaStatus = pgEnum('forum_idea_status', [
   'planned',
   'in_progress',
@@ -506,6 +515,7 @@ export const forumReactions = pgTable(
     userId: uuid('user_id')
       .notNull()
       .references(() => users.id, { onDelete: 'cascade' }),
+    kind: forumReactionKind('kind').notNull().default('like'),
     createdAt: timestamp('created_at', { withTimezone: true }).notNull().defaultNow(),
   },
   (table) => [primaryKey({ columns: [table.threadId, table.userId] })],
@@ -556,6 +566,43 @@ export const chatMessages = pgTable(
     ),
     check('chat_messages_seq_check', sql`${table.seq} >= 1`),
     check('chat_messages_tombstone_body_check', sql`NOT ${table.isDeleted} OR ${table.body} = ''`),
+  ],
+)
+
+/**
+ * Pictures on posts, replies and chat messages (issue #439). An upload starts on its own
+ * and is tied to one of the three when that is published; the bytes live in the media bucket.
+ */
+export const communityAttachments = pgTable(
+  'community_attachments',
+  {
+    id: uuid('id').defaultRandom().primaryKey(),
+    ownerId: uuid('owner_id').references(() => users.id, { onDelete: 'set null' }),
+    storageKey: varchar('storage_key', { length: 120 }).notNull(),
+    mimeType: varchar('mime_type', { length: 40 }).notNull(),
+    width: integer('width').notNull(),
+    height: integer('height').notNull(),
+    sizeBytes: integer('size_bytes').notNull(),
+    threadId: uuid('thread_id').references(() => forumThreads.id, { onDelete: 'cascade' }),
+    replyId: uuid('reply_id').references(() => forumReplies.id, { onDelete: 'cascade' }),
+    messageId: uuid('message_id').references(() => chatMessages.id, { onDelete: 'cascade' }),
+    position: integer('position').notNull().default(0),
+    createdAt: timestamp('created_at', { withTimezone: true }).notNull().defaultNow(),
+  },
+  (table) => [
+    uniqueIndex('community_attachments_storage_key_unique').on(table.storageKey),
+    index('community_attachments_thread_idx').on(table.threadId, table.position),
+    index('community_attachments_reply_idx').on(table.replyId, table.position),
+    index('community_attachments_message_idx').on(table.messageId, table.position),
+    index('community_attachments_owner_created_idx').on(table.ownerId, table.createdAt),
+    check(
+      'community_attachments_one_parent_check',
+      sql`num_nonnulls(${table.threadId}, ${table.replyId}, ${table.messageId}) <= 1`,
+    ),
+    check(
+      'community_attachments_size_check',
+      sql`${table.width} > 0 AND ${table.height} > 0 AND ${table.sizeBytes} > 0`,
+    ),
   ],
 )
 

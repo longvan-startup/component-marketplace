@@ -6,6 +6,7 @@ import type {
   CreateChatMessageRequest,
 } from '@marketplace/shared'
 import { and, asc, desc, eq, gt, lt, sql } from 'drizzle-orm'
+import type { CommunityMedia } from '../community/attachments'
 import { type AuthorRow, mapPublicAuthor } from '../community/queries'
 
 const { chatChannels, chatMessages, chatReadStates, forumThreads, users } = schema
@@ -102,6 +103,7 @@ export async function listChatChannels(
 /** Lists messages for an active channel ordered by ascending numeric `seq`. */
 export async function listChatMessages(
   db: DatabaseHandle,
+  media: CommunityMedia,
   channelId: string,
   query: ChatMessageListQuery,
 ): Promise<{ items: ChatMessage[]; hasMore: boolean } | null> {
@@ -137,7 +139,7 @@ export async function listChatMessages(
     const hasMore = rows.length > limit
     return {
       hasMore,
-      items: rows.slice(0, limit).map(mapChatMessage),
+      items: await media.attach(db, 'messageId', rows.slice(0, limit).map(mapChatMessage)),
     }
   }
 
@@ -172,7 +174,7 @@ export async function listChatMessages(
   const pageRows = rows.slice(0, limit).reverse()
   return {
     hasMore,
-    items: pageRows.map(mapChatMessage),
+    items: await media.attach(db, 'messageId', pageRows.map(mapChatMessage)),
   }
 }
 
@@ -188,6 +190,7 @@ export type CreateChatMessageResult =
  */
 export async function createChatMessage(
   db: DatabaseHandle,
+  media: CommunityMedia,
   actor: { userId: string },
   channelId: string,
   input: CreateChatMessageRequest,
@@ -259,6 +262,7 @@ export async function createChatMessage(
       .returning()
 
     if (!inserted) throw new Error('Failed to insert chat message')
+    await media.claim(tx, input.attachmentIds, actor.userId, 'messageId', inserted.id)
 
     const [author] = await tx
       .select({ id: users.id, name: users.name, image: users.image, role: users.role })

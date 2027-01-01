@@ -11,6 +11,7 @@ import { fromNodeHeaders } from 'better-auth/node'
 import express from 'express'
 import { z } from 'zod'
 import type { MarketplaceAuth } from '../auth/config'
+import type { CommunityMedia } from '../community/attachments'
 import { ApiHttpError } from '../errors'
 import { createRateLimiter } from '../rate-limit'
 import type { ChatHub } from './hub'
@@ -27,6 +28,7 @@ const uuidSchema = z.uuid()
 
 export interface ChatRouterOptions {
   requireDb: () => DatabaseHandle
+  media: CommunityMedia
   auth?: MarketplaceAuth | undefined
   authGuard: express.RequestHandler[]
   hub: ChatHub
@@ -61,7 +63,7 @@ function validationError(
 /** Creates the `/chat` Express router (Live Chat REST endpoints, issue #430 Slice 3). */
 export function createChatRouter(options: ChatRouterOptions): express.Router {
   const router = express.Router()
-  const { requireDb, auth, authGuard, hub, now, enableRateLimit } = options
+  const { requireDb, media, auth, authGuard, hub, now, enableRateLimit } = options
 
   const messageCreateLimiter: express.RequestHandler = enableRateLimit
     ? createRateLimiter({
@@ -92,7 +94,7 @@ export function createChatRouter(options: ChatRouterOptions): express.Router {
     const parsed = chatMessageListQuerySchema.safeParse(req.query)
     if (!parsed.success) throw validationError(parsed.error, 'VALIDATION_QUERY')
 
-    const result = await listChatMessages(requireDb(), channelId, parsed.data)
+    const result = await listChatMessages(requireDb(), media, channelId, parsed.data)
     if (!result) throw new ApiHttpError(404, 'NOT_FOUND', 'Channel not found')
     res.status(200).json(chatMessageListResponseSchema.parse(result))
   })
@@ -106,6 +108,7 @@ export function createChatRouter(options: ChatRouterOptions): express.Router {
 
     const result = await createChatMessage(
       requireDb(),
+      media,
       { userId: session.user.id },
       channelId,
       parsed.data,
@@ -118,14 +121,17 @@ export function createChatRouter(options: ChatRouterOptions): express.Router {
       throw new ApiHttpError(404, 'NOT_FOUND', 'Channel not found')
     }
 
+    const [message = result.message] = await media.attach(requireDb(), 'messageId', [
+      result.message,
+    ])
     if (!result.deduplicated) {
       hub.broadcast(channelId, {
         type: 'message.created',
         channelId,
-        message: result.message,
+        message,
       })
     }
-    res.status(result.deduplicated ? 200 : 201).json({ message: result.message })
+    res.status(result.deduplicated ? 200 : 201).json({ message })
   })
 
   router.delete('/messages/:id', ...authGuard, async (req, res) => {
@@ -145,6 +151,7 @@ export function createChatRouter(options: ChatRouterOptions): express.Router {
       throw new ApiHttpError(404, 'NOT_FOUND', 'Message not found')
     }
 
+    await media.removeFrom(requireDb(), 'messageId', messageId)
     hub.broadcast(result.channelId, {
       type: 'message.deleted',
       channelId: result.channelId,
