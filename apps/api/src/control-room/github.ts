@@ -8,6 +8,7 @@ import {
   actionRunSchema,
   artifactsSchema,
   compareSchema,
+  directorySchema,
   type GitHubActionRun,
   type GitHubRun,
   jobsSchema,
@@ -117,6 +118,11 @@ export function createGitHubClient(config: {
     jobs: async (runId: number) => (await read(`/actions/runs/${runId}/jobs`, jobsSchema)).jobs,
     compare: (base: string, head: string) =>
       read(`/compare/${base}...${head}?per_page=100`, compareSchema),
+    /** Names of the files directly in a folder, as of one commit. */
+    async fileNames(folder: string, sha: string): Promise<string[]> {
+      const entries = await read(`/contents/${folder}?ref=${sha}`, directorySchema)
+      return entries.filter(({ type }) => type === 'file').map(({ name }) => name)
+    },
     /**
      * Permission on the repository of a GitHub account, by its numeric ID: a login can be
      * renamed and taken by someone else. Null when GitHub does not know the account.
