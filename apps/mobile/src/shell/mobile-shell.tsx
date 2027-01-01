@@ -15,6 +15,7 @@ import { FloatingTabBar } from '../ui/floating-tab-bar'
 import { TopBar } from '../ui/header/top-bar'
 import { useAmbientLock } from './audio/ambient-context'
 import { BlurProvider, BlurStage } from './blur-behind'
+import { ChromeProvider, useChromeState } from './chrome-context'
 import { NavProvider } from './nav/nav-context'
 import { isAuthRoute } from './nav/routes'
 import { useNavState } from './nav/use-nav-state'
@@ -44,6 +45,7 @@ function ShellFrame({ apiBaseUrl, catalog }: { apiBaseUrl: string; catalog: Cata
   const state = useNavState(catalog)
   const { nav, tabs, bench, search } = state
   const { route } = nav
+  const chrome = useChromeState()
   useAmbientLock(bench?.item.slug ?? null)
 
   /* a page scrolls on its own, so the tab under it keeps its place */
@@ -59,54 +61,61 @@ function ShellFrame({ apiBaseUrl, catalog }: { apiBaseUrl: string; catalog: Cata
 
   return (
     <NavProvider value={nav}>
-      <CrashGuard onHome={home}>
-        <View style={[styles.safe, { backgroundColor: palette.background }]}>
-          <BlurStage style={styles.frame}>
-            <View {...tabs.panHandlers} style={styles.stage}>
-              <TabStage scrollY={tabs.scrollY} catalog={catalog} community={state.community} />
-            </View>
-            {paged ? null : (
-              <FloatingTabBar tabs={tabs.tabs} activeTab={nav.tab} onSelect={nav.goTab} />
-            )}
-            {route && !isAuthRoute(route) && route.name !== 'not-found' ? (
-              <AppPage key={route.name} route={route} items={catalog.items} scrollY={pageScrollY} />
+      <ChromeProvider value={chrome}>
+        <CrashGuard onHome={home}>
+          <View style={[styles.safe, { backgroundColor: palette.background }]}>
+            <BlurStage style={styles.frame}>
+              <View {...tabs.panHandlers} style={styles.stage}>
+                <TabStage scrollY={tabs.scrollY} catalog={catalog} community={state.community} />
+              </View>
+              {paged ? null : (
+                <FloatingTabBar tabs={tabs.tabs} activeTab={nav.tab} onSelect={nav.goTab} />
+              )}
+              {route && !isAuthRoute(route) && route.name !== 'not-found' ? (
+                <AppPage
+                  key={route.name}
+                  route={route}
+                  items={catalog.items}
+                  scrollY={pageScrollY}
+                />
+              ) : null}
+              <TopBar scrollY={headerScrollY} />
+              <SessionFeedback />
+            </BlurStage>
+            {isAuthRoute(route) ? <AuthScreen route={route} /> : null}
+            {route?.name === 'not-found' ? (
+              <NotFoundPage path={route.path} items={catalog.items} />
             ) : null}
-            <TopBar scrollY={headerScrollY} />
-            <SessionFeedback />
-          </BlurStage>
-          {isAuthRoute(route) ? <AuthScreen route={route} /> : null}
-          {route?.name === 'not-found' ? (
-            <NotFoundPage path={route.path} items={catalog.items} />
-          ) : null}
-          {bench ? (
-            <Bench
-              key={bench.item.slug}
-              target={bench}
-              saved={catalog.savedSlugs.includes(bench.item.slug)}
-              access={{
-                apiBaseUrl,
-                live: !catalog.demo,
-                onSignIn: () => nav.open({ name: 'login' }),
-                onOpenPricing: () => nav.open({ name: 'pricing' }),
-              }}
-              onToggleSave={catalog.toggleSave}
-              onSelectTag={(tag) => nav.openCatalog({ tag })}
-              onOpenCommunity={(slug) => nav.openCommunity({ slug })}
-              onOpenSecurity={() => nav.open({ name: 'security' })}
-              onClosed={state.closeBench}
-            />
-          ) : null}
-          {search ? (
-            <SearchDialog
-              items={catalog.items}
-              status={catalog.status}
-              origin={search.origin}
-              onRetry={catalog.load}
-              onClosed={state.closeSearch}
-            />
-          ) : null}
-        </View>
-      </CrashGuard>
+            {bench ? (
+              <Bench
+                key={bench.item.slug}
+                target={bench}
+                saved={catalog.savedSlugs.includes(bench.item.slug)}
+                access={{
+                  apiBaseUrl,
+                  live: !catalog.demo,
+                  onSignIn: () => nav.open({ name: 'login' }),
+                  onOpenPricing: () => nav.open({ name: 'pricing' }),
+                }}
+                onToggleSave={catalog.toggleSave}
+                onSelectTag={(tag) => nav.openCatalog({ tag })}
+                onOpenCommunity={(slug) => nav.openCommunity({ slug })}
+                onOpenSecurity={() => nav.open({ name: 'security' })}
+                onClosed={state.closeBench}
+              />
+            ) : null}
+            {search ? (
+              <SearchDialog
+                items={catalog.items}
+                status={catalog.status}
+                origin={search.origin}
+                onRetry={catalog.load}
+                onClosed={state.closeSearch}
+              />
+            ) : null}
+          </View>
+        </CrashGuard>
+      </ChromeProvider>
     </NavProvider>
   )
 }

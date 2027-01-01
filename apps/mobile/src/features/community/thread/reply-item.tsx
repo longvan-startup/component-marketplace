@@ -1,113 +1,73 @@
 /** One reply and, under it, the replies to it. */
-import { Pressable, StyleSheet, View } from 'react-native'
+import { StyleSheet, View } from 'react-native'
 
 import { MAX_REPLY_DEPTH } from '../../../data/community/demo-state'
 import type { ForumReply } from '../../../data/community/types'
 import { communityCopy } from '../../../i18n/community/forum'
 import { useLocale } from '../../../i18n/locale-context'
-import { alpha, EMERALD } from '../../../theme/scale'
+import { EMERALD } from '../../../theme/scale'
 import { useTheme } from '../../../theme/theme-context'
 import { Text } from '../../../ui/typography/text'
+import { TextAction } from '../parts/actions'
 import { shortDate } from '../parts/format'
-import { HubIcon } from '../parts/hub-icon'
-import { RoleMark } from '../parts/tag'
 
 export interface ReplyListProps {
   replies: readonly ForumReply[]
   /** only questions have an accepted answer */
   question: boolean
+  locked: boolean
   acceptedId: string | null
   onReply: (reply: ForumReply) => void
   onToggleAccepted: (id: string) => void
 }
 
-function ReplyHead({ reply, accepted }: { reply: ForumReply; accepted: boolean }) {
+export function ReplyItem({ reply, ...list }: ReplyListProps & { reply: ForumReply }) {
   const { palette, resolved } = useTheme()
   const { locale } = useLocale()
   const m = communityCopy[locale]
-  const green = EMERALD[resolved === 'dark' ? 300 : 700]
-  return (
-    <View style={styles.head}>
-      <View style={styles.author}>
-        <Text style={[styles.small, styles.strong, { color: palette.foreground }]}>
-          {reply.author?.name ?? m.deletedAuthor}
-        </Text>
-        {reply.author?.badge ? <RoleMark label={m.badges[reply.author.badge]} /> : null}
-        <Text style={[styles.small, { color: palette.mutedForeground }]}>
-          {shortDate(reply.createdAt, locale)}
-        </Text>
-      </View>
-      {accepted ? (
-        <View
-          style={[
-            styles.accepted,
-            {
-              borderColor: alpha(EMERALD[500], 0.4),
-              backgroundColor: alpha(EMERALD[500], 0.15),
-            },
-          ]}
-        >
-          <HubIcon name="check" color={green} size={11} />
-          <Text style={[styles.acceptedText, { color: green }]}>{m.acceptedAnswer}</Text>
-        </View>
-      ) : null}
-    </View>
-  )
-}
-
-export function ReplyItem({ reply, ...list }: ReplyListProps & { reply: ForumReply }) {
-  const { palette } = useTheme()
-  const { locale } = useLocale()
-  const m = communityCopy[locale]
   const accepted = list.acceptedId === reply.id
-  const link = [styles.small, styles.link, { color: palette.mutedForeground }]
-  const look = accepted
-    ? { borderColor: alpha(EMERALD[500], 0.45), backgroundColor: alpha(EMERALD[500], 0.08) }
-    : reply.isDeleted
-      ? { borderColor: alpha(palette.border, 0.7), backgroundColor: alpha(palette.muted, 0.35) }
-      : { borderColor: alpha(palette.border, 0.75), backgroundColor: alpha(palette.surface, 0.7) }
   return (
     <View
-      style={
-        reply.depth > 0
-          ? [styles.nested, { borderLeftColor: alpha(palette.border, 0.8) }]
-          : styles.root
-      }
+      style={reply.depth > 0 ? [styles.nested, { borderLeftColor: palette.border }] : styles.root}
     >
-      <View style={[styles.card, look, reply.isDeleted && styles.dashed]}>
-        {reply.isDeleted ? (
-          <Text style={[styles.small, styles.gone, { color: palette.mutedForeground }]}>
-            {m.deletedReply}
-          </Text>
-        ) : (
-          <>
-            <ReplyHead reply={reply} accepted={accepted} />
-            <Text selectable style={[styles.body, { color: alpha(palette.foreground, 0.9) }]}>
-              {reply.body}
+      {reply.isDeleted ? (
+        <Text style={[styles.gone, { color: palette.mutedForeground }]}>{m.deletedReply}</Text>
+      ) : (
+        <>
+          <View style={styles.head}>
+            <Text style={[styles.name, { color: palette.foreground }]}>
+              {reply.author?.name ?? m.deletedAuthor}
             </Text>
-            <View style={styles.actions}>
-              {reply.depth < MAX_REPLY_DEPTH ? (
-                <Pressable
-                  onPress={() => list.onReply(reply)}
-                  hitSlop={10}
-                  accessibilityRole="button"
-                >
-                  <Text style={link}>{m.replyAction}</Text>
-                </Pressable>
-              ) : null}
-              {list.question ? (
-                <Pressable
-                  onPress={() => list.onToggleAccepted(reply.id)}
-                  hitSlop={10}
-                  accessibilityRole="button"
-                >
-                  <Text style={link}>{accepted ? m.unmarkAccepted : m.markAccepted}</Text>
-                </Pressable>
-              ) : null}
-            </View>
-          </>
-        )}
-      </View>
+            {reply.author?.badge ? (
+              <Text style={[styles.small, { color: palette.primary }]}>
+                {m.badges[reply.author.badge]}
+              </Text>
+            ) : null}
+            <Text style={[styles.small, { color: palette.mutedForeground }]}>
+              {shortDate(reply.createdAt, locale)}
+            </Text>
+            {accepted ? (
+              <Text style={[styles.small, { color: EMERALD[resolved === 'dark' ? 300 : 700] }]}>
+                {m.acceptedAnswer}
+              </Text>
+            ) : null}
+          </View>
+          <Text selectable style={[styles.body, { color: palette.foreground }]}>
+            {reply.body}
+          </Text>
+          <View style={styles.actions}>
+            {reply.depth < MAX_REPLY_DEPTH && !list.locked ? (
+              <TextAction label={m.replyAction} onPress={() => list.onReply(reply)} />
+            ) : null}
+            {list.question ? (
+              <TextAction
+                label={accepted ? m.unmarkAccepted : m.markAccepted}
+                onPress={() => list.onToggleAccepted(reply.id)}
+              />
+            ) : null}
+          </View>
+        </>
+      )}
       {list.replies
         .filter((child) => child.parentReplyId === reply.id)
         .map((child) => (
@@ -118,32 +78,12 @@ export function ReplyItem({ reply, ...list }: ReplyListProps & { reply: ForumRep
 }
 
 const styles = StyleSheet.create({
-  root: { paddingVertical: 16 },
-  nested: { marginTop: 12, borderLeftWidth: 1, paddingLeft: 14 },
-  card: { gap: 10, borderRadius: 12, borderWidth: 1, padding: 14 },
-  dashed: { borderStyle: 'dashed' },
-  head: {
-    flexDirection: 'row',
-    flexWrap: 'wrap',
-    alignItems: 'center',
-    justifyContent: 'space-between',
-    gap: 8,
-  },
-  author: { flexDirection: 'row', flexWrap: 'wrap', alignItems: 'center', gap: 8 },
-  small: { fontSize: 12, lineHeight: 16 },
-  strong: { fontWeight: '600' },
-  gone: { fontStyle: 'italic' },
-  accepted: {
-    flexDirection: 'row',
-    alignItems: 'center',
-    gap: 4,
-    borderRadius: 999,
-    borderWidth: 1,
-    paddingHorizontal: 10,
-    paddingVertical: 2,
-  },
-  acceptedText: { fontSize: 11, lineHeight: 16, fontWeight: '600' },
-  body: { fontSize: 14, lineHeight: 24 },
-  actions: { flexDirection: 'row', flexWrap: 'wrap', alignItems: 'center', gap: 12, paddingTop: 2 },
-  link: { fontWeight: '500' },
+  root: { paddingTop: 18, paddingBottom: 10 },
+  nested: { marginTop: 10, borderLeftWidth: 1, paddingLeft: 16 },
+  head: { flexDirection: 'row', flexWrap: 'wrap', alignItems: 'baseline', columnGap: 8 },
+  name: { fontSize: 15, lineHeight: 22, fontWeight: '600' },
+  small: { fontSize: 13, lineHeight: 20 },
+  gone: { fontSize: 14, lineHeight: 20, fontStyle: 'italic' },
+  body: { marginTop: 2, fontSize: 15, lineHeight: 24 },
+  actions: { flexDirection: 'row', flexWrap: 'wrap', alignItems: 'center', columnGap: 18 },
 })

@@ -13,7 +13,6 @@ import { alpha } from '../../theme/scale'
 import { useTheme } from '../../theme/theme-context'
 import { Badge } from '../../ui/controls/badge'
 import { Button } from '../../ui/controls/button'
-import { MONO } from '../../ui/typography/fonts'
 import { Text } from '../../ui/typography/text'
 import { splitMatch } from './highlight'
 
@@ -188,7 +187,7 @@ const styles = StyleSheet.create({
     alignItems: 'center',
     justifyContent: 'center',
   },
-  initialsText: { fontFamily: MONO, fontSize: 12, lineHeight: 16, fontWeight: '700' },
+  initialsText: { fontSize: 12, lineHeight: 16, fontWeight: '700' },
   text: { flex: 1, gap: 2 },
   title: { flexDirection: 'row', alignItems: 'center', gap: 8 },
   name: { flexShrink: 1, fontSize: 14, lineHeight: 20, fontWeight: '600' },

@@ -9,7 +9,14 @@ import { useTheme } from '../../../theme/theme-context'
 import { Button } from '../../../ui/controls/button'
 import { Text } from '../../../ui/typography/text'
 
-export function AuthBanner({ message }: { message?: string }) {
+export function AuthBanner({
+  message,
+  onSignIn,
+}: {
+  message?: string
+  /** for a sheet, which has to close first */
+  onSignIn?: () => void
+}) {
   const { palette } = useTheme()
   const { locale } = useLocale()
   const nav = useNav()
@@ -28,7 +35,11 @@ export function AuthBanner({ message }: { message?: string }) {
       <Text style={[styles.text, { color: palette.foreground }]}>
         {message ?? m.signInToInteract}
       </Text>
-      <Button size="sm" label={m.signInAction} onPress={() => nav.open({ name: 'login' })} />
+      <Button
+        size="sm"
+        label={m.signInAction}
+        onPress={onSignIn ?? (() => nav.open({ name: 'login' }))}
+      />
     </View>
   )
 }
@@ -45,5 +56,5 @@ const styles = StyleSheet.create({
     paddingHorizontal: 16,
     paddingVertical: 12,
   },
-  text: { flexShrink: 1, fontSize: 12, lineHeight: 16 },
+  text: { flexShrink: 1, fontSize: 14, lineHeight: 20 },
 })

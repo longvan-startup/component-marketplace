@@ -26,7 +26,6 @@ import { alpha, BRAND_SHADES } from '../../theme/scale'
 import { useTheme } from '../../theme/theme-context'
 import { MONO } from '../typography/fonts'
 import { Block, Glyph, gridPath, WORD } from './splash-marks'
-import { SplashStatus } from './splash-status'
 
 const LENGTH_S = 2.08
 /** the finished mark waits here while the app behind it is still loading */
@@ -182,7 +181,6 @@ export function AppSplash({
           </Group>
         </Group>
       </Canvas>
-      <SplashStatus top={top + MARK + 16} t={t} leaving={leaving} />
     </Pressable>
   )
 }

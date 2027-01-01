@@ -18,7 +18,6 @@ import type { TranslationKey } from '../../i18n/dictionary'
 import { useLocale } from '../../i18n/locale-context'
 import { alpha } from '../../theme/scale'
 import { useTheme } from '../../theme/theme-context'
-import { MONO } from '../../ui/typography/fonts'
 import { Text } from '../../ui/typography/text'
 import { CardDeck, narrowZoom } from './deck/card-deck'
 import { WhyCurve } from './why/why-curve'
@@ -157,7 +156,7 @@ const styles = StyleSheet.create({
     borderRadius: 6,
     borderWidth: 1,
   },
-  badgeText: { fontFamily: MONO, fontSize: 11, lineHeight: 16, fontWeight: '700' },
+  badgeText: { fontSize: 11, lineHeight: 16, fontWeight: '700' },
   copy: { gap: 6, paddingHorizontal: 8, paddingBottom: 4 },
   title: { fontSize: 18, lineHeight: 28, fontWeight: '600', letterSpacing: -0.45 },
   body: { fontSize: 14, lineHeight: 24 },

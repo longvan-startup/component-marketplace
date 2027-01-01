@@ -11,7 +11,6 @@ import { useLocale } from '../../i18n/locale-context'
 import { alpha, VIOLET } from '../../theme/scale'
 import { useTheme } from '../../theme/theme-context'
 import { ScalePressable } from '../../ui/primitives'
-import { MONO } from '../../ui/typography/fonts'
 import { Text } from '../../ui/typography/text'
 import type { OriginRect } from '../catalog/bench/use-bench-motion'
 import { ArcCard } from './arc/arc-card'
@@ -41,14 +40,9 @@ export function FeaturedDeck({ items, onOpenComponent, onBrowseAll }: FeaturedDe
   return (
     <View style={styles.section}>
       <View style={styles.header}>
-        <View style={styles.headerText}>
-          <Text style={[styles.eyebrow, { color: palette.primary }]}>
-            {t('exploreFeaturedEyebrow')}
-          </Text>
-          <Text accessibilityRole="header" style={[styles.heading, { color: palette.foreground }]}>
-            {t('exploreFeaturedHeading')}
-          </Text>
-        </View>
+        <Text accessibilityRole="header" style={[styles.heading, { color: palette.foreground }]}>
+          {t('exploreFeaturedHeading')}
+        </Text>
         <ScalePressable
           onPress={onBrowseAll}
           hitSlop={8}
@@ -115,20 +109,11 @@ const styles = StyleSheet.create({
   section: { gap: 24 },
   header: {
     flexDirection: 'row',
-    alignItems: 'flex-end',
+    alignItems: 'center',
     justifyContent: 'space-between',
     gap: 16,
   },
-  headerText: { flex: 1, gap: 4 },
-  eyebrow: {
-    fontFamily: MONO,
-    fontSize: 11,
-    lineHeight: 16,
-    fontWeight: '500',
-    letterSpacing: 1.54,
-    textTransform: 'uppercase',
-  },
-  heading: { fontSize: 24, lineHeight: 32, fontWeight: '600', letterSpacing: -0.6 },
+  heading: { flex: 1, fontSize: 24, lineHeight: 32, fontWeight: '600', letterSpacing: -0.6 },
   browse: { paddingHorizontal: 16, paddingVertical: 6, borderRadius: 999, borderWidth: 1 },
   browseText: { fontSize: 12, lineHeight: 16, fontWeight: '500' },
   stage: { height: ARC.stageHeight, borderRadius: 32, borderWidth: 1, overflow: 'hidden' },

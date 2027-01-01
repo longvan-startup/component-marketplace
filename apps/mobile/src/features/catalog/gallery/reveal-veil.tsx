@@ -10,7 +10,6 @@ import { alpha, WHITE, ZINC } from '../../../theme/scale'
 import { SHADOW } from '../../../theme/shadows'
 import { useTheme } from '../../../theme/theme-context'
 import { ScalePressable } from '../../../ui/primitives'
-import { MONO } from '../../../ui/typography/fonts'
 import { Text } from '../../../ui/typography/text'
 import { ComponentPoster } from '../posters/component-poster'
 
@@ -44,7 +43,7 @@ export function RevealVeil({
         <ComponentPoster item={teaser} />
         {teaser.accessTier === 'pro' ? (
           <View style={[styles.pro, { backgroundColor: palette.primary }]}>
-            <Text style={[styles.proText, { color: palette.primaryForeground }]}>PRO</Text>
+            <Text style={[styles.proText, { color: palette.primaryForeground }]}>Pro</Text>
           </View>
         ) : null}
         <LinearGradient
@@ -121,7 +120,7 @@ const styles = StyleSheet.create({
     paddingHorizontal: 10,
     paddingVertical: 2,
   },
-  proText: { fontFamily: MONO, fontSize: 11, lineHeight: 16.5, fontWeight: '700' },
+  proText: { fontSize: 11, lineHeight: 16.5, fontWeight: '700' },
   caption: {
     position: 'absolute',
     left: 0,

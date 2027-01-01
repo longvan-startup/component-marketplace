@@ -44,6 +44,7 @@ export function TabStage({ scrollY, catalog, community }: TabStageProps) {
           key={community.key}
           items={catalog.items}
           topInset={topInset}
+          scrollY={scrollY}
           start={community.start}
         />
       ) : null}

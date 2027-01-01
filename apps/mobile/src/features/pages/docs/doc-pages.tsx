@@ -30,7 +30,7 @@ export function GuidesPage() {
   const { locale } = useLocale()
   const m = guidesCopy[locale]
   return (
-    <DocPage title={m.title} lead={m.lead} onBack={nav.back}>
+    <DocPage title={m.title} onBack={nav.back}>
       <DocSection index={1} title={m.needsTitle}>
         <DocList items={m.needs} />
       </DocSection>
@@ -73,7 +73,7 @@ export function FaqPage() {
   const { locale } = useLocale()
   const m = faqCopy[locale]
   return (
-    <DocPage title={m.title} lead={m.lead} onBack={nav.back}>
+    <DocPage title={m.title} onBack={nav.back}>
       <FaqList items={m.items} />
       <DocLinks>
         <DocLink label={m.guidesLink} onPress={() => nav.open({ name: 'guides' })} />
@@ -97,7 +97,7 @@ export function LegalPage({
   const offsets = useRef(new Map<string, number>())
   const jump = (id: string) => onJump((offsets.current.get(id) ?? 0) - SECTION_GAP)
   return (
-    <DocPage title={m.title} lead={m.lead} onBack={nav.back}>
+    <DocPage title={m.title} updated={m.updated} onBack={nav.back}>
       <View accessibilityLabel={m.toc} style={styles.toc}>
         {m.sections.map((section) => (
           <DocLink key={section.id} label={section.title} onPress={() => jump(section.id)} />

@@ -43,12 +43,9 @@ export function SecurityHero() {
               <StrokeIcon name="shield" color={palette.primaryForeground} size={28} />
             </LinearGradient>
           </View>
-          <View style={styles.words}>
-            <Text accessibilityRole="header" style={[styles.title, { color: palette.foreground }]}>
-              {m.title}
-            </Text>
-            <Text style={[styles.text, muted]}>{m.securityIntro}</Text>
-          </View>
+          <Text accessibilityRole="header" style={[styles.title, { color: palette.foreground }]}>
+            {m.title}
+          </Text>
         </View>
       </View>
     </HeroFrame>
@@ -68,6 +65,5 @@ const styles = StyleSheet.create({
     alignItems: 'center',
     justifyContent: 'center',
   },
-  words: { flex: 1, gap: 6 },
-  title: { fontSize: 22, lineHeight: 27.5, fontWeight: '600' },
+  title: { flex: 1, fontSize: 22, lineHeight: 27.5, fontWeight: '600' },
 })

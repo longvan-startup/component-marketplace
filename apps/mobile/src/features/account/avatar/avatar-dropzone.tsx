@@ -134,7 +134,7 @@ const styles = StyleSheet.create({
     justifyContent: 'center',
   },
   drop: { fontSize: 14, lineHeight: 20, fontWeight: '500', textAlign: 'center' },
-  or: { fontSize: 12, lineHeight: 16, letterSpacing: 2.4, textTransform: 'uppercase' },
+  or: { fontSize: 14, lineHeight: 20 },
   browse: { height: 44 },
   hint: { fontSize: 12, lineHeight: 16, textAlign: 'center' },
   problem: { fontSize: 14, lineHeight: 20, textAlign: 'center' },

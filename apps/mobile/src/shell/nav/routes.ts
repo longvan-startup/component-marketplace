@@ -1,8 +1,6 @@
 /** Pages above the tabs, kept as a stack so back returns to the previous one. */
 import { useCallback, useMemo, useState } from 'react'
 
-import type { NewThreadStart } from '../../features/community/thread/use-new-thread'
-
 export type LegalSection = 'terms' | 'privacy' | 'license'
 export type AuthRoute =
   { name: 'login' | 'register' | 'forgot' } | { name: 'reset'; token: string | null }
@@ -11,7 +9,6 @@ export type PageRoute =
   | { name: 'legal'; section?: LegalSection }
   | { name: 'verify'; ok: boolean }
   | { name: 'thread'; id: string }
-  | ({ name: 'new-thread' } & NewThreadStart)
 /** A link the app has no page for. */
 export type LostRoute = { name: 'not-found'; path: string }
 export type Route = AuthRoute | PageRoute | LostRoute

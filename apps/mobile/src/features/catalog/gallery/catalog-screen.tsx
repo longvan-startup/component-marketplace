@@ -1,7 +1,7 @@
-/** The catalog page: heading, filter docks, tags, cards and the load-more veil. */
+/** The catalog page: heading, cards and the load-more veil. */
 import type { CatalogComponent } from '@marketplace/shared'
 import { useMemo, useRef, useState } from 'react'
-import { StyleSheet, View } from 'react-native'
+import { StyleSheet } from 'react-native'
 import Animated, { type SharedValue } from 'react-native-reanimated'
 
 import {
@@ -19,15 +19,15 @@ import { InViewSection, ScrollProvider } from '../../../effects/in-view'
 import { catalogCopy } from '../../../i18n/catalog/catalog'
 import { useLocale } from '../../../i18n/locale-context'
 import { useTabScroll } from '../../../shell/nav/use-tab-scroll'
-import { Footer } from '../../../ui/footer/footer'
+import { LAYOUT } from '../../../theme/tokens'
+import type { ActiveFilter } from '../../../ui/sheet/active-filters'
 import type { OriginRect } from '../bench/use-bench-motion'
 import { CatalogCard } from './catalog-card'
+import { CatalogFilters } from './catalog-filters'
 import { CatalogHeader } from './catalog-header'
 import { CatalogNotice } from './catalog-notice'
 import { CatalogSkeleton } from './catalog-skeleton'
-import { FilterDock } from './filter-dock'
 import { RevealVeil } from './reveal-veil'
-import { TagBar } from './tag-bar'
 
 interface CatalogScreenProps {
   scrollY: SharedValue<number>
@@ -48,6 +48,7 @@ export function CatalogScreen(props: CatalogScreenProps) {
   const m = catalogCopy[locale]
   const direction = useRef<1 | -1>(1)
   const [extra, setExtra] = useState(0)
+  const [choosing, setChoosing] = useState(false)
   const scroll = useTabScroll(scrollY)
 
   const tags = useMemo(() => collectTags(items), [items])
@@ -67,6 +68,24 @@ export function CatalogScreen(props: CatalogScreenProps) {
     onChangeFilter({ ...filter, ...patch })
   }
   const selectTag = (tag: string | null) => change({ tag }, tag ? 1 : -1)
+  const choose = (patch: Partial<CatalogFilterState>) => {
+    const side = patch.category
+      ? slideDirection(CATEGORY_ORDER, filter.category, patch.category)
+      : patch.tier
+        ? slideDirection(TIER_ORDER, filter.tier, patch.tier)
+        : patch.tag
+          ? 1
+          : -1
+    change(patch, side)
+  }
+  const clear = () => change({ ...DEFAULT_CATALOG_FILTER, savedOnly: filter.savedOnly }, -1)
+  const filters: ActiveFilter[] = []
+  const active = (name: string, off: Partial<CatalogFilterState>) =>
+    filters.push({ name, clear: () => choose(off) })
+  if (filter.q.trim()) active(`“${filter.q.trim()}”`, { q: '' })
+  if (filter.category !== 'all') active(m.categories[filter.category], { category: 'all' })
+  if (filter.tier !== 'all') active(m.tiers[filter.tier], { tier: 'all' })
+  if (filter.tag) active(`#${filter.tag}`, { tag: null })
   const filtered = filter.tier !== 'all' || filter.category !== 'all' || filter.tag !== null
   const emptyText = filter.savedOnly ? m.emptySaved : filtered ? m.emptyFiltered : m.empty
 
@@ -75,44 +94,18 @@ export function CatalogScreen(props: CatalogScreenProps) {
       <Animated.ScrollView
         {...scroll}
         showsVerticalScrollIndicator={false}
-        contentContainerStyle={[styles.content, { paddingTop: props.topInset + 32 }]}
+        contentContainerStyle={[styles.content, { paddingTop: props.topInset + 16 }]}
       >
         {status === 'loading' ? (
           <CatalogSkeleton label={m.loading} />
         ) : (
-          <>
-            <CatalogHeader
-              total={visible.length}
-              query={filter.q}
-              savedOnly={filter.savedOnly}
-              savedCount={savedSlugs.length}
-              onToggleSaved={() => change({ savedOnly: !filter.savedOnly }, direction.current)}
-              onClear={() => change({ q: '' }, direction.current)}
-            />
-            <View style={styles.docks}>
-              <FilterDock
-                label={m.filterLabel}
-                tone="primary"
-                active={filter.category}
-                options={CATEGORY_ORDER.map((id) => ({
-                  id,
-                  label: id === 'all' ? m.all : m.categories[id],
-                  count: counts[id],
-                }))}
-                onChange={(category) =>
-                  change({ category }, slideDirection(CATEGORY_ORDER, filter.category, category))
-                }
-              />
-              <FilterDock
-                label={m.tierLabel}
-                tone="foreground"
-                active={filter.tier}
-                options={TIER_ORDER.map((id) => ({ id, label: m.tiers[id] }))}
-                onChange={(tier) => change({ tier }, slideDirection(TIER_ORDER, filter.tier, tier))}
-              />
-            </View>
-            <TagBar tags={tags} active={filter.tag} onSelect={selectTag} />
-          </>
+          <CatalogHeader
+            total={visible.length}
+            filters={filters}
+            savedOnly={filter.savedOnly}
+            onToggleSaved={() => change({ savedOnly: !filter.savedOnly }, direction.current)}
+            onOpenFilters={() => setChoosing(true)}
+          />
         )}
 
         {status === 'error' ? (
@@ -153,18 +146,24 @@ export function CatalogScreen(props: CatalogScreenProps) {
             onShowAll={() => setExtra(visible.length)}
           />
         ) : null}
-        <View style={styles.footer}>
-          <Footer />
-        </View>
       </Animated.ScrollView>
+      {choosing ? (
+        <CatalogFilters
+          filter={filter}
+          counts={counts}
+          tags={tags}
+          total={visible.length}
+          onChange={choose}
+          onReset={filters.length > 0 ? clear : undefined}
+          onClose={() => setChoosing(false)}
+        />
+      ) : null}
     </ScrollProvider>
   )
 }
 
 const styles = StyleSheet.create({
-  content: { paddingHorizontal: 16, gap: 28 },
+  content: { gap: 28, paddingHorizontal: 16, paddingBottom: LAYOUT.tabBarClearance },
   /* cards sit 24 apart, the blocks above them 28 */
   next: { marginTop: -4 },
-  docks: { gap: 12 },
-  footer: { marginHorizontal: -16, marginTop: 4 },
 })

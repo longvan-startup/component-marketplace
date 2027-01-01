@@ -14,6 +14,7 @@ export const ICON_SHAPES = {
   'chevron-left': { box: 18, line: 1.5, d: 'M11 4L6 9L11 14' },
   'chevron-right': { box: 18, line: 1.5, d: 'M7 4L12 9L7 14' },
   close: { box: 20, line: 1.5, d: 'M5 5L15 15M15 5L5 15' },
+  filter: { box: 24, line: 2, d: 'M4 7h16M7 12h10M10 17h4' },
   eye: {
     box: 24,
     line: 1.8,

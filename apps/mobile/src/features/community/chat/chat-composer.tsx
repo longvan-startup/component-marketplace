@@ -4,7 +4,7 @@ import { StyleSheet, TextInput, View } from 'react-native'
 
 import { communityChat } from '../../../i18n/community/chat'
 import { useLocale } from '../../../i18n/locale-context'
-import { alpha, BLACK } from '../../../theme/scale'
+import { alpha } from '../../../theme/scale'
 import { useTheme } from '../../../theme/theme-context'
 import { LAYOUT } from '../../../theme/tokens'
 import { ScalePressable } from '../../../ui/primitives'
@@ -14,10 +14,11 @@ import { HubIcon } from '../parts/hub-icon'
 const MAX_LENGTH = 2000
 
 export function ChatComposer({
-  room,
+  name,
   onSend,
 }: {
-  room: string
+  /** the group or channel the message goes to */
+  name: string
   onSend: (draft: string) => Promise<boolean>
 }) {
   const { palette } = useTheme()
@@ -37,9 +38,6 @@ export function ChatComposer({
         {
           /* the tab bar floats here until the keyboard covers it */
           paddingBottom: keyboard > 0 ? keyboard + 14 : LAYOUT.tabBarClearance - 20,
-          borderTopColor: alpha(palette.border, 0.8),
-          backgroundColor: alpha(palette.surface, 0.65),
-          boxShadow: `0 -10px 24px -20px ${alpha(BLACK, 0.4)}`,
         },
       ]}
     >
@@ -49,9 +47,7 @@ export function ChatComposer({
           {
             backgroundColor: palette.background,
             borderColor: focused ? alpha(palette.primary, 0.6) : alpha(palette.border, 0.85),
-            boxShadow: focused
-              ? `0 0 0 2px ${alpha(palette.primary, 0.35)}`
-              : `0 1px 2px ${alpha(BLACK, 0.05)}`,
+            boxShadow: focused ? `0 0 0 2px ${alpha(palette.primary, 0.35)}` : undefined,
           },
         ]}
       >
@@ -59,8 +55,8 @@ export function ChatComposer({
           value={draft}
           onChangeText={setDraft}
           maxLength={MAX_LENGTH}
-          placeholder={m.placeholder(room)}
-          accessibilityLabel={m.placeholder(room)}
+          placeholder={m.placeholder(name)}
+          accessibilityLabel={m.placeholder(name)}
           placeholderTextColor={palette.mutedForeground}
           cursorColor={palette.primary}
           selectionColor={alpha(palette.primary, 0.35)}
@@ -88,7 +84,7 @@ export function ChatComposer({
 }
 
 const styles = StyleSheet.create({
-  dock: { borderTopWidth: 1, paddingHorizontal: 14, paddingTop: 14 },
+  dock: { paddingHorizontal: 16, paddingTop: 8 },
   box: {
     flexDirection: 'row',
     alignItems: 'center',
@@ -102,7 +98,7 @@ const styles = StyleSheet.create({
     flex: 1,
     height: 36,
     padding: 0,
-    fontSize: 14,
+    fontSize: 15,
     fontFamily: 'Inter_400Regular',
   },
   send: { height: 36, justifyContent: 'center', borderRadius: 8, paddingHorizontal: 12 },

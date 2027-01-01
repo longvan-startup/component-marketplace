@@ -25,7 +25,6 @@ import { useSectionView } from '../../../../effects/in-view'
 import { useClock } from '../../../../effects/use-clock'
 import { alpha, BLACK } from '../../../../theme/scale'
 import { useTheme } from '../../../../theme/theme-context'
-import { Text } from '../../../../ui/typography/text'
 import { pulseEase } from './glass-blocks'
 import { GlassSculpture } from './glass-sculpture'
 
@@ -92,7 +91,7 @@ function Backdrop({ screen, dark }: { screen: number; dark: boolean }) {
   )
 }
 
-export function PricingHero({ subtitle }: { subtitle: string }) {
+export function PricingHero() {
   const { palette, resolved } = useTheme()
   const { width } = useWindowDimensions()
   const { onScreen } = useSectionView()
@@ -122,25 +121,11 @@ export function PricingHero({ subtitle }: { subtitle: string }) {
           pulse={pulse}
         />
       </Pressable>
-      <Text
-        textBreakStrategy="balanced"
-        style={[styles.subtitle, { color: palette.mutedForeground }]}
-      >
-        {subtitle}
-      </Text>
     </View>
   )
 }
 
 const styles = StyleSheet.create({
-  hero: { alignItems: 'center', paddingTop: 30.8, paddingBottom: 24 },
+  hero: { alignItems: 'center', paddingTop: 30.8, paddingBottom: 0 },
   grid: { position: 'absolute', top: -BLEED, left: 0, height: GRID_HEIGHT + BLEED * 2 },
-  subtitle: {
-    /* the stage is taller than the web's title box */
-    marginTop: -25.2,
-    fontSize: 14,
-    lineHeight: 24,
-    textAlign: 'center',
-    paddingHorizontal: SIDE * 2,
-  },
 })

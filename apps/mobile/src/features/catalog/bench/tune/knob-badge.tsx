@@ -4,7 +4,6 @@ import Animated, { type SharedValue, useAnimatedStyle } from 'react-native-reani
 
 import { alpha } from '../../../../theme/scale'
 import { useTheme } from '../../../../theme/theme-context'
-import { MONO } from '../../../../ui/typography/fonts'
 import { Text } from '../../../../ui/typography/text'
 
 export function KnobBadge({
@@ -47,5 +46,5 @@ const styles = StyleSheet.create({
     paddingHorizontal: 8,
     paddingVertical: 2,
   },
-  value: { fontFamily: MONO, fontSize: 12, lineHeight: 16, fontWeight: '700' },
+  value: { fontSize: 12, lineHeight: 16, fontWeight: '700' },
 })

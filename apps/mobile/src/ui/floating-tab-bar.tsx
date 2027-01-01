@@ -1,7 +1,9 @@
 import { useEffect, useState } from 'react'
 import { Platform, Pressable, StyleSheet, Vibration, View } from 'react-native'
 import Animated, { useAnimatedStyle, useSharedValue, withSpring } from 'react-native-reanimated'
+
 import { TAB_SPRING } from '../motion/springs'
+import { useChrome } from '../shell/chrome-context'
 import { useTheme } from '../theme/theme-context'
 import { LAYOUT, RADII, SPACING } from '../theme/tokens'
 import { type IconName, LuvaIcon } from './icons'
@@ -14,6 +16,10 @@ export interface TabDescriptor {
   label: string
   icon: IconName
 }
+
+const BOTTOM = Platform.OS === 'ios' ? 24 : 14
+/** Far enough down to take the shadow along. */
+const TUCK = LAYOUT.tabBarHeight + BOTTOM + 32
 
 interface FloatingTabBarProps {
   tabs: readonly TabDescriptor[]
@@ -42,8 +48,11 @@ export function FloatingTabBar({ tabs, activeTab, onSelect }: FloatingTabBarProp
     transform: [{ translateX: pillX.value }],
   }))
 
+  const { tuck } = useChrome()
+  const tuckStyle = useAnimatedStyle(() => ({ transform: [{ translateY: tuck.value * TUCK }] }))
+
   return (
-    <View style={styles.outerWrap} pointerEvents="box-none">
+    <Animated.View style={[styles.outerWrap, tuckStyle]} pointerEvents="box-none">
       <View
         onLayout={(event) => setBarWidth(event.nativeEvent.layout.width)}
         style={[
@@ -97,7 +106,7 @@ export function FloatingTabBar({ tabs, activeTab, onSelect }: FloatingTabBarProp
           )
         })}
       </View>
-    </View>
+    </Animated.View>
   )
 }
 
@@ -109,7 +118,7 @@ const styles = StyleSheet.create({
     bottom: 0,
     alignItems: 'center',
     paddingHorizontal: SPACING.lg,
-    paddingBottom: Platform.OS === 'ios' ? 24 : 14,
+    paddingBottom: BOTTOM,
   },
   dock: {
     width: '100%',

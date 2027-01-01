@@ -1,9 +1,7 @@
-/** Header, menu, search, splash and footer copy, same wording as the web. */
+/** Header, menu, search, splash and help copy, same wording as the web. */
 const vi = {
   nav: {
-    catalog: 'Danh mục',
     pricing: 'Gói thành viên',
-    community: 'Cộng đồng',
     login: 'Đăng nhập',
     register: 'Đăng ký',
   },
@@ -39,33 +37,16 @@ const vi = {
   musicPaused: 'Nhường tiếng cho demo',
   language: 'Ngôn ngữ',
   splashLabel: 'Đang mở Luva UI',
-  splashStatus: 'Thư viện component · Hiệu ứng tương tác',
-  footer: {
-    blurb: 'Khám phá các component UI trong thư viện cho dự án của bạn.',
-    columns: { product: 'Sản phẩm', company: 'Công ty', resources: 'Tài nguyên' },
-    links: {
-      catalog: 'Danh mục',
-      pricing: 'Gói thành viên',
-      community: 'Cộng đồng',
-      terms: 'Điều khoản',
-      privacy: 'Bảo mật',
-      contact: 'Liên hệ',
-      guides: 'Hướng dẫn',
-      faq: 'Câu hỏi thường gặp',
-      blog: 'Blog',
-      license: 'Giấy phép',
-    },
-    byline: 'Văn và Long',
-    sourceLabel: 'Tác giả Văn và Long, mở mã nguồn trên GitHub',
-    by: 'Tác giả',
+  help: {
+    guides: 'Hướng dẫn cài đặt',
+    faq: 'Câu hỏi thường gặp',
+    legal: 'Điều khoản và bảo mật',
   },
 }
 
 const en: typeof vi = {
   nav: {
-    catalog: 'Components',
     pricing: 'Pricing',
-    community: 'Community',
     login: 'Sign in',
     register: 'Sign up',
   },
@@ -102,25 +83,10 @@ const en: typeof vi = {
   musicPaused: 'Paused for the demo',
   language: 'Language',
   splashLabel: 'Opening Luva UI',
-  splashStatus: 'Component library · Interactive motion',
-  footer: {
-    blurb: 'Discover the UI components in our library and use them in your project.',
-    columns: { product: 'Product', company: 'Company', resources: 'Resources' },
-    links: {
-      catalog: 'Components',
-      pricing: 'Pricing',
-      community: 'Community',
-      terms: 'Terms',
-      privacy: 'Privacy',
-      contact: 'Contact',
-      guides: 'Guides',
-      faq: 'FAQ',
-      blog: 'Blog',
-      license: 'License',
-    },
-    byline: 'Văn and Long',
-    sourceLabel: 'By Văn and Long, open the source code on GitHub',
-    by: 'By',
+  help: {
+    guides: 'Install guides',
+    faq: 'FAQ',
+    legal: 'Terms and privacy',
   },
 }
 

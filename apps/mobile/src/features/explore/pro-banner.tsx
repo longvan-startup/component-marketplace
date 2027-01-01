@@ -10,7 +10,6 @@ import { VipStage } from '../../effects/vip/vip-stage'
 import { useLocale } from '../../i18n/locale-context'
 import { alpha, VIOLET, WHITE, ZINC } from '../../theme/scale'
 import { ScalePressable } from '../../ui/primitives'
-import { MONO } from '../../ui/typography/fonts'
 import { Text } from '../../ui/typography/text'
 import { ProVault } from './promo/pro-vault'
 
@@ -47,7 +46,6 @@ export function ProBanner({ onOpenPricing, onBrowseCatalog }: ProBannerProps) {
       <View style={styles.card}>
         {ready ? <VipStage {...size} /> : null}
         <View>
-          <Text style={styles.eyebrow}>{t('proPromoLabel')}</Text>
           <Text accessibilityRole="header" style={styles.title}>
             {t('proPromoTitle')}
           </Text>
@@ -94,17 +92,7 @@ const styles = StyleSheet.create({
     overflow: 'hidden',
     backgroundColor: ZINC[900],
   },
-  eyebrow: {
-    color: VIOLET[200],
-    fontFamily: MONO,
-    fontSize: 12,
-    lineHeight: 16,
-    fontWeight: '700',
-    letterSpacing: 0.6,
-    textTransform: 'uppercase',
-  },
   title: {
-    marginTop: 8,
     color: WHITE,
     fontSize: 24,
     lineHeight: 32,

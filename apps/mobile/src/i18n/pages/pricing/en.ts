@@ -1,8 +1,6 @@
 import type { CompareRow, pricingVi } from './vi'
 
 export const pricingEn: typeof pricingVi = {
-  heroSubtitle:
-    'Every component ships with full source code. Tune live in Studio and add to your app.',
   billingLabel: 'Choose billing cycle',
   billingYearly: 'Yearly',
   billingMonthly: 'Monthly',

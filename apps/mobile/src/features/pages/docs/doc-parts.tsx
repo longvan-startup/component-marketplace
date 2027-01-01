@@ -3,18 +3,18 @@ import type { ReactNode } from 'react'
 import { Pressable, StyleSheet, View } from 'react-native'
 import { useTheme } from '../../../theme/theme-context'
 import { LAYOUT } from '../../../theme/tokens'
-import { MONO } from '../../../ui/typography/fonts'
 import { Text } from '../../../ui/typography/text'
 import { BackLink } from './back-link'
 
 export function DocPage({
   title,
-  lead,
+  updated,
   onBack,
   children,
 }: {
   title: string
-  lead: string
+  /** When the text last changed, where that matters. */
+  updated?: string
   onBack: () => void
   children: ReactNode
 }) {
@@ -26,7 +26,9 @@ export function DocPage({
         <Text accessibilityRole="header" style={[styles.title, { color: palette.foreground }]}>
           {title}
         </Text>
-        <Text style={[styles.lead, { color: palette.mutedForeground }]}>{lead}</Text>
+        {updated ? (
+          <Text style={[styles.text, { color: palette.mutedForeground }]}>{updated}</Text>
+        ) : null}
       </View>
       {children}
     </View>
@@ -116,11 +118,10 @@ const styles = StyleSheet.create({
   page: { paddingHorizontal: 16, paddingVertical: 48, gap: 40 },
   header: { borderBottomWidth: 1, paddingBottom: 32, gap: 12 },
   title: { fontSize: 30, lineHeight: 36, fontWeight: '700', letterSpacing: -0.75 },
-  lead: { fontSize: 16, lineHeight: 28 },
   section: { gap: 16 },
   body: { gap: 12 },
   heading: { flexDirection: 'row', alignItems: 'baseline', gap: 12 },
-  number: { fontFamily: MONO, fontSize: 14, lineHeight: 20, fontWeight: '700' },
+  number: { fontSize: 14, lineHeight: 20, fontWeight: '700' },
   headingText: { flex: 1, fontSize: 20, lineHeight: 28, fontWeight: '600' },
   text: { fontSize: 14, lineHeight: 24 },
   list: { gap: 8 },
@@ -137,7 +138,7 @@ const styles = StyleSheet.create({
     alignItems: 'center',
     justifyContent: 'center',
   },
-  stepNumber: { fontFamily: MONO, fontSize: 12, lineHeight: 16 },
+  stepNumber: { fontSize: 12, lineHeight: 16 },
   stepBody: { flex: 1 },
   link: { minHeight: LAYOUT.minTapTarget, justifyContent: 'center' },
   linkText: { fontSize: 14, lineHeight: 20, fontWeight: '500' },

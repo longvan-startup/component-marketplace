@@ -12,6 +12,7 @@ describe('community labels', () => {
 
   test('people use their first and last name', () => {
     expect(personInitials('Dao Dung Van')).toBe('DV')
+    expect(personInitials('Bạn')).toBe('B')
     expect(personInitials('  ')).toBe('L')
   })
 

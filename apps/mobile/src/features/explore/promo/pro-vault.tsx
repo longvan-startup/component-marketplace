@@ -16,7 +16,6 @@ import { type SharedValue, useDerivedValue } from 'react-native-reanimated'
 import { InnerShadow } from '../../../effects/skia-shadow'
 import { sineInOut, spin, yoyo } from '../../../effects/timeline'
 import { alpha, SKY, VIOLET, WHITE } from '../../../theme/scale'
-import { MONO } from '../../../ui/typography/fonts'
 import { Text } from '../../../ui/typography/text'
 import { ChartCard, PanelCard, VAULT_CARD } from './vault-cards'
 
@@ -124,7 +123,7 @@ export function ProVault({ clock }: { clock: SharedValue<number> }) {
         </Group>
       </Canvas>
       <View style={styles.tag}>
-        <Text style={styles.tagText}>PRO</Text>
+        <Text style={styles.tagText}>Pro</Text>
       </View>
     </View>
   )
@@ -153,7 +152,6 @@ const styles = StyleSheet.create({
   },
   tagText: {
     color: WHITE,
-    fontFamily: MONO,
     fontSize: 10,
     lineHeight: 15,
     fontWeight: '700',

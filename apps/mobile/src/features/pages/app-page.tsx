@@ -5,7 +5,6 @@ import type { SharedValue } from 'react-native-reanimated'
 
 import type { PageRoute } from '../../shell/nav/routes'
 import { SecurityPage } from '../account/security/security-page'
-import { NewThreadPage } from '../community/thread/new-thread-page'
 import { ThreadPage } from '../community/thread/thread-page'
 import { FaqPage, GuidesPage, LegalPage } from './docs/doc-pages'
 import { PageScreen } from './page-screen'
@@ -22,9 +21,8 @@ export function AppPage({
   scrollY: SharedValue<number>
 }) {
   const [anchor, setAnchor] = useState<{ y: number } | null>(null)
-  const community = route.name === 'thread' || route.name === 'new-thread'
   return (
-    <PageScreen scrollY={scrollY} anchor={anchor} footer={!community}>
+    <PageScreen scrollY={scrollY} anchor={anchor}>
       {route.name === 'pricing' ? <PricingPage /> : null}
       {route.name === 'guides' ? <GuidesPage /> : null}
       {route.name === 'faq' ? <FaqPage /> : null}
@@ -33,8 +31,7 @@ export function AppPage({
       ) : null}
       {route.name === 'security' ? <SecurityPage /> : null}
       {route.name === 'verify' ? <VerifyPage ok={route.ok} /> : null}
-      {route.name === 'thread' ? <ThreadPage threadId={route.id} /> : null}
-      {route.name === 'new-thread' ? <NewThreadPage items={items} start={route} /> : null}
+      {route.name === 'thread' ? <ThreadPage threadId={route.id} items={items} /> : null}
     </PageScreen>
   )
 }

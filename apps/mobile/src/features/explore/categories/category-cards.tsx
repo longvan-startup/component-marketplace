@@ -16,7 +16,6 @@ import { alpha } from '../../../theme/scale'
 import { SHADOW } from '../../../theme/shadows'
 import { useTheme } from '../../../theme/theme-context'
 import { ScalePressable } from '../../../ui/primitives'
-import { MONO } from '../../../ui/typography/fonts'
 import { Text } from '../../../ui/typography/text'
 import { CardDeck, narrowZoom } from '../deck/card-deck'
 import { ComponentArt } from './component-art'
@@ -123,7 +122,6 @@ const styles = StyleSheet.create({
     position: 'absolute',
     top: 8,
     right: 12,
-    fontFamily: MONO,
     fontSize: 12,
     lineHeight: 16,
     fontWeight: '500',
