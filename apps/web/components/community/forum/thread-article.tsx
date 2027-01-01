@@ -1,30 +1,33 @@
 'use client'
 
+import type { ReactionKind } from '@marketplace/shared'
 import { useLocale } from '@marketplace/web-kit/i18n/locale'
 /** The post being read: title, who and when, the text, then its actions. */
 import { useState } from 'react'
 import type { CatalogItem } from '../../../features/catalog/catalog-source'
 import type { ThreadDetail } from '../../../features/community/community-types'
 import { useMessages } from '../../../i18n/client'
+import { PictureGrid } from '../media/picture-grid'
+import { ReactionButton } from '../reactions/reaction-button'
+import { ReactionSummary } from '../reactions/reaction-summary'
 import { formatShortDate } from '../server/community-motion'
 import { groupName } from '../server/group-name'
 import { ComponentCard } from './component-card'
-import { UpvoteButton } from './upvote-button'
 
 const ACTION =
   'inline-flex min-h-9 cursor-pointer items-center text-sm text-muted-foreground transition-colors hover:text-foreground focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring'
 
 export function ThreadArticle({
   thread,
-  upvoted,
+  reaction,
   items,
-  onUpvote,
+  onReact,
   onOpenGroup,
 }: {
   thread: ThreadDetail
-  upvoted: boolean
+  reaction: ReactionKind | undefined
   items: readonly CatalogItem[]
-  onUpvote: () => void
+  onReact: (kind: ReactionKind | null) => void
   onOpenGroup?: (slug: string) => void
 }) {
   const m = useMessages().community
@@ -63,9 +66,12 @@ export function ThreadArticle({
         <span className="tabular-nums">{formatShortDate(thread.createdAt, locale)}</span>
       </p>
 
-      <p className="mt-5 whitespace-pre-line wrap-anywhere text-base leading-7 text-foreground">
-        {thread.body}
-      </p>
+      {thread.body ? (
+        <p className="mt-5 whitespace-pre-line wrap-anywhere text-base leading-7 text-foreground">
+          {thread.body}
+        </p>
+      ) : null}
+      <PictureGrid attachments={thread.attachments} className="mt-4" />
       {thread.tags.length > 0 ? (
         <p className="mt-4 flex flex-wrap gap-x-3 text-sm text-muted-foreground">
           {thread.tags.map((tag) => (
@@ -81,10 +87,13 @@ export function ThreadArticle({
       ) : null}
 
       <div className="mt-4 flex flex-wrap items-center gap-x-5">
-        <UpvoteButton count={thread.upvoteCount} upvoted={upvoted} onToggle={onUpvote} />
+        <ReactionButton named count={thread.upvoteCount} reaction={reaction} onReact={onReact} />
         <button type="button" onClick={() => void handleShare()} className={ACTION}>
           {copied ? m.hub.linkCopied : m.hub.copyLink}
         </button>
+        <div className="ml-auto">
+          <ReactionSummary thread={thread} />
+        </div>
       </div>
     </article>
   )

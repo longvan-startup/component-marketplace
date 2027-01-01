@@ -6,6 +6,7 @@ import Link from 'next/link'
 import { type FormEvent, useEffect, useMemo, useRef, useState } from 'react'
 import type { ApiMode, CatalogItem } from '../../../features/catalog/catalog-source'
 import type { ForumReply, ThreadDetail } from '../../../features/community/community-types'
+import { usePictures } from '../../../features/community/media/use-pictures'
 import { useJoinedComponents } from '../../../features/community/use-joined-components'
 import { useThreadDetail } from '../../../features/community/use-thread-detail'
 import { useMessages } from '../../../i18n/client'
@@ -42,6 +43,7 @@ export function ThreadDetailClient({
   const [replyBody, setReplyBody] = useState('')
   const [replyTarget, setReplyTarget] = useState<ForumReply | null>(null)
   const [sending, setSending] = useState(false)
+  const pictures = usePictures(sourceMode)
   const detail = useThreadDetail({
     threadId,
     sourceMode,
@@ -89,12 +91,13 @@ export function ThreadDetailClient({
 
   const handleSubmit = async (e: FormEvent) => {
     e.preventDefault()
-    if (sending) return
+    if (sending || pictures.sending) return
     setSending(true)
-    const sent = await detail.postReply(replyBody, replyTarget?.id ?? null)
+    const sent = await detail.postReply(replyBody, replyTarget?.id ?? null, pictures.attachments)
     setSending(false)
     if (sent) {
       setReplyBody('')
+      pictures.clear()
       setReplyTarget(null)
     }
   }
@@ -129,9 +132,9 @@ export function ThreadDetailClient({
 
       <ThreadArticle
         thread={detail.thread}
-        upvoted={detail.upvoted}
+        reaction={detail.reaction}
         items={items}
-        onUpvote={() => void detail.toggleUpvote()}
+        onReact={(kind) => void detail.react(kind)}
         onOpenGroup={onOpenGroup}
       />
 
@@ -144,6 +147,7 @@ export function ThreadDetailClient({
         ) : (
           <ReplyComposer
             value={replyBody}
+            pictures={pictures}
             replyTarget={replyTarget}
             sending={sending}
             onChange={setReplyBody}

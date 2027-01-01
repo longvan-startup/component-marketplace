@@ -3,6 +3,7 @@
  * Live Chat) mock mode. Keeps RFC-01 invariants (category->threadType mapping,
  * reply depth cap <= 4, seq ordering) testable with zero React dependency.
  */
+import type { CommunityAttachment, OwnReactions } from '@marketplace/shared'
 import { SEED_MESSAGES } from '../../mocks/community-chat'
 import { SEED_REPLIES, SEED_THREADS } from '../../mocks/community-forum'
 import {
@@ -23,7 +24,7 @@ export interface CommunityState {
   threads: ThreadDetail[]
   replies: ForumReply[]
   messages: ChatMessage[]
-  upvotedIds: string[]
+  reactions: OwnReactions
 }
 export interface ThreadQuery {
   category?: ForumCategorySlug | 'all'
@@ -36,7 +37,7 @@ export function createInitialCommunityState(): CommunityState {
     threads: SEED_THREADS.map((t) => ({ ...t, tags: [...t.tags] })),
     replies: SEED_REPLIES.map((r) => ({ ...r })),
     messages: SEED_MESSAGES.map((m) => ({ ...m })),
-    upvotedIds: [],
+    reactions: {},
   }
 }
 export function loadCommunityState(): CommunityState {
@@ -44,7 +45,7 @@ export function loadCommunityState(): CommunityState {
   try {
     const raw = window.localStorage.getItem(STORAGE_KEY)
     if (!raw) return createInitialCommunityState()
-    const parsed = JSON.parse(raw) as Partial<CommunityState>
+    const parsed = JSON.parse(raw) as Partial<CommunityState & { upvotedIds: string[] }>
     if (!Array.isArray(parsed.threads) || !Array.isArray(parsed.replies)) {
       return createInitialCommunityState()
     }
@@ -56,7 +57,10 @@ export function loadCommunityState(): CommunityState {
       })),
       replies,
       messages: Array.isArray(parsed.messages) ? parsed.messages : [...SEED_MESSAGES],
-      upvotedIds: Array.isArray(parsed.upvotedIds) ? parsed.upvotedIds : [],
+      /* before reactions had kinds, only the liked posts were kept */
+      reactions:
+        parsed.reactions ??
+        Object.fromEntries((parsed.upvotedIds ?? []).map((id) => [id, 'like' as const])),
     }
   } catch {
     return createInitialCommunityState()
@@ -97,17 +101,6 @@ export function filterThreads(
   })
 }
 
-export function toggleThreadUpvote(state: CommunityState, threadId: string): CommunityState {
-  const already = state.upvotedIds.includes(threadId)
-  const upvotedIds = already
-    ? state.upvotedIds.filter((id) => id !== threadId)
-    : [...state.upvotedIds, threadId]
-  const threads = state.threads.map((t) =>
-    t.id === threadId ? { ...t, upvoteCount: Math.max(0, t.upvoteCount + (already ? -1 : 1)) } : t,
-  )
-  return { ...state, threads, upvotedIds }
-}
-
 export function addThread(
   state: CommunityState,
   input: {
@@ -116,6 +109,7 @@ export function addThread(
     categorySlug: ForumCategorySlug
     componentSlug?: string | null
     tags?: string[]
+    attachments?: CommunityAttachment[]
     author: PublicAuthor
   },
 ): { state: CommunityState; thread: ThreadDetail } {
@@ -145,24 +139,24 @@ export function addThread(
     isLocked: false,
     isPinned: false,
     replyCount: 0,
-    upvoteCount: 1,
+    attachments: input.attachments,
+    upvoteCount: 0,
     lastActivityAt: now,
     createdAt: now,
     updatedAt: now,
   }
   return {
     thread,
-    state: {
-      ...state,
-      threads: [thread, ...state.threads],
-      upvotedIds: [...state.upvotedIds, thread.id],
-    },
+    state: { ...state, threads: [thread, ...state.threads] },
   }
 }
 
 export function addReply(
   state: CommunityState,
-  input: { threadId: string; parentReplyId?: string | null; body: string; author: PublicAuthor },
+  input: Pick<ForumReply, 'threadId' | 'body' | 'attachments'> & {
+    parentReplyId?: string | null
+    author: PublicAuthor
+  },
 ): { state: CommunityState; reply: ForumReply } {
   const parent = input.parentReplyId
     ? state.replies.find((r) => r.id === input.parentReplyId && r.threadId === input.threadId)
@@ -175,6 +169,7 @@ export function addReply(
     parentReplyId: parent && !parent.isDeleted ? parent.id : null,
     author: input.author,
     body: input.body.trim(),
+    attachments: input.attachments,
     depth,
     createdAt: now,
     updatedAt: now,

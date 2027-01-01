@@ -28,7 +28,9 @@ export function messagesForChannel(
 
 export function appendChatMessage(
   state: CommunityState,
-  input: { channelId: string; body: string; author: PublicAuthor; linkedComponentSlug?: string },
+  input: Pick<ChatMessage, 'channelId' | 'body' | 'linkedComponentSlug' | 'attachments'> & {
+    author: PublicAuthor
+  },
 ): { state: CommunityState; message: ChatMessage } {
   const existing = messagesForChannel(state.messages, input.channelId)
   const lastSeq = existing.length ? BigInt(existing[existing.length - 1]?.seq ?? '0') : ZERO
@@ -39,6 +41,7 @@ export function appendChatMessage(
     author: input.author,
     body: input.body.trim().slice(0, 2000),
     linkedComponentSlug: input.linkedComponentSlug,
+    attachments: input.attachments,
     createdAt: new Date().toISOString(),
     isDeleted: false,
   }

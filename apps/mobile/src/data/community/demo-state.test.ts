@@ -7,8 +7,8 @@ import {
   demoAuthor,
   initialDemoState,
   MAX_REPLY_DEPTH,
+  reactInDemo,
   toggleDemoAccepted,
-  toggleDemoUpvote,
 } from './demo-state'
 import { filterThreads, type ThreadQuery } from './forum/thread-query'
 import { SEED_CHANNELS } from './seeds/chat'
@@ -21,10 +21,14 @@ if (!question || !idea) throw new Error('seeds are missing')
 const ALL: ThreadQuery = { category: 'all', componentSlug: '', q: '', sort: 'active' }
 
 describe('sample community', () => {
-  test('a second upvote takes the first one back', () => {
-    const once = toggleDemoUpvote(state, question.id)
-    expect(once.upvotedIds).toEqual([question.id])
-    expect(toggleDemoUpvote(once, question.id)).toEqual(state)
+  test('a reaction counts once and can be taken back', () => {
+    const loved = reactInDemo(state, question.id, 'love')
+    expect(loved.reactions).toEqual({ [question.id]: 'love' })
+    const count = (from: typeof state) =>
+      from.threads.find((thread) => thread.id === question.id)?.upvoteCount
+    expect(count(loved)).toBe(question.upvoteCount + 1)
+    expect(count(reactInDemo(loved, question.id, 'wow'))).toBe(question.upvoteCount + 1)
+    expect(count(reactInDemo(loved, question.id, null))).toBe(question.upvoteCount)
   })
 
   test('a new thread is first after the pinned one', () => {

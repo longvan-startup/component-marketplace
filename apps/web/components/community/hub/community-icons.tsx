@@ -104,25 +104,25 @@ export const CloseIcon = ({ className, size = 18 }: IconProps) => (
   </Svg>
 )
 
-export const HeartIcon = ({
-  className,
-  size = 14,
-  filled = false,
-}: IconProps & { filled?: boolean }) => (
-  <svg
-    aria-hidden="true"
-    width={size}
-    height={size}
-    viewBox="0 0 24 24"
-    fill={filled ? 'currentColor' : 'none'}
-    stroke="currentColor"
-    strokeWidth="2.1"
-    strokeLinecap="round"
-    strokeLinejoin="round"
-    className={className}
-  >
-    <path d="M19 14c1.49-1.46 3-3.21 3-5.5A5.5 5.5 0 0 0 16.5 3c-1.76 0-3 .5-4.5 2-1.5-1.5-2.74-2-4.5-2A5.5 5.5 0 0 0 2 8.5c0 2.3 1.5 4.05 3 5.5l7 7Z" />
-  </svg>
+export const ThumbIcon = ({ className, size = 16 }: IconProps) => (
+  <Svg size={size} strokeWidth={1.8} className={className}>
+    <path d="M7 10v11M15 6l-1 4h5.5a2 2 0 0 1 1.9 2.6l-2.2 7a2 2 0 0 1-1.9 1.4H4a1.5 1.5 0 0 1-1.5-1.5v-8A1.5 1.5 0 0 1 4 10h3l4.5-7.5A3 3 0 0 1 15 6Z" />
+  </Svg>
+)
+
+export const PictureIcon = ({ className, size = 19 }: IconProps) => (
+  <Svg size={size} strokeWidth={1.8} className={className}>
+    <rect x="3" y="4" width="18" height="16" rx="3" />
+    <circle cx="8.5" cy="9.5" r="1.5" />
+    <path d="m4 17 4.5-4 3.5 3 4-4.5 5 5" />
+  </Svg>
+)
+
+export const SmileIcon = ({ className, size = 19 }: IconProps) => (
+  <Svg size={size} strokeWidth={1.8} className={className}>
+    <circle cx="12" cy="12" r="9" />
+    <path d="M8 14a4.6 4.6 0 0 0 8 0M9 9.5h.01M15 9.5h.01" />
+  </Svg>
 )
 
 export const ChevronLeftIcon = ({ className, size = 15 }: IconProps) => (

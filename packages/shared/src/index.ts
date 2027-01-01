@@ -18,6 +18,7 @@ export * from './contracts/notifications'
 export * from './contracts/realtime'
 export * from './contracts/releases'
 export * from './contracts/tokens'
+export * from './reactions'
 
 export const APP_NAME = 'component-marketplace'
 export const APP_VERSION = '0.1.0'

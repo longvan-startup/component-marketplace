@@ -68,7 +68,7 @@ export function ForumPane({
       {...scroll}
       data={threads}
       keyExtractor={(thread) => `${filterKey}|${thread.id}`}
-      extraData={feed.upvotedIds}
+      extraData={feed.own}
       ListHeaderComponent={<FeedHead hub={hub} />}
       ListEmptyComponent={<FeedNotice feed={feed} />}
       ListFooterComponent={
@@ -97,7 +97,7 @@ export function ForumPane({
           <View style={index > 0 && { borderTopWidth: 1, borderTopColor: palette.border }}>
             <ThreadRow
               thread={item}
-              upvoted={feed.upvotedIds.includes(item.id)}
+              reaction={feed.own[item.id]}
               place={
                 group
                   ? undefined
@@ -106,7 +106,7 @@ export function ForumPane({
                     : m.categories[item.categorySlug]
               }
               onOpen={() => hub.setThreadId(item.id)}
-              onUpvote={() => void feed.upvote(item.id)}
+              onReact={(kind) => void feed.react(item, kind)}
             />
           </View>
         </Entrance>

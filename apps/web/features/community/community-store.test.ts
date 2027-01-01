@@ -9,8 +9,8 @@ import {
   MAX_REPLY_DEPTH,
   messagesForChannel,
   setAcceptedReply,
-  toggleThreadUpvote,
 } from './community-store'
+import { reactToThread } from './reactions'
 
 describe('community forum & chat store (RFC-01 invariants)', () => {
   test('filters by category, componentSlug, search query and keeps pinned threads first', () => {
@@ -41,12 +41,14 @@ describe('community forum & chat store (RFC-01 invariants)', () => {
       author: AUTHORS.minh,
     })
     expect(thread.threadType).toBe('question')
-    expect(thread.upvoteCount).toBe(1)
+    expect(thread.upvoteCount).toBe(0)
 
-    const unvoted = toggleThreadUpvote(withThread, thread.id)
-    expect(unvoted.threads.find((t) => t.id === thread.id)?.upvoteCount).toBe(0)
-    const revoted = toggleThreadUpvote(unvoted, thread.id)
-    expect(revoted.threads.find((t) => t.id === thread.id)?.upvoteCount).toBe(1)
+    const loved = reactToThread(withThread, thread.id, 'love')
+    expect(loved.reactions[thread.id]).toBe('love')
+    expect(loved.threads.find((t) => t.id === thread.id)?.upvoteCount).toBe(1)
+    const undone = reactToThread(loved, thread.id, null)
+    expect(undone.reactions[thread.id]).toBeUndefined()
+    expect(undone.threads.find((t) => t.id === thread.id)?.upvoteCount).toBe(0)
   })
 
   test('caps nested reply depth at 4 and allows accepted answers only on question threads', () => {

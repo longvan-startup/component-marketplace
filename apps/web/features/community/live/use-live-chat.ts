@@ -4,6 +4,7 @@
  * One chat channel over REST, kept current by the `/ws/chat` socket. Where the host
  * has no WebSocket (production on Vercel answers 404), it reads again every few seconds.
  */
+import type { CommunityAttachment } from '@marketplace/shared'
 import { useNavSession } from '@marketplace/web-kit/session/nav-session'
 import { useCallback, useEffect, useRef, useState } from 'react'
 import {
@@ -151,10 +152,18 @@ export function useLiveChat({
     }
   }
 
-  const send = async (body: string, linkedComponentSlug?: string): Promise<boolean> => {
+  const send = async (
+    body: string,
+    attachments: readonly CommunityAttachment[],
+    linkedComponentSlug?: string,
+  ): Promise<boolean> => {
     setProblem(null)
     try {
-      const created = await sendChatMessageLive(channelId, { body, linkedComponentSlug })
+      const created = await sendChatMessageLive(channelId, {
+        body,
+        attachmentIds: attachments.map(({ id }) => id),
+        linkedComponentSlug,
+      })
       update(channelId, (list) => mergeChatMessage(list, created))
       return true
     } catch (error) {

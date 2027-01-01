@@ -1,11 +1,12 @@
 'use client'
 
-/** The Forum feed over REST: pages of threads, likes, and what went wrong. */
+/** The Forum feed over REST: pages of threads, reactions, and what went wrong. */
+import type { ReactionKind } from '@marketplace/shared'
 import { useCallback, useEffect, useRef, useState } from 'react'
-import { fetchForumThreads, toggleForumUpvoteLive } from '../community-api'
+import { fetchForumThreads } from '../community-api'
 import type { ForumCategorySlug, ForumSort, ThreadSummary } from '../community-types'
 import { type CommunityProblem, communityProblem } from './community-problem'
-import { setThreadLiked, useLikedThreads } from './use-liked-threads'
+import { sendReaction, useOwnReactions } from './use-own-reactions'
 
 export const FORUM_PAGE_SIZE = 6
 const TYPING_MS = 220
@@ -35,12 +36,11 @@ export function useLiveForumFeed({
   const [loadFailed, setLoadFailed] = useState(false)
   const [moreFailed, setMoreFailed] = useState(false)
   const [problem, setProblem] = useState<CommunityProblem | null>(null)
-  const upvotedIds = useLikedThreads(enabled)
+  const reactions = useOwnReactions(enabled)
   const skipFirstFetchRef = useRef(enabled && Boolean(initialThreads))
   /** Grows with every new list, so an answer for older filters is dropped. */
   const turnRef = useRef(0)
   const loadingMoreRef = useRef(false)
-  const likingRef = useRef(new Set<string>())
 
   const fetchPage = useCallback(
     (wanted: number) =>
@@ -116,18 +116,14 @@ export function useLiveForumFeed({
     setThreads((prev) => prev.map((item) => (item.id === next.id ? { ...item, ...next } : item)))
   }, [])
 
-  const toggleUpvote = async (id: string) => {
-    if (likingRef.current.has(id)) return
-    likingRef.current.add(id)
+  const react = async (id: string, kind: ReactionKind | null) => {
     setProblem(null)
     try {
-      const { upvoted, upvoteCount } = await toggleForumUpvoteLive(id, upvotedIds.includes(id))
-      setThreadLiked(id, upvoted)
-      setThreads((prev) => prev.map((item) => (item.id === id ? { ...item, upvoteCount } : item)))
+      await sendReaction(id, kind, (change) =>
+        setThreads((prev) => prev.map((item) => (item.id === id ? change(item) : item))),
+      )
     } catch (error) {
       setProblem(communityProblem(error))
-    } finally {
-      likingRef.current.delete(id)
     }
   }
 
@@ -139,10 +135,10 @@ export function useLiveForumFeed({
     loadFailed,
     moreFailed,
     problem,
-    upvotedIds,
+    reactions,
     reload,
     loadMore,
     patchThread,
-    toggleUpvote,
+    react,
   }
 }

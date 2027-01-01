@@ -1,18 +1,9 @@
 /** One thread with its replies, and the actions on them. */
+import type { CommunityAttachment, ReactionKind } from '@marketplace/shared'
 import { useEffect, useState } from 'react'
 
-import {
-  addDemoReply,
-  demoAuthor,
-  toggleDemoAccepted,
-  toggleDemoUpvote,
-} from '../../../data/community/demo-state'
-import {
-  createReply,
-  fetchThread,
-  setAcceptedReply,
-  toggleUpvote,
-} from '../../../data/community/forum/forum-api'
+import { addDemoReply, demoAuthor, toggleDemoAccepted } from '../../../data/community/demo-state'
+import { createReply, fetchThread, setAcceptedReply } from '../../../data/community/forum/forum-api'
 import type { ForumReply, ThreadDetail } from '../../../data/community/types'
 import { ApiClientError } from '../../../data/http/api-client'
 import { communityCopy } from '../../../i18n/community/forum'
@@ -22,11 +13,11 @@ import { useCommunity } from './community-context'
 interface LiveThread {
   thread: ThreadDetail | null
   replies: readonly ForumReply[]
-  upvoted: boolean
 }
 
 export function useThreadDetail(threadId: string) {
-  const { live, api, demo, changeDemo } = useCommunity()
+  const { live, api, demo, changeDemo, reactions } = useCommunity()
+  const { settle } = reactions
   const { locale } = useLocale()
   const m = communityCopy[locale]
   const [data, setData] = useState<LiveThread | null>(null)
@@ -42,7 +33,8 @@ export function useThreadDetail(threadId: string) {
     fetchThread(threadId, api)
       .then((found) => {
         if (!active) return
-        setData({ thread: found?.thread ?? null, replies: found?.replies ?? [], upvoted: false })
+        if (found) settle([found.thread])
+        setData({ thread: found?.thread ?? null, replies: found?.replies ?? [] })
       })
       .catch(() => {
         if (active) setFailed(true)
@@ -50,14 +42,14 @@ export function useThreadDetail(threadId: string) {
     return () => {
       active = false
     }
-  }, [live, api, threadId])
+  }, [live, api, threadId, settle])
 
   const demoThread = demo.threads.find((item) => item.id === threadId) ?? null
-  const thread = live ? (data?.thread ?? null) : demoThread
+  const liveThread = data?.thread ? reactions.counted(data.thread) : null
+  const thread = live ? liveThread : demoThread
   const replies = live
     ? (data?.replies ?? [])
     : demo.replies.filter((reply) => reply.threadId === threadId)
-  const upvoted = live ? (data?.upvoted ?? false) : demo.upvotedIds.includes(threadId)
 
   const patch = (change: (current: LiveThread) => Partial<LiveThread>) =>
     setData((current) => (current ? { ...current, ...change(current) } : current))
@@ -76,15 +68,8 @@ export function useThreadDetail(threadId: string) {
     }
   }
 
-  const upvote = () => {
-    if (!live) return changeDemo((state) => toggleDemoUpvote(state, threadId))
-    void attempt(async () => {
-      const next = await toggleUpvote(threadId, upvoted, api)
-      patch((current) => ({
-        upvoted: next.upvoted,
-        thread: current.thread && { ...current.thread, upvoteCount: next.upvoteCount },
-      }))
-    })
+  const react = (kind: ReactionKind | null) => {
+    if (thread) void attempt(() => reactions.react(thread, kind))
   }
 
   const toggleAccepted = (replyId: string) => {
@@ -96,16 +81,26 @@ export function useThreadDetail(threadId: string) {
     })
   }
 
-  const reply = async (draft: string, parentReplyId: string | null): Promise<boolean> => {
+  const reply = async (
+    draft: string,
+    parentReplyId: string | null,
+    attachments: CommunityAttachment[],
+  ): Promise<boolean> => {
     const body = draft.trim()
-    if (!thread || !body) return false
+    if (!thread || (!body && attachments.length === 0)) return false
     if (!live) {
       const author = demoAuthor(m.guestAuthor)
-      changeDemo((state) => addDemoReply(state, { threadId, parentReplyId, body, author }))
+      changeDemo((state) =>
+        addDemoReply(state, { threadId, parentReplyId, body, attachments, author }),
+      )
       return true
     }
     return attempt(async () => {
-      const created = await createReply(threadId, { parentReplyId, body }, api)
+      const created = await createReply(
+        threadId,
+        { parentReplyId, body, attachmentIds: attachments.map(({ id }) => id) },
+        api,
+      )
       patch((current) => ({ replies: [...current.replies, created] }))
     })
   }
@@ -113,12 +108,12 @@ export function useThreadDetail(threadId: string) {
   return {
     thread,
     replies,
-    upvoted,
+    reaction: reactions.own[threadId],
     loading: live && !data && !failed,
     failed,
     authPrompt,
     errorText,
-    upvote,
+    react,
     toggleAccepted,
     reply,
   }

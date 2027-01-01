@@ -148,7 +148,7 @@ export function CommunityHubClient(props: CommunityHubProps) {
             onLoadOlder={() => void h.chat.loadOlder(group?.slug)}
             loadFailed={h.chat.loadFailed}
             onTurnIntoPost={(body) => h.setCompose({ body, componentSlug: group?.slug })}
-            onSend={(body) => h.chat.sendMessage(body, group?.slug)}
+            onSend={(body, attachments) => h.chat.sendMessage(body, attachments, group?.slug)}
           />
         ) : (
           <CommunityForumPane

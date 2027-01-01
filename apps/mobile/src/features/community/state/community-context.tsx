@@ -12,12 +12,14 @@ import { type DemoState, initialDemoState } from '../../../data/community/demo-s
 import type { ApiOptions } from '../../../data/http/api-client'
 import { joinedStore } from '../../../data/synced-slugs/stores'
 import { useSession } from '../../../shell/session/session-context'
+import { type Reactions, useReactions } from './use-reactions'
 
 interface Community {
   live: boolean
   api: ApiOptions
   demo: DemoState
   changeDemo: (change: (state: DemoState) => DemoState) => void
+  reactions: Reactions
   joined: readonly string[]
   toggleJoin: (slug: string) => void
 }
@@ -29,17 +31,20 @@ export function CommunityProvider({ children }: { children: ReactNode }) {
   const [demo, changeDemo] = useState(initialDemoState)
   const joined = useSyncExternalStore(joinedStore.subscribe, joinedStore.read)
   const api = useMemo(() => ({ baseUrl: apiBaseUrl }), [apiBaseUrl])
+  const live = mode === 'live'
+  const reactions = useReactions(live, api, demo.reactions, changeDemo)
 
   const value = useMemo<Community>(
     () => ({
-      live: mode === 'live',
+      live,
       api,
       demo,
       changeDemo,
+      reactions,
       joined,
       toggleJoin: joinedStore.toggle,
     }),
-    [mode, api, demo, joined],
+    [live, api, demo, reactions, joined],
   )
   return <CommunityContext.Provider value={value}>{children}</CommunityContext.Provider>
 }

@@ -1,45 +1,61 @@
 /** One post in the feed: title, two lines of it, then who, where and when. */
-import { Pressable, StyleSheet, View } from 'react-native'
+import type { ReactionKind } from '@marketplace/shared'
+import { Image, Pressable, StyleSheet, View } from 'react-native'
 
 import type { ThreadSummary } from '../../../data/community/types'
 import { communityCopy } from '../../../i18n/community/forum'
 import { useLocale } from '../../../i18n/locale-context'
-import { EMERALD } from '../../../theme/scale'
+import { alpha, BLACK, EMERALD, WHITE } from '../../../theme/scale'
 import { useTheme } from '../../../theme/theme-context'
 import { Text } from '../../../ui/typography/text'
-import { LikeButton, TextAction } from '../parts/actions'
+import { TextAction } from '../parts/actions'
 import { shortDate } from '../parts/format'
 import { HubIcon } from '../parts/hub-icon'
+import { ReactionButton } from '../reactions/reaction-button'
 
 export function ThreadRow({
   thread,
-  upvoted,
+  reaction,
   place,
   onOpen,
-  onUpvote,
+  onReact,
 }: {
   thread: ThreadSummary
-  upvoted: boolean
+  reaction: ReactionKind | undefined
   /** the group or topic it was posted in, left out inside that group */
   place?: string
   onOpen: () => void
-  onUpvote: () => void
+  onReact: (kind: ReactionKind | null) => void
 }) {
   const { palette, resolved } = useTheme()
   const { locale } = useLocale()
   const m = communityCopy[locale]
+  const pictures = thread.attachments ?? []
+  const [cover] = pictures
   const meta = [styles.meta, { color: palette.mutedForeground }]
   return (
     <View style={styles.row}>
-      <Pressable onPress={onOpen} accessibilityRole="button" style={styles.text}>
+      <Pressable onPress={onOpen} accessibilityRole="button" style={styles.top}>
         {({ pressed }) => (
           <>
-            <Text style={[styles.title, { color: pressed ? palette.primary : palette.foreground }]}>
-              {thread.title}
-            </Text>
-            <Text numberOfLines={2} style={[styles.excerpt, { color: palette.mutedForeground }]}>
-              {thread.excerpt}
-            </Text>
+            <View style={styles.text}>
+              <Text
+                style={[styles.title, { color: pressed ? palette.primary : palette.foreground }]}
+              >
+                {thread.title}
+              </Text>
+              <Text numberOfLines={2} style={[styles.excerpt, { color: palette.mutedForeground }]}>
+                {thread.excerpt}
+              </Text>
+            </View>
+            {cover ? (
+              <View style={[styles.cover, { backgroundColor: palette.muted }]}>
+                <Image source={{ uri: cover.url }} style={styles.picture} />
+                {pictures.length > 1 ? (
+                  <Text style={styles.more}>+{pictures.length - 1}</Text>
+                ) : null}
+              </View>
+            ) : null}
           </>
         )}
       </Pressable>
@@ -60,7 +76,7 @@ export function ThreadRow({
           ) : null}
           {thread.ideaStatus ? <Text style={meta}>{m.ideaStatus[thread.ideaStatus]}</Text> : null}
         </View>
-        <LikeButton count={thread.upvoteCount} upvoted={upvoted} onPress={onUpvote} />
+        <ReactionButton count={thread.upvoteCount} reaction={reaction} onReact={onReact} />
         <TextAction
           label={String(thread.replyCount)}
           accessibilityLabel={m.repliesCount(thread.replyCount)}
@@ -74,7 +90,22 @@ export function ThreadRow({
 
 const styles = StyleSheet.create({
   row: { gap: 8, paddingTop: 18, paddingBottom: 10 },
-  text: { gap: 4 },
+  top: { flexDirection: 'row', gap: 14 },
+  text: { flex: 1, gap: 4 },
+  cover: { width: 72, height: 72, overflow: 'hidden', borderRadius: 10 },
+  picture: { width: 72, height: 72 },
+  more: {
+    position: 'absolute',
+    right: 4,
+    bottom: 4,
+    overflow: 'hidden',
+    borderRadius: 6,
+    paddingHorizontal: 6,
+    backgroundColor: alpha(BLACK, 0.6),
+    color: WHITE,
+    fontSize: 12,
+    lineHeight: 20,
+  },
   title: { fontSize: 17, lineHeight: 24, fontWeight: '600', letterSpacing: -0.3 },
   excerpt: { fontSize: 15, lineHeight: 22 },
   foot: { flexDirection: 'row', alignItems: 'center', gap: 18 },

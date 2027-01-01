@@ -1,5 +1,6 @@
 'use client'
 
+import type { CommunityAttachment, ReactionKind } from '@marketplace/shared'
 import { useNavSession } from '@marketplace/web-kit/session/nav-session'
 /** Stateful hook for Thread Detail across `live` REST API and `mock` local store. */
 import { useEffect, useMemo, useState } from 'react'
@@ -8,7 +9,6 @@ import {
   createForumReplyLive,
   fetchForumThreadDetail,
   setForumAcceptedReplyLive,
-  toggleForumUpvoteLive,
 } from './community-api'
 import {
   addReply,
@@ -17,11 +17,11 @@ import {
   loadCommunityState,
   saveCommunityState,
   setAcceptedReply,
-  toggleThreadUpvote,
 } from './community-store'
 import type { ForumReply, ThreadDetail } from './community-types'
 import { type CommunityProblem, communityProblem } from './live/community-problem'
-import { setThreadLiked, useLikedThreads } from './live/use-liked-threads'
+import { sendReaction, useOwnReactions } from './live/use-own-reactions'
+import { reactToThread } from './reactions'
 
 export function useThreadDetail({
   threadId,
@@ -41,7 +41,7 @@ export function useThreadDetail({
   problemLabels: Record<CommunityProblem, string>
 }) {
   const { user } = useNavSession()
-  const likedIds = useLikedThreads(sourceMode === 'live')
+  const ownReactions = useOwnReactions(sourceMode === 'live')
   const [mockState, setMockState] = useState<CommunityState>(() => createInitialCommunityState())
   const [liveThread, setLiveThread] = useState<ThreadDetail | null>(initialThread ?? null)
   const [liveReplies, setLiveReplies] = useState<ForumReply[]>(() => [...(initialReplies ?? [])])
@@ -90,7 +90,9 @@ export function useThreadDetail({
     [sourceMode, liveReplies, mockState.replies, thread],
   )
 
-  const liveUpvoted = thread ? likedIds.includes(thread.id) : false
+  const reaction = thread
+    ? (sourceMode === 'live' ? ownReactions : mockState.reactions)[thread.id]
+    : undefined
   // The API refuses anyone else, so nobody else gets the button.
   const mayAccept =
     sourceMode === 'mock' ||
@@ -102,11 +104,11 @@ export function useThreadDetail({
     else setErrorText(problemLabels[problem])
   }
 
-  const toggleUpvote = async () => {
+  const react = async (kind: ReactionKind | null) => {
     if (!thread) return
     if (sourceMode === 'mock') {
       setMockState((prev) => {
-        const next = toggleThreadUpvote(prev, thread.id)
+        const next = reactToThread(prev, thread.id, kind)
         saveCommunityState(next)
         return next
       })
@@ -115,9 +117,9 @@ export function useThreadDetail({
     setAuthPrompt(false)
     setErrorText(null)
     try {
-      const res = await toggleForumUpvoteLive(thread.id, liveUpvoted)
-      setThreadLiked(thread.id, res.upvoted)
-      setLiveThread((prev) => (prev ? { ...prev, upvoteCount: res.upvoteCount } : prev))
+      await sendReaction(thread.id, kind, (change) =>
+        setLiveThread((prev) => (prev ? change(prev) : prev)),
+      )
     } catch (err) {
       handleApiError(err)
     }
@@ -143,15 +145,20 @@ export function useThreadDetail({
     }
   }
 
-  const postReply = async (rawBody: string, parentReplyId: string | null): Promise<boolean> => {
+  const postReply = async (
+    rawBody: string,
+    parentReplyId: string | null,
+    attachments: CommunityAttachment[],
+  ): Promise<boolean> => {
     const body = rawBody.trim()
-    if (!thread || !body) return false
+    if (!thread || (!body && attachments.length === 0)) return false
     if (sourceMode === 'mock') {
       setMockState((prev) => {
         const { state: next } = addReply(prev, {
           threadId: thread.id,
           parentReplyId,
           body,
+          attachments,
           author: { id: '10000000-0000-4000-8000-000000000099', name: guestAuthorName },
         })
         saveCommunityState(next)
@@ -162,7 +169,11 @@ export function useThreadDetail({
     setAuthPrompt(false)
     setErrorText(null)
     try {
-      const created = await createForumReplyLive(thread.id, { parentReplyId, body })
+      const created = await createForumReplyLive(thread.id, {
+        parentReplyId,
+        body,
+        attachmentIds: attachments.map(({ id }) => id),
+      })
       setLiveReplies((prev) => [...prev, created])
       setLiveThread((prev) => (prev ? { ...prev, replyCount: prev.replyCount + 1 } : prev))
       return true
@@ -175,16 +186,12 @@ export function useThreadDetail({
   return {
     thread,
     replies,
-    upvoted: thread
-      ? sourceMode === 'live'
-        ? liveUpvoted
-        : mockState.upvotedIds.includes(thread.id)
-      : false,
+    reaction,
     canAccept: thread?.threadType === 'question' && mayAccept,
     loading,
     authPrompt,
     errorText,
-    toggleUpvote,
+    react,
     toggleAccepted,
     postReply,
   }

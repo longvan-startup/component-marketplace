@@ -5,10 +5,14 @@ import { buttonClasses } from '@marketplace/web-kit/ui/button'
 /** Inline reply form at the bottom of a Forum thread detail page. */
 import { type FormEvent, useEffect, useRef } from 'react'
 import type { ForumReply } from '../../../features/community/community-types'
+import type { Pictures } from '../../../features/community/media/use-pictures'
 import { useMessages } from '../../../i18n/client'
+import { PicturePreviews } from '../media/picture-previews'
+import { pastePictures, WritingTools } from '../media/writing-tools'
 
 export function ReplyComposer({
   value,
+  pictures,
   replyTarget,
   sending,
   onChange,
@@ -16,6 +20,7 @@ export function ReplyComposer({
   onSubmit,
 }: {
   value: string
+  pictures: Pictures
   replyTarget: ForumReply | null
   sending: boolean
   onChange: (next: string) => void
@@ -53,14 +58,21 @@ export function ReplyComposer({
         maxLength={FORUM_LIMITS.maxReplyBodyLength}
         value={value}
         onChange={(e) => onChange(e.target.value)}
+        onPaste={(e) => pastePictures(e, pictures)}
         placeholder={m.replyPlaceholder}
         aria-label={m.replyPlaceholder}
         className="w-full resize-y rounded-lg border border-border bg-transparent p-3 text-sm text-foreground placeholder:text-muted-foreground focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring"
       />
-      <div className="flex justify-end">
+      <PicturePreviews pictures={pictures} />
+      <div className="flex items-center justify-between">
+        <WritingTools pictures={pictures} fieldRef={fieldRef} />
         <button
           type="submit"
-          disabled={sending || value.trim().length === 0}
+          disabled={
+            sending ||
+            pictures.sending ||
+            (value.trim().length === 0 && pictures.attachments.length === 0)
+          }
           className={`${buttonClasses({ variant: 'primary', size: 'sm' })} disabled:opacity-60`}
         >
           {sending ? m.sending : m.postReply}

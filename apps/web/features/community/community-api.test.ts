@@ -7,8 +7,8 @@ import {
   createForumThreadLive,
   fetchForumThreadDetail,
   fetchForumThreads,
+  reactToThreadLive,
   setForumAcceptedReplyLive,
-  toggleForumUpvoteLive,
 } from './community-api'
 
 function jsonResponse(body: unknown, status = 200): Response {
@@ -117,9 +117,9 @@ describe('community Forum live HTTP adapter', () => {
     const posted = await createForumReplyLive(seed.id, { body: reply.body }, opts)
     expect(posted.id).toBe(reply.id)
 
-    const up = await toggleForumUpvoteLive(seed.id, false, opts)
+    const up = await reactToThreadLive(seed.id, 'love', opts)
     expect(up.upvoted).toBe(true)
-    const down = await toggleForumUpvoteLive(seed.id, true, opts)
+    const down = await reactToThreadLive(seed.id, null, opts)
     expect(down.upvoted).toBe(false)
 
     const accepted = await setForumAcceptedReplyLive(seed.id, reply.id, opts)
@@ -133,7 +133,7 @@ describe('community Forum live HTTP adapter', () => {
 
     let caught: unknown
     try {
-      await toggleForumUpvoteLive('20000000-0000-4000-8000-000000000002', false, {
+      await reactToThreadLive('20000000-0000-4000-8000-000000000002', 'like', {
         fetchImpl,
         publicApiUrl: 'http://api.test',
         runtime: 'browser',

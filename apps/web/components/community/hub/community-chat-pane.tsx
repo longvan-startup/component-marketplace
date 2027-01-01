@@ -1,5 +1,6 @@
 'use client'
 
+import type { CommunityAttachment } from '@marketplace/shared'
 /** A chat channel: messages grouped by author, then the message box. */
 import { buttonClasses } from '@marketplace/web-kit/ui/button'
 import { useRef } from 'react'
@@ -53,7 +54,7 @@ export function CommunityChatPane({
   loadingOlder: boolean
   onLoadOlder: () => void
   onTurnIntoPost: (body: string) => void
-  onSend: (body: string) => Promise<boolean>
+  onSend: (body: string, attachments: CommunityAttachment[]) => Promise<boolean>
 }) {
   const m = useMessages().community
   const chatM = useMessages().communityChat
@@ -121,9 +122,10 @@ export function CommunityChatPane({
           <ChatComposer
             key={scrollKey}
             name={name}
-            onSend={(body) => {
+            sourceMode={sourceMode}
+            onSend={(body, attachments) => {
               scroll.followNext()
-              return onSend(body)
+              return onSend(body, attachments)
             }}
           />
         </div>
