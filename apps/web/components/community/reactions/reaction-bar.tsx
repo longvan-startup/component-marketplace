@@ -1,10 +1,9 @@
 'use client'
 
 /** The seven reactions in a row. They rise one after another when the bar opens. */
-import { REACTION_KINDS, type ReactionKind } from '@marketplace/shared'
+import { REACTION_EMOJI, REACTION_KINDS, type ReactionKind } from '@marketplace/shared'
 import { type GsapScopeApi, useGsapScope } from '@marketplace/web-kit/lib/gsap'
 import { type KeyboardEvent, type RefObject, useEffect, useRef } from 'react'
-import { REACTION_EMOJI } from '../../../features/community/reactions'
 import { useMessages } from '../../../i18n/client'
 
 export function ReactionBar({

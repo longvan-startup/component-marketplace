@@ -3,6 +3,8 @@
  * Every response is validated against the shared Zod contracts from
  * `@marketplace/shared`, and mutating endpoints forward the Better Auth cookie.
  */
+
+import type { OwnReactions } from '@marketplace/shared'
 import {
   type CommunityAttachment,
   type CreateReplyRequest,
@@ -26,7 +28,6 @@ import {
   uploadAttachmentResponseSchema,
 } from '@marketplace/shared'
 import { ApiClientError, apiFetchJson, apiMutateJson } from '@marketplace/web-kit/lib/api-client'
-import type { OwnReactions } from './reactions'
 
 function unwrapRecordField(raw: unknown, key: string): unknown {
   if (!raw || typeof raw !== 'object' || !(key in raw)) {

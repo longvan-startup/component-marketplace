@@ -3,9 +3,9 @@
 /** Press to like, press again to take it back. The other reactions come up on hover, on a
  *  long press, or with the up arrow. */
 import type { ReactionKind } from '@marketplace/shared'
+import { REACTION_EMOJI } from '@marketplace/shared'
 import { type GsapScopeApi, useGsapScope } from '@marketplace/web-kit/lib/gsap'
 import { useRef } from 'react'
-import { REACTION_EMOJI } from '../../../features/community/reactions'
 import { useMessages } from '../../../i18n/client'
 import { ThumbIcon } from '../hub/community-icons'
 import { animateReactionPop } from '../server/community-motion'

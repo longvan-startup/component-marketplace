@@ -8,9 +8,8 @@
  */
 import type { RuleResult } from './verify-repo-rules'
 
-/* apps/mobile/src joins once the app's own clean-up is on main */
 const SCREENS =
-  /^(apps\/(web|admin)\/(app|components|features|i18n)|packages\/web-kit\/src)\/.+\.tsx?$/
+  /^(apps\/(web|admin)\/(app|components|features|i18n)|apps\/mobile\/src|packages\/web-kit\/src)\/.+\.tsx?$/
 
 /** Work shown to visitors, not the site's own screens: demos and sample client sites. */
 const SHOWN_WORK =

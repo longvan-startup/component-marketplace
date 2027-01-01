@@ -22,10 +22,11 @@ describe('ui-tells', () => {
     expect(countUiTells("  title: 'Feed',\n  hint: 'We will email you a link.',")).toBe(0)
   })
 
-  test('checks the web and admin, not demos, sample sites or tests', () => {
+  test('checks the three apps, not demos, sample sites or tests', () => {
     expect(isCheckedScreen(PAGE)).toBe(true)
     expect(isCheckedScreen('apps/web/app/[lang]/(site)/page.tsx')).toBe(true)
     expect(isCheckedScreen('apps/admin/i18n/messages/users.ts')).toBe(true)
+    expect(isCheckedScreen('apps/mobile/src/i18n/vi.ts')).toBe(true)
     expect(isCheckedScreen('apps/web/components/showcase/layouts/a.tsx')).toBe(false)
     expect(isCheckedScreen('apps/web/features/craft/vinyl/a.tsx')).toBe(false)
     expect(isCheckedScreen('packages/registry/src/a.tsx')).toBe(false)

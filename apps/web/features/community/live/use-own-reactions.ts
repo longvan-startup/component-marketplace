@@ -1,6 +1,7 @@
 'use client'
 
 import type { ReactionKind } from '@marketplace/shared'
+import { type Counted, type OwnReactions, withOwnReaction, withReaction } from '@marketplace/shared'
 /**
  * What the signed-in user reacted with, shared by the feed and the open thread.
  * Without it a reload forgets the reactions, and the next press only repeats one.
@@ -8,7 +9,6 @@ import type { ReactionKind } from '@marketplace/shared'
 import { useNavSession } from '@marketplace/web-kit/session/nav-session'
 import { useEffect, useSyncExternalStore } from 'react'
 import { fetchOwnReactions, reactToThreadLive } from '../community-api'
-import { type Counted, type OwnReactions, withOwnReaction, withReaction } from '../reactions'
 
 const NONE: OwnReactions = {}
 let owner: string | null = null

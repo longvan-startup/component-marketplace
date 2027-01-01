@@ -3,7 +3,7 @@
  * Live Chat) mock mode. Keeps RFC-01 invariants (category->threadType mapping,
  * reply depth cap <= 4, seq ordering) testable with zero React dependency.
  */
-import type { CommunityAttachment } from '@marketplace/shared'
+import type { CommunityAttachment, OwnReactions } from '@marketplace/shared'
 import { SEED_MESSAGES } from '../../mocks/community-chat'
 import { SEED_REPLIES, SEED_THREADS } from '../../mocks/community-forum'
 import {
@@ -15,7 +15,6 @@ import {
   type PublicAuthor,
   type ThreadDetail,
 } from './community-types'
-import type { OwnReactions } from './reactions'
 
 export { appendChatMessage, listChatChannels, messagesForChannel } from './community-chat-store'
 

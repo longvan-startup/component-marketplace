@@ -12,6 +12,9 @@ here requires the opposite domain's review.
 - Keep request/response types and validation schemas HERE so both sides cannot
   drift into two conflicting versions. Apps never re-declare them.
 
+- `@marketplace/shared/emoji` is a generated list: change `scripts/build-emoji-data.mjs`
+  and run it, do not edit `emoji-data.ts`. Import it lazily, it is large.
+
 ## Exports are public API
 
 - Additive changes only by default.
