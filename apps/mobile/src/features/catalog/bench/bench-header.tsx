@@ -10,7 +10,6 @@ import { useTheme } from '../../../theme/theme-context'
 import { Badge } from '../../../ui/controls/badge'
 import { LuvaIcon } from '../../../ui/icons'
 import { ScalePressable } from '../../../ui/primitives'
-import { MONO } from '../../../ui/typography/fonts'
 import { Text } from '../../../ui/typography/text'
 import { BenchActions, type BenchActionsProps } from './bench-actions'
 
@@ -74,7 +73,6 @@ const styles = StyleSheet.create({
   heading: { flex: 1, flexDirection: 'row', flexWrap: 'wrap', alignItems: 'center', gap: 8 },
   name: { fontSize: 16, lineHeight: 24, fontWeight: '600', letterSpacing: -0.4 },
   version: {
-    fontFamily: MONO,
     fontSize: 11,
     lineHeight: 16.5,
     borderRadius: 999,

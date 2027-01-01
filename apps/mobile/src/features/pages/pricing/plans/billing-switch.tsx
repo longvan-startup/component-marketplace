@@ -7,7 +7,6 @@ import { alpha, EMERALD, WHITE } from '../../../../theme/scale'
 import { SHADOW } from '../../../../theme/shadows'
 import { useTheme } from '../../../../theme/theme-context'
 import { ScalePressable } from '../../../../ui/primitives'
-import { MONO } from '../../../../ui/typography/fonts'
 import { Text } from '../../../../ui/typography/text'
 
 export type BillingCycle = 'yearly' | 'monthly'
@@ -96,5 +95,5 @@ const styles = StyleSheet.create({
   active: { boxShadow: SHADOW.xs },
   optionText: { fontSize: 12, lineHeight: 16, fontWeight: '600' },
   save: { borderRadius: 999, paddingHorizontal: 6, paddingVertical: 2 },
-  saveText: { fontFamily: MONO, fontSize: 10, lineHeight: 13.33, fontWeight: '700' },
+  saveText: { fontSize: 10, lineHeight: 13.33, fontWeight: '700' },
 })

@@ -1,30 +1,30 @@
-/** The chat room: welcome block, messages that follow the newest one, and the composer. */
+/** The chat room: messages that follow the newest one, and the message box. */
 import { useEffect, useRef } from 'react'
 import { FlatList, StyleSheet, View } from 'react-native'
 import Animated, { Easing, FadeInDown } from 'react-native-reanimated'
+
 import { isFollowUp } from '../../../data/community/chat/chat-messages'
 import type { ChatMessage } from '../../../data/community/types'
 import { communityChat } from '../../../i18n/community/chat'
 import { communityCopy } from '../../../i18n/community/forum'
 import { useLocale } from '../../../i18n/locale-context'
-import { alpha } from '../../../theme/scale'
 import { useTheme } from '../../../theme/theme-context'
 import { Text } from '../../../ui/typography/text'
+import { HubHead } from '../hub/hub-head'
 import { AuthBanner } from '../parts/auth-banner'
 import type { Hub } from '../state/use-hub'
 import { ChatComposer } from './chat-composer'
 import { ChatRow } from './chat-row'
-import { Welcome } from './chat-welcome'
 
 const ARRIVE = FadeInDown.duration(260)
   .easing(Easing.out(Easing.back(1.6)))
   .withInitialValues({ transform: [{ translateY: 10 }] })
 
-export function ChatPane({ hub }: { hub: Hub }) {
+export function ChatPane({ hub, topInset }: { hub: Hub; topInset: number }) {
   const { palette } = useTheme()
   const { locale } = useLocale()
   const m = communityCopy[locale]
-  const chatCopy = communityChat[locale]
+  const copy = communityChat[locale]
   const { chat, group, messages } = hub
   const list = useRef<FlatList<ChatMessage>>(null)
   const count = messages.length
@@ -35,22 +35,21 @@ export function ChatPane({ hub }: { hub: Hub }) {
     if (chat.channel) known.current = count
   }, [count, chat.channel])
 
-  if (!chat.channel) {
-    return (
-      <View style={styles.wait}>
-        <Text style={[styles.lead, { color: palette.mutedForeground }]}>
-          {chat.loadFailed ? m.loadError : m.loading}
-        </Text>
-      </View>
-    )
-  }
-  const roomSlug = chat.channel.slug
-  const room = `#${group ? m.hub.compChannels.chat : (m.hub.channelNames[roomSlug] ?? roomSlug)}`
+  const note = !chat.channel
+    ? chat.loadFailed
+      ? m.loadError
+      : m.loading
+    : chat.loadFailed
+      ? m.loadError
+      : copy.empty
   return (
-    <View style={styles.pane}>
+    <View style={[styles.pane, { paddingTop: topInset + 8 }]}>
+      <View style={styles.head}>
+        <HubHead hub={hub} />
+      </View>
       <FlatList
         ref={list}
-        data={messages}
+        data={chat.channel ? messages : []}
         keyExtractor={(message) => message.id}
         keyboardShouldPersistTaps="handled"
         showsVerticalScrollIndicator={false}
@@ -58,77 +57,51 @@ export function ChatPane({ hub }: { hub: Hub }) {
         onContentSizeChange={() => {
           if (count > 0) list.current?.scrollToEnd({ animated: false })
         }}
-        ListHeaderComponent={<Welcome hub={hub} room={room} />}
         ListEmptyComponent={
-          group ? (
-            <Text
-              style={[
-                styles.empty,
-                {
-                  color: palette.mutedForeground,
-                  borderColor: alpha(palette.border, 0.8),
-                  backgroundColor: alpha(palette.surface, 0.6),
-                },
-              ]}
-            >
-              {m.hub.emptyCompChat(group.name)}
-            </Text>
-          ) : undefined
+          <Text style={[styles.note, { color: palette.mutedForeground }]}>{note}</Text>
         }
         renderItem={({ item, index }) => (
           <Animated.View entering={index >= arrivedFrom ? ARRIVE : undefined}>
-            <ChatRow message={item} compact={isFollowUp(messages[index - 1], item)} />
+            <ChatRow
+              message={item}
+              compact={isFollowUp(messages[index - 1], item)}
+              inGroup={group !== null}
+              onTurnIntoPost={(body) => hub.setCompose({ body, component: group?.slug })}
+            />
           </Animated.View>
         )}
       />
-      {chat.authPrompt ? (
-        <View style={styles.banner}>
-          <AuthBanner message={chatCopy.signInToChat} />
-        </View>
+      {chat.channel ? (
+        <>
+          {chat.authPrompt ? (
+            <View style={styles.under}>
+              <AuthBanner message={copy.signInToChat} />
+            </View>
+          ) : null}
+          {chat.notice ? (
+            <Text
+              accessibilityLiveRegion="polite"
+              style={[styles.under, styles.preview, { color: palette.mutedForeground }]}
+            >
+              {copy.previewOnly}
+            </Text>
+          ) : null}
+          <ChatComposer
+            key={group?.slug ?? 'room'}
+            name={hub.title}
+            onSend={(draft) => chat.send(draft, group?.slug)}
+          />
+        </>
       ) : null}
-      {chat.notice ? (
-        <Text
-          accessibilityLiveRegion="polite"
-          style={[
-            styles.notice,
-            {
-              color: palette.mutedForeground,
-              borderTopColor: alpha(palette.border, 0.6),
-              backgroundColor: alpha(palette.muted, 0.45),
-            },
-          ]}
-        >
-          {chatCopy.autoReply}
-        </Text>
-      ) : null}
-      <ChatComposer room={room} onSend={(draft) => chat.send(draft, group?.slug)} />
     </View>
   )
 }
 
 const styles = StyleSheet.create({
   pane: { flex: 1 },
-  wait: { flex: 1, alignItems: 'center', justifyContent: 'center', padding: 24 },
-  list: { paddingHorizontal: 12, paddingVertical: 16 },
-  lead: { marginTop: 4, fontSize: 14, lineHeight: 24 },
-  empty: {
-    marginTop: 12,
-    overflow: 'hidden',
-    borderRadius: 12,
-    borderWidth: 1,
-    borderStyle: 'dashed',
-    paddingHorizontal: 16,
-    paddingVertical: 24,
-    textAlign: 'center',
-    fontSize: 14,
-    lineHeight: 20,
-  },
-  banner: { paddingHorizontal: 12, paddingBottom: 8 },
-  notice: {
-    borderTopWidth: 1,
-    paddingHorizontal: 16,
-    paddingVertical: 6,
-    fontSize: 11,
-    lineHeight: 16,
-  },
+  head: { paddingHorizontal: 16 },
+  list: { paddingHorizontal: 16, paddingVertical: 16 },
+  note: { paddingVertical: 48, textAlign: 'center', fontSize: 15, lineHeight: 22 },
+  under: { paddingHorizontal: 16, paddingBottom: 8 },
+  preview: { fontSize: 13, lineHeight: 20 },
 })

@@ -9,7 +9,6 @@ import { useLocale } from '../../../i18n/locale-context'
 import { alpha } from '../../../theme/scale'
 import { useTheme } from '../../../theme/theme-context'
 import { ScalePressable } from '../../../ui/primitives'
-import { MONO } from '../../../ui/typography/fonts'
 import { Text } from '../../../ui/typography/text'
 
 export function Details({
@@ -24,8 +23,8 @@ export function Details({
   const m = benchCopy[locale].popup
   const catalog = catalogCopy[locale]
   const facts = [
-    { label: m.author, value: `@${item.author}`, mono: true },
-    { label: m.category, value: catalog.categories[item.category], mono: false },
+    { label: m.author, value: `@${item.author}` },
+    { label: m.category, value: catalog.categories[item.category] },
   ]
   return (
     <View
@@ -35,9 +34,7 @@ export function Details({
       ]}
     >
       <View style={styles.text}>
-        <Text style={[styles.title, { color: palette.mutedForeground }]}>
-          {m.details.toUpperCase()}
-        </Text>
+        <Text style={[styles.title, { color: palette.foreground }]}>{m.details}</Text>
         <Text style={[styles.body, { color: alpha(palette.foreground, 0.9) }]}>
           {componentText(item, locale).description}
         </Text>
@@ -45,13 +42,9 @@ export function Details({
           {facts.map((fact) => (
             <View key={fact.label} style={styles.fact}>
               <Text style={[styles.factLabel, { color: palette.mutedForeground }]}>
-                {fact.label.toUpperCase()}
+                {fact.label}
               </Text>
-              <Text
-                style={[styles.factValue, fact.mono && styles.mono, { color: palette.foreground }]}
-              >
-                {fact.value}
-              </Text>
+              <Text style={[styles.factValue, { color: palette.foreground }]}>{fact.value}</Text>
             </View>
           ))}
         </View>
@@ -83,13 +76,12 @@ export function Details({
 const styles = StyleSheet.create({
   footer: { gap: 16, borderTopWidth: 1, paddingHorizontal: 20, paddingVertical: 16 },
   text: { gap: 6 },
-  title: { fontSize: 12, lineHeight: 16, fontWeight: '600', letterSpacing: 0.6 },
+  title: { fontSize: 14, lineHeight: 20, fontWeight: '600' },
   body: { fontSize: 14, lineHeight: 24 },
   facts: { flexDirection: 'row', flexWrap: 'wrap', columnGap: 24, rowGap: 8, marginTop: 2 },
   fact: { gap: 2 },
-  factLabel: { fontSize: 11, lineHeight: 15.7, letterSpacing: 0.55 },
+  factLabel: { fontSize: 12, lineHeight: 16 },
   factValue: { fontSize: 12, lineHeight: 16, fontWeight: '500' },
-  mono: { fontFamily: MONO },
   tags: { flexDirection: 'row', flexWrap: 'wrap', gap: 6 },
   tag: {
     minHeight: 28,
@@ -98,5 +90,5 @@ const styles = StyleSheet.create({
     borderWidth: 1,
     paddingHorizontal: 10,
   },
-  tagText: { fontFamily: MONO, fontSize: 12, lineHeight: 16 },
+  tagText: { fontSize: 12, lineHeight: 16 },
 })

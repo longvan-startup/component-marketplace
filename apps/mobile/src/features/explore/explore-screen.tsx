@@ -6,8 +6,7 @@ import Animated, { type SharedValue } from 'react-native-reanimated'
 import { InViewSection, ScrollProvider } from '../../effects/in-view'
 import { useNav } from '../../shell/nav/nav-context'
 import { useTabScroll } from '../../shell/nav/use-tab-scroll'
-import { SPACING } from '../../theme/tokens'
-import { Footer } from '../../ui/footer/footer'
+import { LAYOUT, SPACING } from '../../theme/tokens'
 import { CategoryCards } from './categories/category-cards'
 import { Manifesto } from './cinema/manifesto'
 import { SandPortraits } from './cinema/sand-portraits'
@@ -59,7 +58,6 @@ export function ExploreScreen({ scrollY, topInset, items }: ExploreScreenProps) 
         <InViewSection style={styles.last}>
           <SandPortraits />
         </InViewSection>
-        <Footer />
       </Animated.ScrollView>
     </ScrollProvider>
   )
@@ -70,5 +68,5 @@ const GAP = 96
 const styles = StyleSheet.create({
   hero: { paddingBottom: GAP },
   section: { paddingHorizontal: SPACING.lg, paddingBottom: GAP },
-  last: { paddingHorizontal: SPACING.lg, paddingTop: GAP, paddingBottom: 64 },
+  last: { paddingHorizontal: SPACING.lg, paddingTop: GAP, paddingBottom: LAYOUT.tabBarClearance },
 })

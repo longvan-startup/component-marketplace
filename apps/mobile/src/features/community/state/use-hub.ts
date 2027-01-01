@@ -1,36 +1,44 @@
-/** Where the hub is: feed, group explorer, or one component group and its channel. */
-import type { CatalogComponent } from '@marketplace/shared'
+/** Where the hub is: the feed, one kind of component, or a component group and its tab. */
+import type { CatalogCategory, CatalogComponent } from '@marketplace/shared'
 import { useMemo, useState } from 'react'
 
 import type { ForumCategorySlug } from '../../../data/community/types'
-import { communityChat } from '../../../i18n/community/chat'
+import { catalogCopy } from '../../../i18n/catalog/catalog'
 import { communityHubCopy } from '../../../i18n/community/hub'
 import { useLocale } from '../../../i18n/locale-context'
+import { type ComposeStart, composeTopic } from '../compose/use-compose'
+import { groupName } from '../parts/group-name'
+import { useGroupPeople } from './group-people'
 import { useChat } from './use-chat'
 import { useForumFeed } from './use-forum-feed'
 
-export type GroupChannel = 'guide' | 'help' | 'showcase' | 'ideas' | 'chat'
-/** How the hub opens: on a component group, or on the general chat room. */
+export const GROUP_CHANNELS = ['guide', 'help', 'showcase', 'ideas', 'chat'] as const
+export type GroupChannel = (typeof GROUP_CHANNELS)[number]
+export type Place = 'feed' | 'announcements' | CatalogCategory
+/** How the hub opens: on a component group, the general chat room or a new post. */
 export interface HubStart {
   slug?: string
   chat?: boolean
+  compose?: ComposeStart
 }
 
 export function useHub(items: readonly CatalogComponent[], start: HubStart) {
   const { locale } = useLocale()
   const m = communityHubCopy[locale]
+  const kinds = catalogCopy[locale].categories
   const chat = useChat()
   const feed = useForumFeed(start.slug ?? '')
   const [slug, setSlug] = useState<string | null>(start.slug ?? null)
-  const [exploring, setExploring] = useState(false)
+  const [kind, setKind] = useState<CatalogCategory | null>(null)
   const [channel, setChannel] = useState<GroupChannel>('guide')
   const [mode, setMode] = useState<'chat' | 'forum'>(start.chat ? 'chat' : 'forum')
   const [threadId, setThreadId] = useState<string | null>(null)
-  const [sheet, setSheet] = useState<'nav' | 'info' | null>(null)
+  const [sheet, setSheet] = useState<'places' | 'filters' | 'members' | null>(null)
+  const [compose, setCompose] = useState<ComposeStart | null>(start.compose ?? null)
 
   const group = useMemo(
-    () => (slug ? (items.find((item) => item.slug === slug) ?? null) : null),
-    [items, slug],
+    () => (slug && !kind ? (items.find((item) => item.slug === slug) ?? null) : null),
+    [items, slug, kind],
   )
   const messages = useMemo(
     () =>
@@ -40,88 +48,91 @@ export function useHub(items: readonly CatalogComponent[], start: HubStart) {
     [group, chat.messages],
   )
 
-  /* picking a group keeps the drawer open: its channels are listed there */
-  const goHome = () => {
-    setExploring(false)
+  const people = useGroupPeople(slug ?? '', chat.messages, feed.threads)
+
+  const goHome = (category: ForumCategorySlug | 'all' = 'all') => {
+    setKind(null)
     setSlug(null)
-    feed.change({ componentSlug: '' })
-    setThreadId(null)
     setMode('forum')
+    setThreadId(null)
+    feed.change({ componentSlug: '', category })
+  }
+  const openKind = (next: CatalogCategory) => {
+    setKind(next)
+    setThreadId(null)
   }
   const openGroup = (next: string) => {
-    setExploring(false)
+    setKind(null)
     setSlug(next)
     setChannel('guide')
-    feed.change({ componentSlug: next, category: 'all' })
     setThreadId(null)
-  }
-  const explore = () => {
-    setExploring(true)
-    setThreadId(null)
-    setSheet(null)
+    feed.change({ componentSlug: next, category: 'all', q: '' })
   }
   const openChannel = (next: GroupChannel) => {
-    setExploring(false)
     setChannel(next)
     setThreadId(null)
     if (next !== 'guide' && next !== 'chat') feed.change({ category: next })
-    setSheet(null)
   }
-  const openForum = (category: ForumCategorySlug | 'all') => {
-    setExploring(false)
-    feed.change({ category })
-    setMode('forum')
-    setThreadId(null)
-    setSheet(null)
+  /** One step up: post, group, kind, feed. */
+  const goBack = () => {
+    if (threadId) setThreadId(null)
+    else if (group) openKind(group.category)
+    else goHome()
+  }
+  /** Shows the new post where it landed, and reads the list behind it again. */
+  const showPublished = (id: string) => {
+    goHome()
+    setThreadId(id)
+    feed.reload()
   }
 
-  const pane: 'explore' | 'guide' | 'chat' | 'forum' = exploring
-    ? 'explore'
+  const pane: 'kind' | 'guide' | 'chat' | 'forum' = kind
+    ? 'kind'
     : group
       ? channel === 'guide' || channel === 'chat'
         ? channel
         : 'forum'
       : mode
+  const onNews = feed.query.category === 'announcements'
   const roomSlug = chat.channel?.slug ?? 'general'
-  const title = exploring
-    ? m.exploreTitle
-    : group
-      ? m.compChannels[channel]
-      : mode === 'chat'
-        ? (m.channelNames[roomSlug] ?? roomSlug)
-        : feed.query.category === 'announcements'
-          ? m.announcementsChannel
-          : m.forumChannel
-  const description = exploring
-    ? m.exploreSubtitle
-    : group
-      ? m.compChannelDesc[channel](group.name)
-      : mode === 'chat'
-        ? (communityChat[locale].channelDescriptions[roomSlug] ?? '')
-        : m.forumDescriptions[feed.query.category]
+  const homeTitle =
+    mode === 'chat' ? (m.channelNames[roomSlug] ?? roomSlug) : onNews ? m.announcements : m.feed
+  const title = kind ? kinds[kind] : slug ? groupName(slug, items) : homeTitle
+  const home: Place | null = mode === 'chat' ? null : onNews ? 'announcements' : 'feed'
 
   return {
     chat,
     feed,
     messages,
+    people,
     slug,
     group,
-    exploring,
+    kind,
     channel,
-    mode,
     pane,
     title,
-    description,
+    place: kind ?? group?.category ?? home,
+    /* false only on the feed itself, where back leaves the tab alone */
+    nested: threadId !== null || kind !== null || slug !== null || home !== 'feed',
+    canPost: pane === 'forum' && !threadId && !onNews,
+    nameOf: (of: string) => groupName(of, items),
     threadId,
     setThreadId,
     sheet,
     setSheet,
-    hasMembers: !exploring && (group !== null || mode === 'chat'),
+    compose,
+    setCompose,
+    /** what a post written from here starts with */
+    newPost: (): ComposeStart => ({
+      topic: composeTopic(feed.query.category),
+      component: slug ?? undefined,
+    }),
     goHome,
+    goBack,
+    openKind,
     openGroup,
-    explore,
     openChannel,
-    openForum,
+    showPublished,
   }
 }
 export type Hub = ReturnType<typeof useHub>

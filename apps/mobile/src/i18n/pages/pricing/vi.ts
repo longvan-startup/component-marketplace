@@ -5,8 +5,6 @@ export interface CompareRow {
 }
 
 export const pricingVi = {
-  heroSubtitle:
-    'Mọi component đều kèm mã nguồn trọn vẹn. Chỉnh trực tiếp trong Studio rồi cài vào dự án.',
   billingLabel: 'Chọn chu kỳ thanh toán',
   billingYearly: 'Theo năm',
   billingMonthly: 'Theo tháng',

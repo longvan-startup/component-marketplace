@@ -34,16 +34,14 @@ export function RouteFade({ name, children }: { name: string; children: ReactNod
   return <Animated.View style={[styles.stack, style]}>{children}</Animated.View>
 }
 
-export function AuthHeading({ title, subtitle }: { title: string; subtitle?: string }) {
+export function AuthHeading({ title, hint }: { title: string; hint?: string }) {
   const { palette } = useTheme()
   return (
     <View style={styles.heading}>
       <Text accessibilityRole="header" style={[styles.title, { color: palette.foreground }]}>
         {title}
       </Text>
-      {subtitle ? (
-        <Text style={[styles.small, { color: palette.mutedForeground }]}>{subtitle}</Text>
-      ) : null}
+      {hint ? <Text style={[styles.small, { color: palette.mutedForeground }]}>{hint}</Text> : null}
     </View>
   )
 }

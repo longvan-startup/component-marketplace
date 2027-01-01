@@ -21,6 +21,7 @@ describe('app links', () => {
     expect(linkTarget('luva://components?open=stone-skip')).toEqual({ component: 'stone-skip' })
     expect(linkTarget('luva://pricing/')).toEqual({ route: { name: 'pricing' } })
     expect(linkTarget('luva://chat')).toEqual({ chat: true })
+    expect(linkTarget('luva://community/new')).toEqual({ compose: true })
     expect(linkTarget('luva://legal#privacy')).toEqual({
       route: { name: 'legal', section: 'privacy' },
     })

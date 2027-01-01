@@ -19,7 +19,6 @@ import { useLocale } from '../../../i18n/locale-context'
 import { SHADOW } from '../../../theme/shadows'
 import { useTheme } from '../../../theme/theme-context'
 import { ScalePressable } from '../../../ui/primitives'
-import { MONO } from '../../../ui/typography/fonts'
 import { Text } from '../../../ui/typography/text'
 import { PAPER, PAPER_STOPS, SAND, type SandPalette } from './sand/sand-data'
 import { useSand } from './sand/use-sand'
@@ -190,5 +189,5 @@ const styles = StyleSheet.create({
   makerRow: { flexDirection: 'row', flexWrap: 'wrap', alignItems: 'center', columnGap: 8 },
   makerName: { fontSize: 14, lineHeight: 20, fontWeight: '600' },
   handle: { minHeight: 44, justifyContent: 'center' },
-  mono: { fontFamily: MONO, fontSize: 12, lineHeight: 16 },
+  mono: { fontSize: 12, lineHeight: 16 },
 })

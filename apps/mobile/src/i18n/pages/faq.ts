@@ -1,7 +1,6 @@
 /** FAQ page. Same copy as the web. */
 const vi = {
   title: 'Câu hỏi thường gặp',
-  lead: 'Gói, giấy phép và cách cài, trả lời ngắn gọn.',
   items: [
     {
       id: 'plans',
@@ -45,7 +44,6 @@ const vi = {
 
 const en: typeof vi = {
   title: 'Common questions',
-  lead: 'Plans, license and installing, answered briefly.',
   items: [
     {
       id: 'plans',

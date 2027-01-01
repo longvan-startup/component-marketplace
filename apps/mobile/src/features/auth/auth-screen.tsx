@@ -63,7 +63,7 @@ function AuthContent({ route }: { route: AuthRoute }) {
     case 'forgot':
       return (
         <>
-          <AuthHeading title={m.forgot.title} subtitle={m.forgot.subtitle} />
+          <AuthHeading title={m.forgot.title} hint={m.forgot.hint} />
           <ForgotPasswordForm />
           <AuthFoot link={m.forgot.back} onPress={() => nav.replace({ name: 'login' })} />
         </>

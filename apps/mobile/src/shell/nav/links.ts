@@ -3,7 +3,11 @@ import type { MobileTabId } from '../../ui/floating-tab-bar'
 import type { LegalSection, Route } from './routes'
 
 export type LinkTarget =
-  { route: Route } | { tab: MobileTabId } | { component: string } | { chat: true }
+  | { route: Route }
+  | { tab: MobileTabId }
+  | { component: string }
+  | { chat: true }
+  | { compose: true }
 
 const TABS: Record<string, MobileTabId> = {
   '': 'explore',
@@ -19,7 +23,6 @@ const PAGES: Record<string, Route> = {
   register: { name: 'register' },
   'forgot-password': { name: 'forgot' },
   'account/security': { name: 'security' },
-  'community/new': { name: 'new-thread' },
 }
 const LEGAL: readonly string[] = ['terms', 'privacy', 'license']
 /** Opened by the development build, and by the browser at the end of a sign-in. */
@@ -38,6 +41,7 @@ export function linkTarget(link: string): LinkTarget | null {
     return { route: { name: 'verify', ok: !query.has('error') } }
   }
   if (path === 'chat') return { chat: true }
+  if (path === 'community/new') return { compose: true }
   if (path === 'legal') {
     const section = LEGAL.includes(match[3] ?? '') ? (match[3] as LegalSection) : undefined
     return { route: { name: 'legal', section } }

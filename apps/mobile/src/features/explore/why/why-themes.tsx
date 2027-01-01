@@ -5,7 +5,6 @@ import Animated, { type SharedValue, useAnimatedStyle } from 'react-native-reani
 import { backOut, segment, sineInOut, yoyo } from '../../../effects/timeline'
 import { alpha, VIOLET, WHITE, ZINC } from '../../../theme/scale'
 import { useTheme } from '../../../theme/theme-context'
-import { MONO } from '../../../ui/typography/fonts'
 import { Text } from '../../../ui/typography/text'
 
 /* to EN at 0.6s, back to VI at 2.1s, 0.4s each, then a 0.9s gap */
@@ -107,7 +106,6 @@ const styles = StyleSheet.create({
   lang: {
     width: 24,
     textAlign: 'center',
-    fontFamily: MONO,
     fontSize: 10,
     lineHeight: 15,
     fontWeight: '700',

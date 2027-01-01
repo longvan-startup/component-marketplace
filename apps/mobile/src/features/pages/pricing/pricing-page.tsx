@@ -18,7 +18,7 @@ export function PricingPage() {
   return (
     <>
       <InViewSection>
-        <PricingHero subtitle={m.heroSubtitle} />
+        <PricingHero />
       </InViewSection>
       <InViewSection style={styles.section}>
         <PlanCards />

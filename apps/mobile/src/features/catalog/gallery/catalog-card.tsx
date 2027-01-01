@@ -14,7 +14,6 @@ import { alpha, BLACK, VIOLET, WHITE, ZINC } from '../../../theme/scale'
 import { useTheme } from '../../../theme/theme-context'
 import { ScalePressable } from '../../../ui/primitives'
 import { StageCategoryPill, StageDeprecatedPill, StageTierPill } from '../../../ui/stage-pills'
-import { MONO } from '../../../ui/typography/fonts'
 import { Text } from '../../../ui/typography/text'
 import type { OriginRect } from '../bench/use-bench-motion'
 import { ComponentPoster } from '../posters/component-poster'
@@ -156,7 +155,6 @@ const styles = StyleSheet.create({
     letterSpacing: -0.4,
   },
   version: {
-    fontFamily: MONO,
     fontSize: 10,
     lineHeight: 15,
     color: ZINC[200],
@@ -170,7 +168,7 @@ const styles = StyleSheet.create({
   summary: { marginTop: 4, fontSize: 12, lineHeight: 20, color: alpha(ZINC[300], 0.9) },
   meta: { marginTop: 12 },
   tags: { flex: 1, flexDirection: 'row', alignItems: 'center', gap: 6, overflow: 'hidden' },
-  author: { fontFamily: MONO, fontSize: 11, lineHeight: 16.5, color: ZINC[400] },
+  author: { fontSize: 11, lineHeight: 16.5, color: ZINC[400] },
   tag: { paddingHorizontal: 4, paddingVertical: 2, borderRadius: 4 },
   preview: {
     height: 28,

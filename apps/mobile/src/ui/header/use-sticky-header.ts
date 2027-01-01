@@ -3,7 +3,6 @@
  * slides away while scrolling down and returns as soon as it scrolls up.
  */
 import {
-  Easing,
   type SharedValue,
   useAnimatedReaction,
   useAnimatedStyle,
@@ -12,25 +11,26 @@ import {
   withTiming,
 } from 'react-native-reanimated'
 
+import { BAR_SLIDE, useChrome } from '../../shell/chrome-context'
+
 const ALWAYS_VISIBLE_PX = 72
 const DIRECTION_PX = 6
-const SLIDE = { duration: 350, easing: Easing.out(Easing.cubic) }
 const SOLID_AFTER_PX = 8
 
 export function useStickyHeader(scrollY: SharedValue<number>, height: number) {
   const reduced = useReducedMotion()
+  const { away } = useChrome()
   const hidden = useSharedValue(0)
   const solid = useSharedValue(0)
   const travel = useSharedValue(0)
-  const target = useSharedValue(0)
 
   useAnimatedReaction(
     () => scrollY.value,
     (y, previous) => {
       const move = (to: number) => {
-        if (target.value === to) return
-        target.value = to
-        hidden.value = reduced ? to : withTiming(to, SLIDE)
+        if (away.value === to) return
+        away.value = to
+        hidden.value = reduced ? to : withTiming(to, BAR_SLIDE)
       }
       const nextSolid = y > SOLID_AFTER_PX ? 1 : 0
       solid.value = withTiming(nextSolid, { duration: 200 })

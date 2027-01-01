@@ -1,7 +1,7 @@
 /** Terms, account data and license page. Same copy as the web. */
 const vi = {
   title: 'Điều khoản và giấy phép',
-  lead: 'Cập nhật ngày 31/12/2026.',
+  updated: 'Cập nhật ngày 31/12/2026.',
   toc: 'Trên trang này',
   sections: [
     {
@@ -40,7 +40,7 @@ const vi = {
 
 const en: typeof vi = {
   title: 'Terms of use and license',
-  lead: 'Updated on 31 December 2026.',
+  updated: 'Updated on 31 December 2026.',
   toc: 'On this page',
   sections: [
     {

@@ -9,7 +9,6 @@ import { alpha, BLACK } from '../../theme/scale'
 import { useTheme } from '../../theme/theme-context'
 import { LuvaIcon } from '../icons'
 import { ScalePressable } from '../primitives'
-import { MONO } from '../typography/fonts'
 import { Text } from '../typography/text'
 
 function Segment({
@@ -108,5 +107,5 @@ const styles = StyleSheet.create({
     justifyContent: 'center',
   },
   active: { boxShadow: `0 1px 2px ${alpha(BLACK, 0.08)}` },
-  code: { fontFamily: MONO, fontSize: 11, lineHeight: 16.5, fontWeight: '700' },
+  code: { fontSize: 11, lineHeight: 16.5, fontWeight: '700' },
 })

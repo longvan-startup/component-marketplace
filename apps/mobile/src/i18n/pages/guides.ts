@@ -1,7 +1,6 @@
 /** Install guide page. Same copy as the web. */
 const vi = {
   title: 'Cài component vào dự án của bạn',
-  lead: 'Mọi component cài bằng shadcn CLI. Bản Free chỉ cần một lệnh, bản Pro cần thêm token cá nhân.',
   needsTitle: 'Trước khi cài',
   needs: [
     'Dự án React 19 dùng Tailwind CSS v4.',
@@ -28,7 +27,6 @@ const vi = {
 
 const en: typeof vi = {
   title: 'Add a component to your project',
-  lead: 'Every component installs with the shadcn CLI. Free needs one command, Pro also needs a personal token.',
   needsTitle: 'Before you install',
   needs: [
     'A React 19 project that uses Tailwind CSS v4.',

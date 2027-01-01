@@ -113,6 +113,10 @@ export function useForumFeed(componentSlug: string) {
     upvotedIds,
     authPrompt,
     load,
+    /** reads the first page again; sample data is always up to date */
+    reload: () => {
+      if (live) void load()
+    },
     loadMore,
     upvote,
   }

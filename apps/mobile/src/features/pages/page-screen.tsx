@@ -1,6 +1,6 @@
-/** A page above the tabs: slides in under the shared header and ends with the footer. */
+/** A page above the tabs: slides in under the shared header. */
 import { type ReactNode, useEffect, useRef } from 'react'
-import { BackHandler, StyleSheet, View } from 'react-native'
+import { BackHandler, StyleSheet } from 'react-native'
 import { GestureDetector } from 'react-native-gesture-handler'
 import Animated, {
   Easing,
@@ -9,13 +9,12 @@ import Animated, {
   SlideOutRight,
   useAnimatedScrollHandler,
 } from 'react-native-reanimated'
-import { useSafeAreaFrame } from 'react-native-safe-area-context'
+import { useSafeAreaInsets } from 'react-native-safe-area-context'
 
 import { ScrollProvider } from '../../effects/in-view'
 import { useNav } from '../../shell/nav/nav-context'
 import { useEdgeBack } from '../../shell/nav/use-edge-back'
 import { useTheme } from '../../theme/theme-context'
-import { Footer } from '../../ui/footer/footer'
 import { useHeaderHeight } from '../../ui/header/top-bar'
 import { useKeyboardHeight } from '../../ui/use-keyboard-height'
 import { useRevealInput } from '../../ui/use-reveal-input'
@@ -25,21 +24,18 @@ const EASE = Easing.bezier(0.23, 1, 0.32, 1)
 export function PageScreen({
   scrollY,
   anchor = null,
-  footer = true,
   children,
 }: {
   scrollY: SharedValue<number>
   /** jumps to this offset; a new object jumps again */
   anchor?: { y: number } | null
-  /** the community pages have none */
-  footer?: boolean
   children: ReactNode
 }) {
   const { palette } = useTheme()
   const { back } = useNav()
   const edge = useEdgeBack()
   const top = useHeaderHeight()
-  const { height } = useSafeAreaFrame()
+  const insets = useSafeAreaInsets()
   const keyboard = useKeyboardHeight()
   const scroll = useRef<React.ComponentRef<typeof Animated.ScrollView>>(null)
   useRevealInput(scroll, keyboard)
@@ -82,10 +78,12 @@ export function PageScreen({
               scrollEventThrottle={16}
               keyboardShouldPersistTaps="handled"
               showsVerticalScrollIndicator={false}
-              contentContainerStyle={{ paddingTop: top, paddingBottom: keyboard }}
+              contentContainerStyle={{
+                paddingTop: top,
+                paddingBottom: Math.max(keyboard, insets.bottom + 24),
+              }}
             >
-              <View style={{ minHeight: height - top }}>{children}</View>
-              {footer ? <Footer /> : null}
+              {children}
             </Animated.ScrollView>
           </ScrollProvider>
         </Animated.View>

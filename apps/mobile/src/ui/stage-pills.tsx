@@ -1,7 +1,6 @@
 import { StyleSheet, View } from 'react-native'
 
 import { alpha, EMERALD, RED, VIOLET, WHITE, ZINC } from '../theme/scale'
-import { MONO } from './typography/fonts'
 import { Text } from './typography/text'
 
 export function StageCategoryPill({ label }: { label: string }) {
@@ -26,7 +25,7 @@ export function StageTierPill({ isPro }: { isPro: boolean }) {
   return (
     <View style={[styles.tierPill, isPro ? styles.proPill : styles.freePill]}>
       <Text style={[styles.tierText, { color: isPro ? WHITE : EMERALD[300] }]}>
-        {isPro ? 'PRO' : 'FREE'}
+        {isPro ? 'Pro' : 'Free'}
       </Text>
     </View>
   )
@@ -59,7 +58,6 @@ const styles = StyleSheet.create({
   proPill: { backgroundColor: alpha(VIOLET[600], 0.95), borderColor: alpha(VIOLET[300], 0.6) },
   freePill: { backgroundColor: alpha(EMERALD[950], 0.92), borderColor: alpha(EMERALD[400], 0.5) },
   tierText: {
-    fontFamily: MONO,
     fontSize: 10,
     lineHeight: 14,
     fontWeight: '700',

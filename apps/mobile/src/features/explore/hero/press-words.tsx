@@ -80,15 +80,7 @@ function toTextStyle({ color, fontSize, fontWeight, letterSpacing, lineHeight }:
   }
 }
 
-export function PressWord({
-  word,
-  text,
-  onWidth,
-}: {
-  word: string
-  text: PressTextStyle
-  onWidth?: (width: number) => void
-}) {
+export function PressWord({ word, text }: { word: string; text: PressTextStyle }) {
   const position = useSharedValue({ x: 0, y: 0 })
   /* NFC keeps a Vietnamese letter and its marks together as one character */
   const letters = Array.from(word.normalize('NFC'))
@@ -96,9 +88,8 @@ export function PressWord({
     <View
       style={styles.word}
       onLayout={(event) => {
-        const { x, y, width } = event.nativeEvent.layout
+        const { x, y } = event.nativeEvent.layout
         position.value = { x, y }
-        onWidth?.(width)
       }}
     >
       {letters.map((char, index) => (

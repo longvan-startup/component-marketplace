@@ -38,9 +38,9 @@ export function GuestView({ onRetry }: { onRetry?: () => void }) {
             <Text accessibilityRole="header" style={[styles.title, { color: palette.foreground }]}>
               {onRetry ? g.lostTitle : g.title}
             </Text>
-            <Text style={[styles.note, { color: palette.mutedForeground }]}>
-              {onRetry ? m.unavailable : m.profileSignIn}
-            </Text>
+            {onRetry ? (
+              <Text style={[styles.note, { color: palette.mutedForeground }]}>{m.unavailable}</Text>
+            ) : null}
           </View>
           {onRetry ? (
             <Button variant="secondary" label={m.retry} onPress={onRetry} style={styles.retry} />

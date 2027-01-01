@@ -4,7 +4,6 @@ import { Pressable, StyleSheet, View } from 'react-native'
 import type { ForumReply } from '../../../data/community/types'
 import { communityCopy } from '../../../i18n/community/forum'
 import { useLocale } from '../../../i18n/locale-context'
-import { alpha } from '../../../theme/scale'
 import { useTheme } from '../../../theme/theme-context'
 import { Button } from '../../../ui/controls/button'
 import { Text } from '../../../ui/typography/text'
@@ -28,47 +27,45 @@ export function ReplyComposer({
   const { locale } = useLocale()
   const m = communityCopy[locale]
   return (
-    <View
-      style={[
-        styles.form,
-        { borderColor: alpha(palette.border, 0.8), backgroundColor: palette.surface },
-      ]}
-    >
+    <View style={styles.form}>
       {target ? (
-        <View style={[styles.target, { backgroundColor: alpha(palette.muted, 0.6) }]}>
+        <View style={styles.target}>
           <Text numberOfLines={1} style={[styles.text, { color: palette.mutedForeground }]}>
             {m.replyingTo(target.author?.name ?? m.deletedAuthor)}
           </Text>
           <Pressable onPress={onCancelTarget} hitSlop={10} accessibilityRole="button">
-            <Text style={[styles.cancel, { color: palette.primary }]}>{m.cancelReply}</Text>
+            <Text style={[styles.cancel, { color: palette.primary }]}>{m.cancel}</Text>
           </Pressable>
         </View>
       ) : null}
       <TextBox
         minHeight={84}
-        fill={palette.background}
+        fontSize={15}
         label={m.replyPlaceholder}
         placeholder={m.replyPlaceholder}
         value={value}
         onChangeText={onChange}
       />
-      <Button size="sm" label={m.postReply} onPress={onSubmit} style={styles.submit} />
+      <Button
+        size="sm"
+        label={m.postReply}
+        disabled={value.trim() === ''}
+        onPress={onSubmit}
+        style={styles.submit}
+      />
     </View>
   )
 }
 
 const styles = StyleSheet.create({
-  form: { gap: 12, borderRadius: 16, borderWidth: 1, padding: 16 },
+  form: { gap: 10 },
   target: {
     flexDirection: 'row',
     alignItems: 'center',
     justifyContent: 'space-between',
     gap: 12,
-    borderRadius: 8,
-    paddingHorizontal: 12,
-    paddingVertical: 6,
   },
-  text: { flexShrink: 1, fontSize: 12, lineHeight: 16 },
-  cancel: { fontSize: 12, lineHeight: 16, fontWeight: '500' },
+  text: { flexShrink: 1, fontSize: 14, lineHeight: 20 },
+  cancel: { fontSize: 14, lineHeight: 20, fontWeight: '500' },
   submit: { alignSelf: 'flex-end' },
 })

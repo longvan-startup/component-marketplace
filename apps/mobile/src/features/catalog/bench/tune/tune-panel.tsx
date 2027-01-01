@@ -49,9 +49,7 @@ export function TunePanel({ item, knobs, values, dirty, onChange, onReset }: Tun
       {knobs && knobs.length > 0 ? (
         <View style={[styles.tune, { borderTopColor: alpha(palette.border, 0.8) }]}>
           <View style={styles.tuneHead}>
-            <Text style={[styles.tuneTitle, { color: palette.mutedForeground }]}>
-              {m.tune.toUpperCase()}
-            </Text>
+            <Text style={[styles.tuneTitle, { color: palette.foreground }]}>{m.tune}</Text>
             {dirty ? (
               <ScalePressable
                 onPress={onReset}
@@ -87,7 +85,7 @@ const styles = StyleSheet.create({
     alignItems: 'center',
     justifyContent: 'space-between',
   },
-  tuneTitle: { fontSize: 12, lineHeight: 16, fontWeight: '600', letterSpacing: 0.6 },
+  tuneTitle: { fontSize: 14, lineHeight: 20, fontWeight: '600' },
   reset: { borderRadius: 999, borderWidth: 1, paddingHorizontal: 10, paddingVertical: 4 },
   resetText: { fontSize: 12, lineHeight: 16, fontWeight: '500' },
 })

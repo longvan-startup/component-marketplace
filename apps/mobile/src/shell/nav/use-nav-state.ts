@@ -73,7 +73,7 @@ export function useNavState({ items, status, setFilter }: CatalogState) {
       if ('route' in target) open(target.route)
       else if ('tab' in target) goTab(target.tab)
       else if ('component' in target) setLinked(target.component)
-      else openCommunity({ chat: true })
+      else openCommunity('compose' in target ? { compose: {} } : { chat: true })
     }
     void Linking.getInitialURL().then(follow)
     const subscription = Linking.addEventListener('url', (event) => follow(event.url))

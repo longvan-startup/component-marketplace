@@ -1,10 +1,10 @@
 /**
- * The open menu: search, the site sections, the account or the sign-in buttons,
+ * The open menu: search, the plans (the tab bar has the other sections), the account or the sign-in buttons,
  * then theme and language. It drops in and its rows follow one by one.
  */
 import { LinearGradient } from 'expo-linear-gradient'
 import { useEffect, useRef } from 'react'
-import { BackHandler, Pressable, StyleSheet, View } from 'react-native'
+import { BackHandler, Keyboard, Pressable, StyleSheet, View } from 'react-native'
 import Animated, {
   Easing,
   useAnimatedStyle,
@@ -39,6 +39,7 @@ export function MenuPanel({ top, onClose }: { top: number; onClose: () => void }
   const t = useSharedValue(reduced ? LENGTH_S : 0)
 
   useEffect(() => {
+    Keyboard.dismiss()
     t.value = withTiming(LENGTH_S, { duration: LENGTH_S * 1000, easing: Easing.linear })
     const subscription = BackHandler.addEventListener('hardwareBackPress', () => {
       onClose()
@@ -61,13 +62,7 @@ export function MenuPanel({ top, onClose }: { top: number; onClose: () => void }
     onClose()
     action()
   }
-  const here = nav.route?.name ?? nav.tab
-  const links = [
-    { label: m.nav.catalog, active: here === 'catalog', go: () => nav.goTab('catalog') },
-    { label: m.nav.pricing, active: here === 'pricing', go: () => nav.open({ name: 'pricing' }) },
-    { label: m.nav.community, active: here === 'community', go: () => nav.goTab('community') },
-  ]
-  const after = links.length + 1
+  const after = 2
   return (
     <View style={[StyleSheet.absoluteFill, styles.layer, { top }]}>
       <Pressable
@@ -109,11 +104,13 @@ export function MenuPanel({ top, onClose }: { top: number; onClose: () => void }
           </Pressable>
         </Reveal>
         <View style={styles.links}>
-          {links.map((link, index) => (
-            <Reveal key={link.label} index={index + 1} t={t}>
-              <MenuRow label={link.label} active={link.active} onPress={go(link.go)} />
-            </Reveal>
-          ))}
+          <Reveal index={1} t={t}>
+            <MenuRow
+              label={m.nav.pricing}
+              active={nav.route?.name === 'pricing'}
+              onPress={go(() => nav.open({ name: 'pricing' }))}
+            />
+          </Reveal>
         </View>
         {user ? (
           <MenuAccount user={user} index={after} t={t} go={go} />
@@ -166,7 +163,7 @@ const styles = StyleSheet.create({
     paddingHorizontal: 16,
   },
   searchText: { fontSize: 14, lineHeight: 20 },
-  links: { marginTop: 12, gap: 2 },
+  links: { marginTop: 12 },
   guest: { marginTop: 16, flexDirection: 'row', gap: 12, borderTopWidth: 1, paddingTop: 16 },
   half: { flex: 1 },
   preferences: { marginTop: 12, borderTopWidth: 1, paddingTop: 8 },
