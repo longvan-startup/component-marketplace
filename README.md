@@ -22,6 +22,7 @@ Luva UI is a marketplace of React components, animations and interface tools. Tr
 - **Your code.** Components land in your repository as TypeScript and CSS.
 - **Works with shadcn.** Luva is a shadcn-compatible registry, so the `shadcn` CLI can install from it directly.
 - **Versioned releases.** Pin a version, or install the latest one.
+- **In your language.** The website and the app are in English and Vietnamese, light and dark.
 - **Ready for AI agents.** The catalog is published at [`/llms.txt`](https://luva-ui.vercel.app/llms.txt), with a Markdown page for each component.
 
 ## Quick start
@@ -71,6 +72,28 @@ Treat the token like a password and keep it out of git. All commands and options
 | New releases of Pro components |      |  ✓  |
 
 Code you have installed stays in your project and keeps working after a membership ends. See [Pricing](https://luva-ui.vercel.app/pricing).
+
+## Community
+
+Every component has its own group in the [community](https://luva-ui.vercel.app/community), with questions, showcases, ideas and a live chat. Anyone can read. Sign in to post.
+
+<a href="https://luva-ui.vercel.app/community"><img src="docs/assets/readme-community.webp" alt="The Luva UI community feed with pictures on posts and a bar of seven reactions" /></a>
+
+- Add up to four pictures to a post, a reply or a chat message.
+- React with one of seven emoji.
+- Mark the reply that solved your question.
+
+## Mobile app
+
+Browse components, try them by touch and follow the community from your phone. The app is built with React Native and is not in the app stores yet.
+
+<img src="docs/assets/readme-app.webp" alt="Three screens of the Luva UI app: home, the component list and the Stone Skip preview" />
+
+To try it, install [Expo Go](https://expo.dev/go) on your phone, set up the repository as in [Development](#development), then run this and scan the QR code:
+
+```bash
+EXPO_PUBLIC_API_URL=https://luva-ui.vercel.app/api bun run dev:mobile
+```
 
 ## Development
 
