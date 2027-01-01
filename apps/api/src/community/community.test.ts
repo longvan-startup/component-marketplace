@@ -347,14 +347,17 @@ describeIntegration(
           headers: { cookie: userCookie },
         })
       ).json()) as { threadId: string; upvoteCount: number; upvoted: boolean }
-      expect(react1).toEqual({ threadId: thread.id, upvoteCount: 1, upvoted: true })
-      expect(react2).toEqual({ threadId: thread.id, upvoteCount: 1, upvoted: true })
+      expect(react1).toMatchObject({ threadId: thread.id, upvoteCount: 1, upvoted: true })
+      expect(react2).toMatchObject({ threadId: thread.id, upvoteCount: 1, upvoted: true })
 
       const liked = async (cookie?: string) =>
         fetch(`${baseUrl}/community/reactions`, { headers: cookie ? { cookie } : {} })
       expect((await liked()).status).toBe(401)
-      expect(await (await liked(userCookie)).json()).toEqual({ threadIds: [thread.id] })
-      expect(await (await liked(otherCookie)).json()).toEqual({ threadIds: [] })
+      expect(await (await liked(userCookie)).json()).toEqual({
+        threadIds: [thread.id],
+        reactions: [{ threadId: thread.id, kind: 'like' }],
+      })
+      expect(await (await liked(otherCookie)).json()).toEqual({ threadIds: [], reactions: [] })
 
       const unreact1 = (await (
         await fetch(`${baseUrl}/community/threads/${thread.id}/reactions`, {
@@ -362,7 +365,7 @@ describeIntegration(
           headers: { cookie: userCookie },
         })
       ).json()) as { threadId: string; upvoteCount: number; upvoted: boolean }
-      expect(unreact1).toEqual({ threadId: thread.id, upvoteCount: 0, upvoted: false })
+      expect(unreact1).toMatchObject({ threadId: thread.id, upvoteCount: 0, upvoted: false })
 
       // Soft-delete thread keeps body in DB and returns 404 on subsequent GET
       const delThread = await fetch(`${baseUrl}/community/threads/${thread.id}`, {

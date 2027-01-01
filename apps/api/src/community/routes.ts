@@ -10,7 +10,9 @@ import {
   likedThreadsResponseSchema,
   pageNumberSchema,
   pageSizeNumberSchema,
+  reactToThreadSchema,
   replyListResponseSchema,
+  type ThreadSummary,
   threadDetailResponseSchema,
   threadListQuerySchema,
   threadListResponseSchema,
@@ -22,26 +24,26 @@ import express from 'express'
 import { z } from 'zod'
 import { ApiHttpError } from '../errors'
 import { createRateLimiter } from '../rate-limit'
+import type { CommunityMedia } from './attachments'
 import {
-  addThreadReaction,
   createForumReply,
   createForumThread,
   getForumThreadById,
   listForumCategories,
   listForumReplies,
   listForumThreads,
-  listLikedThreadIds,
-  removeThreadReaction,
   softDeleteForumReply,
   softDeleteForumThread,
   updateForumThread,
 } from './queries'
+import { countReactions, listOwnReactions, setReaction } from './reactions'
 
 const TEN_MINUTES_MS = 10 * 60 * 1000
 const uuidSchema = z.uuid()
 
 export interface CommunityRouterOptions {
   requireDb: () => DatabaseHandle
+  media: CommunityMedia
   authGuard: express.RequestHandler[]
   now: () => Date
   enableRateLimit: boolean
@@ -74,7 +76,21 @@ export function validationError(
 /** Creates the `/community` Express router (Forum REST endpoints, issue #430 Slice 2). */
 export function createCommunityRouter(options: CommunityRouterOptions): express.Router {
   const router = express.Router()
-  const { requireDb, authGuard, now, enableRateLimit } = options
+  const { requireDb, media, authGuard, now, enableRateLimit } = options
+
+  /** Adds the pictures and the reactions, which live in their own tables. */
+  const complete = async <T extends ThreadSummary>(threads: readonly T[]) => {
+    const db = requireDb()
+    const [items, counts] = await Promise.all([
+      media.attach(db, 'threadId', threads),
+      countReactions(
+        db,
+        threads.map(({ id }) => id),
+      ),
+    ])
+    return items.map((item) => ({ ...item, reactionCounts: counts.get(item.id) ?? {} }))
+  }
+  const completeOne = async <T extends ThreadSummary>(thread: T) => (await complete([thread]))[0]
 
   // Per-user write rate limits per RFC-01: 5 threads / 10 min, 15 replies / 10 min.
   const threadCreateLimiter: express.RequestHandler = enableRateLimit
@@ -106,7 +122,7 @@ export function createCommunityRouter(options: CommunityRouterOptions): express.
     const { items, total } = await listForumThreads(requireDb(), parsed.data)
     res.status(200).json(
       threadListResponseSchema.parse({
-        items,
+        items: await complete(items),
         page: parsed.data.page,
         pageSize: parsed.data.pageSize,
         total,
@@ -124,7 +140,12 @@ export function createCommunityRouter(options: CommunityRouterOptions): express.
       1,
       FORUM_LIMITS.defaultInitialReplies,
     )
-    res.status(200).json(threadDetailResponseSchema.parse({ thread: loaded.detail, replies }))
+    res.status(200).json(
+      threadDetailResponseSchema.parse({
+        thread: await completeOne(loaded.detail),
+        replies: await media.attach(requireDb(), 'replyId', replies),
+      }),
+    )
   })
 
   router.get('/threads/:id/replies', async (req, res) => {
@@ -147,7 +168,7 @@ export function createCommunityRouter(options: CommunityRouterOptions): express.
     )
     res.status(200).json(
       replyListResponseSchema.parse({
-        items,
+        items: await media.attach(requireDb(), 'replyId', items),
         page: pageParsed.data,
         pageSize: sizeParsed.data,
         total,
@@ -163,6 +184,7 @@ export function createCommunityRouter(options: CommunityRouterOptions): express.
 
     const result = await createForumThread(
       requireDb(),
+      media,
       { userId: session.user.id, role: session.user.role ?? 'user' },
       parsed.data,
       now(),
@@ -176,7 +198,7 @@ export function createCommunityRouter(options: CommunityRouterOptions): express.
       }
       throw new ApiHttpError(404, 'NOT_FOUND', 'Category not found')
     }
-    res.status(201).json({ thread: result.thread })
+    res.status(201).json({ thread: await completeOne(result.thread) })
   })
 
   router.patch('/threads/:id', ...authGuard, async (req, res) => {
@@ -216,7 +238,7 @@ export function createCommunityRouter(options: CommunityRouterOptions): express.
       }
       throw new ApiHttpError(422, 'INVALID_IDEA_STATUS', 'ideaStatus is only valid on idea threads')
     }
-    res.status(200).json({ thread: result.thread })
+    res.status(200).json({ thread: await completeOne(result.thread) })
   })
 
   router.delete('/threads/:id', ...authGuard, async (req, res) => {
@@ -233,6 +255,7 @@ export function createCommunityRouter(options: CommunityRouterOptions): express.
     if (outcome === 'forbidden') {
       throw new ApiHttpError(403, 'FORBIDDEN', 'Not allowed to delete this thread')
     }
+    await media.removeFromThread(requireDb(), threadId)
     res.status(204).end()
   })
 
@@ -245,6 +268,7 @@ export function createCommunityRouter(options: CommunityRouterOptions): express.
 
     const result = await createForumReply(
       requireDb(),
+      media,
       { userId: session.user.id },
       threadId,
       parsed.data,
@@ -265,7 +289,8 @@ export function createCommunityRouter(options: CommunityRouterOptions): express.
       }
       throw new ApiHttpError(422, 'MAX_DEPTH_EXCEEDED', 'Maximum reply nesting depth exceeded')
     }
-    res.status(201).json({ reply: result.reply })
+    const [reply] = await media.attach(requireDb(), 'replyId', [result.reply])
+    res.status(201).json({ reply })
   })
 
   router.delete('/threads/:id/replies/:replyId', ...authGuard, async (req, res) => {
@@ -284,6 +309,7 @@ export function createCommunityRouter(options: CommunityRouterOptions): express.
     if (outcome === 'forbidden') {
       throw new ApiHttpError(403, 'FORBIDDEN', 'Not allowed to delete this reply')
     }
+    await media.removeFrom(requireDb(), 'replyId', replyId)
     res.status(204).end()
   })
 
@@ -291,7 +317,9 @@ export function createCommunityRouter(options: CommunityRouterOptions): express.
     const session = req.authSession
     if (!session) throw new ApiHttpError(401, 'UNAUTHENTICATED', 'Authentication is required')
     const threadId = parseUuidParam(req.params.id, 'Thread')
-    const result = await addThreadReaction(requireDb(), threadId, session.user.id)
+    const parsed = reactToThreadSchema.safeParse(req.body ?? {})
+    if (!parsed.success) throw validationError(parsed.error, 'VALIDATION_BODY')
+    const result = await setReaction(requireDb(), threadId, session.user.id, parsed.data.kind)
     if (!result) throw new ApiHttpError(404, 'NOT_FOUND', 'Thread not found')
     res.status(200).json(threadReactionResponseSchema.parse(result))
   })
@@ -300,7 +328,7 @@ export function createCommunityRouter(options: CommunityRouterOptions): express.
     const session = req.authSession
     if (!session) throw new ApiHttpError(401, 'UNAUTHENTICATED', 'Authentication is required')
     const threadId = parseUuidParam(req.params.id, 'Thread')
-    const result = await removeThreadReaction(requireDb(), threadId, session.user.id)
+    const result = await setReaction(requireDb(), threadId, session.user.id, null)
     if (!result) throw new ApiHttpError(404, 'NOT_FOUND', 'Thread not found')
     res.status(200).json(threadReactionResponseSchema.parse(result))
   })
@@ -308,8 +336,9 @@ export function createCommunityRouter(options: CommunityRouterOptions): express.
   router.get('/reactions', ...authGuard, async (req, res) => {
     const session = req.authSession
     if (!session) throw new ApiHttpError(401, 'UNAUTHENTICATED', 'Authentication is required')
-    const threadIds = await listLikedThreadIds(requireDb(), session.user.id)
-    res.status(200).json(likedThreadsResponseSchema.parse({ threadIds }))
+    const reactions = await listOwnReactions(requireDb(), session.user.id)
+    const threadIds = reactions.map(({ threadId }) => threadId)
+    res.status(200).json(likedThreadsResponseSchema.parse({ threadIds, reactions }))
   })
 
   router.get('/memberships', ...authGuard, async (req, res) => {

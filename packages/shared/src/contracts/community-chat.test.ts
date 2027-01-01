@@ -5,12 +5,32 @@ import {
   createReplySchema,
   createThreadSchema,
   publicAuthorSchema,
+  reactToThreadSchema,
   threadListQuerySchema,
 } from './community'
 import { realtimeCommandSchema, realtimeEventSchema } from './realtime'
 
 const SAMPLE_UUID = '11111111-1111-4111-8111-111111111111'
 const SAMPLE_UUID_2 = '22222222-2222-4222-8222-222222222222'
+
+describe('pictures and reactions', () => {
+  const ids = ['20000000-0000-4000-8000-000000000001', '20000000-0000-4000-8000-000000000002']
+
+  test('words are optional only with a picture', () => {
+    expect(createReplySchema.safeParse({ body: '  ' }).success).toBe(false)
+    expect(createReplySchema.safeParse({ body: '', attachmentIds: [] }).success).toBe(false)
+    expect(createReplySchema.safeParse({ body: '', attachmentIds: ids }).success).toBe(true)
+    expect(createChatMessageSchema.safeParse({ body: '', attachmentIds: ids }).success).toBe(true)
+    const post = { title: 'My page', body: 'Short', categorySlug: 'showcase' }
+    expect(createThreadSchema.safeParse(post).success).toBe(false)
+    expect(createThreadSchema.safeParse({ ...post, attachmentIds: ids }).success).toBe(true)
+  })
+
+  test('a reaction without a kind is a like', () => {
+    expect(reactToThreadSchema.parse({})).toEqual({ kind: 'like' })
+    expect(reactToThreadSchema.safeParse({ kind: 'boo' }).success).toBe(false)
+  })
+})
 
 describe('community contracts', () => {
   test('publicAuthorSchema strips internal fields like email and role and allows 100-char names', () => {

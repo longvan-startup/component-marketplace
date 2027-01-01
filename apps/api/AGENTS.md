@@ -129,6 +129,24 @@ Operational tradeoffs:
 - Without `STORAGE_MODE=s3` a production API answers
   `503 AVATAR_UPLOAD_UNAVAILABLE`; local runs keep the files in a temp folder.
 
+## Community pictures and reactions (issue #439)
+
+- `POST /community/media` takes the bytes of one WebP, JPEG or PNG (checked by
+  content, at most 4 MB and 10 000 px a side, 40 uploads per 10 minutes per
+  user) and answers with an attachment. The host refuses requests over 4.5 MB,
+  so a video needs an upload straight to the bucket; that is not built.
+- `attachmentIds` (at most 4) on a new thread, reply or chat message ties the
+  uploads to it in the same transaction. Only the uploader can, and only once;
+  anything else answers `422 ATTACHMENT_NOT_FOUND` and nothing is written.
+- Files share the avatar bucket under `community/` and are read through
+  `GET /media/community/*`. They are deleted with their thread, reply or
+  message. An upload that is never posted goes away with the next upload of the
+  same user after one day.
+- Without storage a production API answers `503 MEDIA_UPLOAD_UNAVAILABLE`.
+- `POST /community/threads/:id/reactions` takes `{ kind }`; an empty body is a
+  `like`. Everyone has one reaction per thread. `upvoteCount` is the total of
+  all kinds.
+
 ## Quality gates (all required before declaring "done")
 
 - `bun run --cwd apps/api typecheck`
