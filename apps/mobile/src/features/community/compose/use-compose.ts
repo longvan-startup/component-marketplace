@@ -7,6 +7,7 @@ import { createThread } from '../../../data/community/forum/forum-api'
 import { FORUM_LIMITS, type ForumCategorySlug } from '../../../data/community/types'
 import { communityCopy } from '../../../i18n/community/forum'
 import { useLocale } from '../../../i18n/locale-context'
+import { usePictures } from '../media/use-pictures'
 import { useCommunity } from '../state/community-context'
 
 const MIN_TITLE = 8
@@ -51,6 +52,7 @@ export function useCompose(start: ComposeStart, onPublished: (id: string) => voi
   )
   const [sending, setSending] = useState(false)
   const [problem, setProblem] = useState<Problem | null>(null)
+  const pictures = usePictures()
 
   const change = (patch: Partial<Post>) => {
     const next = { ...post, ...patch }
@@ -58,10 +60,11 @@ export function useCompose(start: ComposeStart, onPublished: (id: string) => voi
     draft = next.title.trim() || next.body.trim() ? next : null
   }
   const titleMissing = Math.max(0, MIN_TITLE - post.title.trim().length)
-  const bodyMissing = Math.max(0, MIN_BODY - post.body.trim().length)
+  const bodyMissing =
+    pictures.pictures.length > 0 ? 0 : Math.max(0, MIN_BODY - post.body.trim().length)
 
   const publish = async () => {
-    if (sending || titleMissing > 0 || bodyMissing > 0) return
+    if (sending || pictures.sending || titleMissing > 0 || bodyMissing > 0) return
     const input = {
       title: post.title.trim(),
       body: post.body.trim(),
@@ -72,14 +75,17 @@ export function useCompose(start: ComposeStart, onPublished: (id: string) => voi
     setProblem(null)
     if (!live) {
       const author = demoAuthor(communityCopy[locale].guestAuthor)
-      const added = addDemoThread(demo, { ...input, author })
+      const added = addDemoThread(demo, { ...input, attachments: pictures.attachments, author })
       changeDemo(() => added.state)
       draft = null
       return onPublished(added.thread.id)
     }
     setSending(true)
     try {
-      const created = await createThread(input, api)
+      const created = await createThread(
+        { ...input, attachmentIds: pictures.attachments.map(({ id }) => id) },
+        api,
+      )
       draft = null
       onPublished(created.id)
     } catch (error) {
@@ -98,5 +104,15 @@ export function useCompose(start: ComposeStart, onPublished: (id: string) => voi
     const tags = [...new Set([...post.tags, ...typed])].slice(0, FORUM_LIMITS.maxThreadTags)
     change({ tags })
   }
-  return { ...post, change, addTags, titleMissing, bodyMissing, sending, problem, publish }
+  return {
+    ...post,
+    change,
+    addTags,
+    titleMissing,
+    bodyMissing,
+    sending,
+    pictures,
+    problem,
+    publish,
+  }
 }

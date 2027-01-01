@@ -8,6 +8,7 @@ import { useLocale } from '../../../i18n/locale-context'
 import { EMERALD } from '../../../theme/scale'
 import { useTheme } from '../../../theme/theme-context'
 import { Text } from '../../../ui/typography/text'
+import { PictureGrid } from '../media/picture-grid'
 import { TextAction } from '../parts/actions'
 import { shortDate } from '../parts/format'
 
@@ -52,9 +53,16 @@ export function ReplyItem({ reply, ...list }: ReplyListProps & { reply: ForumRep
               </Text>
             ) : null}
           </View>
-          <Text selectable style={[styles.body, { color: palette.foreground }]}>
-            {reply.body}
-          </Text>
+          {reply.body ? (
+            <Text selectable style={[styles.body, { color: palette.foreground }]}>
+              {reply.body}
+            </Text>
+          ) : null}
+          {reply.attachments?.length ? (
+            <View style={styles.pictures}>
+              <PictureGrid attachments={reply.attachments} maxWidth={280} />
+            </View>
+          ) : null}
           <View style={styles.actions}>
             {reply.depth < MAX_REPLY_DEPTH && !list.locked ? (
               <TextAction label={m.replyAction} onPress={() => list.onReply(reply)} />
@@ -85,5 +93,6 @@ const styles = StyleSheet.create({
   small: { fontSize: 13, lineHeight: 20 },
   gone: { fontSize: 14, lineHeight: 20, fontStyle: 'italic' },
   body: { marginTop: 2, fontSize: 15, lineHeight: 24 },
+  pictures: { marginTop: 8 },
   actions: { flexDirection: 'row', flexWrap: 'wrap', alignItems: 'center', columnGap: 18 },
 })

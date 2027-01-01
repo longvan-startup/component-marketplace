@@ -89,7 +89,7 @@ export function ChatPane({ hub, topInset }: { hub: Hub; topInset: number }) {
           <ChatComposer
             key={group?.slug ?? 'room'}
             name={hub.title}
-            onSend={(draft) => chat.send(draft, group?.slug)}
+            onSend={(draft, attachments) => chat.send(draft, attachments, group?.slug)}
           />
         </>
       ) : null}

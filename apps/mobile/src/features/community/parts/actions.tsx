@@ -1,48 +1,12 @@
-/** Actions of a post and a group, as bare text and icons: like, plain action, join. */
+/** Actions of a post and a group, as bare text and icons: plain action, join. */
 import type { ReactNode } from 'react'
 import { Pressable, StyleSheet } from 'react-native'
-import Animated from 'react-native-reanimated'
 
 import { communityCopy } from '../../../i18n/community/forum'
 import { useLocale } from '../../../i18n/locale-context'
-import { ROSE } from '../../../theme/scale'
 import { useTheme } from '../../../theme/theme-context'
 import { Button } from '../../../ui/controls/button'
 import { Text } from '../../../ui/typography/text'
-import { HubIcon } from './hub-icon'
-import { usePop } from './pop'
-
-export function LikeButton({
-  count,
-  upvoted,
-  onPress,
-}: {
-  count: number
-  upvoted: boolean
-  onPress: () => void
-}) {
-  const { palette } = useTheme()
-  const { locale } = useLocale()
-  const { pop, popStyle } = usePop(0.86, 340, 2.8)
-  const ink = upvoted ? ROSE[500] : palette.mutedForeground
-  return (
-    <Pressable
-      onPress={() => {
-        onPress()
-        pop()
-      }}
-      hitSlop={4}
-      accessibilityRole="button"
-      accessibilityLabel={communityCopy[locale].upvoteLabel(count)}
-      accessibilityState={{ selected: upvoted }}
-    >
-      <Animated.View style={[styles.action, popStyle]}>
-        <HubIcon name="heart" filled={upvoted} color={ink} size={16} />
-        <Text style={[styles.text, { color: ink }]}>{count}</Text>
-      </Animated.View>
-    </Pressable>
-  )
-}
 
 export function TextAction({
   label,

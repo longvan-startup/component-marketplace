@@ -9,6 +9,7 @@ import { useLocale } from '../../../i18n/locale-context'
 import { useTheme } from '../../../theme/theme-context'
 import { Button } from '../../../ui/controls/button'
 import { Text } from '../../../ui/typography/text'
+import { usePictures } from '../media/use-pictures'
 import { JoinButton } from '../parts/actions'
 import { AuthBanner } from '../parts/auth-banner'
 import { groupName } from '../parts/group-name'
@@ -37,6 +38,7 @@ export function ThreadView({
   const { joined, toggleJoin } = useCommunity()
   const [draft, setDraft] = useState('')
   const [target, setTarget] = useState<ForumReply | null>(null)
+  const pictures = usePictures()
   const { thread, replies } = detail
 
   if (detail.loading) {
@@ -55,8 +57,9 @@ export function ThreadView({
 
   const slug = thread.componentSlug
   const submit = async () => {
-    if (!(await detail.reply(draft, target?.id ?? null))) return
+    if (!(await detail.reply(draft, target?.id ?? null, pictures.attachments))) return
     setDraft('')
+    pictures.clear()
     setTarget(null)
   }
   return (
@@ -81,8 +84,8 @@ export function ThreadView({
       ) : null}
       <ThreadArticle
         thread={thread}
-        upvoted={detail.upvoted}
-        onUpvote={detail.upvote}
+        reaction={detail.reaction}
+        onReact={detail.react}
         items={items}
         onOpenGroup={onOpenGroup}
       />
@@ -95,6 +98,7 @@ export function ThreadView({
         ) : (
           <ReplyComposer
             value={draft}
+            pictures={pictures}
             target={target}
             onChange={setDraft}
             onCancelTarget={() => setTarget(null)}

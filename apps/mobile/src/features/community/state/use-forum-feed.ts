@@ -1,8 +1,8 @@
 /** The thread list, loaded page by page with the current filter. */
+import type { ReactionKind } from '@marketplace/shared'
 import { useCallback, useEffect, useMemo, useRef, useState } from 'react'
 
-import { toggleDemoUpvote } from '../../../data/community/demo-state'
-import { fetchThreads, toggleUpvote } from '../../../data/community/forum/forum-api'
+import { fetchThreads } from '../../../data/community/forum/forum-api'
 import { filterThreads, type ThreadQuery } from '../../../data/community/forum/thread-query'
 import type { ThreadSummary } from '../../../data/community/types'
 import { ApiClientError } from '../../../data/http/api-client'
@@ -15,7 +15,8 @@ type Status = 'loading' | 'ready' | 'more' | 'failed'
 const EMPTY = { items: [] as readonly ThreadSummary[], total: 0, page: 1 }
 
 export function useForumFeed(componentSlug: string) {
-  const { live, api, demo, changeDemo } = useCommunity()
+  const { live, api, demo, reactions } = useCommunity()
+  const { settle } = reactions
   const [query, setQuery] = useState<ThreadQuery>({
     category: 'all',
     componentSlug,
@@ -24,7 +25,6 @@ export function useForumFeed(componentSlug: string) {
   })
   const [result, setResult] = useState(EMPTY)
   const [status, setStatus] = useState<Status>('loading')
-  const [liveUpvoted, setLiveUpvoted] = useState<readonly string[]>([])
   const [authPrompt, setAuthPrompt] = useState(false)
   const [demoLimit, setDemoLimit] = useState(THREADS_PER_PAGE)
   /* only the newest request may write, an older one can arrive late */
@@ -40,12 +40,13 @@ export function useForumFeed(componentSlug: string) {
         api,
       )
       if (mine !== request.current) return
+      settle(items)
       setResult({ items, total, page: 1 })
       setStatus('ready')
     } catch {
       if (mine === request.current) setStatus('failed')
     }
-  }, [query, api])
+  }, [query, api, settle])
 
   useEffect(() => {
     if (!live) return
@@ -57,7 +58,9 @@ export function useForumFeed(componentSlug: string) {
     () => (live ? [] : filterThreads(demo.threads, query)),
     [live, demo.threads, query],
   )
-  const threads: readonly ThreadSummary[] = live ? result.items : matches.slice(0, demoLimit)
+  const threads: readonly ThreadSummary[] = live
+    ? result.items.map(reactions.counted)
+    : matches.slice(0, demoLimit)
   const remaining = Math.max(0, (live ? result.total : matches.length) - threads.length)
 
   const loadMore = useCallback(async () => {
@@ -83,17 +86,10 @@ export function useForumFeed(componentSlug: string) {
     }
   }, [live, status, result.page, query, api])
 
-  const upvotedIds = live ? liveUpvoted : demo.upvotedIds
-  const upvote = async (id: string) => {
-    if (!live) return changeDemo((state) => toggleDemoUpvote(state, id))
+  const react = async (thread: ThreadSummary, kind: ReactionKind | null) => {
     setAuthPrompt(false)
     try {
-      const { upvoted, upvoteCount } = await toggleUpvote(id, upvotedIds.includes(id), api)
-      setLiveUpvoted((ids) => [...ids.filter((item) => item !== id), ...(upvoted ? [id] : [])])
-      setResult((current) => ({
-        ...current,
-        items: current.items.map((item) => (item.id === id ? { ...item, upvoteCount } : item)),
-      }))
+      await reactions.react(thread, kind)
     } catch (error) {
       if (error instanceof ApiClientError && error.status === 401) setAuthPrompt(true)
     }
@@ -110,7 +106,7 @@ export function useForumFeed(componentSlug: string) {
     threads,
     remaining,
     status: live ? status : 'ready',
-    upvotedIds,
+    own: reactions.own,
     authPrompt,
     load,
     /** reads the first page again; sample data is always up to date */
@@ -118,7 +114,7 @@ export function useForumFeed(componentSlug: string) {
       if (live) void load()
     },
     loadMore,
-    upvote,
+    react,
   }
 }
 export type ForumFeed = ReturnType<typeof useForumFeed>

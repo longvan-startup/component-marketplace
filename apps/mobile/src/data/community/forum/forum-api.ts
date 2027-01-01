@@ -5,6 +5,9 @@ import {
   type ForumCategorySlug,
   type ForumReply,
   type ForumSort,
+  likedThreadsResponseSchema,
+  type OwnReactions,
+  type ReactionKind,
   replySchema,
   type ThreadDetail,
   type ThreadDetailResponse,
@@ -84,17 +87,26 @@ export async function createReply(
   return replySchema.parse(field(raw, 'reply'))
 }
 
-export async function toggleUpvote(
+/** Sets or changes a reaction; null takes it back. */
+export async function reactToThread(
   threadId: string,
-  upvoted: boolean,
+  kind: ReactionKind | null,
   options: ApiOptions,
 ): Promise<ThreadReactionResponse> {
   const raw = await apiMutate(
     `${threadPath(threadId)}/reactions`,
-    {},
-    { ...options, method: upvoted ? 'DELETE' : 'POST' },
+    { kind },
+    { ...options, method: kind ? 'POST' : 'DELETE' },
   )
   return threadReactionResponseSchema.parse(raw)
+}
+
+/** What the signed-in user reacted with, per thread. */
+export async function fetchOwnReactions(options: ApiOptions): Promise<OwnReactions> {
+  const raw = await apiGet('/community/reactions', options)
+  const { threadIds, reactions } = likedThreadsResponseSchema.parse(raw)
+  const known = reactions ?? threadIds.map((threadId) => ({ threadId, kind: 'like' as const }))
+  return Object.fromEntries(known.map(({ threadId, kind }) => [threadId, kind]))
 }
 
 export async function setAcceptedReply(

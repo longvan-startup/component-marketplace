@@ -1,4 +1,12 @@
 /** Sample community used while developing without an API. All changes are pure. */
+import {
+  type CommunityAttachment,
+  type OwnReactions,
+  type ReactionKind,
+  withOwnReaction,
+  withReaction,
+} from '@marketplace/shared'
+
 import { uuid } from '../uuid'
 import { messagesOf } from './chat/chat-messages'
 import { SEED_MESSAGES } from './seeds/chat'
@@ -20,7 +28,7 @@ export interface DemoState {
   threads: readonly ThreadDetail[]
   replies: readonly ForumReply[]
   messages: readonly ChatMessage[]
-  upvotedIds: readonly string[]
+  reactions: OwnReactions
 }
 
 export const demoAuthor = (name: string): PublicAuthor => ({ id: DEMO_AUTHOR_ID, name })
@@ -30,7 +38,7 @@ export function initialDemoState(): DemoState {
     threads: SEED_THREADS,
     replies: SEED_REPLIES,
     messages: SEED_MESSAGES,
-    upvotedIds: [],
+    reactions: {},
   }
 }
 
@@ -43,14 +51,11 @@ function patchThread(
   return { ...state, threads }
 }
 
-export function toggleDemoUpvote(state: DemoState, id: string): DemoState {
-  const on = state.upvotedIds.includes(id)
-  const upvotedIds = on
-    ? state.upvotedIds.filter((upvoted) => upvoted !== id)
-    : [...state.upvotedIds, id]
-  return patchThread({ ...state, upvotedIds }, id, (thread) => ({
-    upvoteCount: Math.max(0, thread.upvoteCount + (on ? -1 : 1)),
-  }))
+export function reactInDemo(state: DemoState, id: string, kind: ReactionKind | null): DemoState {
+  const reactions = withOwnReaction(state.reactions, id, kind)
+  return patchThread({ ...state, reactions }, id, (thread) =>
+    withReaction(thread, state.reactions[id], kind),
+  )
 }
 
 export function addDemoThread(
@@ -61,6 +66,7 @@ export function addDemoThread(
     categorySlug: ForumCategorySlug
     componentSlug: string | null
     tags: readonly string[]
+    attachments?: CommunityAttachment[]
     author: PublicAuthor
   },
 ): { state: DemoState; thread: ThreadDetail } {
@@ -82,24 +88,24 @@ export function addDemoThread(
     isLocked: false,
     isPinned: false,
     replyCount: 0,
-    upvoteCount: 1,
+    attachments: input.attachments,
+    upvoteCount: 0,
     lastActivityAt: now,
     createdAt: now,
     updatedAt: now,
   }
   return {
     thread,
-    state: {
-      ...state,
-      threads: [thread, ...state.threads],
-      upvotedIds: [...state.upvotedIds, id],
-    },
+    state: { ...state, threads: [thread, ...state.threads] },
   }
 }
 
 export function addDemoReply(
   state: DemoState,
-  input: { threadId: string; parentReplyId: string | null; body: string; author: PublicAuthor },
+  input: Pick<ForumReply, 'threadId' | 'body' | 'attachments'> & {
+    parentReplyId: string | null
+    author: PublicAuthor
+  },
 ): DemoState {
   const now = new Date().toISOString()
   const parent = state.replies.find(
@@ -111,6 +117,7 @@ export function addDemoReply(
     parentReplyId: parent && !parent.isDeleted ? parent.id : null,
     author: input.author,
     body: input.body.trim(),
+    attachments: input.attachments,
     depth: parent ? Math.min(MAX_REPLY_DEPTH, parent.depth + 1) : 0,
     createdAt: now,
     updatedAt: now,
@@ -133,7 +140,9 @@ export function toggleDemoAccepted(state: DemoState, id: string, replyId: string
 
 export function addDemoMessage(
   state: DemoState,
-  input: { channelId: string; body: string; author: PublicAuthor; linkedComponentSlug?: string },
+  input: Pick<ChatMessage, 'channelId' | 'body' | 'linkedComponentSlug' | 'attachments'> & {
+    author: PublicAuthor
+  },
 ): DemoState {
   const last = messagesOf(state.messages, input.channelId).at(-1)
   const message: ChatMessage = {
@@ -143,6 +152,7 @@ export function addDemoMessage(
     author: input.author,
     body: input.body.trim().slice(0, 2000),
     linkedComponentSlug: input.linkedComponentSlug,
+    attachments: input.attachments,
     createdAt: new Date().toISOString(),
     isDeleted: false,
   }

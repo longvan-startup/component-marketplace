@@ -8,9 +8,9 @@ import {
   fetchThread,
   fetchThreads,
   parseTagInput,
+  reactToThread,
   setAcceptedReply,
   threadsPath,
-  toggleUpvote,
 } from './forum-api'
 
 const [, seed] = SEED_THREADS
@@ -67,8 +67,8 @@ describe('forum api', () => {
     const input = { title: seed.title, body: seed.body, categorySlug: 'help' as const, tags: [] }
     expect((await createThread(input, options)).id).toBe(seed.id)
     expect((await createReply(seed.id, { body: 'ok' }, options)).id).toBe(answer.id)
-    expect((await toggleUpvote(seed.id, false, options)).upvoted).toBe(true)
-    expect((await toggleUpvote(seed.id, true, options)).upvoted).toBe(false)
+    expect((await reactToThread(seed.id, 'love', options)).upvoted).toBe(true)
+    expect((await reactToThread(seed.id, null, options)).upvoted).toBe(false)
     await setAcceptedReply(seed.id, null, options)
     expect(calls.map((call) => call.method)).toEqual(['POST', 'POST', 'POST', 'DELETE', 'PATCH'])
     expect(calls.every((call) => call.init.credentials === 'include')).toBe(true)
@@ -78,7 +78,7 @@ describe('forum api', () => {
     const { options } = api({
       [`POST /community/threads/${seed.id}/reactions`]: [401, { code: 'UNAUTHENTICATED' }],
     })
-    const error = await toggleUpvote(seed.id, false, options).catch((caught: unknown) => caught)
+    const error = await reactToThread(seed.id, 'like', options).catch((caught: unknown) => caught)
     expect((error as ApiClientError).status).toBe(401)
   })
 

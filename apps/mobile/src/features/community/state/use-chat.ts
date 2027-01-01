@@ -1,4 +1,5 @@
 /** The live chat room of the hub: channel, messages, socket and sending. */
+import type { CommunityAttachment } from '@marketplace/shared'
 import { useCallback, useEffect, useMemo, useRef, useState } from 'react'
 
 import {
@@ -86,20 +87,34 @@ export function useChat() {
   )
 
   /** False when nothing was sent, so the draft stays. */
-  const send = async (draft: string, linkedComponentSlug?: string): Promise<boolean> => {
+  const send = async (
+    draft: string,
+    attachments: CommunityAttachment[],
+    linkedComponentSlug?: string,
+  ): Promise<boolean> => {
     const body = draft.trim()
-    if (!channel || !body) return false
+    if (!channel || (!body && attachments.length === 0)) return false
     if (!live) {
       const author = demoAuthor(communityCopy[locale].guestAuthor)
       changeDemo((state) =>
-        addDemoMessage(state, { channelId: channel.id, body, linkedComponentSlug, author }),
+        addDemoMessage(state, {
+          channelId: channel.id,
+          body,
+          attachments,
+          linkedComponentSlug,
+          author,
+        }),
       )
       setNotice(true)
       return true
     }
     setAuthPrompt(false)
     try {
-      const sent = await sendMessage(channel.id, { body, linkedComponentSlug }, api)
+      const sent = await sendMessage(
+        channel.id,
+        { body, linkedComponentSlug, attachmentIds: attachments.map(({ id }) => id) },
+        api,
+      )
       setLiveMessages((current) => mergeMessage(current, sent))
       return true
     } catch (error) {

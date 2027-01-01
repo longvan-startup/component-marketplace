@@ -9,6 +9,7 @@ import { useLocale } from '../../../i18n/locale-context'
 import { useNav } from '../../../shell/nav/nav-context'
 import { useTheme } from '../../../theme/theme-context'
 import { Text } from '../../../ui/typography/text'
+import { PictureGrid } from '../media/picture-grid'
 import { shortTime } from '../parts/format'
 import { groupName } from '../parts/group-name'
 
@@ -66,7 +67,14 @@ export function ChatRow({
           <Text style={[styles.small, muted]}>{time}</Text>
         </View>
       )}
-      <Text style={[styles.body, { color: palette.foreground }]}>{message.body}</Text>
+      {message.body ? (
+        <Text style={[styles.body, { color: palette.foreground }]}>{message.body}</Text>
+      ) : null}
+      {message.attachments?.length ? (
+        <View style={styles.pictures}>
+          <PictureGrid attachments={message.attachments} maxWidth={280} />
+        </View>
+      ) : null}
       <View style={styles.links}>
         {linkedThreadId
           ? link(copy.viewThread, palette.primary, () =>
@@ -78,7 +86,7 @@ export function ChatRow({
               nav.openComponent(linkedComponentSlug),
             )
           : null}
-        {open && !linkedThreadId
+        {open && !linkedThreadId && message.body
           ? link(m.hub.turnIntoPost, palette.mutedForeground, () =>
               onTurnIntoPost(message.body.slice(0, QUOTE_LENGTH)),
             )
@@ -98,6 +106,7 @@ const styles = StyleSheet.create({
   small: { fontSize: 12, lineHeight: 18 },
   medium: { fontWeight: '500' },
   body: { fontSize: 15, lineHeight: 23 },
+  pictures: { marginTop: 6 },
   links: { flexDirection: 'row', flexWrap: 'wrap', alignItems: 'center', columnGap: 16 },
   link: { fontSize: 13, lineHeight: 24 },
 })

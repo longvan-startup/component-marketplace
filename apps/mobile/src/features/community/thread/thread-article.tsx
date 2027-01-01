@@ -1,5 +1,5 @@
 /** The post being read: title, who and when, the text, then its actions. */
-import type { CatalogComponent } from '@marketplace/shared'
+import type { CatalogComponent, ReactionKind } from '@marketplace/shared'
 import * as Clipboard from 'expo-clipboard'
 import { useEffect, useRef, useState } from 'react'
 import { Pressable, StyleSheet, View } from 'react-native'
@@ -10,24 +10,27 @@ import { useLocale } from '../../../i18n/locale-context'
 import { useTheme } from '../../../theme/theme-context'
 import { Text } from '../../../ui/typography/text'
 import { WEB_BASE_URL } from '../../../web-url'
-import { LikeButton, TextAction } from '../parts/actions'
+import { PictureGrid } from '../media/picture-grid'
+import { TextAction } from '../parts/actions'
 import { shortDate } from '../parts/format'
 import { groupName } from '../parts/group-name'
+import { ReactionButton } from '../reactions/reaction-button'
+import { ReactionSummary } from '../reactions/reaction-summary'
 import { ComponentCard } from './component-card'
 
 const COPIED_MS = 1600
 
 export function ThreadArticle({
   thread,
-  upvoted,
+  reaction,
   items,
-  onUpvote,
+  onReact,
   onOpenGroup,
 }: {
   thread: ThreadDetail
-  upvoted: boolean
+  reaction: ReactionKind | undefined
   items: readonly CatalogComponent[]
-  onUpvote: () => void
+  onReact: (kind: ReactionKind | null) => void
   onOpenGroup?: (slug: string) => void
 }) {
   const { palette } = useTheme()
@@ -67,9 +70,16 @@ export function ThreadArticle({
         ) : null}
         <Text style={meta}>{shortDate(thread.createdAt, locale)}</Text>
       </View>
-      <Text selectable style={[styles.body, { color: palette.foreground }]}>
-        {thread.body}
-      </Text>
+      {thread.body ? (
+        <Text selectable style={[styles.body, { color: palette.foreground }]}>
+          {thread.body}
+        </Text>
+      ) : null}
+      {thread.attachments?.length ? (
+        <View style={styles.pictures}>
+          <PictureGrid attachments={thread.attachments} />
+        </View>
+      ) : null}
       {thread.tags.length > 0 ? (
         <View style={styles.tags}>
           {thread.tags.map((tag) => (
@@ -81,11 +91,14 @@ export function ThreadArticle({
       ) : null}
       {slug ? <ComponentCard slug={slug} items={items} /> : null}
       <View style={styles.actions}>
-        <LikeButton count={thread.upvoteCount} upvoted={upvoted} onPress={onUpvote} />
+        <ReactionButton named count={thread.upvoteCount} reaction={reaction} onReact={onReact} />
         <TextAction
           label={copied ? m.hub.linkCopied : m.hub.copyLink}
           onPress={() => void copyLink()}
         />
+        <View style={styles.summary}>
+          <ReactionSummary thread={thread} />
+        </View>
       </View>
     </View>
   )
@@ -96,6 +109,8 @@ const styles = StyleSheet.create({
   line: { flexDirection: 'row', flexWrap: 'wrap', columnGap: 12, marginTop: 8 },
   meta: { fontSize: 14, lineHeight: 20 },
   body: { marginTop: 20, fontSize: 16, lineHeight: 27 },
+  pictures: { marginTop: 16 },
+  summary: { marginLeft: 'auto' },
   tags: { flexDirection: 'row', flexWrap: 'wrap', columnGap: 12, marginTop: 16 },
   actions: {
     flexDirection: 'row',
