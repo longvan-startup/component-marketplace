@@ -4,6 +4,7 @@ import type { CommunityAttachment, ReactionKind } from '@marketplace/shared'
 import { useNavSession } from '@marketplace/web-kit/session/nav-session'
 /** Stateful hook for Thread Detail across `live` REST API and `mock` local store. */
 import { useEffect, useMemo, useState } from 'react'
+import { isModerator } from '../auth/admin-role'
 import type { ApiMode } from '../catalog/catalog-source'
 import {
   createForumReplyLive,
@@ -95,8 +96,7 @@ export function useThreadDetail({
     : undefined
   // The API refuses anyone else, so nobody else gets the button.
   const mayAccept =
-    sourceMode === 'mock' ||
-    (user !== null && (user.role === 'admin' || user.id === thread?.author?.id))
+    sourceMode === 'mock' || isModerator(user) || (user !== null && user.id === thread?.author?.id)
 
   const handleApiError = (err: unknown) => {
     const problem = communityProblem(err)
