@@ -2,20 +2,35 @@
 
 import type { AdminUserListItem } from '@marketplace/shared'
 import { useMessages } from '../../i18n/client'
+import { QUIET_BUTTON } from '../page-header'
+import { useRoleLabel } from './use-access'
 
 /* Precision users ledger: renders desktop table rows and mobile stacked cards
    with role, plan, verification state, and ISO join date in tabular mono. */
-export function UsersTable({ rows }: { rows: AdminUserListItem[] }) {
-  const t = useMessages().users
+export function UsersTable({
+  rows,
+  onManage,
+}: {
+  rows: AdminUserListItem[]
+  onManage?: (user: AdminUserListItem) => void
+}) {
+  const { users: t, access } = useMessages()
+  const roleLabel = useRoleLabel()
   if (rows.length === 0) {
     return <p className="py-16 text-center text-sm text-muted-foreground">{t.empty}</p>
   }
 
-  const roleLabel = (role: AdminUserListItem['role']) => {
-    if (role === 'admin') return t.roleAdmin
-    if (role === 'seller') return t.roleSeller
-    return t.roleUser
-  }
+  const manageButton = (user: AdminUserListItem) =>
+    onManage ? (
+      <button
+        type="button"
+        aria-label={access.manageLabel(user.name)}
+        onClick={() => onManage(user)}
+        className={QUIET_BUTTON}
+      >
+        {access.manage}
+      </button>
+    ) : null
 
   return (
     <>
@@ -27,6 +42,7 @@ export function UsersTable({ rows }: { rows: AdminUserListItem[] }) {
             <th className="whitespace-nowrap px-4 py-3 font-medium">{t.colPlan}</th>
             <th className="whitespace-nowrap px-4 py-3 font-medium">{t.colVerified}</th>
             <th className="whitespace-nowrap px-5 py-3 text-right font-medium">{t.colJoined}</th>
+            {onManage ? <th aria-label={access.manage} /> : null}
           </tr>
         </thead>
         <tbody className="divide-y divide-border">
@@ -58,6 +74,7 @@ export function UsersTable({ rows }: { rows: AdminUserListItem[] }) {
               <td className="whitespace-nowrap px-5 py-3 text-right font-mono text-xs tabular-nums text-muted-foreground">
                 {user.createdAt.slice(0, 10)}
               </td>
+              {onManage ? <td className="px-4 py-3 text-right">{manageButton(user)}</td> : null}
             </tr>
           ))}
         </tbody>
@@ -82,6 +99,7 @@ export function UsersTable({ rows }: { rows: AdminUserListItem[] }) {
               <span className="ml-auto text-xs text-muted-foreground">
                 {user.emailVerified ? t.verifiedYes : t.verifiedNo}
               </span>
+              {manageButton(user)}
             </div>
           </li>
         ))}
@@ -92,7 +110,7 @@ export function UsersTable({ rows }: { rows: AdminUserListItem[] }) {
 
 function RoleBadge({ role, label }: { role: AdminUserListItem['role']; label: string }) {
   const tone =
-    role === 'admin'
+    role === 'admin' || role === 'super_admin'
       ? 'border-foreground/30 bg-foreground/8 text-foreground'
       : role === 'seller'
         ? 'border-accent/40 bg-accent/10 text-accent'

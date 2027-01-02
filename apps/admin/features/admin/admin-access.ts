@@ -1,4 +1,4 @@
-import type { AuthUser } from '@marketplace/shared'
+import { type AuthUser, can } from '@marketplace/shared'
 import type { ApiMode } from '@marketplace/web-kit/session/auth-source'
 import type { NavSessionStatus } from '@marketplace/web-kit/session/nav-session-state'
 import type { AdminBlock } from './admin-source'
@@ -18,5 +18,5 @@ export function resolveSessionAdminGate(
   if (sessionStatus === 'loading') return 'loading'
   if (sessionStatus === 'unavailable') return 'unavailable'
   if (sessionStatus === 'guest' || !user) return 'signin'
-  return user.role === 'admin' ? 'allow' : 'denied'
+  return can(user.role, 'admin.access') ? 'allow' : 'denied'
 }

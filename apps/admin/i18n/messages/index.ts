@@ -5,6 +5,7 @@
  */
 import type { CatalogCategory } from '@marketplace/shared'
 import type { Locale } from '@marketplace/web-kit/i18n/config'
+import { adminAccess } from './access'
 import { adminCatalog } from './catalog'
 import { controlRoom } from './control-room'
 import { controlRoomActions } from './control-room-actions'
@@ -21,6 +22,7 @@ const categories: Record<Locale, Record<CatalogCategory, string>> = {
 
 export function messagesFor(locale: Locale) {
   return {
+    access: adminAccess[locale],
     catalog: adminCatalog[locale],
     categories: categories[locale],
     controlRoom: controlRoom[locale],
