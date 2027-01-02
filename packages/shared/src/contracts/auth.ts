@@ -96,7 +96,7 @@ export type VerifyEmailCallbackError = z.infer<typeof verifyEmailCallbackErrorSc
 /* strings over JSON. Unknown extra keys are stripped by `z.object`.   */
 /* ------------------------------------------------------------------ */
 
-export const userRoleSchema = z.enum(['user', 'seller', 'admin'])
+export const userRoleSchema = z.enum(['user', 'seller', 'admin', 'super_admin'])
 export type UserRole = z.infer<typeof userRoleSchema>
 
 export const authUserSchema = z.object({

@@ -4,6 +4,7 @@ import {
   CATEGORY_TO_THREAD_TYPE,
   type CreateReplyRequest,
   type CreateThreadRequest,
+  can,
   FORUM_LIMITS,
   type ForumCategory,
   type ForumReply,
@@ -12,6 +13,7 @@ import {
   type ThreadListQuery,
   type ThreadSummary,
   type UpdateThreadRequest,
+  type UserRole,
 } from '@marketplace/shared'
 import { and, asc, desc, eq, ilike, or, type SQL, sql } from 'drizzle-orm'
 import type { CommunityMedia } from './attachments'
@@ -23,7 +25,7 @@ export interface AuthorRow {
   id: string
   name: string
   image: string | null
-  role: 'user' | 'seller' | 'admin'
+  role: UserRole
 }
 
 /** Pure helper: maps DB user fields into public author DTO (never exposes email or role). */
@@ -33,7 +35,7 @@ export function mapPublicAuthor(author: AuthorRow | null): PublicAuthor | null {
     id: author.id,
     name: author.name.slice(0, 100),
     image: author.image ?? null,
-    ...(author.role === 'admin' ? { badge: 'core' as const } : {}),
+    ...(can(author.role, 'community.moderate') ? { badge: 'core' as const } : {}),
   }
 }
 
@@ -107,7 +109,7 @@ function mapReply(row: {
   authorId: string | null
   authorName: string | null
   authorImage: string | null
-  authorRole: 'user' | 'seller' | 'admin' | null
+  authorRole: UserRole | null
   body: string
   depth: number
   isDeleted: boolean
@@ -358,7 +360,7 @@ export type CreateThreadResult =
 export async function createForumThread(
   db: DatabaseHandle,
   media: CommunityMedia,
-  actor: { userId: string; role: 'user' | 'seller' | 'admin' },
+  actor: { userId: string; role: UserRole },
   input: CreateThreadRequest,
   now: Date,
 ): Promise<CreateThreadResult> {
@@ -368,7 +370,7 @@ export async function createForumThread(
     .where(eq(forumCategories.slug, input.categorySlug))
     .limit(1)
   if (!category) return { ok: false, code: 'CATEGORY_NOT_FOUND' }
-  if (category.modOnly && actor.role !== 'admin') {
+  if (category.modOnly && !can(actor.role, 'community.moderate')) {
     return { ok: false, code: 'FORBIDDEN_MOD_ONLY' }
   }
 
@@ -429,7 +431,7 @@ export type UpdateThreadResult =
 /** Updates a forum thread with author/admin permission checks and DB-level target validation. */
 export async function updateForumThread(
   db: DatabaseHandle,
-  actor: { userId: string; role: 'user' | 'seller' | 'admin' },
+  actor: { userId: string; role: UserRole },
   threadId: string,
   input: UpdateThreadRequest,
   now: Date,
@@ -441,7 +443,7 @@ export async function updateForumThread(
     .limit(1)
   if (!existing) return { ok: false, code: 'NOT_FOUND' }
 
-  const isAdmin = actor.role === 'admin'
+  const isAdmin = can(actor.role, 'community.moderate')
   const isAuthor = existing.authorId === actor.userId
   const touchesModField =
     input.isPinned !== undefined ||
@@ -523,7 +525,7 @@ export async function updateForumThread(
 /** Soft-deletes a thread (`isDeleted = true`); preserves body in DB, returns 404 on subsequent reads. */
 export async function softDeleteForumThread(
   db: DatabaseHandle,
-  actor: { userId: string; role: 'user' | 'seller' | 'admin' },
+  actor: { userId: string; role: UserRole },
   threadId: string,
   now: Date,
 ): Promise<'deleted' | 'not_found' | 'forbidden'> {
@@ -533,7 +535,8 @@ export async function softDeleteForumThread(
     .where(and(eq(forumThreads.id, threadId), eq(forumThreads.isDeleted, false)))
     .limit(1)
   if (!existing) return 'not_found'
-  if (actor.role !== 'admin' && existing.authorId !== actor.userId) return 'forbidden'
+  if (!can(actor.role, 'community.moderate') && existing.authorId !== actor.userId)
+    return 'forbidden'
 
   await db.db
     .update(forumThreads)
@@ -656,7 +659,7 @@ export async function createForumReply(
  */
 export async function softDeleteForumReply(
   db: DatabaseHandle,
-  actor: { userId: string; role: 'user' | 'seller' | 'admin' },
+  actor: { userId: string; role: UserRole },
   threadId: string,
   replyId: string,
   now: Date,
@@ -672,7 +675,8 @@ export async function softDeleteForumReply(
       .where(and(eq(forumReplies.id, replyId), eq(forumReplies.threadId, threadId)))
       .limit(1)
     if (!existing || existing.isDeleted) return 'not_found'
-    if (actor.role !== 'admin' && existing.authorId !== actor.userId) return 'forbidden'
+    if (!can(actor.role, 'community.moderate') && existing.authorId !== actor.userId)
+      return 'forbidden'
 
     await tx
       .update(forumReplies)

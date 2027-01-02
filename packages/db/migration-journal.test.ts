@@ -44,6 +44,7 @@ const EXPECTED_MIGRATION_WHENS: ReadonlyArray<{ tag: string; when: number }> = [
   { tag: '0024_faithful_shadowcat', when: 1798381631956 },
   { tag: '0025_loose_arachne', when: 1798701916928 },
   { tag: '0026_third_purifiers', when: 1798824298439 },
+  { tag: '0027_slimy_next_avengers', when: 1798863847931 },
 ]
 
 describe('drizzle migration journal', () => {

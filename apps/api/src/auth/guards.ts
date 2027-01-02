@@ -1,3 +1,4 @@
+import { type Permission, rolesWith } from '@marketplace/shared'
 import { fromNodeHeaders } from 'better-auth/node'
 import type { NextFunction, Request, RequestHandler, Response } from 'express'
 
@@ -34,6 +35,11 @@ export function requireAuth(auth: MarketplaceAuth): RequestHandler {
       next(error)
     }
   }
+}
+
+/** Lets in the roles that hold `permission` in the shared table. Run after `requireAuth`. */
+export function requirePermission(permission: Permission): RequestHandler {
+  return requireRole(...rolesWith(permission))
 }
 
 /** Role checks are exact matches; role names carry no implicit hierarchy. */

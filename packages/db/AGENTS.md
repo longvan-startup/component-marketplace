@@ -108,6 +108,9 @@ API/domain contract). Backend owner: @NguyenTuMinhLong.
   `UNIQUE (reply_id, type, user_id)` makes each event notify once, even when an
   accepted answer is toggled. Threads and replies are soft-deleted, so the
   cascade does not run for them: readers must filter `is_deleted` themselves.
+- `users.role` includes `super_admin` (#559). What a role may do lives in
+  `@marketplace/shared` (`can`), not in queries. `admin_audit_log`
+  (`src/schema-audit.ts`) is append-only; deleting a user sets its ids to `NULL`.
 - `component_installers` holds one row per UTC day, component and installer, only
   for the running month. `installer_key` is an HMAC that changes every month;
   never store an IP address or account id there. The first install or stats read

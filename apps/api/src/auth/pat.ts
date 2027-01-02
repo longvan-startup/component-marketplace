@@ -5,7 +5,7 @@ import {
   type PersonalAccessToken,
   schema,
 } from '@marketplace/db'
-import type { PatItem } from '@marketplace/shared'
+import type { PatItem, UserRole } from '@marketplace/shared'
 import { and, desc, eq, isNull } from 'drizzle-orm'
 
 const { personalAccessTokens, users } = schema
@@ -17,7 +17,7 @@ const MS_PER_DAY = 24 * 60 * 60 * 1000
 
 export interface AuthenticatedPatUser {
   userId: string
-  role: 'user' | 'seller' | 'admin'
+  role: UserRole
 }
 
 /** Hashes a raw Personal Access Token with SHA-256 (lowercase hex). */

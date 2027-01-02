@@ -1,9 +1,11 @@
 import { type DatabaseHandle, schema } from '@marketplace/db'
-import type {
-  ChatChannel,
-  ChatMessage,
-  ChatMessageListQuery,
-  CreateChatMessageRequest,
+import {
+  type ChatChannel,
+  type ChatMessage,
+  type ChatMessageListQuery,
+  type CreateChatMessageRequest,
+  can,
+  type UserRole,
 } from '@marketplace/shared'
 import { and, asc, desc, eq, gt, lt, sql } from 'drizzle-orm'
 import type { CommunityMedia } from '../community/attachments'
@@ -18,7 +20,7 @@ function mapChatMessage(row: {
   authorId: string | null
   authorName: string | null
   authorImage: string | null
-  authorRole: 'user' | 'seller' | 'admin' | null
+  authorRole: UserRole | null
   body: string
   clientMessageId: string | null
   linkedThreadId: string | null
@@ -291,7 +293,7 @@ export type DeleteChatMessageResult =
 /** Soft-deletes a chat message as a tombstone (`isDeleted = true`, `body = ''`). */
 export async function softDeleteChatMessage(
   db: DatabaseHandle,
-  actor: { userId: string; role: 'user' | 'seller' | 'admin' },
+  actor: { userId: string; role: UserRole },
   messageId: string,
 ): Promise<DeleteChatMessageResult> {
   const [existing] = await db.db
@@ -307,7 +309,7 @@ export async function softDeleteChatMessage(
     .limit(1)
 
   if (!existing || existing.isDeleted) return { ok: false, code: 'NOT_FOUND' }
-  if (actor.role !== 'admin' && existing.authorId !== actor.userId) {
+  if (!can(actor.role, 'community.moderate') && existing.authorId !== actor.userId) {
     return { ok: false, code: 'FORBIDDEN' }
   }
 

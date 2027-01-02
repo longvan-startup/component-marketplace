@@ -24,7 +24,7 @@ import {
   varchar,
 } from 'drizzle-orm/pg-core'
 
-export const userRole = pgEnum('user_role', ['user', 'seller', 'admin'])
+export const userRole = pgEnum('user_role', ['user', 'seller', 'admin', 'super_admin'])
 export const catalogCategory = pgEnum('catalog_category', ['animation', 'react-component', 'tool'])
 export const componentAccessTier = pgEnum('component_access_tier', ['free', 'pro'])
 export const componentInstallSource = pgEnum('component_install_source', ['registry', 'shadcn'])
@@ -728,3 +728,4 @@ export type UserJoinedComponent = typeof userJoinedComponents.$inferSelect
 export type NewUserJoinedComponent = typeof userJoinedComponents.$inferInsert
 export type UserNotification = typeof userNotifications.$inferSelect
 export type NewUserNotification = typeof userNotifications.$inferInsert
+export * from './schema-audit'
