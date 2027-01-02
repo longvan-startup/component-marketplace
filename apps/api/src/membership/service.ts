@@ -9,14 +9,13 @@ import { and, eq, inArray, sql } from 'drizzle-orm'
 
 import type { RedisHandle } from '../infra/redis'
 import {
+  forgetMembership,
   getCachedMembership,
-  invalidateMembershipCache,
   MEMBERSHIP_CACHE_TTL_MS,
   type MembershipSnapshot,
+  REDIS_MEMBERSHIP_PREFIX,
   setCachedMembership,
 } from './cache'
-
-const REDIS_MEMBERSHIP_PREFIX = 'cmp:membership:'
 
 function redisMembershipKey(userId: string): string {
   return `${REDIS_MEMBERSHIP_PREFIX}${userId}`
@@ -55,14 +54,6 @@ async function writeMembershipToRedis(
     await redis.set(redisMembershipKey(userId), JSON.stringify(snapshot), Math.ceil(ttlMs / 1000))
   } catch {
     // Best-effort cache write.
-  }
-}
-
-async function deleteMembershipFromRedis(redis: RedisHandle, userId: string): Promise<void> {
-  try {
-    await redis.del(redisMembershipKey(userId))
-  } catch {
-    // Best-effort cache invalidation.
   }
 }
 
@@ -223,8 +214,7 @@ export async function checkoutMock(
     })
     return { status: 'active' as const, currentPeriodEnd: end.toISOString(), changed: true }
   })
-  invalidateMembershipCache(db, userId)
-  if (redis) await deleteMembershipFromRedis(redis, userId)
+  await forgetMembership(db, userId, redis)
   return result
 }
 
@@ -256,7 +246,6 @@ export async function cancelMembership(
       .returning({ id: subscriptions.id })
     changed = updated.length > 0
   }
-  invalidateMembershipCache(db, userId)
-  if (redis) await deleteMembershipFromRedis(redis, userId)
+  await forgetMembership(db, userId, redis)
   return { status: 'canceled', currentPeriodEnd: row.currentPeriodEnd.toISOString(), changed }
 }

@@ -24,18 +24,22 @@ import { toCatalogComponent } from '../catalog/mapper'
 import { getComponentAnyStatus } from '../catalog/queries'
 import { parseSlugParam } from '../catalog/requests'
 import { ApiHttpError } from '../errors'
+import type { RedisHandle } from '../infra/redis'
+import { registerAccessRoutes } from './access-routes'
 import { getAdminInstallStats } from './install-stats'
 import { getAdminStats, listAdminUsers } from './queries'
 
 export interface AdminRoutesDeps {
   adminGuard: RequestHandler[]
   requireDb: () => DatabaseHandle
+  redisHandle: RedisHandle | undefined
   now: () => Date
 }
 
 /** Registers `/admin/*` catalog, stats, and user-directory routes. */
 export function registerAdminRoutes(apiRouter: Router, deps: AdminRoutesDeps): void {
   const { adminGuard, requireDb, now } = deps
+  registerAccessRoutes(apiRouter, deps)
 
   apiRouter.get('/admin/components', ...adminGuard, async (req, res) => {
     const request = parseAdminComponentsListRequest(req.query as unknown as Record<string, unknown>)

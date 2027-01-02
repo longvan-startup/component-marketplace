@@ -539,7 +539,7 @@ export function createServer(options: ServerOptions = {}) {
         },
       ]
 
-  registerAdminRoutes(apiRouter, { adminGuard, requireDb, now })
+  registerAdminRoutes(apiRouter, { adminGuard, requireDb, redisHandle, now })
   registerControlRoomRoutes(apiRouter, {
     adminGuard,
     setup: controlRoomFromEnv(env, now),
