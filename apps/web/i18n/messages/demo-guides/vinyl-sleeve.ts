@@ -1,7 +1,7 @@
 import type { DemoGuide } from '../../../features/demo/demo-manifest'
 
 const vi: DemoGuide = {
-  requirements: ['React 19', 'Tailwind CSS v4', 'GSAP ticker qua lib/gsap (createFrameLoop)'],
+  requirements: ['React 19', 'Tailwind CSS v4'],
   install: 'Sao chép thư mục vinyl-sleeve và import VinylSleevePlayer.',
   usage: `import { VinylSleevePlayer } from '@/components/luva/vinyl-sleeve/vinyl-sleeve'
 
@@ -9,21 +9,6 @@ export function ListeningShelf() {
   return <VinylSleevePlayer rpm={33} lift={24} />
 }`,
   props: [
-    {
-      name: 'albums',
-      type: 'readonly VinylAlbum[]',
-      description: 'Danh sách đĩa tùy chỉnh gồm ảnh bìa coverUrl, coreColor và audioUrl thật.',
-    },
-    {
-      name: 'activeId / defaultActiveId',
-      type: 'string',
-      description: 'Điều khiển đĩa đang chọn theo chế độ controlled hoặc uncontrolled.',
-    },
-    {
-      name: 'onSelectAlbum / onPlayingChange',
-      type: '(album) => void / (playing) => void',
-      description: 'Callback khi người dùng chọn bìa khác hoặc phát/tạm dừng mâm quay.',
-    },
     {
       name: 'rpm',
       type: 'number',
@@ -33,20 +18,20 @@ export function ListeningShelf() {
     {
       name: 'lift',
       type: 'number',
-      defaultValue: '32',
+      defaultValue: '24',
       description: 'Khoảng trượt lên (px) của đĩa than khi rê hoặc chọn bìa.',
     },
   ],
   behavior: [
     'Hiển thị thuần không khung hộp, tự hòa nền tối và nền sáng với viền phản quang rõ rãnh đĩa.',
-    'Hỗ trợ phát trực tiếp file audioUrl bằng thẻ audio chuẩn khi được truyền vào.',
+    'Có sẵn 4 đĩa, mỗi đĩa một điệu nhạc riêng tạo bằng Web Audio, không cần file nhạc.',
     'Tự dừng vòng quay khi tạm dừng, ẩn tab, cuộn khỏi khung nhìn hoặc bật giảm chuyển động.',
   ],
   license: 'MIT',
 }
 
 const en: DemoGuide = {
-  requirements: ['React 19', 'Tailwind CSS v4', 'GSAP ticker via lib/gsap (createFrameLoop)'],
+  requirements: ['React 19', 'Tailwind CSS v4'],
   install: 'Copy the vinyl-sleeve folder and import VinylSleevePlayer.',
   usage: `import { VinylSleevePlayer } from '@/components/luva/vinyl-sleeve/vinyl-sleeve'
 
@@ -54,22 +39,6 @@ export function ListeningShelf() {
   return <VinylSleevePlayer rpm={33} lift={24} />
 }`,
   props: [
-    {
-      name: 'albums',
-      type: 'readonly VinylAlbum[]',
-      description:
-        'Custom album list supporting real coverUrl art, coreColor, and audioUrl streams.',
-    },
-    {
-      name: 'activeId / defaultActiveId',
-      type: 'string',
-      description: 'Controlled or uncontrolled active record selection by album id.',
-    },
-    {
-      name: 'onSelectAlbum / onPlayingChange',
-      type: '(album) => void / (playing) => void',
-      description: 'Callbacks fired when selecting a sleeve or toggling platter playback.',
-    },
     {
       name: 'rpm',
       type: 'number',
@@ -79,13 +48,13 @@ export function ListeningShelf() {
     {
       name: 'lift',
       type: 'number',
-      defaultValue: '32',
+      defaultValue: '24',
       description: 'Vertical vinyl lift distance in pixels on sleeve hover or active selection.',
     },
   ],
   behavior: [
     'Frameless deck blends cleanly into dark or light surfaces with high-contrast vinyl rim sheen.',
-    'Plays real audioUrl tracks natively when provided, with built-in turntable fallback audio.',
+    'Comes with four records, each with its own music made by Web Audio, so no audio files are needed.',
     'Sleeps rotation when paused, off-screen, hidden, or under reduced motion.',
   ],
   license: 'MIT',

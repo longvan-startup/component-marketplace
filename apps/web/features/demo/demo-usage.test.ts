@@ -48,6 +48,20 @@ for (const [locale, guides] of Object.entries(demoGuides)) {
     }
   })
 
+  test(`${locale}: the props table only lists props the release has`, () => {
+    for (const [slug, { props }] of Object.entries(guides)) {
+      const release = latestRelease(slug)
+      if (!release) continue
+      const source = readdirSync(release)
+        .filter((name) => /\.tsx?$/.test(name))
+        .map((name) => readFileSync(join(release, name), 'utf8'))
+        .join('\n')
+      for (const name of props.flatMap((prop) => prop.name.match(/\w+/g) ?? [])) {
+        expect(new RegExp(`\\b${name}\\??\\s*[:,=}]`).test(source), `${slug}: ${name}`).toBe(true)
+      }
+    }
+  })
+
   test(`${locale}: an example that passes a function is a client component`, () => {
     for (const [slug, { usage }] of Object.entries(guides)) {
       if (/=>|\bon[A-Z]\w*=\{|\buse[A-Z]\w*\(/.test(usage)) {
