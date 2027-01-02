@@ -95,3 +95,19 @@ export function setCachedMembership(
 export function invalidateMembershipCache(scope: object, userId: string): void {
   caches.get(scope)?.delete(userId)
 }
+
+export const REDIS_MEMBERSHIP_PREFIX = 'cmp:membership:'
+
+/** Drops what both caches hold for a user, so the next read comes from the database. */
+export async function forgetMembership(
+  scope: object,
+  userId: string,
+  redis?: { del: (key: string) => Promise<unknown> },
+): Promise<void> {
+  invalidateMembershipCache(scope, userId)
+  try {
+    await redis?.del(`${REDIS_MEMBERSHIP_PREFIX}${userId}`)
+  } catch {
+    // Best-effort cache invalidation.
+  }
+}

@@ -1,0 +1,35 @@
+name: Grant first super admin
+
+# Run by hand, once (issue #559). Needs the `production` environment approval and
+# two secrets there: DATABASE_URL_DIRECT and SUPER_ADMIN_EMAIL (the verified
+# account to promote). The email is a secret so it never shows in the public log.
+# Do NOT run it before the admin, web and mobile releases understand the
+# super_admin role: older clients lock that account out.
+on:
+  workflow_dispatch:
+
+concurrency:
+  group: grant-super-admin
+  cancel-in-progress: false
+
+permissions:
+  contents: read
+
+jobs:
+  grant:
+    name: Grant first super admin (production)
+    if: github.ref == 'refs/heads/main'
+    runs-on: ubuntu-latest
+    environment: production
+    steps:
+      - uses: actions/checkout@v7
+      - uses: oven-sh/setup-bun@v2
+        with:
+          bun-version-file: .bun-version
+      - run: bun install --frozen-lockfile
+      - run: bun run build:shared && bun run build:db
+      - name: Grant
+        env:
+          DATABASE_URL: ${{ secrets.DATABASE_URL_DIRECT }}
+          SUPER_ADMIN_EMAIL: ${{ secrets.SUPER_ADMIN_EMAIL }}
+        run: bun apps/api/src/admin/grant-super-admin.ts

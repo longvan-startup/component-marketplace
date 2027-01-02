@@ -5,6 +5,7 @@
  */
 
 export * from './contracts/admin'
+export * from './contracts/admin-access'
 export * from './contracts/auth'
 export * from './contracts/avatar'
 export * from './contracts/catalog'

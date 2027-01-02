@@ -154,3 +154,15 @@ Operational tradeoffs:
 - `bun test` and `bun run build:api`
 - Preserve the `createServer()` test contract; Docker runtime smoke when the
   server behavior changed.
+
+## Super admin (issue #559)
+
+- What a role may do is `can(role, permission)` from `@marketplace/shared`; never
+  compare role names. Routes: `PATCH /admin/users/:id/role`,
+  `POST /admin/users/:id/pro`, `POST /admin/users/:id/pro/revoke`,
+  `GET /admin/audit-log`.
+- They read the cookie session only. Nobody changes their own role. Only a plan
+  with `provider = 'manual'` can be revoked. Every change writes an
+  `admin_audit_log` row in the same transaction.
+- The first super admin comes from the `Grant first super admin` workflow. Do not
+  run it before admin, web and mobile releases understand the role.
