@@ -3,7 +3,7 @@ import type { DemoGuide } from '../../../../features/demo/demo-manifest'
 const vi: DemoGuide = {
   requirements: ['React 19', 'Tailwind CSS v4', 'Canvas 2D ImageData'],
   install: 'Sao chép thư mục still-pond-ripple (still-pond-ripple.tsx và pond-wave-engine.ts).',
-  usage: `import { StillPondRipple } from './still-pond-ripple'
+  usage: `import { StillPondRipple } from '@/components/luva/still-pond-ripple/still-pond-ripple'
 
 export function ZenBackdrop() {
   return <StillPondRipple damping={97} refraction={18} />
@@ -33,7 +33,7 @@ export function ZenBackdrop() {
 const en: DemoGuide = {
   requirements: ['React 19', 'Tailwind CSS v4', 'Canvas 2D ImageData'],
   install: 'Copy the still-pond-ripple folder (still-pond-ripple.tsx and pond-wave-engine.ts).',
-  usage: `import { StillPondRipple } from './still-pond-ripple'
+  usage: `import { StillPondRipple } from '@/components/luva/still-pond-ripple/still-pond-ripple'
 
 export function ZenBackdrop() {
   return <StillPondRipple damping={97} refraction={18} />

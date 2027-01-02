@@ -3,7 +3,9 @@ import type { DemoGuide } from '../../../../features/demo/demo-manifest'
 const vi: DemoGuide = {
   requirements: ['React 19', 'Tailwind CSS v4'],
   install: 'Chạy `npx luva-ui add manga-volume-shelf` rồi import `<MangaVolumeShelf />`.',
-  usage: `import { MangaVolumeShelf, ShelfVolumeCard } from '@/components/luva/manga-volume-shelf'
+  usage: `'use client'
+
+import { MangaVolumeShelf, ShelfVolumeCard } from '@/components/luva/manga-volume-shelf/manga-volume-shelf'
 
 export function LibraryShelf() {
   return (
@@ -46,7 +48,9 @@ export function LibraryShelf() {
 const en: DemoGuide = {
   requirements: ['React 19', 'Tailwind CSS v4'],
   install: 'Run `npx luva-ui add manga-volume-shelf` and import `<MangaVolumeShelf />`.',
-  usage: `import { MangaVolumeShelf, ShelfVolumeCard } from '@/components/luva/manga-volume-shelf'
+  usage: `'use client'
+
+import { MangaVolumeShelf, ShelfVolumeCard } from '@/components/luva/manga-volume-shelf/manga-volume-shelf'
 
 export function LibraryShelf() {
   return (

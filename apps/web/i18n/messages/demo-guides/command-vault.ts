@@ -3,7 +3,7 @@ import type { DemoGuide } from '../../../features/demo/demo-manifest'
 const vi: DemoGuide = {
   requirements: ['React 19', 'Tailwind CSS v4', 'GSAP helper tweenTo trong lib/gsap'],
   install: 'Sao chép command-vault.tsx vào thư mục dự án rồi import KineticCommandVault.',
-  usage: `import { KineticCommandVault } from './command-vault'
+  usage: `import { KineticCommandVault } from '@/components/luva/command-vault/command-vault'
 
 export function InstallStrip() {
   return <KineticCommandVault scramble={9} holdMs={360} />
@@ -33,7 +33,7 @@ export function InstallStrip() {
 const en: DemoGuide = {
   requirements: ['React 19', 'Tailwind CSS v4', 'GSAP tweenTo helper in lib/gsap'],
   install: 'Copy command-vault.tsx into your project folder and import KineticCommandVault.',
-  usage: `import { KineticCommandVault } from './command-vault'
+  usage: `import { KineticCommandVault } from '@/components/luva/command-vault/command-vault'
 
 export function InstallStrip() {
   return <KineticCommandVault scramble={9} holdMs={360} />

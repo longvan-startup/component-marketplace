@@ -4,7 +4,7 @@ const vi: DemoGuide = {
   requirements: ['React 19', 'Tailwind CSS v4', 'HTML5 Canvas 2D (tự nhận độ phân giải Retina 2x)'],
   install:
     'Sao chép market-candle.tsx, market-candle-data.ts và market-candle-draw.ts vào cùng thư mục rồi import MarketCandleChart.',
-  usage: `import { MarketCandleChart } from './market-candle'
+  usage: `import { MarketCandleChart } from '@/components/luva/market-candle-chart/market-candle'
 
 export function StockOverview() {
   return <MarketCandleChart volatility={50} candles={42} />
@@ -36,7 +36,7 @@ const en: DemoGuide = {
   requirements: ['React 19', 'Tailwind CSS v4', 'HTML5 Canvas 2D (auto 2x Retina scaling)'],
   install:
     'Copy market-candle.tsx, market-candle-data.ts, and market-candle-draw.ts into one folder, then import MarketCandleChart.',
-  usage: `import { MarketCandleChart } from './market-candle'
+  usage: `import { MarketCandleChart } from '@/components/luva/market-candle-chart/market-candle'
 
 export function StockOverview() {
   return <MarketCandleChart volatility={50} candles={42} />

@@ -9,7 +9,7 @@ const vi: DemoGuide = {
   ],
   install:
     'Chép cả thư mục stacked-bars (stacked-bars.tsx, stacked-bars-plot.tsx, stacked-bars-data.ts, stacked-bars.css, stacked-bars-plot.css) vào dự án rồi import StackedBars. Component tự import stylesheet.',
-  usage: `import { StackedBars } from './stacked-bars/stacked-bars'
+  usage: `import { StackedBars } from '@/components/luva/stacked-bars/stacked-bars'
 
 const series = [
   { label: 'Trực tiếp', color: '#a78bfa' },
@@ -89,7 +89,7 @@ const en: DemoGuide = {
   ],
   install:
     'Copy the whole stacked-bars folder (stacked-bars.tsx, stacked-bars-plot.tsx, stacked-bars-data.ts, stacked-bars.css, stacked-bars-plot.css) into your project, then import StackedBars. The component imports its stylesheets.',
-  usage: `import { StackedBars } from './stacked-bars/stacked-bars'
+  usage: `import { StackedBars } from '@/components/luva/stacked-bars/stacked-bars'
 
 const series = [
   { label: 'Direct', color: '#a78bfa' },

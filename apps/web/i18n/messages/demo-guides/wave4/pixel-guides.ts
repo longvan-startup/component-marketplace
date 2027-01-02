@@ -5,7 +5,7 @@ export const pixelDissolveGuide: { vi: DemoGuide; en: DemoGuide } = {
   vi: {
     requirements: ['React 19', 'Tailwind CSS v4', 'Ảnh thật của dự án (JPG/WebP/PNG)'],
     install: 'bunx luva-ui add pixel-dissolve-reveal',
-    usage: `import { PixelDissolveReveal } from '@/components/luva/pixel-dissolve-reveal'
+    usage: `import { PixelDissolveReveal } from '@/components/luva/pixel-dissolve-reveal/pixel-dissolve-reveal'
 
 export function Lookbook() {
   return <PixelDissolveReveal pixelSize={18} durationMs={680} />
@@ -46,7 +46,7 @@ export function Lookbook() {
   en: {
     requirements: ['React 19', 'Tailwind CSS v4', 'Project photography assets (JPG/WebP/PNG)'],
     install: 'bunx luva-ui add pixel-dissolve-reveal',
-    usage: `import { PixelDissolveReveal } from '@/components/luva/pixel-dissolve-reveal'
+    usage: `import { PixelDissolveReveal } from '@/components/luva/pixel-dissolve-reveal/pixel-dissolve-reveal'
 
 export function Lookbook() {
   return <PixelDissolveReveal pixelSize={18} durationMs={680} />
@@ -90,7 +90,7 @@ export const pixelRippleGridGuide: { vi: DemoGuide; en: DemoGuide } = {
   vi: {
     requirements: ['React 19', 'Tailwind CSS v4'],
     install: 'bunx luva-ui add pixel-ripple-grid',
-    usage: `import { PixelRippleGrid } from '@/components/luva/pixel-ripple-grid'
+    usage: `import { PixelRippleGrid } from '@/components/luva/pixel-ripple-grid/pixel-ripple-grid'
 
 export function HeroBackdrop() {
   return <PixelRippleGrid defaultPalette="sunset" cellSize={24} bare />
@@ -131,7 +131,7 @@ export function HeroBackdrop() {
   en: {
     requirements: ['React 19', 'Tailwind CSS v4'],
     install: 'bunx luva-ui add pixel-ripple-grid',
-    usage: `import { PixelRippleGrid } from '@/components/luva/pixel-ripple-grid'
+    usage: `import { PixelRippleGrid } from '@/components/luva/pixel-ripple-grid/pixel-ripple-grid'
 
 export function HeroBackdrop() {
   return <PixelRippleGrid defaultPalette="sunset" cellSize={24} bare />
@@ -175,7 +175,7 @@ export const pixelMatrixBoardGuide: { vi: DemoGuide; en: DemoGuide } = {
   vi: {
     requirements: ['React 19', 'Tailwind CSS v4'],
     install: 'bunx luva-ui add pixel-matrix-board',
-    usage: `import { PixelMatrixBoard } from '@/components/luva/pixel-matrix-board'
+    usage: `import { PixelMatrixBoard } from '@/components/luva/pixel-matrix-board/pixel-matrix-board'
 
 export function StatusTicker() {
   return <PixelMatrixBoard initialText="API 99.98 OK" defaultPalette="amber" bare />
@@ -215,7 +215,7 @@ export function StatusTicker() {
   en: {
     requirements: ['React 19', 'Tailwind CSS v4'],
     install: 'bunx luva-ui add pixel-matrix-board',
-    usage: `import { PixelMatrixBoard } from '@/components/luva/pixel-matrix-board'
+    usage: `import { PixelMatrixBoard } from '@/components/luva/pixel-matrix-board/pixel-matrix-board'
 
 export function StatusTicker() {
   return <PixelMatrixBoard initialText="API 99.98 OK" defaultPalette="amber" bare />
@@ -258,7 +258,7 @@ export const pixelWeatherGuide: { vi: DemoGuide; en: DemoGuide } = {
   vi: {
     requirements: ['React 19', 'Tailwind CSS v4'],
     install: 'bunx luva-ui add pixel-weather-diorama',
-    usage: `import { PixelWeatherDiorama } from '@/components/luva/pixel-weather-diorama'
+    usage: `import { PixelWeatherDiorama } from '@/components/luva/pixel-weather-diorama/pixel-weather-diorama'
 
 export function CityWeather({ data }: { data: { city: string; kind: 'sunny' | 'rain' | 'night' | 'snow'; tempC: number; humidity: number; windKmh: number } }) {
   return (
@@ -301,7 +301,7 @@ export function CityWeather({ data }: { data: { city: string; kind: 'sunny' | 'r
   en: {
     requirements: ['React 19', 'Tailwind CSS v4'],
     install: 'bunx luva-ui add pixel-weather-diorama',
-    usage: `import { PixelWeatherDiorama } from '@/components/luva/pixel-weather-diorama'
+    usage: `import { PixelWeatherDiorama } from '@/components/luva/pixel-weather-diorama/pixel-weather-diorama'
 
 export function CityWeather({ data }: { data: { city: string; kind: 'sunny' | 'rain' | 'night' | 'snow'; tempC: number; humidity: number; windKmh: number } }) {
   return (
@@ -347,7 +347,7 @@ export const pixelSlideStreamGuide: { vi: DemoGuide; en: DemoGuide } = {
   vi: {
     requirements: ['React 19', 'Tailwind CSS v4', 'Ảnh thật của dự án (JPG/WebP/PNG)'],
     install: 'bunx luva-ui add pixel-slide-stream',
-    usage: `import { PixelSlideStream } from '@/components/luva/pixel-slide-stream'
+    usage: `import { PixelSlideStream } from '@/components/luva/pixel-slide-stream/pixel-slide-stream'
 
 export function ReelMarquee() {
   return <PixelSlideStream pixelSize={8} speed={66} bare />
@@ -388,7 +388,7 @@ export function ReelMarquee() {
   en: {
     requirements: ['React 19', 'Tailwind CSS v4', 'Project photography assets (JPG/WebP/PNG)'],
     install: 'bunx luva-ui add pixel-slide-stream',
-    usage: `import { PixelSlideStream } from '@/components/luva/pixel-slide-stream'
+    usage: `import { PixelSlideStream } from '@/components/luva/pixel-slide-stream/pixel-slide-stream'
 
 export function ReelMarquee() {
   return <PixelSlideStream pixelSize={8} speed={66} bare />

@@ -3,7 +3,7 @@ import type { DemoGuide } from '../../../../features/demo/demo-manifest'
 const vi: DemoGuide = {
   requirements: ['React 19', 'Tailwind CSS v4'],
   install: 'Sao chép thư mục mono-color-curtain (mono-color-curtain.tsx và mono-curtain-art.tsx).',
-  usage: `import { MonoColorCurtain } from './mono-color-curtain'
+  usage: `import { MonoColorCurtain } from '@/components/luva/mono-color-curtain/mono-color-curtain'
 
 export function PhotoGradeCompare() {
   return <MonoColorCurtain initialPos={50} contrast={116} />
@@ -33,7 +33,7 @@ export function PhotoGradeCompare() {
 const en: DemoGuide = {
   requirements: ['React 19', 'Tailwind CSS v4'],
   install: 'Copy the mono-color-curtain folder (mono-color-curtain.tsx and mono-curtain-art.tsx).',
-  usage: `import { MonoColorCurtain } from './mono-color-curtain'
+  usage: `import { MonoColorCurtain } from '@/components/luva/mono-color-curtain/mono-color-curtain'
 
 export function PhotoGradeCompare() {
   return <MonoColorCurtain initialPos={50} contrast={116} />

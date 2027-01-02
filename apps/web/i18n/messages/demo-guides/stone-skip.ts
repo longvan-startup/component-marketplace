@@ -9,7 +9,7 @@ const vi: DemoGuide = {
   ],
   install:
     'Chép cả thư mục stone-skip (stone-skip.tsx, stone-skip-scene.tsx, stone-skip-backdrop.tsx, stone-skip-effects.tsx, stone-skip-hud.tsx, stone-skip-config.ts, stone-skip-physics.ts, stone-skip.css) vào dự án rồi import StoneSkip. Component tự import stylesheet.',
-  usage: `import { StoneSkip } from './stone-skip/stone-skip'
+  usage: `import { StoneSkip } from '@/components/luva/stone-skip/stone-skip'
 
 export function RiverDemo() {
   return (
@@ -56,7 +56,7 @@ const en: DemoGuide = {
   ],
   install:
     'Copy the whole stone-skip folder (stone-skip.tsx, stone-skip-scene.tsx, stone-skip-backdrop.tsx, stone-skip-effects.tsx, stone-skip-hud.tsx, stone-skip-config.ts, stone-skip-physics.ts, stone-skip.css) into your project, then import StoneSkip. The component imports its stylesheet.',
-  usage: `import { StoneSkip } from './stone-skip/stone-skip'
+  usage: `import { StoneSkip } from '@/components/luva/stone-skip/stone-skip'
 
 export function RiverDemo() {
   return (

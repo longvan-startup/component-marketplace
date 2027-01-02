@@ -3,7 +3,9 @@ import type { DemoGuide } from '../../../../features/demo/demo-manifest'
 const vi: DemoGuide = {
   requirements: ['React 19', 'Tailwind CSS v4'],
   install: 'Sao chép thư mục hold-to-confirm và import <HoldToConfirm /> vào luồng xác nhận.',
-  usage: `import { HoldToConfirm, HoldConfirmButton } from '@/components/luva/hold-to-confirm'
+  usage: `'use client'
+
+import { HoldToConfirm, HoldConfirmButton } from '@/components/luva/hold-to-confirm/hold-to-confirm'
 
 export function DangerZone({ onDeleteWorkspace }: { onDeleteWorkspace: () => Promise<void> }) {
   return (
@@ -34,7 +36,9 @@ export function DangerZone({ onDeleteWorkspace }: { onDeleteWorkspace: () => Pro
 const en: DemoGuide = {
   requirements: ['React 19', 'Tailwind CSS v4'],
   install: 'Copy the hold-to-confirm folder and import <HoldToConfirm /> into confirmation flows.',
-  usage: `import { HoldToConfirm, HoldConfirmButton } from '@/components/luva/hold-to-confirm'
+  usage: `'use client'
+
+import { HoldToConfirm, HoldConfirmButton } from '@/components/luva/hold-to-confirm/hold-to-confirm'
 
 export function DangerZone({ onDeleteWorkspace }: { onDeleteWorkspace: () => Promise<void> }) {
   return (

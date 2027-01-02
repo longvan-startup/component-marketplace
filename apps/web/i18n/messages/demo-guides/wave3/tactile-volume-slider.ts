@@ -3,7 +3,9 @@ import type { DemoGuide } from '../../../../features/demo/demo-manifest'
 const vi: DemoGuide = {
   requirements: ['React 19', 'Tailwind CSS v4'],
   install: 'Chạy `npx luva-ui add tactile-volume-slider` rồi import `<TactileVolumeSlider />`.',
-  usage: `import { TactileVolumeSlider } from '@/components/luva/tactile-volume-slider'
+  usage: `'use client'
+
+import { TactileVolumeSlider } from '@/components/luva/tactile-volume-slider/tactile-volume-slider'
 
 export function VolumeBar() {
   return (
@@ -44,7 +46,9 @@ export function VolumeBar() {
 const en: DemoGuide = {
   requirements: ['React 19', 'Tailwind CSS v4'],
   install: 'Run `npx luva-ui add tactile-volume-slider` and import `<TactileVolumeSlider />`.',
-  usage: `import { TactileVolumeSlider } from '@/components/luva/tactile-volume-slider'
+  usage: `'use client'
+
+import { TactileVolumeSlider } from '@/components/luva/tactile-volume-slider/tactile-volume-slider'
 
 export function VolumeBar() {
   return (

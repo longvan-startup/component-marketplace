@@ -9,8 +9,8 @@ const vi: DemoGuide = {
   ],
   install:
     'Đặt image-accordion.tsx và image-accordion.css trong cùng một thư mục, rồi import component và stylesheet vào dự án.',
-  usage: `import { ImageAccordion } from './image-accordion'
-import './image-accordion.css'
+  usage: `import { ImageAccordion } from '@/components/luva/image-accordion/image-accordion'
+import '@/components/luva/image-accordion/image-accordion.css'
 
 export function PhotoGallery() {
   return (
@@ -85,8 +85,8 @@ const en: DemoGuide = {
   ],
   install:
     'Place image-accordion.tsx and image-accordion.css in the same folder, then import the component and stylesheet into your project.',
-  usage: `import { ImageAccordion } from './image-accordion'
-import './image-accordion.css'
+  usage: `import { ImageAccordion } from '@/components/luva/image-accordion/image-accordion'
+import '@/components/luva/image-accordion/image-accordion.css'
 
 export function PhotoGallery() {
   return (

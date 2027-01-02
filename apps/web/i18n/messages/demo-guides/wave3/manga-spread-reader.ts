@@ -3,7 +3,9 @@ import type { DemoGuide } from '../../../../features/demo/demo-manifest'
 const vi: DemoGuide = {
   requirements: ['React 19', 'Tailwind CSS v4'],
   install: 'Chạy `npx luva-ui add manga-spread-reader` rồi import `<MangaSpreadReader />`.',
-  usage: `import { MangaSpreadReader } from '@/components/luva/manga-spread-reader'
+  usage: `'use client'
+
+import { MangaSpreadReader } from '@/components/luva/manga-spread-reader/manga-spread-reader'
 
 const pages = [
   { id: 'p1', pageNumber: 1, imageUrl: '/chapters/ch42/01.webp', alt: 'Page 1' },
@@ -50,7 +52,9 @@ export function ChapterViewer() {
 const en: DemoGuide = {
   requirements: ['React 19', 'Tailwind CSS v4'],
   install: 'Run `npx luva-ui add manga-spread-reader` and import `<MangaSpreadReader />`.',
-  usage: `import { MangaSpreadReader } from '@/components/luva/manga-spread-reader'
+  usage: `'use client'
+
+import { MangaSpreadReader } from '@/components/luva/manga-spread-reader/manga-spread-reader'
 
 const pages = [
   { id: 'p1', pageNumber: 1, imageUrl: '/chapters/ch42/01.webp', alt: 'Page 1' },

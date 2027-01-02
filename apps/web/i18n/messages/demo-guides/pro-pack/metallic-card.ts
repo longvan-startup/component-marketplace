@@ -4,7 +4,7 @@ const vi: DemoGuide = {
   requirements: ['React 19', 'Tailwind CSS v4', 'Hỗ trợ CSS 3D preserve-3d (không cần WebGL)'],
   install:
     'Sao chép thư mục metallic-card gồm metallic-card.tsx, metallic-card-front.tsx, metallic-card-back.tsx và metallic-card-data.ts.',
-  usage: `import { MetallicIdentityCard } from './metallic-card'
+  usage: `import { MetallicIdentityCard } from '@/components/luva/metallic-card/metallic-card'
 
 export function MemberPassCard() {
   return <MetallicIdentityCard tilt={15} sheen={78} />
@@ -36,7 +36,7 @@ const en: DemoGuide = {
   requirements: ['React 19', 'Tailwind CSS v4', 'Standard CSS 3D preserve-3d (no WebGL required)'],
   install:
     'Copy the metallic-card folder (metallic-card.tsx, metallic-card-front.tsx, metallic-card-back.tsx, and metallic-card-data.ts).',
-  usage: `import { MetallicIdentityCard } from './metallic-card'
+  usage: `import { MetallicIdentityCard } from '@/components/luva/metallic-card/metallic-card'
 
 export function MemberPassCard() {
   return <MetallicIdentityCard tilt={15} sheen={78} />

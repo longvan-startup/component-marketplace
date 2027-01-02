@@ -3,7 +3,7 @@ import type { DemoGuide } from '../../../../features/demo/demo-manifest'
 const vi: DemoGuide = {
   requirements: ['React 19', 'Tailwind CSS v4', 'Canvas 2D Retina'],
   install: 'Sao chép thư mục glyph-morph-cube (glyph-morph-cube.tsx và glyph-cube-geometry.ts).',
-  usage: `import { GlyphMorphCube } from './glyph-morph-cube'
+  usage: `import { GlyphMorphCube } from '@/components/luva/glyph-morph-cube/glyph-morph-cube'
 
 export function MatrixShowcase() {
   return <GlyphMorphCube morphRadius={86} density={11} />
@@ -33,7 +33,7 @@ export function MatrixShowcase() {
 const en: DemoGuide = {
   requirements: ['React 19', 'Tailwind CSS v4', 'Retina Canvas 2D'],
   install: 'Copy the glyph-morph-cube folder (glyph-morph-cube.tsx and glyph-cube-geometry.ts).',
-  usage: `import { GlyphMorphCube } from './glyph-morph-cube'
+  usage: `import { GlyphMorphCube } from '@/components/luva/glyph-morph-cube/glyph-morph-cube'
 
 export function MatrixShowcase() {
   return <GlyphMorphCube morphRadius={86} density={11} />

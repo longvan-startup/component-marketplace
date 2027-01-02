@@ -5,8 +5,10 @@ const vi: DemoGuide = {
   requirements: ['React 19', 'Không cần thư viện ngoài React', 'Một URL ảnh do dự án cung cấp'],
   install:
     'Đặt glass-bubble.tsx, use-glass-bubble-position.ts và glass-bubble.css trong cùng thư mục.',
-  usage: `import { GlassBubble } from './glass-bubble'
-import './glass-bubble.css'
+  usage: `'use client'
+
+import { GlassBubble } from '@/components/luva/glass-bubble/glass-bubble'
+import '@/components/luva/glass-bubble/glass-bubble.css'
 
 export function ProjectPreview() {
   return (
@@ -67,8 +69,10 @@ const en: DemoGuide = {
   ],
   install:
     'Place glass-bubble.tsx, use-glass-bubble-position.ts, and glass-bubble.css in the same folder.',
-  usage: `import { GlassBubble } from './glass-bubble'
-import './glass-bubble.css'
+  usage: `'use client'
+
+import { GlassBubble } from '@/components/luva/glass-bubble/glass-bubble'
+import '@/components/luva/glass-bubble/glass-bubble.css'
 
 export function ProjectPreview() {
   return (

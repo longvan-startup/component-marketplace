@@ -3,7 +3,9 @@ import type { DemoGuide } from '../../../../features/demo/demo-manifest'
 const vi: DemoGuide = {
   requirements: ['React 19', 'Tailwind CSS v4'],
   install: 'Chạy `npx luva-ui add studio-eq-mixer` rồi import `<StudioEqMixer />`.',
-  usage: `import { StudioEqMixer } from '@/components/luva/studio-eq-mixer'
+  usage: `'use client'
+
+import { StudioEqMixer } from '@/components/luva/studio-eq-mixer/studio-eq-mixer'
 
 export function EqualizerPanel() {
   return (
@@ -45,7 +47,9 @@ export function EqualizerPanel() {
 const en: DemoGuide = {
   requirements: ['React 19', 'Tailwind CSS v4'],
   install: 'Run `npx luva-ui add studio-eq-mixer` and import `<StudioEqMixer />`.',
-  usage: `import { StudioEqMixer } from '@/components/luva/studio-eq-mixer'
+  usage: `'use client'
+
+import { StudioEqMixer } from '@/components/luva/studio-eq-mixer/studio-eq-mixer'
 
 export function EqualizerPanel() {
   return (

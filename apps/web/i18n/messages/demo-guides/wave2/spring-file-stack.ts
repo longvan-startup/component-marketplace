@@ -3,7 +3,9 @@ import type { DemoGuide } from '../../../../features/demo/demo-manifest'
 const vi: DemoGuide = {
   requirements: ['React 19', 'Tailwind CSS v4'],
   install: 'Sao chép thư mục spring-file-stack và import <SpringFileStack /> vào trang showcase.',
-  usage: `import { SpringFileStack, type FileStackItem } from '@/components/luva/spring-file-stack'
+  usage: `'use client'
+
+import { SpringFileStack, type FileStackItem } from '@/components/luva/spring-file-stack/spring-file-stack'
 
 const docs: FileStackItem[] = [
   { id: 'q1', tabLabel: 'Q1 Report', title: 'Revenue Summary', summary: 'Recurring SaaS growth.', meta: 'Apr 2026', tone: 'ivory' },
@@ -36,7 +38,9 @@ export function DocumentDeck() {
 const en: DemoGuide = {
   requirements: ['React 19', 'Tailwind CSS v4'],
   install: 'Copy the spring-file-stack folder and import <SpringFileStack /> into your showcase.',
-  usage: `import { SpringFileStack, type FileStackItem } from '@/components/luva/spring-file-stack'
+  usage: `'use client'
+
+import { SpringFileStack, type FileStackItem } from '@/components/luva/spring-file-stack/spring-file-stack'
 
 const docs: FileStackItem[] = [
   { id: 'q1', tabLabel: 'Q1 Report', title: 'Revenue Summary', summary: 'Recurring SaaS growth.', meta: 'Apr 2026', tone: 'ivory' },

@@ -3,7 +3,9 @@ import type { DemoGuide } from '../../../../features/demo/demo-manifest'
 const vi: DemoGuide = {
   requirements: ['React 19', 'Tailwind CSS v4'],
   install: 'Chạy `npx luva-ui add balance-vault-card` rồi import `<BalanceVaultCard />`.',
-  usage: `import { BalanceVaultCard } from '@/components/luva/balance-vault-card'
+  usage: `'use client'
+
+import { BalanceVaultCard } from '@/components/luva/balance-vault-card/balance-vault-card'
 
 export function AccountOverview() {
   return (
@@ -44,7 +46,9 @@ export function AccountOverview() {
 const en: DemoGuide = {
   requirements: ['React 19', 'Tailwind CSS v4'],
   install: 'Run `npx luva-ui add balance-vault-card` and import `<BalanceVaultCard />`.',
-  usage: `import { BalanceVaultCard } from '@/components/luva/balance-vault-card'
+  usage: `'use client'
+
+import { BalanceVaultCard } from '@/components/luva/balance-vault-card/balance-vault-card'
 
 export function AccountOverview() {
   return (

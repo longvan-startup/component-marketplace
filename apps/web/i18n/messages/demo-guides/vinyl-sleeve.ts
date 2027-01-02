@@ -3,29 +3,10 @@ import type { DemoGuide } from '../../../features/demo/demo-manifest'
 const vi: DemoGuide = {
   requirements: ['React 19', 'Tailwind CSS v4', 'GSAP ticker qua lib/gsap (createFrameLoop)'],
   install: 'Sao chép thư mục vinyl-sleeve và import VinylSleevePlayer.',
-  usage: `import { VinylSleevePlayer, type VinylAlbum } from './vinyl-sleeve'
-
-const albums: VinylAlbum[] = [
-  {
-    id: 'side-a',
-    name: 'After Rain',
-    artist: 'Studio Quartet',
-    year: '1979',
-    rpmLabel: '33⅓ RPM',
-    coverUrl: '/covers/after-rain.webp',
-    coreColor: '#c4512d',
-    audioUrl: '/audio/after-rain.mp3',
-  },
-]
+  usage: `import { VinylSleevePlayer } from '@/components/luva/vinyl-sleeve/vinyl-sleeve'
 
 export function ListeningShelf() {
-  return (
-    <VinylSleevePlayer
-      albums={albums}
-      onSelectAlbum={(album) => console.log('Selected:', album.id)}
-      onPlayingChange={(playing) => console.log('Playing:', playing)}
-    />
-  )
+  return <VinylSleevePlayer rpm={33} lift={24} />
 }`,
   props: [
     {
@@ -67,29 +48,10 @@ export function ListeningShelf() {
 const en: DemoGuide = {
   requirements: ['React 19', 'Tailwind CSS v4', 'GSAP ticker via lib/gsap (createFrameLoop)'],
   install: 'Copy the vinyl-sleeve folder and import VinylSleevePlayer.',
-  usage: `import { VinylSleevePlayer, type VinylAlbum } from './vinyl-sleeve'
-
-const albums: VinylAlbum[] = [
-  {
-    id: 'side-a',
-    name: 'After Rain',
-    artist: 'Studio Quartet',
-    year: '1979',
-    rpmLabel: '33⅓ RPM',
-    coverUrl: '/covers/after-rain.webp',
-    coreColor: '#c4512d',
-    audioUrl: '/audio/after-rain.mp3',
-  },
-]
+  usage: `import { VinylSleevePlayer } from '@/components/luva/vinyl-sleeve/vinyl-sleeve'
 
 export function ListeningShelf() {
-  return (
-    <VinylSleevePlayer
-      albums={albums}
-      onSelectAlbum={(album) => console.log('Selected:', album.id)}
-      onPlayingChange={(playing) => console.log('Playing:', playing)}
-    />
-  )
+  return <VinylSleevePlayer rpm={33} lift={24} />
 }`,
   props: [
     {

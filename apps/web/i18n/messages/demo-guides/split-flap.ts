@@ -4,7 +4,7 @@ const vi: DemoGuide = {
   requirements: ['React 19', 'Tailwind CSS v4', 'Web Animations API tiêu chuẩn'],
   install:
     'Sao chép split-flap.tsx và split-flap-engine.ts vào cùng thư mục rồi import SplitFlapBoard.',
-  usage: `import { SplitFlapBoard } from './split-flap'
+  usage: `import { SplitFlapBoard } from '@/components/luva/split-flap/split-flap'
 
 export function ReleaseBoard() {
   return <SplitFlapBoard flipMs={75} cascade={32} />
@@ -35,7 +35,7 @@ const en: DemoGuide = {
   requirements: ['React 19', 'Tailwind CSS v4', 'Standard Web Animations API'],
   install:
     'Copy split-flap.tsx and split-flap-engine.ts into one folder, then import SplitFlapBoard.',
-  usage: `import { SplitFlapBoard } from './split-flap'
+  usage: `import { SplitFlapBoard } from '@/components/luva/split-flap/split-flap'
 
 export function ReleaseBoard() {
   return <SplitFlapBoard flipMs={75} cascade={32} />
