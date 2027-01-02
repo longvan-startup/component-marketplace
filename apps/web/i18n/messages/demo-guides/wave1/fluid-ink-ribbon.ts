@@ -3,7 +3,7 @@ import type { DemoGuide } from '../../../../features/demo/demo-manifest'
 const vi: DemoGuide = {
   requirements: ['React 19', 'Tailwind CSS v4', 'WebGL / WebGL2 (tự fallback Canvas2D)'],
   install: 'Sao chép thư mục fluid-ink-ribbon (fluid-ink-ribbon.tsx và fluid-ink-shader.ts).',
-  usage: `import { FluidInkRibbon } from './fluid-ink-ribbon'
+  usage: `import { FluidInkRibbon } from '@/components/luva/fluid-ink-ribbon/fluid-ink-ribbon'
 
 export function HeroLiquidBackdrop() {
   return <FluidInkRibbon flowSpeed={42} swirl={62} />
@@ -33,7 +33,7 @@ export function HeroLiquidBackdrop() {
 const en: DemoGuide = {
   requirements: ['React 19', 'Tailwind CSS v4', 'WebGL / WebGL2 (with Canvas2D fallback)'],
   install: 'Copy the fluid-ink-ribbon folder (fluid-ink-ribbon.tsx and fluid-ink-shader.ts).',
-  usage: `import { FluidInkRibbon } from './fluid-ink-ribbon'
+  usage: `import { FluidInkRibbon } from '@/components/luva/fluid-ink-ribbon/fluid-ink-ribbon'
 
 export function HeroLiquidBackdrop() {
   return <FluidInkRibbon flowSpeed={42} swirl={62} />

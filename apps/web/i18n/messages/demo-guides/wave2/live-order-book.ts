@@ -3,9 +3,14 @@ import type { DemoGuide } from '../../../../features/demo/demo-manifest'
 const vi: DemoGuide = {
   requirements: ['React 19', 'Tailwind CSS v4'],
   install: 'Sao chép thư mục live-order-book và import <LiveOrderBook /> vào màn hình giao dịch.',
-  usage: `import { LiveOrderBook } from '@/components/luva/live-order-book'
+  usage: `'use client'
 
-export function TradingDesk({ bids, asks, midPrice }: { bids: BookLevel[]; asks: BookLevel[]; midPrice: number }) {
+import type { ComponentProps } from 'react'
+import { LiveOrderBook } from '@/components/luva/live-order-book/live-order-book'
+
+type BookProps = Pick<ComponentProps<typeof LiveOrderBook>, 'bids' | 'asks' | 'midPrice'>
+
+export function TradingDesk({ bids, asks, midPrice }: BookProps) {
   return (
     <LiveOrderBook
       symbol="BTC/USDT"
@@ -39,9 +44,14 @@ export function TradingDesk({ bids, asks, midPrice }: { bids: BookLevel[]; asks:
 const en: DemoGuide = {
   requirements: ['React 19', 'Tailwind CSS v4'],
   install: 'Copy the live-order-book folder and import <LiveOrderBook /> into your trading view.',
-  usage: `import { LiveOrderBook } from '@/components/luva/live-order-book'
+  usage: `'use client'
 
-export function TradingDesk({ bids, asks, midPrice }: { bids: BookLevel[]; asks: BookLevel[]; midPrice: number }) {
+import type { ComponentProps } from 'react'
+import { LiveOrderBook } from '@/components/luva/live-order-book/live-order-book'
+
+type BookProps = Pick<ComponentProps<typeof LiveOrderBook>, 'bids' | 'asks' | 'midPrice'>
+
+export function TradingDesk({ bids, asks, midPrice }: BookProps) {
   return (
     <LiveOrderBook
       symbol="BTC/USDT"

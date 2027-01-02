@@ -3,7 +3,9 @@ import type { DemoGuide } from '../../../../features/demo/demo-manifest'
 const vi: DemoGuide = {
   requirements: ['React 19', 'Tailwind CSS v4', 'GSAP tùy chọn (hiệu ứng rung/mở khóa)'],
   install: 'Sao chép thư mục kinetic-otp-vault và import <KineticOtpVault />.',
-  usage: `import { KineticOtpVault } from '@/components/luva/kinetic-otp-vault'
+  usage: `'use client'
+
+import { KineticOtpVault } from '@/components/luva/kinetic-otp-vault/kinetic-otp-vault'
 
 export function TwoFactorStep({
   verifyCode,
@@ -49,7 +51,9 @@ export function TwoFactorStep({
 const en: DemoGuide = {
   requirements: ['React 19', 'Tailwind CSS v4', 'Optional GSAP (spring/error motion)'],
   install: 'Copy the kinetic-otp-vault folder and import <KineticOtpVault />.',
-  usage: `import { KineticOtpVault } from '@/components/luva/kinetic-otp-vault'
+  usage: `'use client'
+
+import { KineticOtpVault } from '@/components/luva/kinetic-otp-vault/kinetic-otp-vault'
 
 export function TwoFactorStep({
   verifyCode,

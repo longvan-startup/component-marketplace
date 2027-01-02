@@ -3,7 +3,9 @@ import type { DemoGuide } from '../../../../features/demo/demo-manifest'
 const vi: DemoGuide = {
   requirements: ['React 19', 'Tailwind CSS v4'],
   install: 'Chạy `npx luva-ui add vietqr-transfer-pad` rồi import `<VietQrTransferPad />`.',
-  usage: `import { VietQrTransferPad } from '@/components/luva/vietqr-transfer-pad'
+  usage: `'use client'
+
+import { VietQrTransferPad } from '@/components/luva/vietqr-transfer-pad/vietqr-transfer-pad'
 
 export function BankTransfer() {
   return (
@@ -51,7 +53,9 @@ export function BankTransfer() {
 const en: DemoGuide = {
   requirements: ['React 19', 'Tailwind CSS v4'],
   install: 'Run `npx luva-ui add vietqr-transfer-pad` and import `<VietQrTransferPad />`.',
-  usage: `import { VietQrTransferPad } from '@/components/luva/vietqr-transfer-pad'
+  usage: `'use client'
+
+import { VietQrTransferPad } from '@/components/luva/vietqr-transfer-pad/vietqr-transfer-pad'
 
 export function BankTransfer() {
   return (

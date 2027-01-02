@@ -4,7 +4,7 @@ const vi: DemoGuide = {
   requirements: ['React 19', 'Tailwind CSS v4', 'Canvas 2D (không cần three.js)'],
   install:
     'Sao chép thư mục sand-earth-globe (sand-earth-globe.tsx, earth-landmass.ts, sand-earth-draw.ts).',
-  usage: `import { SandEarthGlobe } from '@/components/luva/sand-earth-globe'
+  usage: `import { SandEarthGlobe } from '@/components/luva/sand-earth-globe/sand-earth-globe'
 
 const edgeNodes = [
   { lat: 10.8, lon: 106.7, label: 'Saigon · 4ms' },
@@ -61,7 +61,7 @@ const en: DemoGuide = {
   requirements: ['React 19', 'Tailwind CSS v4', 'Canvas 2D (zero three.js overhead)'],
   install:
     'Copy the sand-earth-globe folder (sand-earth-globe.tsx, earth-landmass.ts, sand-earth-draw.ts).',
-  usage: `import { SandEarthGlobe } from '@/components/luva/sand-earth-globe'
+  usage: `import { SandEarthGlobe } from '@/components/luva/sand-earth-globe/sand-earth-globe'
 
 const edgeNodes = [
   { lat: 10.8, lon: 106.7, label: 'Saigon · 4ms' },

@@ -3,8 +3,10 @@ import type { DemoGuide } from '../../../../features/demo/demo-manifest'
 const vi: DemoGuide = {
   requirements: ['React 19', 'Tailwind CSS v4'],
   install: 'Sao chép thư mục rotary-knob và import <RotaryDetentKnob />.',
-  usage: `import { useState } from 'react'
-import { RotaryDetentKnob } from '@/components/luva/rotary-knob'
+  usage: `'use client'
+
+import { useState } from 'react'
+import { RotaryDetentKnob } from '@/components/luva/rotary-knob/rotary-knob'
 
 export function ExposureDial() {
   const [exposure, setExposure] = useState(0.5)
@@ -59,8 +61,10 @@ export function ExposureDial() {
 const en: DemoGuide = {
   requirements: ['React 19', 'Tailwind CSS v4'],
   install: 'Copy the rotary-knob folder and import <RotaryDetentKnob />.',
-  usage: `import { useState } from 'react'
-import { RotaryDetentKnob } from '@/components/luva/rotary-knob'
+  usage: `'use client'
+
+import { useState } from 'react'
+import { RotaryDetentKnob } from '@/components/luva/rotary-knob/rotary-knob'
 
 export function ExposureDial() {
   const [exposure, setExposure] = useState(0.5)

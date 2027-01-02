@@ -3,7 +3,9 @@ import type { DemoGuide } from '../../../../features/demo/demo-manifest'
 const vi: DemoGuide = {
   requirements: ['React 19', 'Tailwind CSS v4'],
   install: 'Chạy `npx luva-ui add spectrum-audio-player` rồi import `<AudioSpectrumPlayer />`.',
-  usage: `import { AudioSpectrumPlayer } from '@/components/luva/spectrum-audio-player'
+  usage: `'use client'
+
+import { AudioSpectrumPlayer } from '@/components/luva/spectrum-audio-player/spectrum-audio-player'
 
 export function MusicDeck() {
   return (
@@ -45,7 +47,9 @@ export function MusicDeck() {
 const en: DemoGuide = {
   requirements: ['React 19', 'Tailwind CSS v4'],
   install: 'Run `npx luva-ui add spectrum-audio-player` and import `<AudioSpectrumPlayer />`.',
-  usage: `import { AudioSpectrumPlayer } from '@/components/luva/spectrum-audio-player'
+  usage: `'use client'
+
+import { AudioSpectrumPlayer } from '@/components/luva/spectrum-audio-player/spectrum-audio-player'
 
 export function MusicDeck() {
   return (

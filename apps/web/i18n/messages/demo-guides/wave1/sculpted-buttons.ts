@@ -11,12 +11,12 @@ const vi: DemoGuide = {
   MagneticButton,
   RollLabelButton,
   SpotlightButton,
-} from '@/components/luva/sculpted-buttons'
+} from '@/components/luva/sculpted-buttons/sculpted-buttons'
 
 export function ButtonShowcase() {
   return (
     <div className="flex flex-wrap gap-3">
-      <CncPressButton variant="primary">Confirm</CncPressButton>
+      <CncPressButton variant="cobalt">Confirm</CncPressButton>
       <MagneticButton>Explore</MagneticButton>
       <SpotlightButton>Launch</SpotlightButton>
       <InkRippleButton>Save</InkRippleButton>
@@ -58,12 +58,12 @@ const en: DemoGuide = {
   MagneticButton,
   RollLabelButton,
   SpotlightButton,
-} from '@/components/luva/sculpted-buttons'
+} from '@/components/luva/sculpted-buttons/sculpted-buttons'
 
 export function ButtonShowcase() {
   return (
     <div className="flex flex-wrap gap-3">
-      <CncPressButton variant="primary">Confirm</CncPressButton>
+      <CncPressButton variant="cobalt">Confirm</CncPressButton>
       <MagneticButton>Explore</MagneticButton>
       <SpotlightButton>Launch</SpotlightButton>
       <InkRippleButton>Save</InkRippleButton>

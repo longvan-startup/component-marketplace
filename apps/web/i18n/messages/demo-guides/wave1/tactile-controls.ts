@@ -8,7 +8,7 @@ const vi: DemoGuide = {
   DayNightSwitch,
   RockerSwitch,
   SafetyBreakerSwitch,
-} from '@/components/luva/tactile-controls'
+} from '@/components/luva/tactile-controls/tactile-controls'
 
 export function SettingsSwitches() {
   return (
@@ -45,7 +45,7 @@ const en: DemoGuide = {
   DayNightSwitch,
   RockerSwitch,
   SafetyBreakerSwitch,
-} from '@/components/luva/tactile-controls'
+} from '@/components/luva/tactile-controls/tactile-controls'
 
 export function SettingsSwitches() {
   return (

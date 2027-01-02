@@ -3,7 +3,7 @@ import type { DemoGuide } from '../../../features/demo/demo-manifest'
 const vi: DemoGuide = {
   requirements: ['React 19', 'Tailwind CSS v4', 'Trình duyệt hỗ trợ CSS 3D preserve-3d'],
   install: 'Sao chép paper-fold.tsx vào thư mục component của dự án rồi import PaperFoldSheet.',
-  usage: `import { PaperFoldSheet } from './paper-fold'
+  usage: `import { PaperFoldSheet } from '@/components/luva/paper-fold/paper-fold'
 
 export function OrderFoldReceipt() {
   return <PaperFoldSheet shade={34} stiffness={16} />
@@ -33,7 +33,7 @@ export function OrderFoldReceipt() {
 const en: DemoGuide = {
   requirements: ['React 19', 'Tailwind CSS v4', 'CSS 3D preserve-3d support'],
   install: 'Copy paper-fold.tsx into your components folder and import PaperFoldSheet.',
-  usage: `import { PaperFoldSheet } from './paper-fold'
+  usage: `import { PaperFoldSheet } from '@/components/luva/paper-fold/paper-fold'
 
 export function OrderFoldReceipt() {
   return <PaperFoldSheet shade={34} stiffness={16} />

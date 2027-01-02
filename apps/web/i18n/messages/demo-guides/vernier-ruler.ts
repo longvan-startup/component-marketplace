@@ -4,7 +4,7 @@ const vi: DemoGuide = {
   requirements: ['React 19', 'Tailwind CSS v4', 'Web Audio API (tùy chọn, tự bỏ qua nếu bị chặn)'],
   install:
     'Sao chép vernier-ruler.tsx, vernier-physics.ts và vernier-draw.ts vào cùng thư mục rồi import TactileVernierRuler.',
-  usage: `import { TactileVernierRuler } from './vernier-ruler'
+  usage: `import { TactileVernierRuler } from '@/components/luva/vernier-ruler/vernier-ruler'
 
 export function LensFocalControl() {
   return <TactileVernierRuler friction={90} magnify={14} />
@@ -36,7 +36,7 @@ const en: DemoGuide = {
   requirements: ['React 19', 'Tailwind CSS v4', 'Web Audio API (optional, degrades silently)'],
   install:
     'Copy vernier-ruler.tsx, vernier-physics.ts, and vernier-draw.ts into one folder, then import TactileVernierRuler.',
-  usage: `import { TactileVernierRuler } from './vernier-ruler'
+  usage: `import { TactileVernierRuler } from '@/components/luva/vernier-ruler/vernier-ruler'
 
 export function LensFocalControl() {
   return <TactileVernierRuler friction={90} magnify={14} />
