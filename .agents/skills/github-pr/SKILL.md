@@ -27,7 +27,7 @@ gh pr create --base main --head <branch> --title "<type>(<scope>): <description>
 rm -f /tmp/pr-body.md
 ```
 
-`.github/PULL_REQUEST_TEMPLATE.md` mirrors `git-commit`'s Required Commit Body Template (What Problem This Solves / User Impact / Why This Change Was Made / Evidence) plus this repo's own Area/Checklist/Related-issue sections — GitHub pre-fills the textarea from it; fill every section the same way you would a commit body, don't write a thinner PR description than the commits already contain.
+`.github/PULL_REQUEST_TEMPLATE.md` mirrors `git-commit`'s Required Commit Body Template (What Problem This Solves / User Impact / Why This Change Was Made / Evidence) plus this repo's own merge-risk and Checklist sections — GitHub pre-fills the textarea from it; fill every section the same way you would a commit body, don't write a thinner PR description than the commits already contain.
 
 ## Mandatory labeling
 

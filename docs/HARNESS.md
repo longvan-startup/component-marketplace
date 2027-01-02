@@ -31,7 +31,8 @@ Tài liệu sống mô tả toàn bộ lớp ràng buộc kỹ thuật của `co
 - **`blast-radius`:** Trước khi đụng `packages/shared`, `packages/db`, CORS, hoặc `compose.yaml`, xác định mọi caller hạ lưu.
 - **`sequence-verifiable-units`:** Chia thay đổi lớn thành lát cắt kiểm chứng độc lập (schema/contract → API → web/CLI), mỗi PR có bằng chứng gate rõ ràng.
 - **`make-operations-idempotent`:** Migration, seed, cron, endpoint `PUT`/`DELETE`, và CLI ghi config (`components.json`) phải an toàn khi chạy lại nhiều lần.
-- **`diagnosing-bugs` → `retro`:** Tái hiện lỗi deterministic → khoanh đúng tầng → sửa nguyên nhân gốc → viết test hồi quy trước khi đóng.
+- **`diagnosing-bugs` → `retro`:** Tái hiện lỗi deterministic → khoanh đúng tầng → sửa nguyên nhân gốc → viết test hồi quy trước khi đóng. Các bước: `.agents/skills/diagnosing-bugs/SKILL.md`.
+- **`code-review`:** Review tách hai trục, đúng chuẩn repo và đúng yêu cầu của issue, không gộp thành một danh sách. Các bước: `.agents/skills/autoreview/SKILL.md`.
 - **`encode-lessons-in-structure`:** Nếu một lỗi có thể tái diễn ở PR sau, thêm rule mới vào `scripts/verify-repo-rules.ts` thay vì chỉ nhắc lại bằng lời.
 - **`prove-it-works`:** Không đánh dấu **PASS** nếu chưa chạy lệnh thật; thiếu env/Docker local thì ghi rõ **UNVERIFIED** kèm lý do.
 

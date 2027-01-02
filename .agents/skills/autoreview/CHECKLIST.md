@@ -1,52 +1,53 @@
-# Autoreview Checklist — component-marketplace
+# Autoreview checklist
 
-Concrete, evidence-based findings patterns for `apps/api`, `apps/web`. Each item below has actually occurred in this codebase — cite the exact file/line when reporting a match, don't pattern-match by title alone. This is the detail behind [SKILL.md](SKILL.md)'s "What to look for."
+Bug patterns for the Standards axis that no gate catches. Most come from a bug fixed in this repo; the commit or issue is named so you can read the whole case. Use only the sections the diff touches.
 
-## 1. Auth & security
+## API and auth
 
-- **Auth/session surface completeness**: Better Auth (#17) is the single owner of sessions/users — no parallel session middleware, no hand-rolled token verification; CORS origins come from validated env config, not ad hoc middleware.
-- **CORS wildcard + credentials**: `cors`'s `origin` option cannot be a literal `'*'` string when `credentials: true` is set — browsers require the actual request `Origin` echoed back. Any `enableCors`/`cors()` call combining a wildcard origin list with credentials must reflect the origin (`origin: true` or a callback), never pass the literal `'*'` string through untouched.
-- **OpenAPI security scope**: `DocumentBuilder.addSecurityRequirements(...)` sets _document-root_ `security`, which every operation without its own explicit `security` (i.e. no `@ApiBearerAuth`) inherits per the OpenAPI spec. A public route (no `@ApiBearerAuth` decorator) must show `security: undefined` in the generated `openapi.json`/`docs`, not inherit auth from the root. Re-run `bun run src/openapi.ts` (or `bun run openapi:check`) after touching `src/swagger.ts` or any controller's auth decorators — an unflagged regression here makes public endpoints look gated (or vice versa) to client generators and auditors.
-- **Secrets exposure**: no real `.env` staged; `.env.example` only ever carries placeholder values; no API keys/tokens/private keys appear in a diff, log statement, or client bundle (`apps/web`).
+- **CORS covers the method.** A new `PUT`, `PATCH` or `DELETE` route works from another origin only when `Access-Control-Allow-Methods` in `apps/api/src/index.ts` lists it (`b720fd1`).
+- **Better Auth is the only owner of sessions.** No second session check, user table, or token parser.
+- **Permission goes through `can(role, permission)`** from `@marketplace/shared`, never through a comparison of role names.
+- **Logs carry no raw error.** In production, log through `formatSafeLogError` (`apps/api/src/log-redact.ts`). A driver's message can contain the connection string (`9247490`).
+- **Drafts stay private.** Every public catalog query filters on `isPublished`, including detail, search, favorites and counts.
 
-## 2. Content/CMS draft-vs-published boundary
+## Data
 
-- **Public read draft leaks**: any query serving `apps/web` or an unauthenticated caller must read from `content_revisions`/`page_revisions.snapshot` via an `INNER JOIN` on `published_revision_id` — never live `content_translations`/`page_translations` columns directly. `status` on the translation row is an editorial-workflow indicator only; it must never gate public visibility on its own.
-- **Items/count query parity**: a paginated `list*` method computes `items` and `total` with two separate queries (one `.limit()/.offset()`'d, one `count(*)`). Both **must** carry identical `.where()` conditions and identical joins — a count query missing a join the items query has (e.g. the `content_revisions`/`page_revisions` publish join) silently counts rows the items query would never return, producing a wrong `total`/`totalPages`. Diff the two query builders line by line whenever either changes.
-- **DTO filter wiring**: every field on a `*ListQueryDto` (e.g. `categoryId`, `category`, `status`, `type`) must actually be consumed by the repository's `conditions` array. A filter declared in the DTO/Swagger contract but silently ignored by the query returns 200 with unfiltered data — a correctness bug, not a missing feature. Grep the DTO's field names against the repository method to confirm each one appears in a `.where()`/`conditions` clause.
+- **List and total agree.** `items` and `total` come from two queries. Both need the same filters and joins, or paging is wrong.
+- **Each query parameter is used.** A parameter that the schema accepts and the query ignores answers 200 with unfiltered data.
+- **No select-then-insert.** Two requests at once both find nothing. Use one `INSERT ... ON CONFLICT` and check that the unique index it needs is in a migration.
+- **Existing rows in every state.** Follow an update for a row that is canceled, expired or deleted, not only for the active one (`b720fd1`: checkout on a canceled plan said active and changed nothing).
+- **Work finishes before the response.** On Vercel a promise nobody awaits can be dropped (`9f95942`).
+- **One person's data stays theirs.** State kept on the device before sign-in does not move to the next account that signs in (`c340a81`).
 
-## 3. Concurrency & data integrity
+## Migrations and releases
 
-- **Select-then-insert races**: a `findOrCreate`/JIT-provisioning pattern that does a `SELECT` then, only if not found, an `INSERT`, races under concurrent first requests for the same key — the loser hits the unique constraint and throws instead of resolving to the same row. Use a single atomic `INSERT ... ON CONFLICT (<unique column>) DO UPDATE` instead (see `users.repository.ts`).
-- **Optimistic locking**: any mutation on `contents`/`pages` (or another `lock_version`-bearing table) must compare-and-swap `lock_version` inside the same transaction as the actual write, per the existing `bumpContentLock`/`bumpLock` pattern — never a bare `UPDATE` that ignores the caller's `expectedLockVersion`.
+- **Rename is not drop and add.** Read the generated SQL in `packages/db/drizzle/`.
+- **Old code meets the new schema.** Migrations can reach production before the new API does, so the release that is live must still work.
+- **Catalog data reaches production** only through a migration or the `registry:sync` step of the release. A row that exists only in a local seed is a 404 for users (`860dd71`).
 
-## 4. Test & file placement discipline
+## Web
 
-- Tests live only under `apps/api/test/`, mirroring `src/`. Any `*.spec.ts`/`*.test.ts` inside `apps/api/src/` is an immediate P0.
-- A new/changed exported function, DTO, or query behavior needs a test that would fail pre-fix and pass post-fix — not a test restating the implementation (mock echoes, field-copy assertions, tautologies).
+- **A cached fetch sends the same headers every time.** Next puts them in the cache key, so a random or per-user header turns the cache off (`59906e9`).
+- **The live platform can do it.** Vercel does not keep the chat socket open and limits request size. A feature that needs either has a fallback (`be01b47`).
+- **Failure is visible.** A failed request shows what happened and offers a retry.
 
-## 5. Comment & JSDoc discipline
+## External services
 
-- Exported functions/classes/interfaces/types/controllers/services use standard `/** ... */` JSDoc with `@param`/`@returns`/`@throws` where applicable.
-- Flag divider/separator comment lines, comments narrating _what_ the code does (`// call the api`, `// loop over items`), and conversational/AI-monologue comments. In-block comments are for _why_ only (domain rules, protocol/hardware constraints, security invariants).
+- **Limits and pages.** A list from GitHub or another API stops at a maximum without an error. Check what happens above it (`99d2032`: 300 files).
+- **The connection comes back.** After a short outage a client reconnects without a restart (`2c3628a`).
 
-## 6. Documentation & diagram sync
+## CLI and registry
 
-- A code change updates the matching file under `docs/` on the same branch; a capability with no doc gets a new one, linked from `docs/README.md`.
-- A touched `.mmd`/inline mermaid block stays consistent with the code/documents it describes (no render pipeline exists here).
-- Markdown prose does not carry manual hard-wrapping of paragraphs.
-- A schema change, a shared-contract change, or new agent conventions update the matching docs in the same PR (see the `branch-and-document` skill; routine fixes/refactors don't need this).
+- **Run it the way users do.** Test the packed CLI through `npx`, and an install in an empty project (`9b3a009`, `49ce9ce`, `a1935ca`).
 
-## 7. Database migrations
+## Tests
 
-- Generated Drizzle migrations under `apps/api/drizzle/` reflect the intended schema change — a column rename must not appear as a `DROP COLUMN` + `ADD COLUMN` pair that silently loses data; verify against `drizzle-kit generate`'s own diff, not just the SQL file's shape.
-- A new/changed unique constraint or index that a repository's `onConflictDoUpdate`/upsert logic depends on actually exists in the migration — the query and the schema must agree.
+- **The test can fail.** It goes red without the change. An expected value copied from the code's own calculation proves nothing.
+- **A mock behaves like the real thing.** Take its answers from a recorded response, the types, or the docs, not from what the code hopes to get.
+- **Skipped is not passed.** Integration tests skip themselves without `TEST_DATABASE_URL` and `TEST_REDIS_URL`. Look at the skip count (`532022c`).
+- **The runtime matches.** Bun can hide a bug that Node shows (`9b3a009`).
 
-## 8. Repo/product boundaries
+## CI and workspaces
 
-- `packages/db` never hosts data that belongs to a different product boundary; cross-product data lives in its own database/repo.
-- No speculative build-ahead: don't add endpoints/components/schemas for a domain doc 03 §21 lists but hasn't been given a full field-level contract for (see root `AGENTS.md` "Do not build ahead of the wiring order").
-
-## 9. CI / quality-gate completeness
-
-- Every package script meant to gate merges (`typecheck`, `test`, `test:e2e`, `openapi:check`, `lint`, `build`) is actually invoked from `.github/workflows/ci.yml` — a task that exists but isn't wired into CI gives a false sense of coverage. Check `package.json` scripts against `ci.yml`'s step list when either changes.
+- **A new workspace is wired everywhere:** both Dockerfiles copy its `package.json` (`a7b5aef`), and boundary, typecheck, test and build cover it (`532022c`).
+- **A new gate runs in CI.** A script that no workflow calls protects nothing.

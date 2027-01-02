@@ -34,6 +34,13 @@ Chọn một loại chính cho PR này:
 
 <!-- Mọi claim phải là thứ bạn CHẠY hoặc QUÁN SÁT thực sự: trước/sau cụ thể, số test, lệnh đã chạy (bun run verify / --docker), trạng thái gates cho đúng scope. -->
 
+## Rủi ro khi merge
+
+<!-- Quay lui: "dễ" nếu revert PR là xong; "khó" nếu có migration, xóa hoặc đổi dữ liệu, publish npm/registry, gửi email, đổi secret. Ghi "khó" thì nêu cách quay lui hoặc sửa tiếp. Ảnh hưởng: ai hoặc phần nào hỏng nếu thay đổi này sai. -->
+
+- **Quay lui:**
+- **Ảnh hưởng nếu sai:**
+
 ## Checklist
 
 - [ ] `bun run verify` PASS (lint + typecheck + test + build)
