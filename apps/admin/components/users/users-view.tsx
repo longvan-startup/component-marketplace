@@ -1,6 +1,6 @@
 'use client'
 
-import type { AdminUsersListResponse, UserRole } from '@marketplace/shared'
+import type { AdminUserListItem, AdminUsersListResponse, UserRole } from '@marketplace/shared'
 import { useGsapScope } from '@marketplace/web-kit/lib/gsap'
 import { Button } from '@marketplace/web-kit/ui/button'
 import { IconChevronLeft, IconChevronRight, IconSearch } from '@marketplace/web-kit/ui/icons'
@@ -12,6 +12,8 @@ import { useAdminData } from '../admin-data'
 import { PageHeader } from '../page-header'
 import { Segmented } from '../segmented'
 import { StudioSurface } from '../studio-surface'
+import { ManageDialog } from './manage-dialog'
+import { useAccess } from './use-access'
 import { UsersTable } from './users-table'
 
 const PAGE_SIZE = 10
@@ -20,9 +22,12 @@ type PlanFilter = 'all' | 'free' | 'pro'
 
 /* Admin users directory: debounced email/name search, role & plan filters,
    server-backed pagination, and loading/error/empty states. */
-export function UsersView() {
+export function UsersView({ tabs }: { tabs?: React.ReactNode }) {
   const t = useMessages().users
   const { status, source } = useAdminData()
+  const { may } = useAccess()
+  const [managed, setManaged] = useState<AdminUserListItem | null>(null)
+  const canManage = may('users.setRole') || may('membership.grant')
   const [query, setQuery] = useState('')
   const [debouncedQuery, setDebouncedQuery] = useState('')
   const [role, setRole] = useState<RoleFilter>('all')
@@ -87,6 +92,7 @@ export function UsersView() {
           </span>
         ) : null}
       </PageHeader>
+      {tabs}
 
       <div data-reveal className="flex flex-wrap items-center gap-3">
         <div className="relative min-w-0 basis-full sm:max-w-72 sm:flex-1 sm:basis-auto">
@@ -113,6 +119,7 @@ export function UsersView() {
           }}
           options={[
             { value: 'all', label: t.filterAll },
+            { value: 'super_admin', label: t.roleSuperAdmin },
             { value: 'admin', label: t.roleAdmin },
             { value: 'seller', label: t.roleSeller },
             { value: 'user', label: t.roleUser },
@@ -149,9 +156,12 @@ export function UsersView() {
             </Button>
           </div>
         ) : (
-          <UsersTable rows={data?.items ?? []} />
+          <UsersTable rows={data?.items ?? []} onManage={canManage ? setManaged : undefined} />
         )}
       </StudioSurface>
+      {managed ? (
+        <ManageDialog user={managed} onClose={() => setManaged(null)} onSaved={() => void load()} />
+      ) : null}
 
       {pages > 1 ? (
         <nav

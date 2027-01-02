@@ -1,5 +1,5 @@
 import type { Metadata } from 'next'
-import { UsersView } from '@/components/users/users-view'
+import { UsersPage } from '@/components/users/users-page'
 import { getMessages } from '@/i18n/server'
 
 export async function generateMetadata(): Promise<Metadata> {
@@ -7,5 +7,5 @@ export async function generateMetadata(): Promise<Metadata> {
 }
 
 export default function AdminUsersPage() {
-  return <UsersView />
+  return <UsersPage />
 }

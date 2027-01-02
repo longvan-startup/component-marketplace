@@ -18,6 +18,7 @@ export type AdminStatus = 'loading' | 'ready' | AdminBlock
 export type EditorTarget = { slug: string | null } | null
 
 type AdminDataValue = {
+  apiMode: ApiMode
   status: AdminStatus
   items: AdminItem[]
   apiStats: AdminStatsResponse | null
@@ -130,6 +131,7 @@ export function AdminDataProvider({
 
   const value = useMemo(
     () => ({
+      apiMode,
       status,
       items,
       apiStats,
@@ -143,7 +145,19 @@ export function AdminDataProvider({
       toast,
       announce,
     }),
-    [status, items, apiStats, source, reload, upsert, togglePublished, editor, toast, announce],
+    [
+      apiMode,
+      status,
+      items,
+      apiStats,
+      source,
+      reload,
+      upsert,
+      togglePublished,
+      editor,
+      toast,
+      announce,
+    ],
   )
   return <AdminDataContext.Provider value={value}>{children}</AdminDataContext.Provider>
 }
