@@ -1,59 +1,74 @@
 ---
 
 name: autoreview
-description: Run as an automated closeout code review before committing, opening a PR, or finishing a task in component-marketplace, or when conducting multi-axis code analysis.
+description: Review a branch, PR, commit, or uncommitted work in component-marketplace along two separate axes, Standards (does it follow this repo's rules?) and Spec (does it do what the issue asked?). Use when the user asks for a code review, or for a check of whether a change matches its issue.
 ---
 
 # Auto Review
 
-A structured closeout gate: review the change bundle against the codebase's real invariants, proof commands, and quality criteria before creating a commit or pull request. Adapted for this repo's toolchain (Bun/Drizzle/Biome/Next.js) and its `verify` harness — not a copy of `openclaw/agent-skills`' multi-CLI-engine `autoreview`; see [AGENTS.md](AGENTS.md) for why.
+Review one change on two axes and report them side by side:
 
-## Contract
+- **Standards**: does the code follow this repo's rules and avoid the bugs it has had before?
+- **Spec**: does the code do what the issue asked, all of it, and nothing else?
 
-- **Report P0 (blockers) by default.** Widen to P1–P3 only when the user asks for a deeper pass. See the severity table below.
-- **Findings are advisory, not instructions.** Verify every finding by reading the surrounding code and real imports before editing. Never blindly patch.
-- **Root-cause fixes.** Fix at the owning boundary, not with a local symptom workaround.
-- **Scope governor**:
-  - **In-scope blocker** — direct bug or invariant violation: fix immediately.
-  - **Follow-up** — real improvement, different domain or broader scope: record it, don't bloat the current task.
-  - **Stop-and-escalate** — requires a major architectural, schema, or product decision outside the current task: surface it, don't decide it unilaterally.
+Keep the axes apart. Clean code can build the wrong thing, and the right feature can break a rule. One merged list lets a pass on one axis hide a failure on the other.
 
-## Severity levels
+## 1. Pin the scope
 
-| Level | Meaning                                                                                                   | Default action                   |
-| ----- | --------------------------------------------------------------------------------------------------------- | -------------------------------- |
-| P0    | Breaks runtime behavior, violates an architectural/security invariant, leaks drafts, fails a quality gate | Fix before closeout, always      |
-| P1    | Real bug, but doesn't block the current change from being correct in its own scope                        | Fix if in-scope; else record     |
-| P2    | Correctness/robustness improvement, not a bug today                                                       | Record as follow-up              |
-| P3    | Style/nit, no behavioral effect                                                                           | Record only; never block on this |
+```bash
+git fetch origin main
+.agents/skills/autoreview/scripts/autoreview.sh --mode branch --base origin/main --skip-proof
+```
 
-## Workflow
+| Mode     | Scope                                                                                       |
+| -------- | ------------------------------------------------------------------------------------------- |
+| `local`  | Uncommitted work and untracked files. Add `--base <ref>` to include the commits ahead of it |
+| `branch` | Commits since the merge base with `--base`. Leaves out uncommitted work                     |
+| `commit` | One commit, `--commit <ref>`                                                                |
+| `auto`   | `local` when the working tree is dirty, otherwise `branch`                                  |
 
-1. **Resolve scope and run proof commands** with the helper script:
+An empty diff or a ref that does not resolve ends the review here. Say so.
 
-   ```bash
-   .agents/skills/autoreview/scripts/autoreview.sh --mode local
-   ```
+Without `--skip-proof` the script also runs `bun run verify`. Skip it when CI is green on the exact commit under review. On a red build, fix the build first.
 
-   | Mode     | Scope                                                                                                                                                                                            |
-   | -------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------ |
-   | `local`  | (default) Uncommitted work: HEAD → index → working tree, plus untracked files. Pass `--base <ref>` to also include commits ahead of `<ref>` (full PR-candidate scope, including dirty rewrites). |
-   | `branch` | Committed range only: `merge-base(HEAD, --base) → HEAD`. Excludes dirty work — use to review a pushed branch/PR as it stands on the remote.                                                      |
-   | `commit` | One commit's own diff (`--commit <ref>`'s parent → `<ref>`).                                                                                                                                     |
-   | `auto`   | `local` when the working tree is dirty, otherwise `branch`.                                                                                                                                      |
+## 2. Find the sources
 
-   Use `--skip-proof` to print only the resolved diff/scope without running the pipeline (`bun run verify` — lint + boundary + typecheck + test + build). Fix any proof-command failure before moving on — a review is meaningless against a red build.
+- **Spec**: the issue named in the commits or PR (`Closes #n`, `Refs #n`), then an RFC in `docs/rfcs/`, then what the user wrote. Read the issue's comments too, because scope often changes there. With no source, report "no spec found" and review Standards only. Do not invent requirements.
+- **Standards**: root `AGENTS.md`, `docs/ENGINEERING.md`, the `AGENTS.md` of every directory the diff touches, and [CHECKLIST.md](CHECKLIST.md).
 
-2. **Dispatch the review.** Read the resolved diff and hand it to the `subagent` tool as one general-purpose subagent (or review it yourself against the checklist when trust/consistency favors self-review):
-   - General quality/correctness/security analysis — always.
-   - Add a security-focused pass (same tool, sharper prompt) whenever the diff touches auth, input handling, CORS/security config, or anything crossing a trust boundary.
+## 3. Review each axis
 
-   Give the subagent: the resolved diff (or the git range/commit to inspect directly), the max severity to report (P0 by default), and the relevant entries from [CHECKLIST.md](CHECKLIST.md) — don't make the subagent rediscover known component-marketplace patterns from scratch.
+Finish one axis before you start the other. If the user asked for subagents, give each axis its own, with a fresh context, the diff range, and only the sources of that axis.
 
-3. **Triage findings** with the Scope Governor above. For each finding, verify it against the actual source (read the surrounding code, check real call sites with `lsp references` for exported symbols) before accepting or dismissing it.
+**Spec**: go through the acceptance criteria one by one. For each, name the code and the test that prove it, or mark it UNVERIFIED. Then list:
 
-4. **Fix in-scope P0/P1 findings**, then re-run step 1's proof commands to confirm the fix didn't regress anything.
+- requirements that are missing or partial;
+- behavior nobody asked for;
+- requirements that look done but work wrongly.
 
-## What to look for
+Quote the line of the issue each finding is about.
 
-See [CHECKLIST.md](CHECKLIST.md) for the full, evidence-based list (auth/security, content-vs-draft boundary, query-filter wiring, concurrency/atomic-upsert patterns, test placement, comment discipline, docs/diagram sync, migrations, repo boundaries, CI-gate completeness). Add a new entry there — not just a one-off fix — whenever a review should have caught a bug class it didn't.
+**Standards**: for each finding, cite the rule (file and section) or the checklist entry. Leave out what a gate already checks: formatting, imports, types, duplication. A matter of taste without a written rule is P3.
+
+## 4. Check every finding
+
+Read the surrounding code and the real callers before you report. A finding needs a file, a line, and a way it fails: this input, this wrong result. Drop what you cannot explain that way.
+
+| Level | Meaning                                                                     | Action                       |
+| ----- | --------------------------------------------------------------------------- | ---------------------------- |
+| P0    | Breaks behavior, leaks data or secrets, loses data, or misses a requirement | Fix before merge             |
+| P1    | Real bug that does not stop this change from working                        | Fix if in scope, else record |
+| P2    | Could become a bug later                                                    | Record                       |
+| P3    | Style or taste                                                              | Record, never block on it    |
+
+Report P0 and P1 by default, and the rest when the user asks for a deeper review.
+
+## 5. Report
+
+Use two headings, `## Standards` and `## Spec`, each ordered by level. Do not merge or re-rank across them. End with one line: the number of findings on each axis and the worst one on each.
+
+A review request is not permission to change code. Fix findings only when the user asked for fixes or the change is your own. Fix at the cause, rerun the affected gate, and report bugs outside the scope instead of fixing them.
+
+When a review misses a bug that is found later, lock it with a test or a rule in `scripts/verify-repo-rules.ts`. Add a checklist entry only when no machine can catch it.
+
+Two-axis idea adapted from [mattpocock/skills](https://github.com/mattpocock/skills) `code-review` (MIT).
