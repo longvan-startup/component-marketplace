@@ -27,12 +27,14 @@ import { dirname } from 'node:path'
 import { fileURLToPath } from 'node:url'
 import { createDbHandle, type DatabaseHandle, EXPECTED_MIGRATION_WHENS } from '@marketplace/db'
 import {
+  can,
   createPatRequestSchema,
   createPatResponseSchema,
   getAppInfo,
   listPatsResponseSchema,
   registryResponseSchema,
   revokePatResponseSchema,
+  type UserRole,
 } from '@marketplace/shared'
 import { fromNodeHeaders, toNodeHandler } from 'better-auth/node'
 import { sql } from 'drizzle-orm'
@@ -54,7 +56,7 @@ import {
   createDeviceVerifyAttemptGuard,
   type DeviceVerifyAttemptGuardOptions,
 } from './auth/device-guard'
-import { requireAuth, requireRole } from './auth/guards'
+import { requireAuth, requirePermission } from './auth/guards'
 import {
   authenticatePersonalAccessToken,
   createPersonalAccessToken,
@@ -376,7 +378,7 @@ export function createServer(options: ServerOptions = {}) {
       const now = new Date()
       const bearerToken = parseBearerToken(req.headers.authorization)
 
-      let callerRole: string
+      let callerRole: UserRole
       if (bearerToken !== null) {
         const caller = await authenticatePersonalAccessToken(requireDb(), bearerToken, now)
         if (!caller) {
@@ -396,7 +398,7 @@ export function createServer(options: ServerOptions = {}) {
       }
 
       const allowed =
-        callerRole === 'admin' ||
+        can(callerRole, 'pro.install') ||
         (await hasActiveProSubscription(requireDb(), callerUserId, now, redisHandle))
       if (!allowed) {
         throw new ApiHttpError(403, 'MEMBERSHIP_REQUIRED', 'Active Pro membership is required')
@@ -526,7 +528,7 @@ export function createServer(options: ServerOptions = {}) {
    * fallback — these routes can never run without a real session to check.
    */
   const adminGuard: express.RequestHandler[] = auth
-    ? [requireAuth(auth), requireRole('admin')]
+    ? [requireAuth(auth), requirePermission('admin.access')]
     : [
         (_req, res) => {
           sendError(res, {

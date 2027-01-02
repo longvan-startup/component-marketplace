@@ -97,7 +97,7 @@ export function createAuth(db: Database, env: AuthEnvironment) {
     user: {
       additionalFields: {
         role: {
-          type: ['user', 'seller', 'admin'],
+          type: ['user', 'seller', 'admin', 'super_admin'],
           required: false,
           defaultValue: 'user',
           input: false,
